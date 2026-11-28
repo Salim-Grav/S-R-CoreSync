@@ -1,5 +1,5 @@
 /*
- * S&R CoreSync For Intelligent Solutions - Smart Escrow & Dispute Milestone Engine (Mission 107 - Part 2)
+ * S&R CoreSync - Smart Escrow & Dispute Milestone Engine (Mission 107 - Part 2)
  * PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
  * Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
  */

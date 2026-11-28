@@ -1,5 +1,5 @@
 /**
- * S&R CoreSync For Intelligent Solutions - Sovereign Master Shell Engine (MSE)
+ * S&R CoreSync - Sovereign Master Shell Engine (MSE)
  * Governs Global Navigation, Universal Drawer (31+ Studios), Typography Resizer & Layout Inheritance
  * Version: 2026.11-MasterSovereign
  */
@@ -113,7 +113,7 @@
                 </ul>
             </div>
             <div style="padding:16px 24px; border-top:1px solid var(--sr-border-subtle); font-size:0.75rem; color:var(--sr-text-muted); text-align:center;">
-                S&R CoreSync For Intelligent Solutions • 2026
+                S&R CoreSync • 2026
             </div>
         `;
 
@@ -1034,7 +1034,7 @@
             '<body>' +
             '<div class="doc-header">' +
             '<div>' +
-            '<h1 class="doc-logo-title">S&amp;R CoreSync For Intelligent Solutions</h1>' +
+            '<h1 class="doc-logo-title">S&amp;R CoreSync</h1>' +
             '<p class="doc-logo-sub">المكتب الاستشاري السيادي لهندسة المنظومات والذكاء الاصطناعي</p>' +
             '</div>' +
             '<div class="doc-meta">' +

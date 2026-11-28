@@ -1,5 +1,5 @@
 /*
- * S&R CoreSync For Intelligent Solutions - Corporate Counsel & Litigation Portal (Mission 111 & 112)
+ * S&R CoreSync - Corporate Counsel & Litigation Portal (Mission 111 & 112)
  * PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
  * Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
  * Unauthorized copying, decompilation, redistribution, or external model training is prohibited.

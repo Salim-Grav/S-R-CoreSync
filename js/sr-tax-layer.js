@@ -199,7 +199,7 @@
       'td:first-child{color:#8fa0b5;width:170px}.note{color:#c9a94a;font-size:.75rem;margin-top:14px}' +
       '.gold{color:#f7df94}</style></head><body><div class="c">' +
       '<h1>' + d.flag + ' ' + title + '</h1>' +
-      '<p class="gold">S&R CoreSync For Intelligent Solutions · ' + key.toUpperCase() + '</p>' +
+      '<p class="gold">S&R CoreSync · ' + key.toUpperCase() + '</p>' +
       '<table>' +
       '<tr><td>' + u.capital + '</td><td>' + L(d.city) + '</td></tr>' +
       '<tr><td>' + u.vat + '</td><td>' + d.vat + '</td></tr>' +
@@ -208,7 +208,7 @@
       '<tr><td>' + (d.hq ? u.invoiceHq : u.invoicePartner) + '</td><td>' + plainInv + '</td></tr>' +
       '</table>' +
       '<p class="note">' + u.disclaimer + '</p>' +
-      '<p style="font-size:.7rem;color:#8fa0b5">© 2026 S&R CoreSync For Intelligent Solutions · Amsterdam</p>' +
+      '<p style="font-size:.7rem;color:#8fa0b5">© 2026 S&R CoreSync · Amsterdam</p>' +
       '</div></body></html>';
     var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
     var a = document.createElement('a');

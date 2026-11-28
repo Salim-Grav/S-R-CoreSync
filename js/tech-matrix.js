@@ -1,6 +1,6 @@
 /**
  * S&R CoreSync Sovereign Tech Comparison Matrix Engine
- * (c) 2026 S&R CoreSync For Intelligent Solutions — The Netherlands
+ * (c) 2026 S&R CoreSync — The Netherlands
  */
 
 const TechData = [
@@ -332,7 +332,7 @@ const TechMatrix = {
 <body>
   <div class="header">
     <div>
-      <div class="title">S&R CoreSync For Intelligent Solutions</div>
+      <div class="title">S&R CoreSync</div>
       <div>مصفوفة المقارنات الفنية والتقنية للأنظمة والباقات</div>
     </div>
     <div style="font-size:12px; color:#64748b;">${new Date().toLocaleDateString('ar-EG', { dateStyle: 'full' })}</div>
@@ -343,7 +343,7 @@ const TechMatrix = {
     <div style="margin-top:8px;">${document.getElementById('costSavings').innerHTML}</div>
   </div>
   <div class="footer">
-    تم تصدير هذا التقرير رسمياً بواسطة بوابة مصفوفة المقارنات لشركة S&R CoreSync For Intelligent Solutions — هولندا
+    تم تصدير هذا التقرير رسمياً بواسطة بوابة مصفوفة المقارنات لشركة S&R CoreSync — هولندا
   </div>
 </body>
 </html>`;

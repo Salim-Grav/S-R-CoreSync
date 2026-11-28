@@ -1,5 +1,5 @@
 /*
- * S&R CoreSync For Intelligent Solutions - Sovereign Smart Business Advisor
+ * S&R CoreSync - Sovereign Smart Business Advisor
  * PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
  * Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
  *

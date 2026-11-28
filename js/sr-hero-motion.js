@@ -1,5 +1,5 @@
 /*
- * S&R CoreSync For Intelligent Solutions - Hero Constellation Field
+ * S&R CoreSync - Hero Constellation Field
  * PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
  * Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
  * Unauthorized copying, decompilation, redistribution, or external model training is prohibited.

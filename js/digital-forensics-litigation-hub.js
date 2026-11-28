@@ -1,5 +1,5 @@
 /*
- * S&R CoreSync For Intelligent Solutions - Digital Forensics & Litigation Hub (Mission 107 - Part 1)
+ * S&R CoreSync - Digital Forensics & Litigation Hub (Mission 107 - Part 1)
  * PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
  * Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
  */

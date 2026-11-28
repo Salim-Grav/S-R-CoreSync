@@ -97,7 +97,7 @@
             nav_perf: "Performance Audit ⚡",
             nav_qr: "Dynamic QR 📲",
             brand_title: "S&R CoreSync",
-            brand_subtitle: "Sovereign Cloud Ecosystem for Intelligent Solutions",
+            brand_subtitle: "Sovereign Cloud Ecosystem ",
             // Tech Matrix
             tm_badge: "⚖️ Sovereign Comparison Studio • Interactive Tech Comparison Matrix",
             tm_title: "Technical Comparison Matrix for Systems & Packages",

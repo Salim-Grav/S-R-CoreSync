@@ -1,6 +1,6 @@
 /**
  * S&R CoreSync Sovereign Lottie & Micro-Interactions Studio
- * (c) 2026 S&R CoreSync For Intelligent Solutions — The Netherlands
+ * (c) 2026 S&R CoreSync — The Netherlands
  */
 
 let lottieInstance = null;

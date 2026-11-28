@@ -1,7 +1,7 @@
 /**
  * S&R CoreSync Sovereign Social Share Card Engine
  * Generates 1200x630 OpenGraph / Twitter Cards with luxury gold branding & instant social sharing
- * (c) 2026 S&R CoreSync For Intelligent Solutions — The Netherlands
+ * (c) 2026 S&R CoreSync — The Netherlands
  */
 
 (function (global) {
@@ -222,7 +222,7 @@
     ctx.fillStyle = '#d4af37';
     ctx.font = 'bold 24px "Alexandria", sans-serif';
     ctx.textAlign = 'right';
-    ctx.fillText('S&R CoreSync For Intelligent Solutions', w - 80, 85);
+    ctx.fillText('S&R CoreSync', w - 80, 85);
 
     ctx.fillStyle = '#94a3b8';
     ctx.font = '500 16px "Alexandria", sans-serif';
@@ -314,7 +314,7 @@
       createModalDOM();
       activeConfig = Object.assign({
         title: 'استوديو الابتكار والحلول الذكية',
-        subtitle: 'منظومة سحابية متقدمة من S&R CoreSync For Intelligent Solutions',
+        subtitle: 'منظومة سحابية متقدمة من S&R CoreSync',
         badge: 'مشاركة الإنجاز 🏆',
         url: window.location.href,
         metrics: null
@@ -345,7 +345,7 @@
 
     shareLinkedIn() {
       const url = encodeURIComponent((activeConfig && activeConfig.url) || window.location.href);
-      const text = encodeURIComponent(`${(activeConfig && activeConfig.title) || 'حلول رقمية مبتكرة'} من S&R CoreSync For Intelligent Solutions في هولندا.`);
+      const text = encodeURIComponent(`${(activeConfig && activeConfig.title) || 'حلول رقمية مبتكرة'} من S&R CoreSync في هولندا.`);
       window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${url}`, '_blank');
     },
 

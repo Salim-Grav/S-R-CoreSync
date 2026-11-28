@@ -1,5 +1,5 @@
 /*
- * S&R CoreSync For Intelligent Solutions - Mission 102 - Sovereign Gold & RWA Treasury Engine
+ * S&R CoreSync - Mission 102 - Sovereign Gold & RWA Treasury Engine
  * PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
  * Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
  * Unauthorized copying, decompilation, redistribution, or external model training is prohibited.

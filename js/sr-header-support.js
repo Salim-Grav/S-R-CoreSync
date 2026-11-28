@@ -301,7 +301,7 @@
                     </table>
                 </div>
                 <div class="footer">
-                    <div>S&R CoreSync For Intelligent Solutions | The Hague, Netherlands</div>
+                    <div>S&R CoreSync | The Hague, Netherlands</div>
                     <div>CONFIDENTIAL & PROPRIETARY — FOR BOARD REVIEW ONLY</div>
                 </div>
                 <script>

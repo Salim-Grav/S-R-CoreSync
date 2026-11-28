@@ -1,5 +1,5 @@
 /*
- * S&R CoreSync For Intelligent Solutions - Language Map (Mission: language dock)
+ * S&R CoreSync - Language Map (Mission: language dock)
  * PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
  * Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
  *

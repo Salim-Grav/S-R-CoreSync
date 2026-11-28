@@ -636,7 +636,7 @@ function openBlueprintPreviewModal() {
                     <div class="sr-a4-brand-logo">
                         <img src="${emblemImg}" alt="S&amp;R Emblem" width="52" height="52">
                         <div class="sr-a4-brand-text">
-                            <h2>S&amp;R CoreSync For Intelligent Solutions B.V.</h2>
+                            <h2>S&amp;R CoreSync B.V.</h2>
                             <p>${isAr ? 'وثيقة الاعتماد الهندسي والدراسة التنفيذية للمشاريع الرقمية 2026' : 'Official Architectural Certification & Feasibility Blueprint 2026'}</p>
                             <p style="font-size:0.7rem; color:#64748b;">Keizersgracht 482, 1016 EG Amsterdam, The Netherlands • KvK &amp; BTW Registered</p>
                         </div>
@@ -771,7 +771,7 @@ function openBlueprintPreviewModal() {
                 </div>
 
                 <div class="sr-a4-sheet-footer">
-                    <div>© 2026 S&amp;R CoreSync For Intelligent Solutions B.V. All rights reserved. Proprietary &amp; Confidential.</div>
+                    <div>© 2026 S&amp;R CoreSync B.V. All rights reserved. Proprietary &amp; Confidential.</div>
                     <div style="font-weight:700; color:#0f172a;">https://sr-coresync.com</div>
                 </div>
             </div>
@@ -1110,7 +1110,7 @@ function executeClientReportDispatch(e) {
         `━━━━━━━━━━━━━━━━━━━━━━\n` +
         `السيد الأستاذ: *محمود الناصر* المحترم\n` +
         `مدير مركز CLGID للحوكمة والدراسات - لاهاي\n\n` +
-        `يسر شركة *S&R CoreSync For Intelligent Solutions* (أمستردام) تزويدكم بالدراسة الفنية وعرض السعر المعتمد لتطوير الموقع:\n\n` +
+        `يسر شركة *S&R CoreSync* (أمستردام) تزويدكم بالدراسة الفنية وعرض السعر المعتمد لتطوير الموقع:\n\n` +
         `📋 *كود الوثيقة:* ${docRef}\n` +
         `🔍 *نتائج الفحص الأمني والتقني:* رفع مؤشر الأمان من 41/100 إلى 99/100 مع امتثال تام لقانون حماية البيانات الهولندي (GDPR)\n\n` +
         `💰 *جدول عرض السعر المرحلي المقترح (B2B):*\n` +
@@ -1143,7 +1143,7 @@ function executeClientReportDispatch(e) {
 
 تحية طيبة وبعد،
 
-يسر شركة S&R CoreSync For Intelligent Solutions B.V. (أمستردام) أن ترفق لكم دراسة الجدوى الفنية وعرض السعر المالي المعتمد لإعادة تطوير وتأمين الموقع الإلكتروني لمركزكم الموقر:
+يسر شركة S&R CoreSync B.V. (أمستردام) أن ترفق لكم دراسة الجدوى الفنية وعرض السعر المالي المعتمد لإعادة تطوير وتأمين الموقع الإلكتروني لمركزكم الموقر:
 
 1. نتائج التدقيق الفني المباشر (CLGID The Hague):
 - الموقع الحالي يعمل في بيئة تجريبية ويفتقر للغة العربية ومعايير الأمان الأوروبية (مؤشر 41/100).
@@ -1165,7 +1165,7 @@ function executeClientReportDispatch(e) {
 المسؤول التنفيذي المشرف على المشروع:
 المهندس محمد سليم عزيزة
 كبير مهندسي السحابة والذكاء الاصطناعي
-S&R CoreSync For Intelligent Solutions B.V.
+S&R CoreSync B.V.
 Amsterdam - The Netherlands
 WhatsApp: +31 6 18111116`
     );

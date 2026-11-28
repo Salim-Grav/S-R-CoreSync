@@ -999,7 +999,7 @@
             const now = new Date();
             const dateStr = now.toISOString().replace(/T/, ' ').replace(/\..+/, '');
             let content = '======================================================================\n';
-            content += 'S&R CoreSync For Intelligent Solutions - سجل الاستشارة التنفيذية\n';
+            content += 'S&R CoreSync - سجل الاستشارة التنفيذية\n';
             content += 'التاريخ والوقت: ' + dateStr + '\n';
             content += 'المقر المؤسسي: أمستردام - الرياض - دبي | واتساب VIP: +31 618111116\n';
             content += 'الموقع الرسمي: https://sr-coresync.com\n';

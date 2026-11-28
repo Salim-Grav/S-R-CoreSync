@@ -1,8 +1,7 @@
 # 📜 وثيقة ترخيص الملكية الفكرية الحصرية والسرية السيادية
 ## S&R CoreSync Proprietary & Confidential Software License
 
-**المالك والمطور الرسمي:** S&R CoreSync For Intelligent Solutions  
-**حقوق النشر والملكية:** © 2026 S&R CoreSync. جميع الحقوق محفوظة ومحمية دولياً (All Rights Reserved).  
+**المالك والمطور الرسمي:** S&R CoreSync **حقوق النشر والملكية:** © 2026 S&R CoreSync. جميع الحقوق محفوظة ومحمية دولياً (All Rights Reserved).  
 **تاريخ السريان:** الأربعاء، 28 أكتوبر 2026
 
 ---
@@ -24,7 +23,7 @@
 
 ```
 ==============================================================================
-S&R CoreSync For Intelligent Solutions - Sovereign Platform
+S&R CoreSync - Sovereign Platform
 PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
 
 Copyright (c) 2026 S&R CoreSync. All Rights Reserved.

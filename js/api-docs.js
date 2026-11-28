@@ -1,7 +1,6 @@
 /**
  * api-docs.js — منطق توثيق API السيادي
- * S&R CoreSync For Intelligent Solutions
- * يدعم 29 لغة عالمية + ربط المستشار الذكي بالتدقيق الضريبي
+ * S&R CoreSync * يدعم 29 لغة عالمية + ربط المستشار الذكي بالتدقيق الضريبي
  */
 
 'use strict';

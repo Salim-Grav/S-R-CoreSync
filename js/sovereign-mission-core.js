@@ -1,5 +1,5 @@
 /*
- * S&R CoreSync For Intelligent Solutions - Sovereign Mission Core Utilities (Missions 104-106)
+ * S&R CoreSync - Sovereign Mission Core Utilities (Missions 104-106)
  * PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
  * Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
  * Unauthorized copying, decompilation, redistribution, or external model training is prohibited.

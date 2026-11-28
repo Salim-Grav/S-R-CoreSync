@@ -13,8 +13,15 @@ from lxml import html as LH
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SKIP = {"script", "style", "svg", "path", "rect", "line", "polyline", "circle"}
 
-BRANDS = ["S&R CoreSync For Intelligent Solutions", "S&R CORESYNC FOR INTELLIGENT SOLUTIONS",
-          "S&R CORESYNC", "For Intelligent Solutions", "Official Corporate Emblem",
+# The brand line was rewritten on 2026-11-28 to match the official badge:
+# "S&R CoreSync For Intelligent Solutions" -> "S&R CoreSync" + the badge tagline.
+# A tagline is brand furniture, not English prose, so both forms stay allowlisted;
+# without this the footer strip reads as 4 words of English residue on 27 portals.
+BRANDS = ["S&R CoreSync", "S&R CORESYNC",
+          "Intelligent Solutions. Connected Systems.",
+          "INTELLIGENT SOLUTIONS · CONNECTED SYSTEMS",
+          "S&R CoreSync For Intelligent Solutions", "S&R CORESYNC FOR INTELLIGENT SOLUTIONS",
+          "For Intelligent Solutions", "Official Corporate Emblem",
           "Brand Emblem", "S&R TaxSync Desktop", "S&R CloudPOS Connector",
           "S&R FlowScan AI Mobile", "S&R Financial AI SDK", "S&R SecureVault B2B",
           "S&R Cloud Terminal Agent", "S&R CivicSync", "S&R HealthBridge",

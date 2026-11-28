@@ -1,5 +1,5 @@
 /*
- * S&R CoreSync For Intelligent Solutions - Mission 101 - Advisor Session Binder
+ * S&R CoreSync - Mission 101 - Advisor Session Binder
  * PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
  * Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
  * Unauthorized copying, decompilation, redistribution, or external model training is prohibited.

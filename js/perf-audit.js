@@ -1,7 +1,7 @@
 /**
  * S&R CoreSync Sovereign Web Performance & Speed Audit Engine
  * Advanced Core Web Vitals Diagnostic & Performance Benchmarking
- * (c) 2026 S&R CoreSync For Intelligent Solutions — The Netherlands
+ * (c) 2026 S&R CoreSync — The Netherlands
  */
 
 function drawGauge(ctx, value, max, label, unit) {
@@ -188,7 +188,7 @@ function exportPDF() {
 <body>
   <div class="header">
     <div>
-      <div class="title">S&R CoreSync For Intelligent Solutions</div>
+      <div class="title">S&R CoreSync</div>
       <div class="meta">تقرير فحص أداء الويب والسرعة السحابية (Web Vitals Audit Report)</div>
     </div>
     <div class="meta" style="direction:ltr;">${new Date().toLocaleDateString('ar-EG', { dateStyle: 'full' })}</div>
@@ -249,7 +249,7 @@ function exportPDF() {
   </table>
 
   <div class="footer">
-    تم استخراج هذا التقرير رسمياً بواسطة محرك الفحص السحابي لشركة S&R CoreSync For Intelligent Solutions — لاهاي / هولندا
+    تم استخراج هذا التقرير رسمياً بواسطة محرك الفحص السحابي لشركة S&R CoreSync — لاهاي / هولندا
   </div>
 </body>
 </html>`;
