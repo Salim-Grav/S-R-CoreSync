@@ -122,14 +122,14 @@
     <link rel="canonical" href="https://sr-coresync.com/en/demo.html">
     <meta name="robots" content="noindex, nofollow">
     <meta property="og:type" content="website">
-    <meta property="og:site_name" content="S&amp;R CoreSync For Intelligent Solutions">
-    <meta property="og:title" content="S&amp;amp;R CoreSync | Live Interactive Cloud ERP Demo">
-    <meta property="og:description" content="S&amp;amp;R CoreSync | Live Interactive Cloud ERP Demo">
+    <meta property="og:site_name" content="S&amp;R CoreSync">
+    <meta property="og:title" content="S&amp;R CoreSync | Live Interactive Cloud ERP Demo">
+    <meta property="og:description" content="S&amp;R CoreSync | Live Interactive Cloud ERP Demo">
     <meta property="og:url" content="https://sr-coresync.com/de/demo.html">
     <meta property="og:image" content="https://sr-coresync.com/assets/og/og-demo.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="S&amp;R CoreSync - S&amp;amp;R CoreSync | Live Interactive Cloud ERP Demo">
+    <meta property="og:image:alt" content="S&amp;R CoreSync | Live Interactive Cloud ERP Demo">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:image" content="https://sr-coresync.com/assets/og/og-demo.jpg">
     <link rel="alternate" hreflang="ar" href="https://sr-coresync.com/demo.html">
@@ -188,7 +188,7 @@
 
     
     <header class="portal-header">
-        <a href="index.html" class="portal-brand brand-logo-site" title="Return to Homepage - S&R CoreSync For Intelligent Solutions">
+        <a href="index.html" class="portal-brand brand-logo-site" title="Return to Homepage - S&R CoreSync">
             <img src="../assets/sr-badge-official-192w.webp" alt="S&R CoreSync Official Sovereign Emblem" class="portal-brand-emblem brand-emblem-img" width="64" height="64" />
             <div class="brand-logo-site-logo">
                 <span class="brand-sr-text">S&amp;R</span>
@@ -890,7 +890,7 @@
                 <div class="glass-box">
                     <h3 class="mb-2">Ready to deploy your sovereign enterprise ERP instance?</h3>
                     <p class="text-white-64 mb-3">
-                        S&R CoreSync For Intelligent Solutions delivers turnkey white-label enterprise deployments on your custom domain (e.g. portal.yourcompany.com) with dedicated sovereign database clusters and complete brand isolation.
+                        S&R CoreSync delivers turnkey white-label enterprise deployments on your custom domain (e.g. portal.yourcompany.com) with dedicated sovereign database clusters and complete brand isolation.
                     </p>
                     <button type="button" class="btn-sync-consultation" data-sr-call="syncDemoToConsultation">
                         Request White-Label Proposal
@@ -1183,7 +1183,7 @@
                         <div>
                             <h3 class="mb-1 text-white">Looking to engineer and distribute your proprietary software on our platform?</h3>
                             <p class="text-white-64 mb-0">
-                                S&R CoreSync For Intelligent Solutions offers an enterprise distribution rail featuring encrypted license keys, multi-currency payment gateways, and automated revenue share.
+                                S&R CoreSync offers an enterprise distribution rail featuring encrypted license keys, multi-currency payment gateways, and automated revenue share.
                             </p>
                         </div>
                         <button type="button" class="btn-sync-consultation" data-sr-call="openPublishSoftwareModal">
@@ -1512,7 +1512,7 @@
             <div class="inv-paper" id="printableInvoice">
                 <div class="inv-head-row">
                     <div>
-                        <h4 class="fw-bold text-white mb-1" id="invIssuerName">S&R CoreSync For Intelligent Solutions</h4>
+                        <h4 class="fw-bold text-white mb-1" id="invIssuerName">S&R CoreSync</h4>
                         <div class="text-caption text-white-64" id="invIssuerSub">KVK: 84920194 | VAT ID: NL849201942B01</div>
                         <div class="text-caption text-white-64" id="invIssuerAddress">Keizersgracht 482, 1016 EG Amsterdam, Netherlands</div>
                     </div>
@@ -1866,7 +1866,7 @@
             // Enterprise CoreSync Engine Logic
             const savedBrand = localStorage.getItem('sr_custom_brand_name');
             const savedLogo = localStorage.getItem('sr_custom_brand_logo') || uploadedLogoDataUrl;
-            const effectiveIssuer = customIssuerName || savedBrand || 'S&R CoreSync For Intelligent Solutions';
+            const effectiveIssuer = customIssuerName || savedBrand || 'S&R CoreSync';
             
             const issuerNameEl = document.getElementById('invIssuerName');
             const issuerEmblemEl = document.getElementById('invModalHeaderEmblem');
@@ -2608,7 +2608,7 @@
             const fileContent = `-----------------------------------------------------
 ${title.toUpperCase()} — OFFICIAL SOFTWARE PACKAGE
 -----------------------------------------------------
-Publisher: S&R CoreSync For Intelligent Solutions (Amsterdam, Netherlands)
+Publisher: S&R CoreSync (Amsterdam, Netherlands)
 License Key: ${key}
 Issued: 2026-10-06
 Status: Verified Digital Signature (SHA-256)
@@ -2621,7 +2621,7 @@ INSTALLATION INSTRUCTIONS:
 Support & Documentation: https://coresync.cloud/docs
 Direct Founders Contact: info@coresync.cloud
 -----------------------------------------------------
-(c) 2026 S&R CoreSync For Intelligent Solutions All rights reserved.
+(c) 2026 S&R CoreSync All rights reserved.
 `;
             const blob = new Blob([fileContent], { type: 'text/plain;charset=utf-8' });
             const url = URL.createObjectURL(blob);
@@ -2827,14 +2827,14 @@ STATUS: COMPLIANT WITH BELASTINGDIENST REQUIREMENTS (100% READY FOR SUBMISSION)`
             generatedDigipoortXml = `<?xml version="1.0" encoding="UTF-8"?>
 <AangifteOmzetbelasting xmlns="http://www.nltaxonomie.nl/sbr/2026/bd" period="2026-Q3">
   <Header>
-    <SoftwareVendor>S&R CoreSync For Intelligent Solutions</SoftwareVendor>
+    <SoftwareVendor>S&R CoreSync</SoftwareVendor>
     <SoftwarePackage>S&R TaxSync Desktop</SoftwarePackage>
     <SoftwareVersion>2.4 Pro</SoftwareVersion>
     <MessageTimestamp>2026-10-06T12:45:00</MessageTimestamp>
   </Header>
   <Belastingplichtige>
     <BtwNummer>NL862145890B01</BtwNummer>
-    <Handelsnaam>S&R CoreSync For Intelligent Solutions</Handelsnaam>
+    <Handelsnaam>S&R CoreSync</Handelsnaam>
   </Belastingplichtige>
   <Rubrieken>
     <!-- 1a. Leveringen/diensten belast met hoog tarief (21%) -->
@@ -3452,7 +3452,7 @@ STATUS: COMPLIANT WITH BELASTINGDIENST REQUIREMENTS (100% READY FOR SUBMISSION)`
                 <div class="ds-u65">
                     <img class="ds-u66" src="../assets/i18n/intl/sr-core-emblem-official.webp" alt="S&R CoreSync" />
                     <div>
-                        <h3 class="ds-u67">S&R CORESYNC FOR INTELLIGENT SOLUTIONS</h3>
+                        <h3 class="ds-u67">S&R CORESYNC</h3>
                         <span class="ds-u68">Executive Capability Brief & Digital Quotation (Official Dossier)</span>
                     </div>
                 </div>
@@ -3502,7 +3502,7 @@ STATUS: COMPLIANT WITH BELASTINGDIENST REQUIREMENTS (100% READY FOR SUBMISSION)`
 
                 
                 <div class="ds-u88">
-                    <h4 class="ds-u89">🌟 Overview of S&R CoreSync For Intelligent Solutions</h4>
+                    <h4 class="ds-u89">🌟 Overview of S&R CoreSync</h4>
                     <p class="ds-u90">
                         A unified European cloud ecosystem combining Dutch software engineering standards (Compliant with Dutch Tax Administration AWR & EU GDPR) with ultra-fast distributed infrastructure, fully aligned with EN 16931 e-invoicing and direct banking rails.
                     </p>
@@ -3663,7 +3663,7 @@ STATUS: COMPLIANT WITH BELASTINGDIENST REQUIREMENTS (100% READY FOR SUBMISSION)`
             <div class="roi-cert-header">
                 <img src="../assets/i18n/intl/sr-core-emblem.svg" class="roi-cert-emblem" alt="S&R CoreSync Official Emblem" onerror="this.src='../assets/i18n/intl/sr-core-emblem-official.png'">
                 <div class="roi-cert-title" id="roiCertTitle">EXECUTIVE ROI EVALUATION CERTIFICATE</div>
-                <div class="roi-cert-subtitle">S&R CORESYNC FOR INTELLIGENT SOLUTIONS — AMSTERDAM, NETHERLANDS</div>
+                <div class="roi-cert-subtitle">S&R CORESYNC — AMSTERDAM, NETHERLANDS</div>
             </div>
 
             <div class="roi-cert-recipient">

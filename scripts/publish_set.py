@@ -47,7 +47,11 @@ EXCLUDED_DIRS = {
     # no page references and that only bloat the Pages artefact.
     'temp_chrome_print_dir', 'temp_chrome_print_dir2',
     'SR-CoreSync-For-Intelgent-Solutions',
-    'powershell_repo', 'src', 'tests'
+    'powershell_repo', 'src', 'tests',
+    # Design-workspace scaffolding (prototypes / references / exports / sources /
+    # design system). The assistant workspace creates these folders at the repo
+    # root; they are not site content and must never reach the publish artefact.
+    '原型', '参考资料', '导出', '源文件', '设计系统',
 }
 
 # Any other dot-directory is tooling state (editor caches, agent artefacts), not

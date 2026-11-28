@@ -26,8 +26,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 FIX = [
     ('parts  <- index.html', ['scripts/build_site.py', '--extract']),
-    ('en     <- parts/en', ['scripts/build_lang.py', '--extract', 'en']),
+    # sync_locales injects the master hero port into every locale page, en included,
+    # so it must run BEFORE partials/en is extracted. The old order extracted en
+    # first, which left partials/en stale after the injection and made the first
+    # preflight after any master-hero edit fail with "en rebuilds FAILED".
     ('locales <- master', ['scripts/sync_locales.py', '--write']),
+    ('en     <- parts/en', ['scripts/build_lang.py', '--extract', 'en']),
 ]
 
 CHECK = [
