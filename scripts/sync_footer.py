@@ -74,7 +74,7 @@ def render(model, lang, base='', labels=None):
     return ('<footer class="srf" id="srf-footer" role="contentinfo" dir="%s">'
             '<div class="srf__inner">'
             '<div class="srf__brand"><div class="srf__mark">'
-            '<b>S&amp;R CoreSync</b><span>INTELLIGENT SOLUTIONS</span></div>'
+            '<b>S&amp;R CoreSync</b><span>INTELLIGENT SOLUTIONS &middot; CONNECTED SYSTEMS</span></div>'
             '<div class="srf__tag">%s</div></div>'
             '<nav class="srf__cols" aria-label="Footer">%s</nav>'
             '</div>'

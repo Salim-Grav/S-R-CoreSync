@@ -2,7 +2,7 @@
 """Footer labels batch 5 (final): lv, et, mt, ga, ku, bg."""
 import os, re, sys, json
 
-ROOT = r'D:\I-Ai\App\S&R CoreSync For Intelligent Solutions\Project'
+ROOT = r'D:\I-Ai\App\S&R CoreSync\Project'
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 import sync_footer as SF
 
@@ -16,7 +16,7 @@ DATA = {
               'Privātums un sīkfaili', 'Noteikumi', 'Pārbaudīt dokumentu', 'Uzticības centrs', 'Analītikas iestatījumi',
               'info@sr-coresync.com', '+31 6 1811 1116', 'WhatsApp', 'Rezervēt konsultāciju'],
    'tag': 'Suverēna sistēmu inženierija no Amsterdamas',
-   'legal': '© 2026 S&R CoreSync For Intelligent Solutions — Visas tiesības aizsargātas.'},
+   'legal': '© 2026 S&R CoreSync — Visas tiesības aizsargātas.'},
  'et': {
    'titles': ['Teenused', 'Ettevõte', 'Õigus ja vastavus', 'Kontakt'],
    'labels': ['Pilvtarkvara', 'Valmis platvormid', 'Litsentsikalkulaator', 'Projektikalkulaator',
@@ -24,7 +24,7 @@ DATA = {
               'Privaatsus ja küpsised', 'Tingimused', 'Kontrolli dokumenti', 'Usalduskeskus', 'Analüütika seaded',
               'info@sr-coresync.com', '+31 6 1811 1116', 'WhatsApp', 'Broneeri konsultatsioon'],
    'tag': 'Suveräänne süsteemiinseneeria Amsterdamist',
-   'legal': '© 2026 S&R CoreSync For Intelligent Solutions — Kõik õigused kaitstud.'},
+   'legal': '© 2026 S&R CoreSync — Kõik õigused kaitstud.'},
  'mt': {
    'titles': ['Servizzi', 'Kumpanija', 'Legali u konformità', 'Kuntatt'],
    'labels': ['Software cloud', 'Pjattaformi lesti', 'Kalkulatur tal-liċenzji', 'Kalkulatur tal-proġetti',
@@ -32,7 +32,7 @@ DATA = {
               'Privatezza u cookies', 'Termini', 'Ivverifika dokument', 'Ċentru tal-fiduċja', 'Settings tal-analitika',
               'info@sr-coresync.com', '+31 6 1811 1116', 'WhatsApp', 'Ibbukkja konsultazzjoni'],
    'tag': 'Inġinerija tas-sistemi sovrani minn Amsterdam',
-   'legal': '© 2026 S&R CoreSync For Intelligent Solutions — Id-drittijiet kollha riservati.'},
+   'legal': '© 2026 S&R CoreSync — Id-drittijiet kollha riservati.'},
  'ga': {
    'titles': ['Seirbhísí', 'Cuideachta', 'Dlí agus comhlíonadh', 'Teagmháil'],
    'labels': ['Bogearraí scamall', 'Ardáin réidh', 'Áireamhán ceadúnas', 'Áireamhán tionscadail',
@@ -40,7 +40,7 @@ DATA = {
               'Príobháideachas agus fianáin', 'Téarmaí', 'Fíoraigh doiciméad', 'Lár iontaoibhe', 'Socruithe anailíse',
               'info@sr-coresync.com', '+31 6 1811 1116', 'WhatsApp', 'Cuir coinne le comhairle'],
    'tag': 'Innealtóireacht córas ceannasach ó Amstardam',
-   'legal': '© 2026 S&R CoreSync For Intelligent Solutions — Gach ceart ar cosaint.'},
+   'legal': '© 2026 S&R CoreSync — Gach ceart ar cosaint.'},
  'ku': {
    'titles': ['Xizmet', 'Pargîdan', 'Hiqûq û lihevhatin', 'Têkilî'],
    'labels': ['Nermalava cloud', 'Platformên amade', 'Hesabkera lîsansan', 'Hesabkera projeyan',
@@ -48,7 +48,7 @@ DATA = {
               'Nepenî û cookies', 'Merc', 'Belgeyê piştrast bike', 'Navenda baweriyê', 'Sazkariyên analîzê',
               'info@sr-coresync.com', '+31 6 1811 1116', 'WhatsApp', 'Şêwirmendiyê tomar bike'],
    'tag': 'Endezyariya pergalên serwer ji Amsterdamê',
-   'legal': '© 2026 S&R CoreSync For Intelligent Solutions — Hemû maf parastî ne.'},
+   'legal': '© 2026 S&R CoreSync — Hemû maf parastî ne.'},
  'bg': {
    'titles': ['Услуги', 'Компания', 'Правно и съответствие', 'Контакт'],
    'labels': ['Облачен софтуер', 'Готови платформи', 'Калкулатор за лицензи', 'Калкулатор за проекти',
@@ -56,7 +56,7 @@ DATA = {
               'Поверителност и бисквитки', 'Условия', 'Провери документ', 'Център за доверие', 'Настройки за анализ',
               'info@sr-coresync.com', '+31 6 1811 1116', 'WhatsApp', 'Запази консултация'],
    'tag': 'Суверенно системно инженерство от Амстердам',
-   'legal': '© 2026 S&R CoreSync For Intelligent Solutions — Всички права запазени.'},
+   'legal': '© 2026 S&R CoreSync — Всички права запазени.'},
 }
 
 model = json.load(open(MODEL, encoding='utf-8'))

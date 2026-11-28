@@ -2,7 +2,7 @@
 """Footer labels batch 3: tr, el, da, no, fi."""
 import os, re, sys, json
 
-ROOT = r'D:\I-Ai\App\S&R CoreSync For Intelligent Solutions\Project'
+ROOT = r'D:\I-Ai\App\S&R CoreSync\Project'
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 import sync_footer as SF
 
@@ -16,7 +16,7 @@ DATA = {
               'Gizlilik ve çerezler', 'Koşullar', 'Belge doğrula', 'Güven merkezi', 'Analiz ayarları',
               'info@sr-coresync.com', '+31 6 1811 1116', 'WhatsApp', 'Danışmanlık randevusu'],
    'tag': "Amsterdam'dan egemen sistem mühendisliği",
-   'legal': '© 2026 S&R CoreSync For Intelligent Solutions — Tüm hakları saklıdır.'},
+   'legal': '© 2026 S&R CoreSync — Tüm hakları saklıdır.'},
  'el': {
    'titles': ['Υπηρεσίες', 'Εταιρεία', 'Νομικά & συμμόρφωση', 'Επικοινωνία'],
    'labels': ['Λογισμικό cloud', 'Έτοιμες πλατφόρμες', 'Υπολογιστής αδειών', 'Υπολογιστής έργων',
@@ -24,7 +24,7 @@ DATA = {
               'Απόρρητο & cookies', 'Όροι', 'Επαλήθευση εγγράφου', 'Κέντρο εμπιστοσύνης', 'Ρυθμίσεις ανάλυσης',
               'info@sr-coresync.com', '+31 6 1811 1116', 'WhatsApp', 'Κλείστε μια συμβουλευτική'],
    'tag': 'Κυρίαρχη μηχανική συστημάτων από το Άμστερνταμ',
-   'legal': '© 2026 S&R CoreSync For Intelligent Solutions — Όλα τα δικαιώματα διατηρούνται.'},
+   'legal': '© 2026 S&R CoreSync — Όλα τα δικαιώματα διατηρούνται.'},
  'da': {
    'titles': ['Ydelser', 'Virksomhed', 'Jura og overholdelse', 'Kontakt'],
    'labels': ['Cloudsoftware', 'Klar-til-brug platforme', 'Licensberegner', 'Projektberegner',
@@ -32,7 +32,7 @@ DATA = {
               'Privatliv og cookies', 'Vilkår', 'Verificér et dokument', 'Trustcenter', 'Analyseindstillinger',
               'info@sr-coresync.com', '+31 6 1811 1116', 'WhatsApp', 'Book en konsultation'],
    'tag': 'Suveræn systemteknik fra Amsterdam',
-   'legal': '© 2026 S&R CoreSync For Intelligent Solutions — Alle rettigheder forbeholdes.'},
+   'legal': '© 2026 S&R CoreSync — Alle rettigheder forbeholdes.'},
  'no': {
    'titles': ['Tjenester', 'Selskap', 'Jus og etterlevelse', 'Kontakt'],
    'labels': ['Skybasert programvare', 'Ferdige plattformer', 'Lisenskalkulator', 'Prosjektkalkulator',
@@ -40,7 +40,7 @@ DATA = {
               'Personvern og informasjonskapsler', 'Vilkår', 'Verifiser et dokument', 'Trustsenter', 'Analyseinnstillinger',
               'info@sr-coresync.com', '+31 6 1811 1116', 'WhatsApp', 'Book en konsultasjon'],
    'tag': 'Suveren systemteknikk fra Amsterdam',
-   'legal': '© 2026 S&R CoreSync For Intelligent Solutions — Alle rettigheter forbeholdt.'},
+   'legal': '© 2026 S&R CoreSync — Alle rettigheter forbeholdt.'},
  'fi': {
    'titles': ['Palvelut', 'Yritys', 'Juridiikka ja vaatimustenmukaisuus', 'Yhteystiedot'],
    'labels': ['Pilviohjelmisto', 'Valmiit alustat', 'Lisenssilaskuri', 'Projektlaskuri',
@@ -48,7 +48,7 @@ DATA = {
               'Tietosuoja ja evästeet', 'Ehdot', 'Vahvista asiakirja', 'Luottamuskeskus', 'Analytiikka-asetukset',
               'info@sr-coresync.com', '+31 6 1811 1116', 'WhatsApp', 'Varaa konsultaatio'],
    'tag': 'Suvereenia järjestelmäsuunnittelua Amsterdamista',
-   'legal': '© 2026 S&R CoreSync For Intelligent Solutions — Kaikki oikeudet pidätetään.'},
+   'legal': '© 2026 S&R CoreSync — Kaikki oikeudet pidätetään.'},
 }
 
 model = json.load(open(MODEL, encoding='utf-8'))

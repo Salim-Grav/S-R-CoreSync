@@ -2,7 +2,7 @@
 """Footer labels batch 4: hu, sk, sl, hr, lt."""
 import os, re, sys, json
 
-ROOT = r'D:\I-Ai\App\S&R CoreSync For Intelligent Solutions\Project'
+ROOT = r'D:\I-Ai\App\S&R CoreSync\Project'
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 import sync_footer as SF
 
@@ -16,7 +16,7 @@ DATA = {
               'Adatvédelem és sütik', 'Feltételek', 'Dokumentum ellenőrzése', 'Bizalmi központ', 'Analitikai beállítások',
               'info@sr-coresync.com', '+31 6 1811 1116', 'WhatsApp', 'Konzultáció foglalása'],
    'tag': 'Szuverén rendszertervezés Amszterdamból',
-   'legal': '© 2026 S&R CoreSync For Intelligent Solutions — Minden jog fenntartva.'},
+   'legal': '© 2026 S&R CoreSync — Minden jog fenntartva.'},
  'sk': {
    'titles': ['Služby', 'Spoločnosť', 'Právo a zhoda', 'Kontakt'],
    'labels': ['Cloudový softvér', 'Hotové platformy', 'Kalkulačka licencií', 'Kalkulačka projektov',
@@ -24,7 +24,7 @@ DATA = {
               'Súkromie a cookies', 'Podmienky', 'Overiť dokument', 'Centrum dôvery', 'Nastavenia analytiky',
               'info@sr-coresync.com', '+31 6 1811 1116', 'WhatsApp', 'Rezervovať konzultáciu'],
    'tag': 'Suverénne systémové inžinierstvo z Amsterdamu',
-   'legal': '© 2026 S&R CoreSync For Intelligent Solutions — Všetky práva vyhradené.'},
+   'legal': '© 2026 S&R CoreSync — Všetky práva vyhradené.'},
  'sl': {
    'titles': ['Storitve', 'Podjetje', 'Pravno in skladnost', 'Kontakt'],
    'labels': ['Oblačna programska oprema', 'Pripravljene platforme', 'Kalkulator licenc', 'Kalkulator projektov',
@@ -32,7 +32,7 @@ DATA = {
               'Zasebnost in piškotki', 'Pogoji', 'Preveri dokument', 'Center zaupanja', 'Nastavitve analitike',
               'info@sr-coresync.com', '+31 6 1811 1116', 'WhatsApp', 'Rezervirajte posvet'],
    'tag': 'Suvereno sistemsko inženirstvo iz Amsterdama',
-   'legal': '© 2026 S&R CoreSync For Intelligent Solutions — Vse pravice pridržane.'},
+   'legal': '© 2026 S&R CoreSync — Vse pravice pridržane.'},
  'hr': {
    'titles': ['Usluge', 'Tvrtka', 'Pravno i usklađenost', 'Kontakt'],
    'labels': ['Cloud softver', 'Gotove platforme', 'Kalkulator licenci', 'Kalkulator projekata',
@@ -40,7 +40,7 @@ DATA = {
               'Privatnost i kolačići', 'Uvjeti', 'Provjeri dokument', 'Centar povjerenja', 'Postavke analitike',
               'info@sr-coresync.com', '+31 6 1811 1116', 'WhatsApp', 'Rezervirajte konzultacije'],
    'tag': 'Suvereno sistemsko inženjerstvo iz Amsterdama',
-   'legal': '© 2026 S&R CoreSync For Intelligent Solutions — Sva prava pridržana.'},
+   'legal': '© 2026 S&R CoreSync — Sva prava pridržana.'},
  'lt': {
    'titles': ['Paslaugos', 'Įmonė', 'Teisė ir atitiktis', 'Kontaktai'],
    'labels': ['Debesų programinė įranga', 'Paruoštos platformos', 'Licencijų skaičiuoklė', 'Projektų skaičiuoklė',
@@ -48,7 +48,7 @@ DATA = {
               'Privatumas ir slapukai', 'Sąlygos', 'Patvirtinti dokumentą', 'Pasitikėjimo centras', 'Analitikos nustatymai',
               'info@sr-coresync.com', '+31 6 1811 1116', 'WhatsApp', 'Rezervuoti konsultaciją'],
    'tag': 'Suvereni sistemų inžinerija iš Amsterdamo',
-   'legal': '© 2026 S&R CoreSync For Intelligent Solutions — Visos teisės saugomos.'},
+   'legal': '© 2026 S&R CoreSync — Visos teisės saugomos.'},
 }
 
 model = json.load(open(MODEL, encoding='utf-8'))

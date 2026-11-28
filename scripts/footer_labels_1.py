@@ -2,7 +2,7 @@
 """Footer labels batch 1: de, nl, fr, es, it."""
 import os, re, sys, json
 
-ROOT = r'D:\I-Ai\App\S&R CoreSync For Intelligent Solutions\Project'
+ROOT = r'D:\I-Ai\App\S&R CoreSync\Project'
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 import sync_footer as SF
 
@@ -47,11 +47,11 @@ TAG = {
  'it': 'Ingegneria di sistemi sovrani da Amsterdam',
 }
 LEGAL = {
- 'de': '© 2026 S&R CoreSync For Intelligent Solutions — Alle Rechte vorbehalten.',
- 'nl': '© 2026 S&R CoreSync For Intelligent Solutions — Alle rechten voorbehouden.',
- 'fr': '© 2026 S&R CoreSync For Intelligent Solutions — Tous droits réservés.',
- 'es': '© 2026 S&R CoreSync For Intelligent Solutions — Todos los derechos reservados.',
- 'it': '© 2026 S&R CoreSync For Intelligent Solutions — Tutti i diritti riservati.',
+ 'de': '© 2026 S&R CoreSync — Alle Rechte vorbehalten.',
+ 'nl': '© 2026 S&R CoreSync — Alle rechten voorbehouden.',
+ 'fr': '© 2026 S&R CoreSync — Tous droits réservés.',
+ 'es': '© 2026 S&R CoreSync — Todos los derechos reservados.',
+ 'it': '© 2026 S&R CoreSync — Tutti i diritti riservati.',
 }
 
 model = json.load(open(MODEL, encoding='utf-8'))
