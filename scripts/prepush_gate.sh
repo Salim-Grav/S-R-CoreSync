@@ -52,6 +52,17 @@ steps=(
   # E-mails")، ووجد رابطاً مشوّهاً واحداً في قالبين فأبطل #2699–#2706 كلها.
   # ما لا يُفحص محلياً يُفشل بعيداً — تُضاف الآن بترتيبها الحقيقي في ci.yml.
   "$PY scripts/build_email_templates.py"
+  # [2026-11-28] سلسلة تحقق النشر: تُشغّلها deploy-pages.yml ولا يشغّلها CI،
+  # فكانت البوابة تعني «آمن للـCI» لا «قابل للنشر». في 10f5e62f نجح CI وفشل
+  # Deploy لأن مولّد التذييل لم يُحدَّث مع الصفحات. الآن البوابة تطابق النشر.
+  "$PY scripts/check_brand_line.py"
+  "$PY scripts/build_site.py --check"
+  "$PY scripts/build_lang.py --check en"
+  "$PY scripts/verify_hero_build.py en de fr"
+  "$PY scripts/verify_footer_build.py en de fr"
+  "$PY scripts/verify_nav_build.py en de fr"
+  "$PY scripts/check_hreflang.py"
+  "$PY scripts/check_sr_args.py"
   # [2026-11-26 — الاقتراح 29] سلامة الروابط والأصول على مجموعة النشر الفعلية:
   # الفحص القديم كان يقرأ href/src فقط، فمرّت 55 صورة مكسورة (مسارات لغات +
   # srcset مسطّح) دون أن يراها أحد. الآن يُبنى العرف الكامل ويُفحص كل مرشّح srcset.
