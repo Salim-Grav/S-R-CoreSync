@@ -542,11 +542,15 @@
                         </div>
                         <div class="sr-agent-title">
                             <h3>المستشار الذكي التنفيذي</h3>
-                            <span><span class="sr-agent-status-indicator"></span> متصل (Google Antigravity & RAG)</span>
+                            <span class="sr-agent-status-default"><span class="sr-agent-status-indicator"></span> متصل (Google Antigravity & RAG)</span>
+                            <span class="sr-speaking-badge" id="sr-speaking-badge" aria-live="polite">
+                                <span class="sr-voice-wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                                <span>جارٍ التحدث...</span>
+                            </span>
                         </div>
                     </div>
                     <div class="sr-agent-header-actions">
-                        <button id="sr-agent-voice-gender" class="sr-voice-lang-btn" title="جنس الصوت: تلقائي حسب صوتك (انقر للتبديل: تلقائي / ذكر / أنثى)">تلقائي</button>
+                        <button id="sr-agent-voice-gender" class="sr-voice-lang-btn" data-gender="auto" title="جنس الصوت: تلقائي حسب صوتك (انقر للتبديل: تلقائي / ذكر / أنثى)">تلقائي</button>
                         <button id="sr-agent-voice-lang" class="sr-voice-lang-btn" title="تغيير لغة الصوت (AR / EN)">AR</button>
                         <button id="sr-agent-export" title="تصدير الاستشارة كملف نصي">⬇</button>
                         <button id="sr-agent-clear" title="مسح المحادثة وتجديد الجلسة">↺</button>
@@ -700,14 +704,17 @@
                 if (voiceGenderMode === 'auto') {
                     voiceGenderMode = 'male';
                     genderBtn.textContent = 'ذكر';
+                    genderBtn.dataset.gender = 'male';
                     genderBtn.title = 'جنس الصوت: ذكر (انقر للتبديل)';
                 } else if (voiceGenderMode === 'male') {
                     voiceGenderMode = 'female';
                     genderBtn.textContent = 'أنثى';
+                    genderBtn.dataset.gender = 'female';
                     genderBtn.title = 'جنس الصوت: أنثى (انقر للتبديل)';
                 } else {
                     voiceGenderMode = 'auto';
                     genderBtn.textContent = 'تلقائي';
+                    genderBtn.dataset.gender = 'auto';
                     genderBtn.title = 'جنس الصوت: تلقائي حسب صوتك (انقر للتبديل)';
                 }
             });
@@ -839,17 +846,38 @@
             });
         }
 
+        const DEFAULT_TTS_BTN_HTML = `
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+            <span>استماع</span>
+        `;
+        const SPEAKING_TTS_BTN_HTML = `
+            <span class="sr-voice-wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <span>إيقاف</span>
+        `;
+
+        function setSpeakingState(isSpeaking, activeBtn) {
+            if (windowEl) windowEl.classList.toggle('sr-is-speaking', isSpeaking);
+            document.querySelectorAll('.sr-agent-tts-btn').forEach(btn => {
+                const isTarget = isSpeaking && btn === activeBtn;
+                btn.classList.toggle('sr-speaking', isTarget);
+                btn.innerHTML = isTarget ? SPEAKING_TTS_BTN_HTML : DEFAULT_TTS_BTN_HTML;
+            });
+        }
+
         // Text-to-Speech (Real Human Neural Voices with Gender Matching)
         async function speakText(rawText, ttsButton) {
             if (activeAudio) {
                 activeAudio.pause();
                 activeAudio = null;
-                document.querySelectorAll('.sr-agent-tts-btn').forEach(b => b.classList.remove('sr-speaking'));
+                setSpeakingState(false, null);
                 return;
             }
             if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
                 window.speechSynthesis.cancel();
-                document.querySelectorAll('.sr-agent-tts-btn').forEach(b => b.classList.remove('sr-speaking'));
+                setSpeakingState(false, null);
                 return;
             }
 
@@ -868,7 +896,7 @@
 
             const isEnglish = /^[A-Za-z0-9\s.,!?\'"()-]+$/.test(cleanText.slice(0, 50));
             const activeGender = voiceGenderMode === 'auto' ? detectedVoiceGender : voiceGenderMode;
-            if (ttsButton) ttsButton.classList.add('sr-speaking');
+            setSpeakingState(true, ttsButton);
 
             try {
                 const resp = await fetch('/api/tts', {
@@ -888,12 +916,12 @@
                     audio.onended = () => {
                         URL.revokeObjectURL(url);
                         activeAudio = null;
-                        if (ttsButton) ttsButton.classList.remove('sr-speaking');
+                        setSpeakingState(false, null);
                     };
                     audio.onerror = () => {
                         URL.revokeObjectURL(url);
                         activeAudio = null;
-                        if (ttsButton) ttsButton.classList.remove('sr-speaking');
+                        setSpeakingState(false, null);
                     };
                     await audio.play();
                     return;
@@ -903,7 +931,7 @@
             }
 
             if (!('speechSynthesis' in window)) {
-                if (ttsButton) ttsButton.classList.remove('sr-speaking');
+                setSpeakingState(false, null);
                 return;
             }
             const utterance = new SpeechSynthesisUtterance(cleanText);
@@ -919,8 +947,8 @@
                 return activeGender === 'female' ? isFem : !isFem;
             });
             if (matched) utterance.voice = matched;
-            utterance.onend = () => { if (ttsButton) ttsButton.classList.remove('sr-speaking'); };
-            utterance.onerror = () => { if (ttsButton) ttsButton.classList.remove('sr-speaking'); };
+            utterance.onend = () => { setSpeakingState(false, null); };
+            utterance.onerror = () => { setSpeakingState(false, null); };
             window.speechSynthesis.speak(utterance);
         }
 

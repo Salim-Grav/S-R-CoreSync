@@ -483,8 +483,91 @@ html:not([dir="rtl"]) .sr-agent-window {
 .sr-agent-tts-btn.sr-speaking {
     color: var(--sr-widget-emerald);
     border-color: var(--sr-widget-emerald);
-    background: rgba(16, 185, 129, 0.15);
+    background: rgba(16, 185, 129, 0.16);
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.25);
     animation: srPulse 1.5s infinite;
+}
+
+/* Animated Voice Waveform & Speaking Status */
+.sr-voice-wave {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    height: 12px;
+}
+
+.sr-voice-wave i {
+    display: block;
+    width: 2.5px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--sr-widget-emerald);
+    animation: srWaveBar 0.85s ease-in-out infinite;
+}
+
+.sr-voice-wave i:nth-child(2) {
+    animation-delay: 0.15s;
+    background: var(--sr-widget-gold-bright);
+}
+
+.sr-voice-wave i:nth-child(3) {
+    animation-delay: 0.3s;
+}
+
+.sr-voice-wave i:nth-child(4) {
+    animation-delay: 0.45s;
+    background: var(--sr-widget-gold-bright);
+}
+
+@keyframes srWaveBar {
+    0%, 100% { height: 4px; opacity: 0.65; }
+    50% { height: 12px; opacity: 1; }
+}
+
+.sr-speaking-badge {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    margin-top: 3px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--sr-widget-emerald);
+}
+
+.sr-agent-window.sr-is-speaking .sr-speaking-badge {
+    display: inline-flex;
+}
+
+.sr-agent-window.sr-is-speaking .sr-agent-status-default {
+    display: none;
+}
+
+.sr-agent-window.sr-is-speaking .sr-agent-avatar {
+    border-color: var(--sr-widget-emerald);
+    animation: srAvatarSpeak 1.4s ease-in-out infinite;
+}
+
+@keyframes srAvatarSpeak {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+    50% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+}
+
+/* Gender Toggle Accent States */
+#sr-agent-voice-gender[data-gender="male"] {
+    border-color: rgba(56, 189, 248, 0.55);
+    color: #7dd3fc;
+    background: rgba(56, 189, 248, 0.12);
+}
+
+#sr-agent-voice-gender[data-gender="female"] {
+    border-color: rgba(244, 114, 182, 0.55);
+    color: #f9a8d4;
+    background: rgba(244, 114, 182, 0.12);
+}
+
+#sr-agent-voice-gender[data-gender="auto"] {
+    border-color: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.35);
+    color: var(--sr-widget-gold-bright);
 }
 
 
