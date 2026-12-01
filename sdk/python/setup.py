@@ -1,6 +1,6 @@
 """
 ==============================================================================
-S&R CoreSync For Intelligent Solutions - Sovereign Platform
+S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
 PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
 
 Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
@@ -17,7 +17,7 @@ setup(
     description="Official Python SDK for S&R CoreSync ERP & Open Banking PSD2 Gateway",
     long_description=open("README.md", encoding="utf-8").read(),
     long_description_content_type="text/markdown",
-    author="S&R CoreSync For Intelligent Solutions B.V.",
+    author="S&R CoreSync Intelligent Solutions - Connected Systems B.V.",
     author_email="dev@sr-coresync.com",
     url="https://sr-coresync.com/developer-portal.html",
     packages=find_packages(),

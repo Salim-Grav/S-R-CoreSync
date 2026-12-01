@@ -1,6 +1,6 @@
 """
 ==============================================================================
-S&R CoreSync For Intelligent Solutions - Sovereign Platform
+S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
 PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
 ==============================================================================
 إدارة مفاتيح API المتقدمة والصلاحيات الدقيقة (Advanced API Keys & Fine-Grained Scopes)

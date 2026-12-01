@@ -1,6 +1,6 @@
 /**
  * ==============================================================================
- * S&R CoreSync For Intelligent Solutions - Sovereign Platform
+ * S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
  * PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
  * 
  * Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
@@ -10,7 +10,7 @@
  */
 
 /**
- * S&R CoreSync For Intelligent Solutions - live browser console audit
+ * S&R CoreSync Intelligent Solutions - Connected Systems - live browser console audit
  * -----------------------------------------------------------------------------
  * Loads every published page in headless Microsoft Edge via the DevTools
  * Protocol and reports uncaught exceptions, failed network requests and

@@ -8,11 +8,11 @@ s = open(P, encoding='utf-8', newline='').read()
 badge = re.compile(r'🚀\s*FOUNDER[^<]{0,60}COMMERCIAL DISTRIBUTION PORTAL', re.I)
 s, n1 = badge.subn('🚀 مختبر المؤسس وبوابة التوزيع التجاري', s, count=1)
 
-longp = re.compile(r'S&amp;R CoreSync For Intelligent Solutions delivers an enterprise-grade commercialization.*?European enterprise compliance\.', re.S)
+longp = re.compile(r'S&amp;R CoreSync Intelligent Solutions - Connected Systems delivers an enterprise-grade commercialization.*?European enterprise compliance\.', re.S)
 if not longp.search(s):
-    longp = re.compile(r'S&R CoreSync For Intelligent Solutions delivers an enterprise-grade commercialization.*?European enterprise compliance\.', re.S)
+    longp = re.compile(r'S&R CoreSync Intelligent Solutions - Connected Systems delivers an enterprise-grade commercialization.*?European enterprise compliance\.', re.S)
 
-AR = ('تُقدّم S&amp;R CoreSync For Intelligent Solutions بنية تحتية للتوزيع التجاري بمستوى المؤسسات، '
+AR = ('تُقدّم S&amp;R CoreSync Intelligent Solutions - Connected Systems بنية تحتية للتوزيع التجاري بمستوى المؤسسات، '
       'مصمّمة لمهندسي البرمجيات وكبار المصممين. انشر أدواتك المكتبية المستقلة وواجهاتك البرمجية '
       'ومشاريعك السحابية داخل إطارنا القانوني الموثّق: مفاتيح ترخيص مشفّرة، وفوترة آلية عبر SEPA وiDEAL، '
       'وامتثال أوروبي كامل.')

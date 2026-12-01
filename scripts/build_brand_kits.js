@@ -257,7 +257,7 @@ showpage
 
     // 5. Brand Identity Guidelines & Palette Specification Sheet
     const specSheet = `=============================================================================
-  S&R CORESYNC FOR INTELLIGENT SOLUTIONS • OFFICIAL BRAND IDENTITY GUIDELINES
+  S&R CORESYNC INTELLIGENT SOLUTIONS - CONNECTED SYSTEMS • OFFICIAL BRAND IDENTITY GUIDELINES
   ${b.name} MASTER ASSET SPECIFICATIONS
 =============================================================================
 

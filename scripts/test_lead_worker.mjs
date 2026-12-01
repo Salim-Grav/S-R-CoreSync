@@ -1,6 +1,6 @@
 /**
  * ==============================================================================
- * S&R CoreSync For Intelligent Solutions - Sovereign Platform
+ * S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
  * PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
  * 
  * Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
@@ -10,7 +10,7 @@
  */
 
 /**
- * S&R CoreSync For Intelligent Solutions - Cloudflare Worker test harness
+ * S&R CoreSync Intelligent Solutions - Connected Systems - Cloudflare Worker test harness
  * Runs the worker handler against mock Request/Response objects without
  * requiring wrangler or a network connection.
  *

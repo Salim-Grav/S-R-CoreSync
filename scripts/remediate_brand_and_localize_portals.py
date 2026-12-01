@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-S&R CoreSync For Intelligent Solutions
+S&R CoreSync Intelligent Solutions - Connected Systems
 Remediates Brand Identity (Preserves S&R CoreSync Corporate Name & Authentic Monogram)
 and Deploys High-Fidelity Native Translations for All 28 Languages across index.html & demo.html.
 """
@@ -301,7 +301,7 @@ EU_LANG_MAP = {
 
 def clean_arabic_brand_replacements(content):
     """
-    Ensures S&R CoreSync For Intelligent Solutions and S&R brand name are NEVER Arabicized.
+    Ensures S&R CoreSync Intelligent Solutions - Connected Systems and S&R brand name are NEVER Arabicized.
     """
     # Replace Arabicized company names with the official brand name
     content = re.sub(r'س و ر للحلول الذكية', 'S&R CoreSync للحلول الذكية', content)
@@ -353,8 +353,8 @@ def localize_file(file_path, lang_code, is_subfolder=True):
         content = content.replace('<span>⚡ Live Cloud ERP Demo</span>', f'<span>{demo_btn}</span>')
         content = content.replace('<span>Live ERP Demo ⚡</span>', f'<span>{demo_btn}</span>')
 
-    # Ensure brand name is always S&R CoreSync For Intelligent Solutions
-    content = content.replace('S&amp;R CoreSync للحلول الذكية', 'S&amp;R CoreSync For Intelligent Solutions')
+    # Ensure brand name is always S&R CoreSync Intelligent Solutions - Connected Systems
+    content = content.replace('S&amp;R CoreSync للحلول الذكية', 'S&amp;R CoreSync Intelligent Solutions - Connected Systems')
     
     with open(file_path, 'w', encoding='utf-8') as f:
         f.write(content)

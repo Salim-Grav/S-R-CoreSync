@@ -41,8 +41,8 @@ ROWS = [
      'شهادات تنظيمية أوروبية مُلزمة قانوناً، وضمانات اتفاقيات خدمة مؤسسية، وبنية سحابية سيادية مقرّها أمستردام في هولندا.'),
     ('compliance', 'Rigorous alignment with ISO/IEC 27001 standards and SOC 2 Type II controls for enterprise risk governance.',
      'مواءمة صارمة مع معيار ISO/IEC 27001 وضوابط SOC 2 Type II لحوكمة المخاطر المؤسسية.'),
-    ('compliance', 'S&R CoreSync For Intelligent Solutions operates strictly under Dutch and European Union jurisdictions.',
-     'تعمل S&R CoreSync For Intelligent Solutions حصراً ضمن الاختصاص القضائي الهولندي والاتحاد الأوروبي.'),
+    ('compliance', 'S&R CoreSync Intelligent Solutions - Connected Systems operates strictly under Dutch and European Union jurisdictions.',
+     'تعمل S&R CoreSync Intelligent Solutions - Connected Systems حصراً ضمن الاختصاص القضائي الهولندي والاتحاد الأوروبي.'),
     ('testimonials', 'A genuine quantum leap in our multi-warehouse management and accounting workflows after deploying S&R CoreSync custom ERP. Exceptional precision and accountability.',
      'قفزة حقيقية في إدارة مستودعاتنا المتعددة وسير العمل المحاسبي بعد تطبيق نظام ERP المخصّص من S&R CoreSync. دقة ومساءلة استثنائيتان.'),
     ('testimonials', 'Their dual mastery of cutting-edge software engineering and financial regulations saved us hundreds of manual hours every monthly close and revenue recognition cycle.',
@@ -69,10 +69,10 @@ ROWS = [
      'جولة موجزة على وحداتنا المؤسسية الأساسية قبل الدخول إلى بيئة التجربة الكاملة.'),
     ('modal', 'Access your central cloud management dashboard, deployments, and SLA tickets.',
      'ادخل إلى لوحة إدارة السحابة المركزية والنشر وتذاكر اتفاقية الخدمة.'),
-    ('modal', '🛡️ Software License Management Portal • Exclusively for Salim Aziza, Founder & Chief Architect • S&R CoreSync For Intelligent Solutions',
-     '🛡️ بوابة إدارة تراخيص البرمجيات • حصرية لم. سليم عزيزة، المؤسس والمهندس الأول • S&R CoreSync For Intelligent Solutions'),
-    ('modal', 'Thank you for choosing S&R CoreSync For Intelligent Solutions. Your transaction is verified and registered under the Dutch fiscal framework.',
-     'شكراً لاختيارك S&R CoreSync For Intelligent Solutions. تم التحقق من معاملتك وتسجيلها وفق الإطار الضريبي الهولندي.'),
+    ('modal', '🛡️ Software License Management Portal • Exclusively for Salim Aziza, Founder & Chief Architect • S&R CoreSync Intelligent Solutions - Connected Systems',
+     '🛡️ بوابة إدارة تراخيص البرمجيات • حصرية لم. سليم عزيزة، المؤسس والمهندس الأول • S&R CoreSync Intelligent Solutions - Connected Systems'),
+    ('modal', 'Thank you for choosing S&R CoreSync Intelligent Solutions - Connected Systems. Your transaction is verified and registered under the Dutch fiscal framework.',
+     'شكراً لاختيارك S&R CoreSync Intelligent Solutions - Connected Systems. تم التحقق من معاملتك وتسجيلها وفق الإطار الضريبي الهولندي.'),
 ]
 
 out = os.path.join(ROOT, 'docs', 'ترجمات-ناقصة.csv')

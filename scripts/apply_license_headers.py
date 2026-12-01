@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 ==============================================================================
-S&R CoreSync For Intelligent Solutions - Sovereign Platform
+S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
 PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
 
 Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
@@ -24,7 +24,7 @@ if sys.stdout and hasattr(sys.stdout, "reconfigure"):
 
 HEADER_JS_CSS = """/**
  * ==============================================================================
- * S&R CoreSync For Intelligent Solutions - Sovereign Platform
+ * S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
  * PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
  * 
  * Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
@@ -36,7 +36,7 @@ HEADER_JS_CSS = """/**
 
 HEADER_PY = '''"""
 ==============================================================================
-S&R CoreSync For Intelligent Solutions - Sovereign Platform
+S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
 PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
 
 Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
@@ -47,7 +47,7 @@ of this file, via any medium, is strictly prohibited.
 '''
 
 HEADER_SH = """# ==============================================================================
-# S&R CoreSync For Intelligent Solutions - Sovereign Platform
+# S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
 # PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
 # 
 # Copyright (c) 2026 S&R CoreSync. All Rights Reserved.

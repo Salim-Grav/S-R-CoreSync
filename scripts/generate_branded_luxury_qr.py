@@ -1,6 +1,6 @@
 """
 ==============================================================================
-S&R CoreSync For Intelligent Solutions - Sovereign Platform
+S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
 PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
 
 Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
@@ -11,7 +11,7 @@ of this file, via any medium, is strictly prohibited.
 
 """
 Generate Branded Luxury QR Codes with Embedded HD Gold Emblem in Center
-for S&R CoreSync For Intelligent Solutions.
+for S&R CoreSync Intelligent Solutions - Connected Systems.
 """
 
 import os
@@ -80,5 +80,5 @@ def generate_branded_qr(data_url, out_filename, title, subtitle):
 if __name__ == "__main__":
     generate_branded_qr("https://sr-coresync.com/card.html?id=salim", "qr-founder-salim.png", "م. محمد سليم عزيزة", "CTO & Cloud Architect")
     generate_branded_qr("https://sr-coresync.com/card.html?id=raed", "qr-founder-raed.png", "أ. محمد رائد كعكة", "CFO & ERP Architect")
-    generate_branded_qr("https://sr-coresync.com/", "qr-company-emblem.png", "S&R CoreSync For Intelligent Solutions", "Enterprise Systems")
+    generate_branded_qr("https://sr-coresync.com/", "qr-company-emblem.png", "S&R CoreSync Intelligent Solutions - Connected Systems", "Enterprise Systems")
     print("All Branded QR codes successfully generated!")

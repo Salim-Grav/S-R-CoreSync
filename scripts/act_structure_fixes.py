@@ -18,9 +18,9 @@ if hasattr(sys.stdout, 'reconfigure'):
 MASTER = 'index.html'
 CKB = 'ckb/index.html'
 
-NOSCRIPT_H1 = '<h1 style="color:#f3dfba;">S&R CoreSync For Intelligent Solutions</h1>'
+NOSCRIPT_H1 = '<h1 style="color:#f3dfba;">S&R CoreSync Intelligent Solutions - Connected Systems</h1>'
 NOSCRIPT_P = ('<p style="color:#f3dfba;font-size:1.6rem;font-weight:700;line-height:1.3;margin:0 0 .75rem;">'
-              'S&amp;R CoreSync For Intelligent Solutions</p>')
+              'S&amp;R CoreSync Intelligent Solutions - Connected Systems</p>')
 
 RENAMES = {
     'index.html': [

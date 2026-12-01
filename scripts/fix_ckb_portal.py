@@ -33,24 +33,24 @@ CKB_FILE = os.path.join(BASE_DIR, 'ckb', 'index.html')
 
 CKB_META = {
     # Title
-    'S&R CoreSync For Intelligent Solutions | برمجيات متقدمة، حلول ERP واستشارات مالية ذكية':
-        'S&R CoreSync For Intelligent Solutions | نەرمەکالای پێشکەوتوو، چارەسەری ERP و ڕاوێژی داراییی زیرەک',
+    'S&R CoreSync Intelligent Solutions - Connected Systems | برمجيات متقدمة، حلول ERP واستشارات مالية ذكية':
+        'S&R CoreSync Intelligent Solutions - Connected Systems | نەرمەکالای پێشکەوتوو، چارەسەری ERP و ڕاوێژی داراییی زیرەک',
 
     # meta description
-    'S&R CoreSync For Intelligent Solutions - رواد تطوير البرمجيات السحابية المخصصة، تطبيقات الجوال، تكامل أنظمة الـ ERP والمحاسبة، وأتمتة الذكاء الاصطناعي في هولندا وأوروبا والشرق الأوسط.':
-        'S&R CoreSync For Intelligent Solutions - پیشەوای پەرەپێدانی نەرمەکالای هەور، ئەپلیکەیشنی مۆبایل، یەکگرتنی سیستەمەکانی ERP و ئەتۆماسیۆنی زیرەکی دەستکردی لە هۆڵەندا، ئەوروپا و ڕۆژهەڵاتی ناوەڕاست.',
+    'S&R CoreSync Intelligent Solutions - Connected Systems - رواد تطوير البرمجيات السحابية المخصصة، تطبيقات الجوال، تكامل أنظمة الـ ERP والمحاسبة، وأتمتة الذكاء الاصطناعي في هولندا وأوروبا والشرق الأوسط.':
+        'S&R CoreSync Intelligent Solutions - Connected Systems - پیشەوای پەرەپێدانی نەرمەکالای هەور، ئەپلیکەیشنی مۆبایل، یەکگرتنی سیستەمەکانی ERP و ئەتۆماسیۆنی زیرەکی دەستکردی لە هۆڵەندا، ئەوروپا و ڕۆژهەڵاتی ناوەڕاست.',
 
     # og:title
-    'S&R CoreSync For Intelligent Solutions | القيادة التنفيذية وهندسة البرمجيات السحابية وأنظمة ERP المتقدمة':
-        'S&R CoreSync For Intelligent Solutions | سەرکردایەتی کارگێڕی و ئەندازیاری نەرمەکالای هەور و سیستەمەکانی ERP پێشکەوتوو',
+    'S&R CoreSync Intelligent Solutions - Connected Systems | القيادة التنفيذية وهندسة البرمجيات السحابية وأنظمة ERP المتقدمة':
+        'S&R CoreSync Intelligent Solutions - Connected Systems | سەرکردایەتی کارگێڕی و ئەندازیاری نەرمەکالای هەور و سیستەمەکانی ERP پێشکەوتوو',
 
     # og:description / twitter:description
     'حلول البرمجيات السحابية المؤسسية وهندسة الذكاء الاصطناعي وتكامل أنظمة الـ ERP المالية بإشراف م. محمد سليم عزيزة و أ. محمد رائد كعكة.':
         'چارەسەرەکانی نەرمەکالای هەوری دامەزراوەیی و ئەندازیاری زیرەکی دەستکردی و یەکگرتنی سیستەمەکانی ERP داراییی بە سەرپەرشتیی م. محمد سلیم عزیزة و أ. محمد رائد كعكة.',
 
     # og:image:alt / twitter:image:alt
-    'S&R CoreSync For Intelligent Solutions - القيادة التنفيذية والمؤسسون':
-        'S&R CoreSync For Intelligent Solutions - سەرکردایەتی کارگێڕی و دامەزرێنەران',
+    'S&R CoreSync Intelligent Solutions - Connected Systems - القيادة التنفيذية والمؤسسون':
+        'S&R CoreSync Intelligent Solutions - Connected Systems - سەرکردایەتی کارگێڕی و دامەزرێنەران',
 
     # vcard title
     'S&R CoreSync Solutions - بطاقة التواصل (vCard)':
@@ -84,8 +84,8 @@ CKB_ALT_MAP = {
     'المدير التقني والشريك المؤسس': 'بەڕێوەبەری تەکنیکی و هاوبەشی دامەزرێنەر',
     'خلفية تقنية': 'پاشمینەی تەکنیکی',
     'خلفية ذهبية': 'پاشمینەی زێرین',
-    'S&amp;R CoreSync For Intelligent Solutions - الشعار الرسمي': 'S&amp;R CoreSync For Intelligent Solutions - ئامرازی فەرمی',
-    'S&amp;R CoreSync For Intelligent Solutions - الشعار الذهبي الرسمي 4K Ultra-DPI': 'S&amp;R CoreSync For Intelligent Solutions - ئامرازی زێرینی فەرمی 4K Ultra-DPI',
+    'S&amp;R CoreSync Intelligent Solutions - Connected Systems - الشعار الرسمي': 'S&amp;R CoreSync Intelligent Solutions - Connected Systems - ئامرازی فەرمی',
+    'S&amp;R CoreSync Intelligent Solutions - Connected Systems - الشعار الذهبي الرسمي 4K Ultra-DPI': 'S&amp;R CoreSync Intelligent Solutions - Connected Systems - ئامرازی زێرینی فەرمی 4K Ultra-DPI',
     'م. محمد سليم عزيزة - المدير التنفيذي ورئيس مجلس الإدارة': 'م. محمد سلیم عزیزة - بەڕێوەبەری کارگێڕی و سەرۆکی ئەنجومەن',
     'أ. محمد رائد كعكة - المدير التقني والشريك المؤسس': 'أ. محمد رائد كعكة - بەڕێوەبەری تەکنیکی و دامەزرێنەر',
     'م. محمد سليم عزيزة - قائد تنفيذي': 'م. محمد سلیم عزیزة - بەڕێوەبەری کارگێڕی',
@@ -96,7 +96,7 @@ CKB_ALT_MAP = {
     'خلفية الشبكة': 'پاشمینەی تۆڕ',
     'خلفية متدرجة': 'پاشمینەی لیستە',
     'توقيع محمد سليم': 'واژووی محمد سلیم',
-    'S&amp;R CoreSync For Intelligent Solutions - الشعار الرسمي الرسمي 2026': 'S&amp;R CoreSync For Intelligent Solutions - ئامرازی فەرمی 2026',
+    'S&amp;R CoreSync Intelligent Solutions - Connected Systems - الشعار الرسمي الرسمي 2026': 'S&amp;R CoreSync Intelligent Solutions - Connected Systems - ئامرازی فەرمی 2026',
     'أ. محمد رائد كعكة - الرئيس التنفيذي للتقنية': 'أ. محمد رائد كعكة - بەڕێوەبەری تەکنیکی',
     'توقيع': 'واژوو',
     'م.': 'م.',

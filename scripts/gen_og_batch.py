@@ -131,7 +131,7 @@ def process(page):
     newimg = imgurl
     block = (
         '    <meta property="og:type" content="website">\n'
-        '    <meta property="og:site_name" content="S&amp;R CoreSync For Intelligent Solutions">\n'
+        '    <meta property="og:site_name" content="S&amp;R CoreSync Intelligent Solutions - Connected Systems">\n'
         '    <meta property="og:title" content="' + title + '">\n'
         '    <meta property="og:url" content="https://sr-coresync.com/' + os.path.basename(page) + '">\n'
         '    <meta property="og:image" content="' + newimg + '">\n'

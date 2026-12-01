@@ -1,6 +1,6 @@
 """
 ==============================================================================
-S&R CoreSync For Intelligent Solutions - Sovereign Platform
+S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
 PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
 
 Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
@@ -10,7 +10,7 @@ of this file, via any medium, is strictly prohibited.
 """
 
 """
-Generate Official Corporate Profile PDF for S&R CoreSync For Intelligent Solutions
+Generate Official Corporate Profile PDF for S&R CoreSync Intelligent Solutions - Connected Systems
 Using ReportLab with Luxury Gold & Obsidian Styling.
 """
 
@@ -73,7 +73,7 @@ class NumberedCanvas(canvas.Canvas):
         # Footer
         self.setFillColor(TEXT_MUTED)
         self.setFont("Helvetica", 7.5)
-        self.drawString(28, 24, "S&R CoreSync For Intelligent Solutions  |  Keizersgracht 482, 1016 GD Amsterdam, Netherlands")
+        self.drawString(28, 24, "S&R CoreSync Intelligent Solutions - Connected Systems  |  Keizersgracht 482, 1016 GD Amsterdam, Netherlands")
         self.drawRightString(A4[0] - 28, 24, f"sr-coresync.com  |  Page {self._pageNumber} of {page_count}")
         
         # Top Header (except on cover page 1)
@@ -82,7 +82,7 @@ class NumberedCanvas(canvas.Canvas):
             self.line(28, A4[1] - 35, A4[0] - 28, A4[1] - 35)
             self.setFillColor(GOLD)
             self.setFont("Helvetica-Bold", 8)
-            self.drawString(28, A4[1] - 30, "S&R CORESYNC FOR INTELLIGENT SOLUTIONS")
+            self.drawString(28, A4[1] - 30, "S&R CORESYNC INTELLIGENT SOLUTIONS - CONNECTED SYSTEMS")
             self.setFillColor(TEXT_MUTED)
             self.setFont("Helvetica", 7.5)
             self.drawRightString(A4[0] - 28, A4[1] - 30, "ENTERPRISE CLOUD, AI & FINANCIAL ERP SYSTEMS")
@@ -190,8 +190,8 @@ def build_pdf():
     story.append(Spacer(1, 15))
     story.append(Paragraph("<font color='#c5a880' size='9'><b>OFFICIAL CORPORATE PORTFOLIO • 2026 EDITION</b></font>", tagline_style))
     story.append(Spacer(1, 5))
-    story.append(Paragraph("S&R CORESYNC FOR INTELLIGENT SOLUTIONS", title_style))
-    story.append(Paragraph("For Intelligent Solutions — Enterprise Cloud, AI Automation & Financial ERP Systems", gold_title_style))
+    story.append(Paragraph("S&R CORESYNC INTELLIGENT SOLUTIONS - CONNECTED SYSTEMS", title_style))
+    story.append(Paragraph("Intelligent Solutions - Connected Systems — Enterprise Cloud, AI Automation & Financial ERP Systems", gold_title_style))
     story.append(Paragraph("Amsterdam Headquarters, Keizersgracht 482, Netherlands  |  High-End Enterprise Architecture", tagline_style))
     
     # Official Emblem Image
@@ -384,7 +384,7 @@ def build_pdf():
     legal_text = [
         Paragraph("<b>OFFICIAL CORPORATE HEADQUARTERS & GOVERNANCE</b>", card_title),
         Spacer(1, 6),
-        Paragraph("<b>Company:</b> S&R CoreSync For Intelligent Solutions  |  <b>Jurisdiction:</b> Kingdom of the Netherlands 🇳🇱", body_style),
+        Paragraph("<b>Company:</b> S&R CoreSync Intelligent Solutions - Connected Systems  |  <b>Jurisdiction:</b> Kingdom of the Netherlands 🇳🇱", body_style),
         Paragraph("<b>Address:</b> Keizersgracht 482, 1016 GD Amsterdam, Netherlands", body_style),
         Paragraph("<b>Official Contact:</b> +31 6 18111116  |  <b>Official Inquiries:</b> info@sr-coresync.com", body_style),
         Paragraph("<b>Digital Hub:</b> https://sr-coresync.com  |  <b>NFC Card Link:</b> https://sr-coresync.com/card.html", body_style)

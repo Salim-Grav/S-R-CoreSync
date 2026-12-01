@@ -1,7 +1,7 @@
 ﻿# -*- coding: utf-8 -*-
 FI = {
- 'S&R CoreSync For Intelligent Solutions delivers an enterprise-grade commercialization infrastructure engineered for software architects and senior engineers. Deploy your standalone desktop tools, APIs, and SaaS projects under our verified legal framework, cryptographic licensing keys, automated SEPA & iDEAL billing, and European enterprise compliance.':
- 'S&R CoreSync For Intelligent Solutions tarjoaa yritystason kaupallistamisinfrastruktuurin, joka on rakennettu ohjelmistoarkkitehdeille ja kokeneille insinööreille. Julkaise omat työpöytätyökalusi, API:t ja SaaS-hankkeesi vahvistetussa oikeudellisessa kehyksessämme: kryptografiset lisenssiavaimet, automatisoitu SEPA- ja iDEAL-laskutus sekä eurooppalainen vaatimustenmukaisuus.',
+ 'S&R CoreSync Intelligent Solutions - Connected Systems delivers an enterprise-grade commercialization infrastructure engineered for software architects and senior engineers. Deploy your standalone desktop tools, APIs, and SaaS projects under our verified legal framework, cryptographic licensing keys, automated SEPA & iDEAL billing, and European enterprise compliance.':
+ 'S&R CoreSync Intelligent Solutions - Connected Systems tarjoaa yritystason kaupallistamisinfrastruktuurin, joka on rakennettu ohjelmistoarkkitehdeille ja kokeneille insinööreille. Julkaise omat työpöytätyökalusi, API:t ja SaaS-hankkeesi vahvistetussa oikeudellisessa kehyksessämme: kryptografiset lisenssiavaimet, automatisoitu SEPA- ja iDEAL-laskutus sekä eurooppalainen vaatimustenmukaisuus.',
 
  'Proprietary software suites engineered and certified exclusively by our firm, directed by Eng. Salim Aziza and Raed Kaaka. Standalone offline tax ERP solutions, developer SDKs, cloud agents, and our founder release portal with verified digital licenses and immediate desktop deployment.':
  'Yksinoikeudelliset ohjelmistopaketit, jotka on kehittänyt ja sertifioinut ainoastaan yrityksemme Eng. Salim Azizan ja Raed Kaakan johdolla. Itsenäiset offline-vero-ERP-ratkaisut, kehittäjien SDK:t, pilviagentit sekä julkaisuportaalimme, jossa on vahvistetut digitaaliset lisenssit ja välitön käyttöönotto.',
@@ -81,11 +81,11 @@ FI = {
  'Military-grade AES-256 encryption engine protecting database backups and sensitive contracts, with automated zero-knowledge European cloud sync.':
  'Sotilasluokan AES-256-salausmoottori, joka suojaa tietokantavarmuuskopiot ja arkaluontoiset sopimukset, sekä automatisoitu zero-knowledge-pilvisynkronointi Euroopassa.',
 
- 'Thank you for choosing S&R CoreSync For Intelligent Solutions. Your transaction is verified and registered under the Dutch fiscal framework.':
+ 'Thank you for choosing S&R CoreSync Intelligent Solutions - Connected Systems. Your transaction is verified and registered under the Dutch fiscal framework.':
  'Kiitos, että valitsit S&R CoreSync For Intelligent Solutionsin. Tapahtumasi on vahvistettu ja rekisteröity Alankomaiden verokehyksen mukaisesti.',
 
- '🛡️ Software License Management Portal • Exclusively for Salim Aziza, Founder & Chief Architect • S&R CoreSync For Intelligent Solutions':
- '🛡️ Ohjelmistolisenssien hallintaportaali — yksinoikeudella Eng. Salim Azizalle, perustaja ja pääarkkitehti — S&R CoreSync For Intelligent Solutions',
+ '🛡️ Software License Management Portal • Exclusively for Salim Aziza, Founder & Chief Architect • S&R CoreSync Intelligent Solutions - Connected Systems':
+ '🛡️ Ohjelmistolisenssien hallintaportaali — yksinoikeudella Eng. Salim Azizalle, perustaja ja pääarkkitehti — S&R CoreSync Intelligent Solutions - Connected Systems',
 
  'Hardened multi-region infrastructure on AWS and Azure with automated failover, zero-trust security, and 99.9% uptime SLA.':
  'Kovennettu monialueinfrastruktuuri AWS:ssä ja Azuressa automaattisella vikasietoisuudella, zero-trust-turvallisuudella ja 99,9 %:n käytettävyys-SLA:lla.',
@@ -99,8 +99,8 @@ FI = {
  'Distinct visual identities built with strategy, clarity, and consistency to anchor institutional trust.':
  'Omaperäiset visuaaliset identiteetit strategialla, selkeydellä ja johdonmukaisuudella institutionaalisen luottamuksen ankkuroimiseksi.',
 
- 'S&R CoreSync For Intelligent Solutions operates strictly under Dutch and European Union jurisdictions.':
- 'S&R CoreSync For Intelligent Solutions toimii yksinomaan Alankomaiden ja Euroopan unionin lainsäädännön alaisuudessa.',
+ 'S&R CoreSync Intelligent Solutions - Connected Systems operates strictly under Dutch and European Union jurisdictions.':
+ 'S&R CoreSync Intelligent Solutions - Connected Systems toimii yksinomaan Alankomaiden ja Euroopan unionin lainsäädännön alaisuudessa.',
 
  'Complete digital and financial enterprise architecture fully customized for established corporations.':
  'Täydellinen digitaalinen ja taloudellinen yritysarkkitehtuuri, täysin räätälöity vakiintuneille yrityksille.',

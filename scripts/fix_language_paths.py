@@ -1,6 +1,6 @@
 """
 ==============================================================================
-S&R CoreSync For Intelligent Solutions - Sovereign Platform
+S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
 PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
 
 Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
@@ -10,7 +10,7 @@ of this file, via any medium, is strictly prohibited.
 """
 
 """
-S&R CoreSync For Intelligent Solutions - Precise localized path repair
+S&R CoreSync Intelligent Solutions - Connected Systems - Precise localized path repair
 ================================================================
 Resolves every "./..." reference inside a localized page (<lang>/*.html)
 against the repository root. When the target does not exist inside the

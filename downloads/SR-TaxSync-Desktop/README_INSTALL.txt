@@ -1,5 +1,5 @@
 S&R TaxSync Desktop v2.4 Pro
-Official Desktop Software by S&R CoreSync For Intelligent Solutions
+Official Desktop Software by S&R CoreSync Intelligent Solutions - Connected Systems
 ========================================================
 
 تعليمات التشغيل:
@@ -16,5 +16,5 @@ Official Desktop Software by S&R CoreSync For Intelligent Solutions
 TRIAL-SRTX-2026-X892-PRO
 
 للدعم الفني وتراخيص الشركات:
-S&R CoreSync For Intelligent Solutions - Amsterdam HQ
+S&R CoreSync Intelligent Solutions - Connected Systems - Amsterdam HQ
 info@sr-coresync.com

@@ -1,6 +1,6 @@
 """
 ==============================================================================
-S&R CoreSync For Intelligent Solutions - Sovereign Platform
+S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
 PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
 
 Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
@@ -10,7 +10,7 @@ of this file, via any medium, is strictly prohibited.
 """
 
 """
-S&R CoreSync For Intelligent Solutions - JavaScript identifier corruption scanner
+S&R CoreSync Intelligent Solutions - Connected Systems - JavaScript identifier corruption scanner
 ===============================================================================
 The multilingual generation pass translates page copy. When it touches an
 inline <script> block it can translate JavaScript *built-ins* as well, e.g.

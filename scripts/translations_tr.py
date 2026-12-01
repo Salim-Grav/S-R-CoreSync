@@ -1,7 +1,7 @@
 ﻿# -*- coding: utf-8 -*-
 TR = {
- 'S&R CoreSync For Intelligent Solutions delivers an enterprise-grade commercialization infrastructure engineered for software architects and senior engineers. Deploy your standalone desktop tools, APIs, and SaaS projects under our verified legal framework, cryptographic licensing keys, automated SEPA & iDEAL billing, and European enterprise compliance.':
- 'S&R CoreSync For Intelligent Solutions, yazılım mimarları ve kıdemli mühendisler için tasarlanmış kurumsal düzeyde bir ticarileştirme altyapısı sunar. Masaüstü araçlarınızı, API’lerinizi ve SaaS projelerinizi doğrulanmış hukuki çerçevemizde yayınlayın: kriptografik lisans anahtarları, otomatik SEPA ve iDEAL faturalandırma ve Avrupa uyumluluğu.',
+ 'S&R CoreSync Intelligent Solutions - Connected Systems delivers an enterprise-grade commercialization infrastructure engineered for software architects and senior engineers. Deploy your standalone desktop tools, APIs, and SaaS projects under our verified legal framework, cryptographic licensing keys, automated SEPA & iDEAL billing, and European enterprise compliance.':
+ 'S&R CoreSync Intelligent Solutions - Connected Systems, yazılım mimarları ve kıdemli mühendisler için tasarlanmış kurumsal düzeyde bir ticarileştirme altyapısı sunar. Masaüstü araçlarınızı, API’lerinizi ve SaaS projelerinizi doğrulanmış hukuki çerçevemizde yayınlayın: kriptografik lisans anahtarları, otomatik SEPA ve iDEAL faturalandırma ve Avrupa uyumluluğu.',
  'Proprietary software suites engineered and certified exclusively by our firm, directed by Eng. Salim Aziza and Raed Kaaka. Standalone offline tax ERP solutions, developer SDKs, cloud agents, and our founder release portal with verified digital licenses and immediate desktop deployment.':
  'Yalnızca firmamız tarafından, Eng. Salim Aziza ve Raed Kaaka yönetiminde geliştirilen ve sertifikalandırılan tescilli yazılım paketleri. Bağımsız çevrimdışı vergi ERP çözümleri, geliştirici SDK’ları, bulut ajanları ve doğrulanmış dijital lisanslarla anında kurulum sunan yayın portalımız.',
  'Our work goes far beyond writing lines of code or recording ledger entries; we synthesize high-assurance cloud software architecture with strategic financial ERP intelligence, engineering resilient systems that drive scalable growth and profitability across Europe and the Middle East.':
@@ -54,10 +54,10 @@ TR = {
  'Marka kimliğimiz ve Brand Book’umuz Londra ve Milano’daki dünya standartlarındaki tasarım stüdyolarının inceliğiyle hazırlandı. Yatırımcı güvenini anında kazandı.',
  'Military-grade AES-256 encryption engine protecting database backups and sensitive contracts, with automated zero-knowledge European cloud sync.':
  'Veritabanı yedeklerini ve hassas sözleşmeleri koruyan askeri düzeyde AES-256 şifreleme motoru; Avrupa’da otomatik zero-knowledge bulut senkronizasyonu ile.',
- 'Thank you for choosing S&R CoreSync For Intelligent Solutions. Your transaction is verified and registered under the Dutch fiscal framework.':
- 'S&R CoreSync For Intelligent Solutions’ı seçtiğiniz için teşekkür ederiz. İşleminiz doğrulandı ve Hollanda mali mevzuatına göre kaydedildi.',
- '🛡️ Software License Management Portal • Exclusively for Salim Aziza, Founder & Chief Architect • S&R CoreSync For Intelligent Solutions':
- '🛡️ Yazılım Lisans Yönetim Portalı — yalnızca Eng. Salim Aziza, kurucu ve baş mimar — S&R CoreSync For Intelligent Solutions',
+ 'Thank you for choosing S&R CoreSync Intelligent Solutions - Connected Systems. Your transaction is verified and registered under the Dutch fiscal framework.':
+ 'S&R CoreSync Intelligent Solutions - Connected Systems’ı seçtiğiniz için teşekkür ederiz. İşleminiz doğrulandı ve Hollanda mali mevzuatına göre kaydedildi.',
+ '🛡️ Software License Management Portal • Exclusively for Salim Aziza, Founder & Chief Architect • S&R CoreSync Intelligent Solutions - Connected Systems':
+ '🛡️ Yazılım Lisans Yönetim Portalı — yalnızca Eng. Salim Aziza, kurucu ve baş mimar — S&R CoreSync Intelligent Solutions - Connected Systems',
  'Hardened multi-region infrastructure on AWS and Azure with automated failover, zero-trust security, and 99.9% uptime SLA.':
  'AWS ve Azure üzerinde otomatik yedekleme geçişi, zero-trust güvenlik ve %99,9 çalışma süresi SLA’sı ile sertleştirilmiş çok bölgeli altyapı.',
  'Intuitive online store architecture that turns casual visitors into repeat buyers with frictionless checkout.':
@@ -66,8 +66,8 @@ TR = {
  'Kurumsal risk yönetiminde ISO/IEC 27001 standartlarına ve SOC 2 Type II kontrollerine sıkı uyum.',
  'Distinct visual identities built with strategy, clarity, and consistency to anchor institutional trust.':
  'Kurumsal güveni sağlamlaştırmak için strateji, berraklık ve tutarlılıkla inşa edilmiş özgün görsel kimlikler.',
- 'S&R CoreSync For Intelligent Solutions operates strictly under Dutch and European Union jurisdictions.':
- 'S&R CoreSync For Intelligent Solutions yalnızca Hollanda ve Avrupa Birliği yargı yetkisi altında faaliyet gösterir.',
+ 'S&R CoreSync Intelligent Solutions - Connected Systems operates strictly under Dutch and European Union jurisdictions.':
+ 'S&R CoreSync Intelligent Solutions - Connected Systems yalnızca Hollanda ve Avrupa Birliği yargı yetkisi altında faaliyet gösterir.',
  'Complete digital and financial enterprise architecture fully customized for established corporations.':
  'Yerleşik kurumlar için tamamen özelleştirilmiş eksiksiz dijital ve finansal kurumsal mimari.',
  'Modern, high-performance websites engineered for clarity, trust, and growth with instant loading.':

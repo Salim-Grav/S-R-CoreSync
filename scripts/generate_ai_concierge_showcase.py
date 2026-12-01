@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 ==============================================================================
-S&R CoreSync For Intelligent Solutions - Sovereign Platform
+S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
 PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
 
 Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
@@ -74,7 +74,7 @@ def create_showcase():
         except Exception:
             pass
 
-    draw.text((115, 18), "S&R CoreSync For Intelligent Solutions", fill='#f3dfba', font=font_title)
+    draw.text((115, 18), "S&R CoreSync Intelligent Solutions - Connected Systems", fill='#f3dfba', font=font_title)
     draw.text((115, 58), "Sovereign AI Concierge & Webhook Engine | Milestone 67 Complete (WhatsApp & Telegram)", fill='#94a3b8', font=font_sub)
 
     # Top Status Badge
@@ -115,7 +115,7 @@ def create_showcase():
     # Bubble 1 (Incoming Greeting)
     b1_y = phone_y1 + 130
     draw.rounded_rectangle([(phone_x1 + 20, b1_y), (phone_x1 + 790, b1_y + 175)], radius=14, fill='#18251e', outline='#c5a880', width=1)
-    draw.text((phone_x1 + 35, b1_y + 12), "Welcome to S&R CoreSync For Intelligent Solutions! [*]", fill='#f3dfba', font=font_bold)
+    draw.text((phone_x1 + 35, b1_y + 12), "Welcome to S&R CoreSync Intelligent Solutions - Connected Systems! [*]", fill='#f3dfba', font=font_bold)
     draw.text((phone_x1 + 35, b1_y + 38), "I am your Enterprise AI Concierge, available 24/7 in AR, EN, NL, and DE.", fill='#f1f5f9', font=font_body)
     draw.text((phone_x1 + 35, b1_y + 64), "[1] Cloud ERP Suite (EUR 1,490/mo)  |  [2] Business Pro ERP+AI (EUR 2,890/mo)", fill='#94a3b8', font=font_body)
     draw.text((phone_x1 + 35, b1_y + 90), "[3] Sovereign Enterprise (EUR 5,400/mo)  |  [4] Book VIP Executive Consultation", fill='#94a3b8', font=font_body)

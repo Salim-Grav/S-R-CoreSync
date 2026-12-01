@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 ==============================================================================
-S&R CoreSync For Intelligent Solutions - Sovereign Platform
+S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
 PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
 
 Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
@@ -11,7 +11,7 @@ of this file, via any medium, is strictly prohibited.
 """
 
 """
-S&R CoreSync For Intelligent Solutions - High-Conversion Enterprise Features Integrator
+S&R CoreSync Intelligent Solutions - Connected Systems - High-Conversion Enterprise Features Integrator
 Implements 4 Top-Tier Client Acquisition Features:
 1. Instant Branded Client Proposal & Executive PDF Brief Generator (with company name input)
 2. Interactive Smart ROI & Cost Savings Calculator Tab & Simulation

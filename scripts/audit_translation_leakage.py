@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 ==============================================================================
-S&R CoreSync For Intelligent Solutions - Sovereign Platform
+S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
 PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
 
 Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
@@ -69,7 +69,7 @@ LATIN_BLOCK = re.compile(r'^[A-Za-z0-9 ,.;:!?%()\-\'"&/+=*_#@\[\]{}|~$^<>]{20,}$
 # leakage can hide.
 ALLOWED_IDENTICAL = {
     'S&R CoreSync', 'CoreSync', 'S&R', 'S&R CoreSync Solutions',
-    'S&R CoreSync For Intelligent Solutions', 'GDPR', 'EU GDPR', 'BTW', 'VAT',
+    'S&R CoreSync Intelligent Solutions - Connected Systems', 'GDPR', 'EU GDPR', 'BTW', 'VAT',
     'ERP', 'SaaS', 'API', 'SDK', 'PWA', 'AI', 'SEO', 'SLA', 'KPI', 'ROI',
     'Next.js', 'React', 'Node.js', 'Python', 'Stripe', 'Mollie', 'AWS',
     'Google Cloud', 'Vercel Edge', 'Cloudflare', 'iDEAL', 'SEPA', 'WhatsApp',

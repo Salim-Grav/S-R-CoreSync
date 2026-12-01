@@ -380,7 +380,7 @@ contract_html = """<!DOCTYPE html>
         <!-- Header -->
         <div class="header-grid">
             <div>
-                <div class="brand-title">S&R CoreSync For Intelligent Solutions B.V.</div>
+                <div class="brand-title">S&R CoreSync Intelligent Solutions - Connected Systems B.V.</div>
                 <div class="brand-sub">مملكة هولندا • مقيدة بالسجل التجاري ومصلحة الضرائب الهولندية (KvK / BTW Compliant)</div>
                 <div class="brand-sub" style="color:#c5a880; font-weight:700;">قسم الهندسة السحابية وحوكمة الأنظمة الرقمية</div>
             </div>
@@ -401,7 +401,7 @@ contract_html = """<!DOCTYPE html>
         <div class="parties-grid">
             <div class="party-card">
                 <h3>الطرف الأول: مقدم الخدمة (Dienstverlener)</h3>
-                <strong>شركة S&R CoreSync For Intelligent Solutions B.V.</strong><br>
+                <strong>شركة S&R CoreSync Intelligent Solutions - Connected Systems B.V.</strong><br>
                 المقر: أمستردام، مملكة هولندا.<br>
                 يمثلها بالتوقيع: <strong>م. محمد سليم عزيزة</strong><br>
                 الصفة: كبير مهندسي السحابة والذكاء الاصطناعي (CTO).<br>
@@ -565,7 +565,7 @@ contract_html = """<!DOCTYPE html>
             <div style="font-size:1.5rem;">🔒</div>
             <div style="flex:1;">
                 <strong>رمز التوثيق السيادي المشفر:</strong> SR-VERIFY-CLGID-2026-NL-7890<br>
-                <span>وثيقة تعاقدية رقمية معتمدة صادرة عن شركة S&R CoreSync For Intelligent Solutions B.V. (أمستردام).</span>
+                <span>وثيقة تعاقدية رقمية معتمدة صادرة عن شركة S&R CoreSync Intelligent Solutions - Connected Systems B.V. (أمستردام).</span>
             </div>
             <div style="text-align:left; font-family:'Inter',sans-serif; font-weight:700; color:#0f172a;">
                 STATUS: APPROVED

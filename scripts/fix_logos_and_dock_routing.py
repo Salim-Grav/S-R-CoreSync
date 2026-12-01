@@ -4,7 +4,7 @@
 fix_logos_and_dock_routing.py
 =============================
 1. Fix all emblem/logo sections in index.html to ensure the company name and
-   logo labels remain in English (S&R CoreSync For Intelligent Solutions / Official Sovereign Emblem),
+   logo labels remain in English (S&R CoreSync Intelligent Solutions - Connected Systems / Official Sovereign Emblem),
    and remove any Arabicized logo labels.
 2. Fix srLangAutoDetect across all 58 HTML files so subfolder language pages
    NEVER auto-redirect back to Arabic when a user visits them.
@@ -235,12 +235,12 @@ def fix_arabic_index_logos():
     replacements = [
         # Showcase slide 0 titles and labels
         (
-            'S&amp;R CoreSync For Intelligent Solutions • الشعار الرسمي المعتمد',
-            'S&amp;R CoreSync For Intelligent Solutions • Official Sovereign Emblem'
+            'S&amp;R CoreSync Intelligent Solutions - Connected Systems • الشعار الرسمي المعتمد',
+            'S&amp;R CoreSync Intelligent Solutions - Connected Systems • Official Sovereign Emblem'
         ),
         (
-            'شعار الهوية المؤسسية الفاخر - S&amp;R CoreSync (For Intelligent Solutions)',
-            'S&amp;R CoreSync For Intelligent Solutions - Official Luxury Sovereign Emblem'
+            'شعار الهوية المؤسسية الفاخر - S&amp;R CoreSync (Intelligent Solutions - Connected Systems)',
+            'S&amp;R CoreSync Intelligent Solutions - Connected Systems - Official Luxury Sovereign Emblem'
         ),
         (
             'alt="شعار الهوية المؤسسية الفاخر S&amp;R CoreSync"',
@@ -267,20 +267,20 @@ def fix_arabic_index_logos():
             'data-sr-args=\'["assets/sr-emblem-gold-luxury.jpg", "S&R CoreSync Official Sovereign Emblem"]\''
         ),
         (
-            '<div class="showcase-footer-role">الشعار الرسمي المعتمد • For Intelligent Solutions</div>',
-            '<div class="showcase-footer-role">Official Sovereign Emblem • For Intelligent Solutions</div>'
+            '<div class="showcase-footer-role">الشعار الرسمي المعتمد • Intelligent Solutions - Connected Systems</div>',
+            '<div class="showcase-footer-role">Official Sovereign Emblem • Intelligent Solutions - Connected Systems</div>'
         ),
         (
-            '<h3 id="brandLogoModalTitle" class="sr-logo-modal-title">شعار S&amp;R CoreSync For Intelligent Solutions</h3>',
-            '<h3 id="brandLogoModalTitle" class="sr-logo-modal-title">S&amp;R CoreSync For Intelligent Solutions — Official Brandmark</h3>'
+            '<h3 id="brandLogoModalTitle" class="sr-logo-modal-title">شعار S&amp;R CoreSync Intelligent Solutions - Connected Systems</h3>',
+            '<h3 id="brandLogoModalTitle" class="sr-logo-modal-title">S&amp;R CoreSync Intelligent Solutions - Connected Systems — Official Brandmark</h3>'
         ),
         (
-            'alt="S&amp;R CoreSync For Intelligent Solutions - الشعار الرسمي 2026"',
-            'alt="S&amp;R CoreSync For Intelligent Solutions Official Sovereign Emblem 2026"'
+            'alt="S&amp;R CoreSync Intelligent Solutions - Connected Systems - الشعار الرسمي 2026"',
+            'alt="S&amp;R CoreSync Intelligent Solutions - Connected Systems Official Sovereign Emblem 2026"'
         ),
         (
-            'alt="S&amp;R CoreSync For Intelligent Solutions - الشعار الذهبي الرسمي 4K Ultra-DPI"',
-            'alt="S&amp;R CoreSync For Intelligent Solutions Official Gold Sovereign Emblem 4K Ultra-DPI"'
+            'alt="S&amp;R CoreSync Intelligent Solutions - Connected Systems - الشعار الذهبي الرسمي 4K Ultra-DPI"',
+            'alt="S&amp;R CoreSync Intelligent Solutions - Connected Systems Official Gold Sovereign Emblem 4K Ultra-DPI"'
         ),
         (
             'alt="بانر م. محمد سليم عزيزة"',
@@ -299,8 +299,8 @@ def fix_arabic_index_logos():
             'تحميل الشعار الرسمي بدقة 4K فائقة'
         ),
         (
-            'role: \'شعار الشركة الرسمي • For Intelligent Solutions\'',
-            'role: \'S&R CoreSync Official Sovereign Emblem • For Intelligent Solutions\''
+            'role: \'شعار الشركة الرسمي • Intelligent Solutions - Connected Systems\'',
+            'role: \'S&R CoreSync Official Sovereign Emblem • Intelligent Solutions - Connected Systems\''
         ),
         (
             '<h4 class="brand-kit-heading" id="brandKitHeadingText">حزمة أصول الشعار والهوية</h4>',
@@ -319,12 +319,12 @@ def fix_arabic_index_logos():
             '<li><a href="#brandLogoLightboxModal" data-sr-call="openLogoLightbox" data-sr-event="1">معاينة الشعار الرسمي 4K (Official Emblem) ✨</a></li>'
         ),
         (
-            'title="S&R CoreSync For Intelligent Solutions - الشعار الرسمي المعتمد"',
-            'title="S&R CoreSync For Intelligent Solutions - Official Sovereign Brandmark"'
+            'title="S&R CoreSync Intelligent Solutions - Connected Systems - الشعار الرسمي المعتمد"',
+            'title="S&R CoreSync Intelligent Solutions - Connected Systems - Official Sovereign Brandmark"'
         ),
         (
-            'aria-label="عرض شعار S&R CoreSync For Intelligent Solutions المعتمد"',
-            'aria-label="View S&R CoreSync For Intelligent Solutions Official Sovereign Emblem"'
+            'aria-label="عرض شعار S&R CoreSync Intelligent Solutions - Connected Systems المعتمد"',
+            'aria-label="View S&R CoreSync Intelligent Solutions - Connected Systems Official Sovereign Emblem"'
         ),
     ]
 

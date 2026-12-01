@@ -54,8 +54,8 @@ _REQUIRED_MODULES = ("fastapi", "uvicorn", "edge_tts")
 VOICE_CASES = [
     ("عربي_ذكر", "مرحباً بك في منصة إس آند آر كور سينك للحلول الذكية", "ar", "male"),
     ("عربي_أنثى", "مرحباً بك في منصة إس آند آر كور سينك للحلول الذكية", "ar", "female"),
-    ("إنجليزي_ذكر", "Welcome to S and R CoreSync for Intelligent Solutions", "en", "male"),
-    ("إنجليزي_أنثى", "Welcome to S and R CoreSync for Intelligent Solutions", "en", "female"),
+    ("إنجليزي_ذكر", "Welcome to S and R CoreSync Intelligent Solutions - Connected Systems", "en", "male"),
+    ("إنجليزي_أنثى", "Welcome to S and R CoreSync Intelligent Solutions - Connected Systems", "en", "female"),
 ]
 
 

@@ -1,7 +1,7 @@
 ﻿# -*- coding: utf-8 -*-
 LT = {
- 'S&R CoreSync For Intelligent Solutions delivers an enterprise-grade commercialization infrastructure engineered for software architects and senior engineers. Deploy your standalone desktop tools, APIs, and SaaS projects under our verified legal framework, cryptographic licensing keys, automated SEPA & iDEAL billing, and European enterprise compliance.':
- 'S&R CoreSync For Intelligent Solutions teikia įmonės lygio komercializavimo infrastruktūrą, sukurtą programinės įrangos architektams ir patyrusiems inžinieriams. Diekite savo darbalaukio įrankius, API ir SaaS projektus mūsų patvirtintoje teisinėje bazėje: kriptografiniai licencijų raktai, automatinis SEPA ir iDEAL atsiskaitymas bei europinis atitikimas reikalavimams.',
+ 'S&R CoreSync Intelligent Solutions - Connected Systems delivers an enterprise-grade commercialization infrastructure engineered for software architects and senior engineers. Deploy your standalone desktop tools, APIs, and SaaS projects under our verified legal framework, cryptographic licensing keys, automated SEPA & iDEAL billing, and European enterprise compliance.':
+ 'S&R CoreSync Intelligent Solutions - Connected Systems teikia įmonės lygio komercializavimo infrastruktūrą, sukurtą programinės įrangos architektams ir patyrusiems inžinieriams. Diekite savo darbalaukio įrankius, API ir SaaS projektus mūsų patvirtintoje teisinėje bazėje: kriptografiniai licencijų raktai, automatinis SEPA ir iDEAL atsiskaitymas bei europinis atitikimas reikalavimams.',
  'Proprietary software suites engineered and certified exclusively by our firm, directed by Eng. Salim Aziza and Raed Kaaka. Standalone offline tax ERP solutions, developer SDKs, cloud agents, and our founder release portal with verified digital licenses and immediate desktop deployment.':
  'Nuosavi programinės įrangos paketai, kuriuos projektuoja ir sertifikuoja tik mūsų įmonė, vadovaujama Eng. Salim Aziza ir Raed Kaaka. Atskiri neprisijungę mokesčių ERP sprendimai, kūrėjų SDK, debesų agentai ir mūsų leidimų portalas su patvirtintomis skaitmeninėmis licencijomis bei momentiniu įdiegimu.',
  'Our work goes far beyond writing lines of code or recording ledger entries; we synthesize high-assurance cloud software architecture with strategic financial ERP intelligence, engineering resilient systems that drive scalable growth and profitability across Europe and the Middle East.':
@@ -54,10 +54,10 @@ LT = {
  'Mūsų prekės ženklo identitetas ir „Brand Book“ sukurti su Londono ir Milano pasaulinio lygio dizaino studijų elegancija. Tai iškart pelnė investuotojų pasitikėjimą.',
  'Military-grade AES-256 encryption engine protecting database backups and sensitive contracts, with automated zero-knowledge European cloud sync.':
  'Karinio lygio AES-256 šifravimo variklis, saugantis duomenų bazių atsargines kopijas ir konfidencialius susitarimus, su automatiniu zero-knowledge debesų sinchronizavimu Europoje.',
- 'Thank you for choosing S&R CoreSync For Intelligent Solutions. Your transaction is verified and registered under the Dutch fiscal framework.':
- 'Dėkojame, kad pasirinkote S&R CoreSync For Intelligent Solutions. Jūsų operacija patvirtinta ir užregistruota pagal Nyderlandų mokesčių sistemą.',
- '🛡️ Software License Management Portal • Exclusively for Salim Aziza, Founder & Chief Architect • S&R CoreSync For Intelligent Solutions':
- '🛡️ Programinės įrangos licencijų valdymo portalas — išimtinai Eng. Salim Aziza, įkūrėjui ir vyriausiajam architektui — S&R CoreSync For Intelligent Solutions',
+ 'Thank you for choosing S&R CoreSync Intelligent Solutions - Connected Systems. Your transaction is verified and registered under the Dutch fiscal framework.':
+ 'Dėkojame, kad pasirinkote S&R CoreSync Intelligent Solutions - Connected Systems. Jūsų operacija patvirtinta ir užregistruota pagal Nyderlandų mokesčių sistemą.',
+ '🛡️ Software License Management Portal • Exclusively for Salim Aziza, Founder & Chief Architect • S&R CoreSync Intelligent Solutions - Connected Systems':
+ '🛡️ Programinės įrangos licencijų valdymo portalas — išimtinai Eng. Salim Aziza, įkūrėjui ir vyriausiajam architektui — S&R CoreSync Intelligent Solutions - Connected Systems',
  'Hardened multi-region infrastructure on AWS and Azure with automated failover, zero-trust security, and 99.9% uptime SLA.':
  'Sustiprinta kelių regionų infrastruktūra AWS ir Azure su automatiniu perjungimu, zero-trust saugumu ir 99,9 % veikimo SLA.',
  'Intuitive online store architecture that turns casual visitors into repeat buyers with frictionless checkout.':
@@ -66,8 +66,8 @@ LT = {
  'Griežtas atitikimas ISO/IEC 27001 standartams ir SOC 2 Type II kontrolėms įmonės rizikos valdyme.',
  'Distinct visual identities built with strategy, clarity, and consistency to anchor institutional trust.':
  'Išskirtiniai vizualūs identitetai, sukurti su strategija, aiškumu ir nuoseklumu instituciniam pasitikėjimui įtvirtinti.',
- 'S&R CoreSync For Intelligent Solutions operates strictly under Dutch and European Union jurisdictions.':
- 'S&R CoreSync For Intelligent Solutions veikia išimtinai pagal Nyderlandų ir Europos Sąjungos jurisdikciją.',
+ 'S&R CoreSync Intelligent Solutions - Connected Systems operates strictly under Dutch and European Union jurisdictions.':
+ 'S&R CoreSync Intelligent Solutions - Connected Systems veikia išimtinai pagal Nyderlandų ir Europos Sąjungos jurisdikciją.',
  'Complete digital and financial enterprise architecture fully customized for established corporations.':
  'Išsami skaitmeninė ir finansinė įmonės architektūra, visiškai pritaikyta įsitvirtinusioms korporacijoms.',
  'Modern, high-performance websites engineered for clarity, trust, and growth with instant loading.':

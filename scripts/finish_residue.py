@@ -20,10 +20,10 @@ PAIRS = {
  ],
 }
 
-PORTAL = '🛡️ Software License Management Portal • Exclusively for Salim Aziza, Founder & Chief Architect • S&R CoreSync For Intelligent Solutions'
+PORTAL = '🛡️ Software License Management Portal • Exclusively for Salim Aziza, Founder & Chief Architect • S&R CoreSync Intelligent Solutions - Connected Systems'
 PORTAL_TR = {
- 'da': '🛡️ Portal til styring af softwarelicenser • Eksklusivt for Eng. Salim Aziza, grundlægger og chefarkitekt • S&R CoreSync For Intelligent Solutions',
- 'sv': '🛡️ Portal för hantering av mjukvarulicenser • Exklusivt för Eng. Salim Aziza, grundare och chefsarkitekt • S&R CoreSync For Intelligent Solutions',
+ 'da': '🛡️ Portal til styring af softwarelicenser • Eksklusivt for Eng. Salim Aziza, grundlægger og chefarkitekt • S&R CoreSync Intelligent Solutions - Connected Systems',
+ 'sv': '🛡️ Portal för hantering av mjukvarulicenser • Exklusivt för Eng. Salim Aziza, grundare och chefsarkitekt • S&R CoreSync Intelligent Solutions - Connected Systems',
 }
 
 for lang, pairs in PAIRS.items():

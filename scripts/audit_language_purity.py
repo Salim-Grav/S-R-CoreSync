@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 ==============================================================================
-S&R CoreSync For Intelligent Solutions - Language Purity & Isolation Auditor
+S&R CoreSync Intelligent Solutions - Connected Systems - Language Purity & Isolation Auditor
 PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
 
 Copyright (c) 2026 S&R CoreSync. All Rights Reserved.

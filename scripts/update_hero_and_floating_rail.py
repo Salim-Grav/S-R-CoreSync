@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 ==============================================================================
-S&R CoreSync For Intelligent Solutions - Sovereign Platform
+S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
 PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
 
 Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
@@ -16,7 +16,7 @@ import re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def get_floating_follow(is_rtl=True):
-    lbl_follow = "تابع S&R CoreSync For Intelligent Solutions على وسائل التواصل" if is_rtl else "Follow S&R CoreSync For Intelligent Solutions on social media"
+    lbl_follow = "تابع S&R CoreSync Intelligent Solutions - Connected Systems على وسائل التواصل" if is_rtl else "Follow S&R CoreSync Intelligent Solutions - Connected Systems on social media"
     lbl_mail = "البريد الإلكتروني الرسمي" if is_rtl else "Official Corporate Email"
     lbl_chat = "المساعد الذكي والمحادثة المباشرة" if is_rtl else "AI Concierge & Live Chat"
     title_chat = "المساعد الذكي (AI Concierge) | المحادثة الفورية" if is_rtl else "AI Concierge | Live Chat"

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 ==============================================================================
-S&R CoreSync For Intelligent Solutions - Sovereign Platform
+S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
 PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
 
 Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
@@ -76,7 +76,7 @@ def create_showcase():
         except Exception:
             pass
 
-    draw.text((115, 18), "S&R CoreSync For Intelligent Solutions", fill='#f3dfba', font=font_title)
+    draw.text((115, 18), "S&R CoreSync Intelligent Solutions - Connected Systems", fill='#f3dfba', font=font_title)
     draw.text((115, 58), "Global Multilingual SEO & XML Sitemaps Engine | Milestone 68 Complete", fill='#94a3b8', font=font_sub)
 
     # Top Status Badge

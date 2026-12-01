@@ -34,30 +34,30 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CKB_META_REPLACEMENTS = [
     # title
     (
-        r'<title>S&amp;R CoreSync For Intelligent Solutions \| برمجيات متقدمة، حلول ERP واستشارات مالية ذكية</title>',
-        '<title>S&amp;R CoreSync For Intelligent Solutions | نەرمەکالای پێشکەوتوو، چارەسەری ERP و ڕاوێژی داراییی زیرەک</title>'
+        r'<title>S&amp;R CoreSync Intelligent Solutions - Connected Systems \| برمجيات متقدمة، حلول ERP واستشارات مالية ذكية</title>',
+        '<title>S&amp;R CoreSync Intelligent Solutions - Connected Systems | نەرمەکالای پێشکەوتوو، چارەسەری ERP و ڕاوێژی داراییی زیرەک</title>'
     ),
     (
-        r'<title>S&R CoreSync For Intelligent Solutions \| برمجيات متقدمة، حلول ERP واستشارات مالية ذكية</title>',
-        '<title>S&R CoreSync For Intelligent Solutions | نەرمەکالای پێشکەوتوو، چارەسەری ERP و ڕاوێژی داراییی زیرەک</title>'
+        r'<title>S&R CoreSync Intelligent Solutions - Connected Systems \| برمجيات متقدمة، حلول ERP واستشارات مالية ذكية</title>',
+        '<title>S&R CoreSync Intelligent Solutions - Connected Systems | نەرمەکالای پێشکەوتوو، چارەسەری ERP و ڕاوێژی داراییی زیرەک</title>'
     ),
     # meta description
     (
-        r'content="S&amp;R CoreSync For Intelligent Solutions - رواد تطوير البرمجيات[^"]*"',
-        'content="S&amp;R CoreSync For Intelligent Solutions - پیشەوای پەرەپێدانی نەرمەکالای هەور، ئەپلیکەیشنی مۆبایل، یەکگرتنی سیستەمەکانی ERP و ئەتۆماسیۆنی زیرەکی دەستکردی لە هۆڵەندا، ئەوروپا و ڕۆژهەڵاتی ناوەڕاست."'
+        r'content="S&amp;R CoreSync Intelligent Solutions - Connected Systems - رواد تطوير البرمجيات[^"]*"',
+        'content="S&amp;R CoreSync Intelligent Solutions - Connected Systems - پیشەوای پەرەپێدانی نەرمەکالای هەور، ئەپلیکەیشنی مۆبایل، یەکگرتنی سیستەمەکانی ERP و ئەتۆماسیۆنی زیرەکی دەستکردی لە هۆڵەندا، ئەوروپا و ڕۆژهەڵاتی ناوەڕاست."'
     ),
     (
-        r'content="S&R CoreSync For Intelligent Solutions - رواد تطوير البرمجيات[^"]*"',
-        'content="S&R CoreSync For Intelligent Solutions - پیشەوای پەرەپێدانی نەرمەکالای هەور، ئەپلیکەیشنی مۆبایل، یەکگرتنی سیستەمەکانی ERP و ئەتۆماسیۆنی زیرەکی دەستکردی لە هۆڵەندا، ئەوروپا و ڕۆژهەڵاتی ناوەڕاست."'
+        r'content="S&R CoreSync Intelligent Solutions - Connected Systems - رواد تطوير البرمجيات[^"]*"',
+        'content="S&R CoreSync Intelligent Solutions - Connected Systems - پیشەوای پەرەپێدانی نەرمەکالای هەور، ئەپلیکەیشنی مۆبایل، یەکگرتنی سیستەمەکانی ERP و ئەتۆماسیۆنی زیرەکی دەستکردی لە هۆڵەندا، ئەوروپا و ڕۆژهەڵاتی ناوەڕاست."'
     ),
     # og:title
     (
-        r'og:title" content="S&amp;R CoreSync For Intelligent Solutions \| القيادة التنفيذية[^"]*"',
-        'og:title" content="S&amp;R CoreSync For Intelligent Solutions | سەرکردایەتی کارگێڕی و ئەندازیاری نەرمەکالای هەور و سیستەمەکانی ERP پێشکەوتوو"'
+        r'og:title" content="S&amp;R CoreSync Intelligent Solutions - Connected Systems \| القيادة التنفيذية[^"]*"',
+        'og:title" content="S&amp;R CoreSync Intelligent Solutions - Connected Systems | سەرکردایەتی کارگێڕی و ئەندازیاری نەرمەکالای هەور و سیستەمەکانی ERP پێشکەوتوو"'
     ),
     (
-        r'og:title" content="S&R CoreSync For Intelligent Solutions \| القيادة التنفيذية[^"]*"',
-        'og:title" content="S&R CoreSync For Intelligent Solutions | سەرکردایەتی کارگێڕی و ئەندازیاری نەرمەکالای هەور و سیستەمەکانی ERP پێشکەوتوو"'
+        r'og:title" content="S&R CoreSync Intelligent Solutions - Connected Systems \| القيادة التنفيذية[^"]*"',
+        'og:title" content="S&R CoreSync Intelligent Solutions - Connected Systems | سەرکردایەتی کارگێڕی و ئەندازیاری نەرمەکالای هەور و سیستەمەکانی ERP پێشکەوتوو"'
     ),
     # og:description
     (
@@ -66,23 +66,23 @@ CKB_META_REPLACEMENTS = [
     ),
     # og:image:alt
     (
-        r'og:image:alt" content="S&amp;R CoreSync For Intelligent Solutions - القيادة التنفيذية والمؤسسون"',
-        'og:image:alt" content="S&amp;R CoreSync For Intelligent Solutions - سەرکردایەتی کارگێڕی و دامەزرێنەران"'
+        r'og:image:alt" content="S&amp;R CoreSync Intelligent Solutions - Connected Systems - القيادة التنفيذية والمؤسسون"',
+        'og:image:alt" content="S&amp;R CoreSync Intelligent Solutions - Connected Systems - سەرکردایەتی کارگێڕی و دامەزرێنەران"'
     ),
     (
-        r'og:image:alt" content="S&R CoreSync For Intelligent Solutions - القيادة التنفيذية والمؤسسون"',
-        'og:image:alt" content="S&R CoreSync For Intelligent Solutions - سەرکردایەتی کارگێڕی و دامەزرێنەران"'
+        r'og:image:alt" content="S&R CoreSync Intelligent Solutions - Connected Systems - القيادة التنفيذية والمؤسسون"',
+        'og:image:alt" content="S&R CoreSync Intelligent Solutions - Connected Systems - سەرکردایەتی کارگێڕی و دامەزرێنەران"'
     ),
     # og:locale
     ('content="ar_AR"', 'content="ckb_IQ"'),
     # twitter:title
     (
-        r'twitter:title" content="S&amp;R CoreSync For Intelligent Solutions \| القيادة التنفيذية[^"]*"',
-        'twitter:title" content="S&amp;R CoreSync For Intelligent Solutions | سەرکردایەتی کارگێڕی و ئەندازیاری نەرمەکالای هەور و سیستەمەکانی ERP پێشکەوتوو"'
+        r'twitter:title" content="S&amp;R CoreSync Intelligent Solutions - Connected Systems \| القيادة التنفيذية[^"]*"',
+        'twitter:title" content="S&amp;R CoreSync Intelligent Solutions - Connected Systems | سەرکردایەتی کارگێڕی و ئەندازیاری نەرمەکالای هەور و سیستەمەکانی ERP پێشکەوتوو"'
     ),
     (
-        r'twitter:title" content="S&R CoreSync For Intelligent Solutions \| القيادة التنفيذية[^"]*"',
-        'twitter:title" content="S&R CoreSync For Intelligent Solutions | سەرکردایەتی کارگێڕی و ئەندازیاری نەرمەکالای هەور و سیستەمەکانی ERP پێشکەوتوو"'
+        r'twitter:title" content="S&R CoreSync Intelligent Solutions - Connected Systems \| القيادة التنفيذية[^"]*"',
+        'twitter:title" content="S&R CoreSync Intelligent Solutions - Connected Systems | سەرکردایەتی کارگێڕی و ئەندازیاری نەرمەکالای هەور و سیستەمەکانی ERP پێشکەوتوو"'
     ),
     # twitter:description
     (
@@ -91,8 +91,8 @@ CKB_META_REPLACEMENTS = [
     ),
     # twitter:image:alt
     (
-        r'twitter:image:alt" content="S&amp;R CoreSync For Intelligent Solutions - القيادة التنفيذية والمؤسسون"',
-        'twitter:image:alt" content="S&amp;R CoreSync For Intelligent Solutions - سەرکردایەتی کارگێڕی و دامەزرێنەران"'
+        r'twitter:image:alt" content="S&amp;R CoreSync Intelligent Solutions - Connected Systems - القيادة التنفيذية والمؤسسون"',
+        'twitter:image:alt" content="S&amp;R CoreSync Intelligent Solutions - Connected Systems - سەرکردایەتی کارگێڕی و دامەزرێنەران"'
     ),
     # data-page-language
     ('data-page-language="ar"', 'data-page-language="ckb"'),
@@ -203,12 +203,12 @@ CKB_HERO_REPLACEMENTS = [
 
 ARABIC_BRAND_FIX = [
     # Arabicized company name variants → correct English brand
-    ('إس آند آر كور سينك للحلول الذكية', 'S&R CoreSync For Intelligent Solutions'),
+    ('إس آند آر كور سينك للحلول الذكية', 'S&R CoreSync Intelligent Solutions - Connected Systems'),
     ('إس آند آر كور سينك', 'S&R CoreSync'),
     ('إس آند آر', 'S&R'),
-    ('كور سينك للحلول الذكية', 'CoreSync For Intelligent Solutions'),
+    ('كور سينك للحلول الذكية', 'CoreSync Intelligent Solutions - Connected Systems'),
     ('كور سينك', 'CoreSync'),
-    ('س و ر للحلول الذكية', 'S&R CoreSync For Intelligent Solutions'),
+    ('س و ر للحلول الذكية', 'S&R CoreSync Intelligent Solutions - Connected Systems'),
     ('س & ر كور سينك', 'S&R CoreSync'),
 ]
 

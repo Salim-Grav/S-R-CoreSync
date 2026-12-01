@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 ==============================================================================
-S&R CoreSync For Intelligent Solutions - Sovereign Platform
+S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
 PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
 
 Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
@@ -11,7 +11,7 @@ of this file, via any medium, is strictly prohibited.
 """
 
 """
-S&R CoreSync For Intelligent Solutions - 0ms Sovereign System Language Auto-Detector
+S&R CoreSync Intelligent Solutions - Connected Systems - 0ms Sovereign System Language Auto-Detector
 Detects visitor device/browser locale and instantly routes them to their native language portal.
 - Arabic device (ar) -> stays on root index.html (Arabic Master)
 - English device (en) -> routes to en/index.html

@@ -1,6 +1,6 @@
 """
 ==============================================================================
-S&R CoreSync For Intelligent Solutions - Sovereign Platform
+S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
 PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
 
 Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
@@ -11,7 +11,7 @@ of this file, via any medium, is strictly prohibited.
 
 """
 Generate 4K High-Res Banners and Luxury Golden QR Codes + vCards
-for S&R CoreSync For Intelligent Solutions.
+for S&R CoreSync Intelligent Solutions - Connected Systems.
 """
 
 import os
@@ -61,13 +61,13 @@ def generate_vcards():
 VERSION:3.0
 N:عزيزة;محمد سليم;م.;;
 FN:م. محمد سليم عزيزة (Mohammad Salim Aziza)
-ORG:S&R CoreSync For Intelligent Solutions
+ORG:S&R CoreSync Intelligent Solutions - Connected Systems
 TITLE:Chief Technology Officer & Principal Cloud & AI Architect
 EMAIL;TYPE=INTERNET,WORK:info@sr-coresync.com
 TEL;TYPE=CELL,WORK:+31618111116
 ADR;TYPE=WORK:;;Keizersgracht 482;Amsterdam;;1016 GD;Netherlands
 URL:https://sr-coresync.com
-NOTE:S&R CoreSync For Intelligent Solutions - Enterprise Cloud Architecture, AI Automation & Digital Systems
+NOTE:S&R CoreSync Intelligent Solutions - Connected Systems - Enterprise Cloud Architecture, AI Automation & Digital Systems
 REV:2026-10-18T10:00:00Z
 END:VCARD"""
 
@@ -75,27 +75,27 @@ END:VCARD"""
 VERSION:3.0
 N:كعكة;محمد رائد;أ.;;
 FN:أ. محمد رائد كعكة (Mohammad Raed Kaaka)
-ORG:S&R CoreSync For Intelligent Solutions
+ORG:S&R CoreSync Intelligent Solutions - Connected Systems
 TITLE:Chief Financial Officer & Senior Financial ERP Consultant
 EMAIL;TYPE=INTERNET,WORK:info@sr-coresync.com
 TEL;TYPE=CELL,WORK:+31618111116
 ADR;TYPE=WORK:;;Keizersgracht 482;Amsterdam;;1016 GD;Netherlands
 URL:https://sr-coresync.com
-NOTE:S&R CoreSync For Intelligent Solutions - Advanced ERP Systems, Financial Consulting & Enterprise Automation
+NOTE:S&R CoreSync Intelligent Solutions - Connected Systems - Advanced ERP Systems, Financial Consulting & Enterprise Automation
 REV:2026-10-18T10:00:00Z
 END:VCARD"""
 
     vcard_company = """BEGIN:VCARD
 VERSION:3.0
 N:Solutions;S&R CoreSync;;;
-FN:S&R CoreSync For Intelligent Solutions
-ORG:S&R CoreSync For Intelligent Solutions
+FN:S&R CoreSync Intelligent Solutions - Connected Systems
+ORG:S&R CoreSync Intelligent Solutions - Connected Systems
 TITLE:Enterprise Cloud & Financial ERP Systems
 EMAIL;TYPE=INTERNET,WORK:info@sr-coresync.com
 TEL;TYPE=WORK:+31618111116
 ADR;TYPE=WORK:;;Keizersgracht 482;Amsterdam;;1016 GD;Netherlands
 URL:https://sr-coresync.com
-NOTE:For Intelligent Solutions - Cloud Computing, AI Automation & ERP Systems
+NOTE:Intelligent Solutions - Connected Systems - Cloud Computing, AI Automation & ERP Systems
 REV:2026-10-18T10:00:00Z
 END:VCARD"""
 
@@ -170,5 +170,5 @@ if __name__ == "__main__":
     v_salim, v_raed, v_company = generate_vcards()
     create_luxury_qr(v_salim, "qr-founder-salim.png", "م. محمد سليم عزيزة")
     create_luxury_qr(v_raed, "qr-founder-raed.png", "أ. محمد رائد كعكة")
-    create_luxury_qr(v_company, "qr-company-emblem.png", "S&R CoreSync For Intelligent Solutions")
+    create_luxury_qr(v_company, "qr-company-emblem.png", "S&R CoreSync Intelligent Solutions - Connected Systems")
     print("All 4K banners and QR codes generated!")

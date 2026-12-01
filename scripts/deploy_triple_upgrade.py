@@ -1,6 +1,6 @@
 """
 ==============================================================================
-S&R CoreSync For Intelligent Solutions - Sovereign Platform
+S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
 Deployment Script for Triple Upgrade:
 Option 1: Multilingual Founder Voice Routing & Speech Synthesis (NL, DE, EN, AR)
 Option 2: Executive VIP Booking Modal Audio Greeting (Salim & Raed Greetings)

@@ -722,7 +722,7 @@
                 <div class="es-quote-paper" id="esQuotePrintableArea">
                     <div class="es-quote-header">
                         <div class="es-quote-brand">
-                            <h2>S&R CORESYNC FOR INTELLIGENT SOLUTIONS</h2>
+                            <h2>S&R CORESYNC INTELLIGENT SOLUTIONS - CONNECTED SYSTEMS</h2>
                             <p>Enterprise Cloud Architecture & Intelligent AI Systems</p>
                             <p style="font-size: 0.78rem; color: #a0aec0; margin-top: 2px;">Amsterdam HQ, The Netherlands | Global Enterprise Delivery</p>
                         </div>
@@ -4494,7 +4494,7 @@
         const dateStr = new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
 
         const certContent = `================================================================================
-   S&R CORESYNC FOR INTELLIGENT SOLUTIONS - OFFICIAL SOFTWARE LICENSE CERTIFICATE
+   S&R CORESYNC INTELLIGENT SOLUTIONS - CONNECTED SYSTEMS - OFFICIAL SOFTWARE LICENSE CERTIFICATE
    Amsterdam HQ • The Netherlands • Chamber of Commerce (KvK) Registered
 ================================================================================
 

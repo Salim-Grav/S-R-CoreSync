@@ -9,8 +9,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # Base English for fallback on minor languages, plus native translations for major ones
 EN_BASE = {
-    'brand_title': 'S&R CoreSync For Intelligent Solutions - Click to view full brand identity',
-    'brand_aria': 'S&R CoreSync For Intelligent Solutions Official Brandmark',
+    'brand_title': 'S&R CoreSync Intelligent Solutions - Connected Systems - Click to view full brand identity',
+    'brand_aria': 'S&R CoreSync Intelligent Solutions - Connected Systems Official Brandmark',
     'nav_more_aria': 'More links and sections',
     'nav_res_aria': 'Additional resources and sections',
     'pwa_title': 'Install S&R CoreSync as standalone app on your device',
@@ -39,8 +39,8 @@ EN_BASE = {
 
 CUSTOM = {
     'tr': {
-        'brand_title': 'S&R CoreSync For Intelligent Solutions - Tam marka kimliğini görüntülemek için tıklayın',
-        'brand_aria': 'S&R CoreSync For Intelligent Solutions Resmi Markası',
+        'brand_title': 'S&R CoreSync Intelligent Solutions - Connected Systems - Tam marka kimliğini görüntülemek için tıklayın',
+        'brand_aria': 'S&R CoreSync Intelligent Solutions - Connected Systems Resmi Markası',
         'nav_more_aria': 'Daha fazla bağlantı ve bölüm',
         'nav_res_aria': 'Ek kaynaklar ve bölümler',
         'pwa_title': 'S&R CoreSync uygulamasını cihazınıza bağımsız uygulama olarak yükleyin',
@@ -67,8 +67,8 @@ CUSTOM = {
         'nav_api': 'API Belgeleri'
     },
     'de': {
-        'brand_title': 'S&R CoreSync For Intelligent Solutions - Klicken Sie hier, um die vollständige Markenidentität anzuzeigen',
-        'brand_aria': 'Offizielles Markenzeichen von S&R CoreSync For Intelligent Solutions',
+        'brand_title': 'S&R CoreSync Intelligent Solutions - Connected Systems - Klicken Sie hier, um die vollständige Markenidentität anzuzeigen',
+        'brand_aria': 'Offizielles Markenzeichen von S&R CoreSync Intelligent Solutions - Connected Systems',
         'nav_more_aria': 'Weitere Links und Bereiche',
         'nav_res_aria': 'Zusätzliche Ressourcen und Bereiche',
         'pwa_title': 'S&R CoreSync als eigenständige App auf Ihrem Gerät installieren',
@@ -95,8 +95,8 @@ CUSTOM = {
         'nav_api': 'API-Dokumentation'
     },
     'nl': {
-        'brand_title': 'S&R CoreSync For Intelligent Solutions - Klik om volledige merkidentiteit te bekijken',
-        'brand_aria': 'Officieel merkbeeld van S&R CoreSync For Intelligent Solutions',
+        'brand_title': 'S&R CoreSync Intelligent Solutions - Connected Systems - Klik om volledige merkidentiteit te bekijken',
+        'brand_aria': 'Officieel merkbeeld van S&R CoreSync Intelligent Solutions - Connected Systems',
         'nav_more_aria': 'Meer links en secties',
         'nav_res_aria': 'Aanvullende bronnen en secties',
         'pwa_title': 'Installeer S&R CoreSync als zelfstandige app op uw apparaat',
@@ -123,8 +123,8 @@ CUSTOM = {
         'nav_api': 'API Documentatie'
     },
     'fr': {
-        'brand_title': 'S&R CoreSync For Intelligent Solutions - Cliquez pour voir l\'identité de marque complète',
-        'brand_aria': 'Emblème officiel de S&R CoreSync For Intelligent Solutions',
+        'brand_title': 'S&R CoreSync Intelligent Solutions - Connected Systems - Cliquez pour voir l\'identité de marque complète',
+        'brand_aria': 'Emblème officiel de S&R CoreSync Intelligent Solutions - Connected Systems',
         'nav_more_aria': 'Plus de liens et de sections',
         'nav_res_aria': 'Ressources et sections supplémentaires',
         'pwa_title': 'Installer S&R CoreSync comme application autonome sur votre appareil',
@@ -151,8 +151,8 @@ CUSTOM = {
         'nav_api': 'Documentation API'
     },
     'es': {
-        'brand_title': 'S&R CoreSync For Intelligent Solutions - Haga clic para ver la identidad de marca completa',
-        'brand_aria': 'Marca oficial de S&R CoreSync For Intelligent Solutions',
+        'brand_title': 'S&R CoreSync Intelligent Solutions - Connected Systems - Haga clic para ver la identidad de marca completa',
+        'brand_aria': 'Marca oficial de S&R CoreSync Intelligent Solutions - Connected Systems',
         'nav_more_aria': 'Más enlaces y secciones',
         'nav_res_aria': 'Recursos y secciones adicionales',
         'pwa_title': 'Instale S&R CoreSync como aplicación independiente en su dispositivo',
@@ -179,8 +179,8 @@ CUSTOM = {
         'nav_api': 'Documentación de API'
     },
     'it': {
-        'brand_title': 'S&R CoreSync For Intelligent Solutions - Clicca per visualizzare l\'identità completa del marchio',
-        'brand_aria': 'Marchio ufficiale di S&R CoreSync For Intelligent Solutions',
+        'brand_title': 'S&R CoreSync Intelligent Solutions - Connected Systems - Clicca per visualizzare l\'identità completa del marchio',
+        'brand_aria': 'Marchio ufficiale di S&R CoreSync Intelligent Solutions - Connected Systems',
         'nav_more_aria': 'Ulteriori link e sezioni',
         'nav_res_aria': 'Risorse e sezioni aggiuntive',
         'pwa_title': 'Installa S&R CoreSync come app autonoma sul tuo dispositivo',
@@ -223,12 +223,12 @@ def cleanse_page(lang):
 
     # 1. Clean brand logo link
     s = re.sub(
-        r'title="S&R CoreSync For Intelligent Solutions - انقر لعرض الهوية البصرية والشعار بالكامل"',
+        r'title="S&R CoreSync Intelligent Solutions - Connected Systems - انقر لعرض الهوية البصرية والشعار بالكامل"',
         f'title="{t["brand_title"]}"',
         s
     )
     s = re.sub(
-        r'aria-label="عرض شعار S&R CoreSync For Intelligent Solutions بدقة فائقة"',
+        r'aria-label="عرض شعار S&R CoreSync Intelligent Solutions - Connected Systems بدقة فائقة"',
         f'aria-label="{t["brand_aria"]}"',
         s
     )
@@ -350,8 +350,8 @@ def main():
     if os.path.exists(en_hdr_path):
         s = open(en_hdr_path, encoding='utf-8').read()
         t = EN_BASE
-        s = re.sub(r'title="S&R CoreSync For Intelligent Solutions - انقر لعرض الهوية البصرية والشعار بالكامل"', f'title="{t["brand_title"]}"', s)
-        s = re.sub(r'aria-label="عرض شعار S&R CoreSync For Intelligent Solutions بدقة فائقة"', f'aria-label="{t["brand_aria"]}"', s)
+        s = re.sub(r'title="S&R CoreSync Intelligent Solutions - Connected Systems - انقر لعرض الهوية البصرية والشعار بالكامل"', f'title="{t["brand_title"]}"', s)
+        s = re.sub(r'aria-label="عرض شعار S&R CoreSync Intelligent Solutions - Connected Systems بدقة فائقة"', f'aria-label="{t["brand_aria"]}"', s)
         s = re.sub(r'aria-label="المزيد من الروابط والأقسام"', f'aria-label="{t["nav_more_aria"]}"', s)
         s = re.sub(r'aria-label="روابط الموارد والأقسام الإضافية"', f'aria-label="{t["nav_res_aria"]}"', s)
         s = re.sub(r'title="تثبيت S&amp;R CoreSync كتطبيق مستقل على جهازك"', f'title="{t["pwa_title"]}"', s)

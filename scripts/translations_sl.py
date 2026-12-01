@@ -1,7 +1,7 @@
 ﻿# -*- coding: utf-8 -*-
 SL = {
- 'S&R CoreSync For Intelligent Solutions delivers an enterprise-grade commercialization infrastructure engineered for software architects and senior engineers. Deploy your standalone desktop tools, APIs, and SaaS projects under our verified legal framework, cryptographic licensing keys, automated SEPA & iDEAL billing, and European enterprise compliance.':
- 'S&R CoreSync For Intelligent Solutions ponuja komercializacijsko infrastrukturo na ravni podjetja, zasnovano za programske arhitekte in izkušene inženirje. Objavite svoja namizna orodja, API-je in projekte SaaS v našem preverjenem pravnem okviru: kriptografski licenčni ključi, avtomatizirano obračunavanje SEPA in iDEAL ter evropska skladnost.',
+ 'S&R CoreSync Intelligent Solutions - Connected Systems delivers an enterprise-grade commercialization infrastructure engineered for software architects and senior engineers. Deploy your standalone desktop tools, APIs, and SaaS projects under our verified legal framework, cryptographic licensing keys, automated SEPA & iDEAL billing, and European enterprise compliance.':
+ 'S&R CoreSync Intelligent Solutions - Connected Systems ponuja komercializacijsko infrastrukturo na ravni podjetja, zasnovano za programske arhitekte in izkušene inženirje. Objavite svoja namizna orodja, API-je in projekte SaaS v našem preverjenem pravnem okviru: kriptografski licenčni ključi, avtomatizirano obračunavanje SEPA in iDEAL ter evropska skladnost.',
  'Proprietary software suites engineered and certified exclusively by our firm, directed by Eng. Salim Aziza and Raed Kaaka. Standalone offline tax ERP solutions, developer SDKs, cloud agents, and our founder release portal with verified digital licenses and immediate desktop deployment.':
  'Lastniški programski paketi, ki jih izključno razvija in certificira naše podjetje pod vodstvom Eng. Salim Aziza in Raed Kaaka. Samostojne brezpovezavne davčne rešitve ERP, SDK-ji za razvijalce, oblaki agenti in naš portal za izdaje s preverjenimi digitalnimi licencami ter takojšnjo namestitvijo.',
  'Our work goes far beyond writing lines of code or recording ledger entries; we synthesize high-assurance cloud software architecture with strategic financial ERP intelligence, engineering resilient systems that drive scalable growth and profitability across Europe and the Middle East.':
@@ -54,10 +54,10 @@ SL = {
  'Naša blagovna identiteta in Brand Book sta bila oblikovana s prefinjenostjo vrhunskih oblikovalskih hiš v Londonu in Milanu. Takoj sta pridobila zaupanje vlagateljev.',
  'Military-grade AES-256 encryption engine protecting database backups and sensitive contracts, with automated zero-knowledge European cloud sync.':
  'Šifrirni motor AES-256 vojaške ravni, ki ščiti varnostne kopije baz podatkov in občutljive pogodbe, z avtomatizirano sinhronizacijo zero-knowledge v oblaku v Evropi.',
- 'Thank you for choosing S&R CoreSync For Intelligent Solutions. Your transaction is verified and registered under the Dutch fiscal framework.':
- 'Hvala, ker ste izbrali S&R CoreSync For Intelligent Solutions. Vaša transakcija je preverjena in registrirana v skladu z nizozemskim davčnim okvirom.',
- '🛡️ Software License Management Portal • Exclusively for Salim Aziza, Founder & Chief Architect • S&R CoreSync For Intelligent Solutions':
- '🛡️ Portal za upravljanje programskih licenc — izključno za Eng. Salim Aziza, ustanovitelja in glavnega arhitekta — S&R CoreSync For Intelligent Solutions',
+ 'Thank you for choosing S&R CoreSync Intelligent Solutions - Connected Systems. Your transaction is verified and registered under the Dutch fiscal framework.':
+ 'Hvala, ker ste izbrali S&R CoreSync Intelligent Solutions - Connected Systems. Vaša transakcija je preverjena in registrirana v skladu z nizozemskim davčnim okvirom.',
+ '🛡️ Software License Management Portal • Exclusively for Salim Aziza, Founder & Chief Architect • S&R CoreSync Intelligent Solutions - Connected Systems':
+ '🛡️ Portal za upravljanje programskih licenc — izključno za Eng. Salim Aziza, ustanovitelja in glavnega arhitekta — S&R CoreSync Intelligent Solutions - Connected Systems',
  'Hardened multi-region infrastructure on AWS and Azure with automated failover, zero-trust security, and 99.9% uptime SLA.':
  'Utrjena infrastruktura v več regijah na AWS in Azure z avtomatskim preklopom, varnostjo brez zaupanja in SLA 99,9 % razpoložljivosti.',
  'Intuitive online store architecture that turns casual visitors into repeat buyers with frictionless checkout.':
@@ -66,8 +66,8 @@ SL = {
  'Dosledna skladnost s standardi ISO/IEC 27001 in kontrolami SOC 2 Type II za upravljanje tveganj v podjetju.',
  'Distinct visual identities built with strategy, clarity, and consistency to anchor institutional trust.':
  'Izrazite vizualne identitete, zgrajene s strategijo, jasnostjo in doslednostjo za utrjevanje institucionalnega zaupanja.',
- 'S&R CoreSync For Intelligent Solutions operates strictly under Dutch and European Union jurisdictions.':
- 'S&R CoreSync For Intelligent Solutions deluje izključno v okviru nizozemske in evropske zakonodaje.',
+ 'S&R CoreSync Intelligent Solutions - Connected Systems operates strictly under Dutch and European Union jurisdictions.':
+ 'S&R CoreSync Intelligent Solutions - Connected Systems deluje izključno v okviru nizozemske in evropske zakonodaje.',
  'Complete digital and financial enterprise architecture fully customized for established corporations.':
  'Celovita digitalna in finančna arhitektura podjetja, v celoti prilagojena uveljavljenim korporacijam.',
  'Modern, high-performance websites engineered for clarity, trust, and growth with instant loading.':

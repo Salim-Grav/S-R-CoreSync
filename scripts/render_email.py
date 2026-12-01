@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 ==============================================================================
-S&R CoreSync For Intelligent Solutions - Sovereign Platform
+S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
 PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
 
 Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
@@ -144,7 +144,7 @@ def main():
 
     text = to_text(doc)
     subject = payload.get('subject') or ('فاتورة / عرض سعر رسمي معتمد • %s' % payload.get('quote_id', ''))
-    sender = payload.get('from') or 'S&R CoreSync For Intelligent Solutions <billing@sr-coresync.com>'
+    sender = payload.get('from') or 'S&R CoreSync Intelligent Solutions - Connected Systems <billing@sr-coresync.com>'
     recipient = payload.get('to') or 'klant@example.com'
 
     base = os.path.join(OUT, '%s-rendered' % name)

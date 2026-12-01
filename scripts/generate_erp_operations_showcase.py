@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 ==============================================================================
-S&R CoreSync For Intelligent Solutions - Sovereign Platform
+S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
 PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
 
 Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
@@ -77,7 +77,7 @@ def create_showcase():
         except Exception:
             pass
 
-    draw.text((115, 16), "S&R CoreSync For Intelligent Solutions | Sovereign ERP & CRM Invoicing", fill='#f3dfba', font=font_title)
+    draw.text((115, 16), "S&R CoreSync Intelligent Solutions - Connected Systems | Sovereign ERP & CRM Invoicing", fill='#f3dfba', font=font_title)
     draw.text((115, 56), "Live Operations Dashboard • B2B Client Ledger • PSD2 & iDEAL Settlements • Dutch BTW (21%) & EU Tax Engine", fill='#94a3b8', font=font_sub)
 
     # Top Status Badges
@@ -157,7 +157,7 @@ def create_showcase():
     draw.rounded_rectangle([(inv_x1, inv_y1), (inv_x2, inv_y2)], radius=14, fill='#05110d', outline='#2d4839', width=1)
 
     # Invoice Top Header Meta
-    draw.text((inv_x1 + 24, inv_y1 + 20), "S&R CoreSync For Intelligent Solutions", fill='#f3dfba', font=font_bold)
+    draw.text((inv_x1 + 24, inv_y1 + 20), "S&R CoreSync Intelligent Solutions - Connected Systems", fill='#f3dfba', font=font_bold)
     draw.text((inv_x1 + 24, inv_y1 + 44), "Keizersgracht 482, 1016 EG Amsterdam, Netherlands", fill='#94a3b8', font=font_small)
     draw.text((inv_x1 + 24, inv_y1 + 64), "KvK: 96515865  •  BTW/VAT ID: NL867549210B01  •  IBAN: NL91ABNA0418111116", fill='#64748b', font=font_code)
 

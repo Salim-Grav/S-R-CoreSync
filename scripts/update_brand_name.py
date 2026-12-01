@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 ==============================================================================
-S&R CoreSync For Intelligent Solutions - Sovereign Platform
+S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
 PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
 
 Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
@@ -12,7 +12,7 @@ of this file, via any medium, is strictly prohibited.
 
 """
 Update all company name occurrences to:
-S&R CoreSync For Intelligent Solutions
+S&R CoreSync Intelligent Solutions - Connected Systems
 """
 import os
 import re
@@ -22,32 +22,32 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Ordered replacements: longest first so specific variants are matched before generic ones
 REPLACEMENTS = [
     # Full engineering variants
-    ("S&amp;R CoreSync Solutions &amp; Engineering", "S&amp;R CoreSync For Intelligent Solutions"),
-    ("S&amp;R CORESYNC SOLUTIONS &amp; ENGINEERING", "S&amp;R CORESYNC FOR INTELLIGENT SOLUTIONS"),
-    ("S&R CoreSync Solutions & Engineering", "S&R CoreSync For Intelligent Solutions"),
-    ("S&R CORESYNC SOLUTIONS & ENGINEERING", "S&R CORESYNC FOR INTELLIGENT SOLUTIONS"),
+    ("S&amp;R CoreSync Solutions &amp; Engineering", "S&amp;R CoreSync Intelligent Solutions - Connected Systems"),
+    ("S&amp;R CORESYNC SOLUTIONS &amp; ENGINEERING", "S&amp;R CORESYNC INTELLIGENT SOLUTIONS - CONNECTED SYSTEMS"),
+    ("S&R CoreSync Solutions & Engineering", "S&R CoreSync Intelligent Solutions - Connected Systems"),
+    ("S&R CORESYNC SOLUTIONS & ENGINEERING", "S&R CORESYNC INTELLIGENT SOLUTIONS - CONNECTED SYSTEMS"),
     
     # B.V. variants
-    ("S&amp;R CoreSync Solutions B.V.", "S&amp;R CoreSync For Intelligent Solutions"),
-    ("S&amp;R CORESYNC SOLUTIONS B.V.", "S&amp;R CORESYNC FOR INTELLIGENT SOLUTIONS"),
-    ("S&R CoreSync Solutions B.V.", "S&R CoreSync For Intelligent Solutions"),
-    ("S&R CoreSync Solutions B. V.", "S&R CoreSync For Intelligent Solutions"),
-    ("S&R CORESYNC SOLUTIONS B.V.", "S&R CORESYNC FOR INTELLIGENT SOLUTIONS"),
-    ("S&R CORESYNC SOLUTIONS B. V.", "S&R CORESYNC FOR INTELLIGENT SOLUTIONS"),
+    ("S&amp;R CoreSync Solutions B.V.", "S&amp;R CoreSync Intelligent Solutions - Connected Systems"),
+    ("S&amp;R CORESYNC SOLUTIONS B.V.", "S&amp;R CORESYNC INTELLIGENT SOLUTIONS - CONNECTED SYSTEMS"),
+    ("S&R CoreSync Solutions B.V.", "S&R CoreSync Intelligent Solutions - Connected Systems"),
+    ("S&R CoreSync Solutions B. V.", "S&R CoreSync Intelligent Solutions - Connected Systems"),
+    ("S&R CORESYNC SOLUTIONS B.V.", "S&R CORESYNC INTELLIGENT SOLUTIONS - CONNECTED SYSTEMS"),
+    ("S&R CORESYNC SOLUTIONS B. V.", "S&R CORESYNC INTELLIGENT SOLUTIONS - CONNECTED SYSTEMS"),
     
     # Trademark variants
-    ("S&amp;R CoreSync™ Solutions", "S&amp;R CoreSync For Intelligent Solutions"),
-    ("S&amp;R CORESYNC™ SOLUTIONS", "S&amp;R CORESYNC FOR INTELLIGENT SOLUTIONS"),
-    ("S&R CoreSync™ Solutions", "S&R CoreSync For Intelligent Solutions"),
-    ("S&R CORESYNC™ SOLUTIONS", "S&R CORESYNC FOR INTELLIGENT SOLUTIONS"),
+    ("S&amp;R CoreSync™ Solutions", "S&amp;R CoreSync Intelligent Solutions - Connected Systems"),
+    ("S&amp;R CORESYNC™ SOLUTIONS", "S&amp;R CORESYNC INTELLIGENT SOLUTIONS - CONNECTED SYSTEMS"),
+    ("S&R CoreSync™ Solutions", "S&R CoreSync Intelligent Solutions - Connected Systems"),
+    ("S&R CORESYNC™ SOLUTIONS", "S&R CORESYNC INTELLIGENT SOLUTIONS - CONNECTED SYSTEMS"),
     
     # General uppercase
-    ("S&amp;R CORESYNC SOLUTIONS", "S&amp;R CORESYNC FOR INTELLIGENT SOLUTIONS"),
-    ("S&R CORESYNC SOLUTIONS", "S&R CORESYNC FOR INTELLIGENT SOLUTIONS"),
+    ("S&amp;R CORESYNC SOLUTIONS", "S&amp;R CORESYNC INTELLIGENT SOLUTIONS - CONNECTED SYSTEMS"),
+    ("S&R CORESYNC SOLUTIONS", "S&R CORESYNC INTELLIGENT SOLUTIONS - CONNECTED SYSTEMS"),
     
     # General variants
-    ("S&amp;R CoreSync Solutions", "S&amp;R CoreSync For Intelligent Solutions"),
-    ("S&R CoreSync Solutions", "S&R CoreSync For Intelligent Solutions"),
+    ("S&amp;R CoreSync Solutions", "S&amp;R CoreSync Intelligent Solutions - Connected Systems"),
+    ("S&R CoreSync Solutions", "S&R CoreSync Intelligent Solutions - Connected Systems"),
 ]
 
 changed_files = 0

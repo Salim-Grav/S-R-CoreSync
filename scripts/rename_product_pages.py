@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 ==============================================================================
-S&R CoreSync For Intelligent Solutions - Sovereign Platform
+S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
 PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
 
 Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
@@ -44,7 +44,7 @@ STUB = """<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<title>تم نقل الصفحة | S&amp;R CoreSync For Intelligent Solutions</title>
+<title>تم نقل الصفحة | S&amp;R CoreSync Intelligent Solutions - Connected Systems</title>
 <meta name="robots" content="noindex, follow">
 <link rel="canonical" href="https://sr-coresync.com/{new}">
 <meta http-equiv="refresh" content="0; url=./{new}">

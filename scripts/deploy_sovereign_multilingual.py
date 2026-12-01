@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 ==============================================================================
-S&R CoreSync For Intelligent Solutions - Sovereign Platform
+S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
 PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
 
 Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
@@ -11,7 +11,7 @@ of this file, via any medium, is strictly prohibited.
 """
 
 """
-S&R CoreSync For Intelligent Solutions - Sovereign Global Multilingual Infrastructure
+S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Global Multilingual Infrastructure
 Generates and maintains the configured multilingual portals:
 - All 24 European Union Official Languages
 - Norwegian (Scandinavia / EEA)

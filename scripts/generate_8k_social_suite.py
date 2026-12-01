@@ -1,6 +1,6 @@
 """
 ==============================================================================
-S&R CoreSync For Intelligent Solutions - Sovereign Platform
+S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
 PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
 
 Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
@@ -267,7 +267,7 @@ def generate_linkedin_suite():
     f_badges = get_font(46, bold=True)
     
     draw.text((1120, 360), "S&R CORESYNC", font=f_title, fill=COLOR_GOLD_BRIGHT)
-    draw.text((1125, 540), "FOR INTELLIGENT SOLUTIONS", font=get_font(90, bold=False), fill=COLOR_WHITE)
+    draw.text((1125, 540), "INTELLIGENT SOLUTIONS - CONNECTED SYSTEMS", font=get_font(90, bold=False), fill=COLOR_WHITE)
     draw.text((1125, 680), "Enterprise Cloud Architecture • AI Automation • Global ERP Engineering", font=f_tagline, fill=COLOR_TEXT_MUTED)
     
     # Right feature badges
@@ -308,7 +308,7 @@ def generate_linkedin_suite():
         
     draw_text_centered(draw, (w // 2, 2600), "EMPOWERING ENTERPRISES WORLDWIDE", get_font(180, bold=True), COLOR_GOLD_BRIGHT)
     draw_text_centered(draw, (w // 2, 2880), "INTELLIGENT CLOUD & AI SOLUTIONS", get_font(120, bold=False), COLOR_WHITE)
-    draw_text_centered(draw, (w // 2, 3140), "S&R CoreSync For Intelligent Solutions • Official Corporate Launch 2026", get_font(76, bold=False), COLOR_TEXT_MUTED)
+    draw_text_centered(draw, (w // 2, 3140), "S&R CoreSync Intelligent Solutions - Connected Systems • Official Corporate Launch 2026", get_font(76, bold=False), COLOR_TEXT_MUTED)
     
     # Bottom Bar
     draw.rectangle([200, 3600, w - 200, 3950], fill=(4, 14, 10, 230), outline=COLOR_GOLD_PRIMARY, width=4)
@@ -390,7 +390,7 @@ def generate_x_suite():
         im.paste(emblem, (250, (h - 1300) // 2), emblem)
         
     draw.text((1700, 680), "S&R CORESYNC", font=get_font(210, bold=True), fill=COLOR_GOLD_BRIGHT)
-    draw.text((1710, 950), "FOR INTELLIGENT SOLUTIONS", font=get_font(120, bold=False), fill=COLOR_WHITE)
+    draw.text((1710, 950), "INTELLIGENT SOLUTIONS - CONNECTED SYSTEMS", font=get_font(120, bold=False), fill=COLOR_WHITE)
     draw.text((1710, 1140), "Architecting Sovereign AI • Autonomous Cloud • Resilient ERP Systems", font=get_font(84, bold=False), fill=COLOR_TEXT_MUTED)
     
     # Safe zone indicator info on right
@@ -459,12 +459,12 @@ def generate_youtube_suite():
         im.paste(emblem, (mob_x1 + 180, strip_y1 + (strip_h - 850) // 2), emblem)
         
     draw.text((mob_x1 + 1150, strip_y1 + 280), "S&R CORESYNC", font=get_font(170, bold=True), fill=COLOR_GOLD_BRIGHT)
-    draw.text((mob_x1 + 1155, strip_y1 + 490), "FOR INTELLIGENT SOLUTIONS", font=get_font(105, bold=False), fill=COLOR_WHITE)
+    draw.text((mob_x1 + 1155, strip_y1 + 490), "INTELLIGENT SOLUTIONS - CONNECTED SYSTEMS", font=get_font(105, bold=False), fill=COLOR_WHITE)
     draw.text((mob_x1 + 1155, strip_y1 + 640), "Enterprise Cloud • Sovereign AI Automation • Intelligent ERP Platforms", font=get_font(68, bold=False), fill=COLOR_TEXT_MUTED)
     draw.text((mob_x1 + 1155, strip_y1 + 760), "SUBSCRIBE FOR EXECUTIVE TECH BRIEFINGS & CLOUD MASTERCLASSES", font=get_font(54, bold=True), fill=COLOR_GOLD_MUTED)
 
     # TV Area background elegance outside strip
-    draw_text_centered(draw, (w // 2, 600), "S&R CORESYNC FOR INTELLIGENT SOLUTIONS • AMSTERDAM", get_font(90, bold=True), (197, 168, 128, 70))
+    draw_text_centered(draw, (w // 2, 600), "S&R CORESYNC INTELLIGENT SOLUTIONS - CONNECTED SYSTEMS • AMSTERDAM", get_font(90, bold=True), (197, 168, 128, 70))
     draw_text_centered(draw, (w // 2, 3800), "INTELLIGENT ENTERPRISE SOLUTIONS • AI & CLOUD ARCHITECTURE", get_font(90, bold=True), (197, 168, 128, 70))
 
     out_p = os.path.join(folder, "youtube-channel-banner-8k")
@@ -537,7 +537,7 @@ def generate_instagram_suite():
         im.paste(emblem, (w // 2 - 800, 600), emblem)
         
     draw_text_centered(draw, (w // 2, 2550), "S&R CORESYNC", get_font(180, bold=True), COLOR_GOLD_BRIGHT)
-    draw_text_centered(draw, (w // 2, 2800), "FOR INTELLIGENT SOLUTIONS", get_font(110, bold=False), COLOR_WHITE)
+    draw_text_centered(draw, (w // 2, 2800), "INTELLIGENT SOLUTIONS - CONNECTED SYSTEMS", get_font(110, bold=False), COLOR_WHITE)
     draw_text_centered(draw, (w // 2, 3050), "Architecting Enterprise Excellence in Cloud & AI", get_font(80, bold=False), COLOR_TEXT_MUTED)
     
     # Location Pill

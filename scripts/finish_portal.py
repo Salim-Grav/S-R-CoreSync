@@ -4,11 +4,11 @@ import os, re
 
 ROOT = r'D:\I-Ai\App\S&R CoreSync For Intelligent Solutions\Project'
 TR = {
- 'da': 'Portal til styring af softwarelicenser — eksklusivt for Eng. Salim Aziza, grundlægger og chefarkitekt — S&R CoreSync For Intelligent Solutions',
- 'sv': 'Portal för hantering av mjukvarulicenser — exklusivt för Eng. Salim Aziza, grundare och chefsarkitekt — S&R CoreSync For Intelligent Solutions',
+ 'da': 'Portal til styring af softwarelicenser — eksklusivt for Eng. Salim Aziza, grundlægger og chefarkitekt — S&R CoreSync Intelligent Solutions - Connected Systems',
+ 'sv': 'Portal för hantering av mjukvarulicenser — exklusivt för Eng. Salim Aziza, grundare och chefsarkitekt — S&R CoreSync Intelligent Solutions - Connected Systems',
 }
 
-ANCHOR = re.compile(r'Software License Management Portal.*?S&R CoreSync For Intelligent Solutions', re.S)
+ANCHOR = re.compile(r'Software License Management Portal.*?S&R CoreSync Intelligent Solutions - Connected Systems', re.S)
 
 for lang, tr in TR.items():
     p = os.path.join(ROOT, lang, 'index.html')

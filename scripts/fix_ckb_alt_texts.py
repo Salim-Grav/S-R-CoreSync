@@ -114,26 +114,26 @@ content = re.sub(r'<img[^>]*/?>',  replace_img_alt, content, flags=re.DOTALL)
 
 # Also fix the title tag
 content = re.sub(
-    r'<title>(S&amp;R CoreSync For Intelligent Solutions|S&R CoreSync For Intelligent Solutions)\s*\|[^<]+</title>',
-    '<title>S&amp;R CoreSync For Intelligent Solutions | Advanced Software, ERP Solutions &amp; Intelligent Financial Advisory</title>',
+    r'<title>(S&amp;R CoreSync Intelligent Solutions - Connected Systems|S&R CoreSync Intelligent Solutions - Connected Systems)\s*\|[^<]+</title>',
+    '<title>S&amp;R CoreSync Intelligent Solutions - Connected Systems | Advanced Software, ERP Solutions &amp; Intelligent Financial Advisory</title>',
     content
 )
 
 # Fix meta description
 content = re.sub(
-    r'(<meta name="description" content="S&amp;R CoreSync For Intelligent Solutions - )[^"]+(")',
+    r'(<meta name="description" content="S&amp;R CoreSync Intelligent Solutions - Connected Systems - )[^"]+(")',
     r'\1Pioneer in custom cloud software development, mobile apps, ERP & accounting system integration, and AI automation in Netherlands, Europe &amp; Middle East.\2',
     content
 )
 content = re.sub(
-    r'(<meta name="description" content="S&R CoreSync For Intelligent Solutions - )[^"]+(")',
+    r'(<meta name="description" content="S&R CoreSync Intelligent Solutions - Connected Systems - )[^"]+(")',
     r'\1Pioneer in custom cloud software development, mobile apps, ERP & accounting system integration, and AI automation in Netherlands, Europe & Middle East.\2',
     content
 )
 
 # Fix og:title
 content = re.sub(
-    r'(og:title" content="S&amp;R CoreSync For Intelligent Solutions \| )[^"]+(")',
+    r'(og:title" content="S&amp;R CoreSync Intelligent Solutions - Connected Systems \| )[^"]+(")',
     r'\1Executive Leadership &amp; Cloud Software Engineering and Advanced ERP Systems\2',
     content
 )
@@ -148,18 +148,18 @@ content = re.sub(
 # Fix og:image:alt
 content = re.sub(
     r'(og:image:alt" content=")[^"]*[\u0600-\u06FF][^"]+(")',
-    r'\1S&amp;R CoreSync For Intelligent Solutions - Executive Leadership &amp; Founders\2',
+    r'\1S&amp;R CoreSync Intelligent Solutions - Connected Systems - Executive Leadership &amp; Founders\2',
     content
 )
 
 # Fix twitter:title
 content = re.sub(
-    r'(twitter:title" content="S&amp;R CoreSync For Intelligent Solutions \| )[^"]+(")',
+    r'(twitter:title" content="S&amp;R CoreSync Intelligent Solutions - Connected Systems \| )[^"]+(")',
     r'\1Executive Leadership &amp; Cloud Software Engineering and Advanced ERP Systems\2',
     content
 )
 content = re.sub(
-    r'(twitter:title" content="S&R CoreSync For Intelligent Solutions \| )[^"]+(")',
+    r'(twitter:title" content="S&R CoreSync Intelligent Solutions - Connected Systems \| )[^"]+(")',
     r'\1Executive Leadership & Cloud Software Engineering and Advanced ERP Systems\2',
     content
 )
@@ -174,7 +174,7 @@ content = re.sub(
 # Fix twitter:image:alt
 content = re.sub(
     r'(twitter:image:alt" content=")[^"]*[\u0600-\u06FF][^"]+(")',
-    r'\1S&amp;R CoreSync For Intelligent Solutions - Executive Leadership &amp; Founders\2',
+    r'\1S&amp;R CoreSync Intelligent Solutions - Connected Systems - Executive Leadership &amp; Founders\2',
     content
 )
 

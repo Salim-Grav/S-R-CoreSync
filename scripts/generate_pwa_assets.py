@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 ==============================================================================
-S&R CoreSync For Intelligent Solutions - Sovereign Platform
+S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
 PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
 
 Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
@@ -70,7 +70,7 @@ def update_manifest():
     manifest_path = os.path.join(ROOT, 'manifest.json')
     
     manifest_data = {
-        "name": "S&R CoreSync For Intelligent Solutions",
+        "name": "S&R CoreSync Intelligent Solutions - Connected Systems",
         "short_name": "CoreSync",
         "id": "/",
         "description": "برمجيات سحابية متقدمة، حلول ERP، واستشارات مالية ذكية",

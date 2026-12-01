@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 ==============================================================================
-S&R CoreSync For Intelligent Solutions - Sovereign Platform
+S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
 PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
 
 Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
@@ -11,7 +11,7 @@ of this file, via any medium, is strictly prohibited.
 """
 
 """
-S&R CoreSync For Intelligent Solutions - Raster asset optimiser (WebP)
+S&R CoreSync Intelligent Solutions - Connected Systems - Raster asset optimiser (WebP)
 ======================================================
 The service / work / founder imagery is stored as multi-hundred-KB JPEGs and
 referenced with a plain `<img src="...jpg">`. This script produces a WebP

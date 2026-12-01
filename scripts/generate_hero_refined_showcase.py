@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 ==============================================================================
-S&R CoreSync For Intelligent Solutions - Sovereign Platform
+S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
 PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
 
 Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
@@ -85,7 +85,7 @@ def create_showcase():
             pass
 
     draw.text((110, 22), "S&R CoreSync", fill='#f3dfba', font=get_font(22, bold=True))
-    draw.text((110, 50), "For Intelligent Solutions", fill='#94a3b8', font=get_font(13, bold=False))
+    draw.text((110, 50), "Intelligent Solutions - Connected Systems", fill='#94a3b8', font=get_font(13, bold=False))
 
     # Middle Nav Links
     nav_items = [
@@ -150,7 +150,7 @@ def create_showcase():
     
     # Meta Presenter Tag
     draw.rounded_rectangle([(right_x, 150), (right_x + 360, 186)], radius=18, fill='#0a2318', outline='#10b981', width=1)
-    draw.text((right_x + 20, 157), "S&R CoreSync For Intelligent Solutions", fill='#f3dfba', font=font_badge)
+    draw.text((right_x + 20, 157), "S&R CoreSync Intelligent Solutions - Connected Systems", fill='#f3dfba', font=font_badge)
     draw.text((right_x + 300, 157), "تُـقـدّم", fill='#34d399', font=font_badge)
 
     draw.ellipse([(right_x + 390, 164), (right_x + 400, 174)], fill='#10b981')

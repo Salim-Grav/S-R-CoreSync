@@ -1,6 +1,6 @@
 """
 ==============================================================================
-S&R CoreSync For Intelligent Solutions - Sovereign Platform
+S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
 PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
 
 Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
@@ -112,7 +112,7 @@ def generate_linkedin_company_exact():
     f_badges = get_font(38, bold=True)
     
     draw.text((980, 240), "S&R CORESYNC", font=f_title, fill=COLOR_GOLD_BRIGHT)
-    draw.text((985, 410), "FOR INTELLIGENT SOLUTIONS", font=f_sub, fill=COLOR_WHITE)
+    draw.text((985, 410), "INTELLIGENT SOLUTIONS - CONNECTED SYSTEMS", font=f_sub, fill=COLOR_WHITE)
     draw.text((985, 530), "Enterprise Cloud Architecture • AI Automation • Global Sovereign ERP", font=f_tagline, fill=COLOR_TEXT_MUTED)
     draw.text((985, 630), "Official Headquarters: Amsterdam, Netherlands  |  www.sr-coresync.com", font=get_font(44, bold=True), fill=COLOR_GOLD_MUTED)
     
@@ -154,7 +154,7 @@ def generate_facebook_suite():
     f_tag = get_font(72, bold=False)
     
     draw.text((1800, 720), "S&R CORESYNC", font=f_title, fill=COLOR_GOLD_BRIGHT)
-    draw.text((1805, 960), "FOR INTELLIGENT SOLUTIONS", font=f_sub, fill=COLOR_WHITE)
+    draw.text((1805, 960), "INTELLIGENT SOLUTIONS - CONNECTED SYSTEMS", font=f_sub, fill=COLOR_WHITE)
     draw.text((1805, 1140), "Enterprise Cloud Infrastructure • AI Executive Systems • Global ERP", font=f_tag, fill=COLOR_TEXT_MUTED)
     draw.text((1805, 1290), "Amsterdam, Netherlands  •  Official Meta Business Page: @SRCoreSync", font=get_font(60, bold=True), fill=COLOR_EMERALD_ACCENT)
     
@@ -175,7 +175,7 @@ def generate_facebook_suite():
     if emblem_lg:
         im.paste(emblem_lg, (w // 2 - 800, 500), emblem_lg)
         
-    draw_text_centered(draw, (w // 2, 2400), "S&R CORESYNC FOR INTELLIGENT SOLUTIONS", get_font(170, bold=True), COLOR_GOLD_BRIGHT)
+    draw_text_centered(draw, (w // 2, 2400), "S&R CORESYNC INTELLIGENT SOLUTIONS - CONNECTED SYSTEMS", get_font(170, bold=True), COLOR_GOLD_BRIGHT)
     draw_text_centered(draw, (w // 2, 2680), "OFFICIAL FACEBOOK LAUNCH • ENTERPRISE SUITE 2026", get_font(110, bold=False), COLOR_WHITE)
     draw_text_centered(draw, (w // 2, 2920), "Next-Generation Sovereign Cloud • Autonomous AI • Mission-Critical ERP", get_font(76, bold=False), COLOR_TEXT_MUTED)
     

@@ -1,5 +1,5 @@
 # ==============================================================================
-# S&R CoreSync For Intelligent Solutions - Sovereign Cloud Production Container
+# S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Cloud Production Container
 # High-Performance Nginx Alpine Web Server with 8K Asset Caching & Security
 #
 # [P0-3] إعادة بناء آمنة: سياق البناء نفسه مقيّد بقائمة بيضاء صارمة عبر
