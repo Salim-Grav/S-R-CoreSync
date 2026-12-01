@@ -130,23 +130,27 @@ html:not([dir="rtl"]) .sr-agent-window {
 
 /* Header */
 .sr-agent-header {
-    padding: 16px 20px;
+    padding: 12px 14px;
     background: linear-gradient(180deg, rgba(16, 185, 129, 0.12) 0%, rgba(6, 15, 12, 0) 100%);
     border-bottom: 1px solid rgba(var(--sr-gold-rgb, 212, 175, 55), 0.2);
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
 }
 
 .sr-agent-header-brand {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
 }
 
 .sr-agent-avatar {
-    width: 40px;
-    height: 40px;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
     border-radius: 50%;
     border: 1.5px solid var(--sr-widget-gold);
     background: #020705;
@@ -158,7 +162,7 @@ html:not([dir="rtl"]) .sr-agent-window {
 .sr-agent-logo-text {
     color: var(--sr-widget-gold-bright);
     font-weight: 900;
-    font-size: 0.9rem;
+    font-size: 0.84rem;
 }
 
 .sr-agent-status-indicator {
@@ -169,30 +173,47 @@ html:not([dir="rtl"]) .sr-agent-window {
     border-radius: 50%;
 }
 
+.sr-agent-title {
+    min-width: 0;
+}
+
 .sr-agent-title h3 {
     margin: 0;
-    font-size: 0.98rem;
+    font-size: 0.88rem;
     font-weight: 800;
     color: var(--sr-widget-gold-bright);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .sr-agent-title span {
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     color: var(--sr-widget-emerald);
     display: flex;
     align-items: center;
     gap: 5px;
+    white-space: nowrap;
+}
+
+.sr-agent-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    flex-shrink: 0;
+    flex-wrap: nowrap;
 }
 
 .sr-agent-header-actions button {
     background: transparent;
     border: none;
     color: var(--sr-widget-text-muted);
-    font-size: 1.2rem;
+    font-size: 1rem;
     cursor: pointer;
-    padding: 4px;
+    padding: 3px 5px;
     border-radius: 6px;
     transition: color 0.2s;
+    line-height: 1.2;
 }
 
 .sr-agent-header-actions button:hover {

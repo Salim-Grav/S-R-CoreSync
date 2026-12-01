@@ -1003,15 +1003,25 @@
             }
         });
 
+        function safeCloseWidget() {
+            if (document.activeElement && windowEl.contains(document.activeElement)) {
+                document.activeElement.blur();
+            }
+            if (widgetInstance) widgetInstance.close();
+            if (launcher && launcher.offsetParent !== null) {
+                launcher.focus();
+            }
+        }
+
         // Close on Escape key
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && windowEl.classList.contains('sr-open')) {
-                if (widgetInstance) widgetInstance.close();
+                safeCloseWidget();
             }
         });
 
         closeBtn.addEventListener('click', () => {
-            if (widgetInstance) widgetInstance.close();
+            safeCloseWidget();
         });
 
         clearBtn.addEventListener('click', () => {
