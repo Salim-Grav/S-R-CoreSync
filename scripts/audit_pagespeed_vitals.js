@@ -1,6 +1,6 @@
 /**
  * ==============================================================================
- * S&R CoreSync For Intelligent Solutions - Sovereign Platform
+ * S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
  * PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
  * 
  * Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
@@ -54,7 +54,7 @@ function startServer(port) {
 
 async function auditVitals() {
     console.log('============================================================');
-    console.log('⚡ S&R CoreSync For Intelligent Solutions - Core Web Vitals & PageSpeed Auditor');
+    console.log('⚡ S&R CoreSync Intelligent Solutions - Connected Systems - Core Web Vitals & PageSpeed Auditor');
     console.log('============================================================\n');
 
     const srvPort = 9590;

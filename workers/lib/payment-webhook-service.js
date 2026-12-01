@@ -1,6 +1,6 @@
 /**
  * ==============================================================================
- * S&R CoreSync For Intelligent Solutions - Sovereign Platform
+ * S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
  * PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
  * 
  * Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
@@ -22,7 +22,7 @@
  * ---------------------------------------------------------------------------
  */
 /**
- * S&R CoreSync For Intelligent Solutions - Enterprise Payment & Webhook Integration Service
+ * S&R CoreSync Intelligent Solutions - Connected Systems - Enterprise Payment & Webhook Integration Service
  * Multi-Gateway Architecture: Mollie (iDEAL, SEPA, Bancontact) & Stripe (Cards, Apple Pay)
  * Automatic Cryptographic License Key Provisioning & BTW Invoice Delivery.
  */

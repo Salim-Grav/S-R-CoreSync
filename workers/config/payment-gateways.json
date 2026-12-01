@@ -33,7 +33,7 @@
     "webhookUrl": "https://sr-coresync.com/api/webhooks/stripe"
   },
   "merchant": {
-    "legalName": "S&R CoreSync For Intelligent Solutions",
+    "legalName": "S&R CoreSync Intelligent Solutions - Connected Systems",
     "accountHolder": "REPLACE_ME",
     "bankName": "REPLACE_ME",
     "iban": "REPLACE_ME",

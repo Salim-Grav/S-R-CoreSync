@@ -3,7 +3,7 @@
 # 🛡️ سياسة أمان سلسلة التوريد والامتثال السيبراني للتوقيعات الرقمية
 ## (S&R CoreSync Software Supply Chain Provenance & Cryptographic Compliance Policy)
 
-**المنصة المؤسسية:** S&R CoreSync For Intelligent Solutions  
+**المنصة المؤسسية:** S&R CoreSync Intelligent Solutions - Connected Systems  
 **المعيار المعتمد:** NIST SP 800-218 (SSDF) • SLSA Level 3/4 • EU Cyber Resilience Act (CRA) • ISO/IEC 27001:2022  
 **تاريخ الاعتماد الرسمي:** الخميس، 29 أكتوبر 2026 — الساعة 11:10 صباحاً  
 **المسؤول عن السياسة:** إدارة الأمان السيبراني وهندسة السحابة السيادية  
@@ -11,7 +11,7 @@
 ---
 
 ## 1. 🎯 الغرض ونطاق السياسة (Purpose & Scope)
-تحدد هذه الوثيقة المعايير الصارمة لضمان موثوقية وأصالة الأدوات البرمجية مفتوحة المصدر وحزم الوسائط المتعددة (Multimedia Binaries & Toolchains) المدمجة أو المستخدمة ضمن بنية منصة **S&R CoreSync For Intelligent Solutions**. 
+تحدد هذه الوثيقة المعايير الصارمة لضمان موثوقية وأصالة الأدوات البرمجية مفتوحة المصدر وحزم الوسائط المتعددة (Multimedia Binaries & Toolchains) المدمجة أو المستخدمة ضمن بنية منصة **S&R CoreSync Intelligent Solutions - Connected Systems**. 
 
 تهدف السياسة إلى تحصين خطوط المعالجة الرقمية ضد هجمات تلوث سلسلة التوريد (Software Supply Chain Attacks)، والتأكد من أن جميع الحزم الخارجية موقعة تشفيرياً بمفاتيح PGP/GPG الرسمية المعتمدة قبل نشرها أو تشغيلها في بيئات الإنتاج السحابية.
 

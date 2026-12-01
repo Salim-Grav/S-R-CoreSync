@@ -1,6 +1,6 @@
 /**
  * ==============================================================================
- * S&R CoreSync For Intelligent Solutions - Sovereign Platform
+ * S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
  * PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
  * 
  * Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
@@ -10,7 +10,7 @@
  */
 
 /**
- * S&R CoreSync For Intelligent Solutions - Enterprise Production Optimizer
+ * S&R CoreSync Intelligent Solutions - Connected Systems - Enterprise Production Optimizer
  * Automates CSS & JS asset minification, calculates compression ratios,
  * and generates deployment-ready bundles.
  */
@@ -119,7 +119,7 @@ function processAsset(inputPath, outputPath, type) {
 }
 
 console.log('------------------------------------------------------------');
-console.log('🚀 S&R CoreSync For Intelligent Solutions - Building Production Assets...');
+console.log('🚀 S&R CoreSync Intelligent Solutions - Connected Systems - Building Production Assets...');
 console.log('------------------------------------------------------------');
 
 const results = [];

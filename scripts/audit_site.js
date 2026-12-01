@@ -1,6 +1,6 @@
 /**
  * ==============================================================================
- * S&R CoreSync For Intelligent Solutions - Sovereign Platform
+ * S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
  * PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
  * 
  * Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
@@ -10,7 +10,7 @@
  */
 
 /**
- * S&R CoreSync For Intelligent Solutions - Comprehensive Site Quality & Accessibility Auditor
+ * S&R CoreSync Intelligent Solutions - Connected Systems - Comprehensive Site Quality & Accessibility Auditor
  * Audits index.html (AR), en/index.html (EN), nl/index.html (NL) for SEO & WCAG standards
  */
 
@@ -149,7 +149,7 @@ function auditPage(pageConfig) {
 }
 
 console.log('============================================================');
-console.log('🔍 S&R CoreSync For Intelligent Solutions - Comprehensive Audit');
+console.log('🔍 S&R CoreSync Intelligent Solutions - Connected Systems - Comprehensive Audit');
 console.log('============================================================\n');
 
 PAGES.forEach(p => {

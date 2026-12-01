@@ -1,6 +1,6 @@
 /**
  * ==============================================================================
- * S&R CoreSync For Intelligent Solutions - Sovereign Platform
+ * S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
  * PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
  * 
  * Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
@@ -10,7 +10,7 @@
  */
 
 /**
- * S&R CoreSync For Intelligent Solutions - Zero Warnings Refactoring Engine
+ * S&R CoreSync Intelligent Solutions - Connected Systems - Zero Warnings Refactoring Engine
  * Extracts all inline styles from demo.html into css/demo-portal.css
  */
 const fs = require('fs');

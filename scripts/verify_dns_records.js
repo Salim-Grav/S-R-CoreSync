@@ -1,6 +1,6 @@
 /**
  * ==============================================================================
- * S&R CoreSync For Intelligent Solutions - Sovereign Platform
+ * S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
  * PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
  * 
  * Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
@@ -10,7 +10,7 @@
  */
 
 /**
- * S&R CoreSync For Intelligent Solutions — live DNS / e-mail authentication checker
+ * S&R CoreSync Intelligent Solutions - Connected Systems — live DNS / e-mail authentication checker
  * -----------------------------------------------------------------
  * The previous version of this script read `config/dns-records.json` and
  * validated the JSON against itself, which is how a completely unconfigured

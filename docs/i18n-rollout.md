@@ -74,7 +74,7 @@ Commit per language: `i18n(it): batch one — N blocks`.
 
 ## What must never be translated
 
-- `S&R CoreSync For Intelligent Solutions`
+- `S&R CoreSync Intelligent Solutions - Connected Systems`
 - `S&R CORESYNC`
 - Product names: `S&R TaxSync Desktop`, `S&R CloudPOS Connector`,
   `S&R FlowScan AI Mobile`, `S&R Financial AI SDK`, `S&R SecureVault B2B`,

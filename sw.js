@@ -1,4 +1,4 @@
-// S&R CoreSync For Intelligent Solutions - Enterprise Pre-render & Ultra-Low TTFB Service Worker
+// S&R CoreSync Intelligent Solutions - Connected Systems - Enterprise Pre-render & Ultra-Low TTFB Service Worker
 // Version: coresync-prerender-v21-live-content
 const CACHE_NAME = 'coresync-prerender-v26-rail';
 

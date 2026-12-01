@@ -1,6 +1,6 @@
 # 🔐 دليل الخزينة السيادية لتشفير المتغيرات والأسرار (Sovereign Secret Vault Runbook)
 
-**المنصة:** S&R CoreSync For Intelligent Solutions  
+**المنصة:** S&R CoreSync Intelligent Solutions - Connected Systems  
 **معيار التشفير:** AES-256-GCM (Authenticated Encryption with Associated Data)  
 **خوارزمية اشتقاق المفاتيح:** PBKDF2-HMAC-SHA256 (600,000 دورة اشتقاق مع Salt 128-bit عشوائي)  
 **تاريخ التوثيق:** الأربعاء، 28 أكتوبر 2026

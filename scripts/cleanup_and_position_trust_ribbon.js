@@ -1,6 +1,6 @@
 /**
  * ==============================================================================
- * S&R CoreSync For Intelligent Solutions - Sovereign Platform
+ * S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
  * PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
  * 
  * Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
@@ -28,7 +28,7 @@ const ribbonHtml = `        <!-- 9.5 شريط الثقة السيادي الأو
                         بنية سحابية سيادية محصنة بأعلى <span>المعايير التنظيمية الأوروبية</span>
                     </h2>
                     <p class="sr-trust-subtitle">
-                        تلتزم S&R CoreSync For Intelligent Solutions بحماية بيانات عملائها وأصولهم الرقمية وفق أشد الأطر القانونية والتقنية صرامة في هولندا والاتحاد الأوروبي. انقر على أي معيار للتحقق الفوري.
+                        تلتزم S&R CoreSync Intelligent Solutions - Connected Systems بحماية بيانات عملائها وأصولهم الرقمية وفق أشد الأطر القانونية والتقنية صرامة في هولندا والاتحاد الأوروبي. انقر على أي معيار للتحقق الفوري.
                     </p>
                 </div>
 

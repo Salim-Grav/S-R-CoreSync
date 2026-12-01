@@ -1,6 +1,6 @@
 # خطة تعديل الهيرو — تسليم تفصيلي
 
-**المشروع:** S&R CoreSync For Intelligent Solutions
+**المشروع:** S&R CoreSync Intelligent Solutions - Connected Systems
 **الملف المستهدف:** `index.html` (الجذر) + `js/sr-lang-map.js` + `css/enterprise-suite.css`
 **الموقع الحيّ:** https://sr-coresync.com — GitHub Pages، سير عمل `deploy-pages.yml`
 **تاريخ الوثيقة:** الخميس 12 نوفمبر 2026

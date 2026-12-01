@@ -1,6 +1,6 @@
 # 🛡️ إرشادات وضوابط حماية الفرع الرئيسي السيادي (Sovereign Branch Protection Guide)
 
-**المنصة المؤسسية:** S&R CoreSync For Intelligent Solutions  
+**المنصة المؤسسية:** S&R CoreSync Intelligent Solutions - Connected Systems  
 **المستودع السحابي:** `Salim-Grav/SR-CoreSync---For-Intelgent-Solutions`  
 **الفرع السيادي:** `main`  
 **تاريخ الاعتماد والتفعيل السحابي:** الأربعاء، 28 أكتوبر 2026 — الساعة 06:45 مساءً  

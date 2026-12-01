@@ -1,6 +1,6 @@
 /**
  * ==============================================================================
- * S&R CoreSync For Intelligent Solutions - Sovereign Platform
+ * S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
  * PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
  * 
  * Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
@@ -10,7 +10,7 @@
  */
 
 /**
- * S&R CoreSync For Intelligent Solutions — Sovereign AI Concierge Engine
+ * S&R CoreSync Intelligent Solutions - Connected Systems — Sovereign AI Concierge Engine
  * -----------------------------------------------------------------------------
  * High-performance multilingual autonomous assistant for WhatsApp & Telegram webhooks.
  * Features:
@@ -163,11 +163,11 @@ function generateConciergeReply(userMessage, preferredLang) {
 
     if (intent === 'VIP_MEETING') {
         if (lang === 'ar') {
-            reply = `🌟 مرحباً بك في S&R CoreSync For Intelligent Solutions!\n\nيسعدنا تنظيم جلسة استشارية تنفيذية مباشرة مع الشركاء المؤسسين:\n• 👨‍💻 م. محمد سليم عزيزة (CTO & كبير مهندسي السحابة والذكاء الاصطناعي)\n• 💼 أ. محمد رائد كعكة (CFO & استشاري نظم ERP والمالية)\n\nيمكنك حجز الموعد فوراً أو التواصل المباشر عبر:\n🌐 رابط الحجز المباشر: https://sr-coresync.com/#booking\n📞 واتساب الشركاء المباشر: ${FOUNDERS.companyPhone}`;
+            reply = `🌟 مرحباً بك في S&R CoreSync Intelligent Solutions - Connected Systems!\n\nيسعدنا تنظيم جلسة استشارية تنفيذية مباشرة مع الشركاء المؤسسين:\n• 👨‍💻 م. محمد سليم عزيزة (CTO & كبير مهندسي السحابة والذكاء الاصطناعي)\n• 💼 أ. محمد رائد كعكة (CFO & استشاري نظم ERP والمالية)\n\nيمكنك حجز الموعد فوراً أو التواصل المباشر عبر:\n🌐 رابط الحجز المباشر: https://sr-coresync.com/#booking\n📞 واتساب الشركاء المباشر: ${FOUNDERS.companyPhone}`;
         } else if (lang === 'nl') {
-            reply = `🌟 Welkom bij S&R CoreSync For Intelligent Solutions!\n\nWij plannen graag een executive adviesgesprek in met onze oprichters:\n• Eng. Mohammad Salim Aziza (CTO & Principal Cloud/AI Architect)\n• Mohammad Raed Kaakeh (CFO & Senior ERP Consultant)\n\nBoek direct uw afspraak via:\n🌐 Direct boeken: https://sr-coresync.com/#booking\n📞 Zakelijk WhatsApp: ${FOUNDERS.companyPhone}`;
+            reply = `🌟 Welkom bij S&R CoreSync Intelligent Solutions - Connected Systems!\n\nWij plannen graag een executive adviesgesprek in met onze oprichters:\n• Eng. Mohammad Salim Aziza (CTO & Principal Cloud/AI Architect)\n• Mohammad Raed Kaakeh (CFO & Senior ERP Consultant)\n\nBoek direct uw afspraak via:\n🌐 Direct boeken: https://sr-coresync.com/#booking\n📞 Zakelijk WhatsApp: ${FOUNDERS.companyPhone}`;
         } else {
-            reply = `🌟 Welcome to S&R CoreSync For Intelligent Solutions!\n\nWe would be delighted to schedule an executive consultation directly with our founders:\n• Eng. Mohammad Salim Aziza (CTO & Principal Cloud/AI Architect)\n• Mohammad Raed Kaakeh (CFO & Senior ERP Consultant)\n\nBook your priority session here:\n🌐 Direct VIP Booking: https://sr-coresync.com/#booking\n📞 Direct Corporate Line: ${FOUNDERS.companyPhone}`;
+            reply = `🌟 Welcome to S&R CoreSync Intelligent Solutions - Connected Systems!\n\nWe would be delighted to schedule an executive consultation directly with our founders:\n• Eng. Mohammad Salim Aziza (CTO & Principal Cloud/AI Architect)\n• Mohammad Raed Kaakeh (CFO & Senior ERP Consultant)\n\nBook your priority session here:\n🌐 Direct VIP Booking: https://sr-coresync.com/#booking\n📞 Direct Corporate Line: ${FOUNDERS.companyPhone}`;
         }
         actions = [
             { label: '📅 حجز استشارة VIP', url: 'https://sr-coresync.com/#booking' },
@@ -227,11 +227,11 @@ function generateConciergeReply(userMessage, preferredLang) {
     } else {
         // GENERAL_GREETING
         if (lang === 'ar') {
-            reply = `مرحباً بك في S&R CoreSync For Intelligent Solutions! 🌟\nأنا المساعد الذكي المؤسسي (AI Concierge)، متواجد لخدمتك على مدار الساعة 24/7.\n\nكيف يمكنني مساعدتك اليوم؟\n1️⃣ الاستفسار عن باقات نظام الـ ERP السحابي (€1,490)\n2️⃣ استكشاف حلول الذكاء الاصطناعي والأتمتة (€2,890)\n3️⃣ البنى التحتية السحابية السيادية للمؤسسات (€5,400)\n4️⃣ حجز استشارة تنفيذية مباشرة مع الشركاء المؤسسين\n\n🌐 الموقع الرسمي: https://sr-coresync.com\n📞 واتساب الأعمال: ${FOUNDERS.companyPhone}`;
+            reply = `مرحباً بك في S&R CoreSync Intelligent Solutions - Connected Systems! 🌟\nأنا المساعد الذكي المؤسسي (AI Concierge)، متواجد لخدمتك على مدار الساعة 24/7.\n\nكيف يمكنني مساعدتك اليوم؟\n1️⃣ الاستفسار عن باقات نظام الـ ERP السحابي (€1,490)\n2️⃣ استكشاف حلول الذكاء الاصطناعي والأتمتة (€2,890)\n3️⃣ البنى التحتية السحابية السيادية للمؤسسات (€5,400)\n4️⃣ حجز استشارة تنفيذية مباشرة مع الشركاء المؤسسين\n\n🌐 الموقع الرسمي: https://sr-coresync.com\n📞 واتساب الأعمال: ${FOUNDERS.companyPhone}`;
         } else if (lang === 'nl') {
-            reply = `Welkom bij S&R CoreSync For Intelligent Solutions! 🌟\nIk ben de zakelijke AI Concierge, 24/7 beschikbaar.\n\nHoe kan ik u van dienst zijn?\n1️⃣ ERP-pakketten (€1.490/mnd)\n2️⃣ Autonome AI-oplossingen (€2.890/mnd)\n3️⃣ Soevereine Enterprise Cloud (€5.400/mnd)\n4️⃣ VIP adviesgesprek met de oprichters\n\n🌐 Website: https://sr-coresync.com/nl\n📞 Tel: ${FOUNDERS.companyPhone}`;
+            reply = `Welkom bij S&R CoreSync Intelligent Solutions - Connected Systems! 🌟\nIk ben de zakelijke AI Concierge, 24/7 beschikbaar.\n\nHoe kan ik u van dienst zijn?\n1️⃣ ERP-pakketten (€1.490/mnd)\n2️⃣ Autonome AI-oplossingen (€2.890/mnd)\n3️⃣ Soevereine Enterprise Cloud (€5.400/mnd)\n4️⃣ VIP adviesgesprek met de oprichters\n\n🌐 Website: https://sr-coresync.com/nl\n📞 Tel: ${FOUNDERS.companyPhone}`;
         } else {
-            reply = `Welcome to S&R CoreSync For Intelligent Solutions! 🌟\nI am your Enterprise AI Concierge, available 24/7.\n\nHow may I assist you today?\n1️⃣ Explore Cloud ERP Suite (€1,490/mo)\n2️⃣ Autonomous AI & Workflow Automation (€2,890/mo)\n3️⃣ Sovereign Enterprise Private Cloud (€5,400/mo)\n4️⃣ Book a direct executive meeting with our founders\n\n🌐 Portal: https://sr-coresync.com\n📞 WhatsApp VIP: ${FOUNDERS.companyPhone}`;
+            reply = `Welcome to S&R CoreSync Intelligent Solutions - Connected Systems! 🌟\nI am your Enterprise AI Concierge, available 24/7.\n\nHow may I assist you today?\n1️⃣ Explore Cloud ERP Suite (€1,490/mo)\n2️⃣ Autonomous AI & Workflow Automation (€2,890/mo)\n3️⃣ Sovereign Enterprise Private Cloud (€5,400/mo)\n4️⃣ Book a direct executive meeting with our founders\n\n🌐 Portal: https://sr-coresync.com\n📞 WhatsApp VIP: ${FOUNDERS.companyPhone}`;
         }
         actions = [
             { label: '🌐 زيارة البوابة الرسمية', url: 'https://sr-coresync.com' },
