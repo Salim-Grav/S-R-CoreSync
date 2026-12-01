@@ -62,6 +62,19 @@
     _recalcEstimator();
   }
 
+  function formatLocaleNum(num) {
+    if (window.SRFormat && typeof window.SRFormat.formatNumber === 'function') {
+      return window.SRFormat.formatNumber(num);
+    }
+    var lang = (document.documentElement.getAttribute('lang') || 'ar').toLowerCase().split(/[-_]/)[0];
+    var tag = lang === 'ar' ? 'ar-EG-u-nu-arab' : (lang === 'nl' ? 'nl-NL-u-nu-latn' : 'en-US-u-nu-latn');
+    try {
+      return new Intl.NumberFormat(tag).format(num);
+    } catch (e) {
+      return Number(num).toLocaleString(tag);
+    }
+  }
+
   function _recalcEstimator() {
     var total = Object.values(_estimatorState).reduce(function (sum, s) { return sum + (s.price || 0); }, 0);
     var cfg = waConfig();
@@ -72,7 +85,7 @@
       amount.style.opacity = '0.4';
       amount.style.transform = 'scale(0.95)';
       setTimeout(function () {
-        amount.textContent = total.toLocaleString('en');
+        amount.textContent = formatLocaleNum(total);
         amount.style.opacity = '1';
         amount.style.transform = 'scale(1)';
       }, 180);
@@ -92,7 +105,8 @@
   function bookEstimatorViaWhatsApp() {
     var cfg = waConfig();
     var total = Object.values(_estimatorState).reduce(function (sum, s) { return sum + (s.price || 0); }, 0);
-    var amount = '€' + total.toLocaleString('en');
+    var formattedTotal = formatLocaleNum(total);
+    var amount = '€' + formattedTotal;
     var lines = [
       cfg.title,
       cfg.type + ' ' + _estimatorState.type.title,
@@ -100,7 +114,7 @@
       cfg.lang + ' ' + _estimatorState.lang.title,
       cfg.pay + ' ' + _estimatorState.pay.title,
       cfg.speed + ' ' + _estimatorState.speed.title,
-      cfg.total.replace('{v}', total.toLocaleString('en')),
+      cfg.total.replace('{v}', formattedTotal),
       cfg.duration.replace('{v}', _estimatorState.type.days || cfg.days)
     ];
     var text = lines.join('\n');
@@ -122,7 +136,7 @@
         '- اللغات: ' + _estimatorState.lang.title,
         '- الدفع: ' + _estimatorState.pay.title,
         '- التسليم: ' + _estimatorState.speed.title,
-        '- إجمالي التقدير: €' + total.toLocaleString('en')
+        '- إجمالي التقدير: €' + formatLocaleNum(total)
       ].join('\n');
     }
     modal.style.display = 'flex';

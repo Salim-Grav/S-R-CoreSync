@@ -50,13 +50,25 @@
     --sr-container-max: 1360px;
 }
 
-/* Base Global Reset with RTL Priority */
+/* Base Global Reset with Dynamic RTL/LTR Priority */
 html {
     font-size: var(--sr-font-scale);
     scroll-behavior: smooth;
     direction: rtl;
     text-align: right;
     box-sizing: border-box;
+    overflow-x: hidden;
+    max-width: 100%;
+}
+
+html[dir="ltr"] {
+    direction: ltr;
+    text-align: left;
+}
+
+html[dir="rtl"] {
+    direction: rtl;
+    text-align: right;
 }
 
 *, *::before, *::after {
@@ -2016,3 +2028,50 @@ header.header,
 
 /* [2026-11-27] تسليم المساحة: عند ظهور دوك التحكم يختفي دوك الأعلام فلا يتداخلا */
 body.sr-qdock-on .apple-macos-dock-wrapper{opacity:0 !important;pointer-events:none !important;transform:translateX(-50%) translateY(26px) !important;transition:opacity .25s ease,transform .25s ease !important}
+
+/* ==========================================================================
+   [2026-12-01] Global Mobile Responsiveness (<768px) & Client Upload Badge
+   ========================================================================== */
+@media (max-width: 768px) {
+    .c3-cockpit-layout,
+    .sr-grid,
+    .sr-kpi-grid,
+    .bento-grid,
+    .pricing-grid,
+    .nav-container {
+        grid-template-columns: 1fr !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+    }
+
+    .tf-header .header-inner,
+    .sr-header__inner {
+        flex-wrap: wrap !important;
+        gap: 0.6rem !important;
+    }
+
+    .sr-hero-video-wrapper,
+    .sr-hero-bg-video {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: cover !important;
+    }
+}
+
+.sr-client-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    padding: 0.16rem 0.58rem;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    color: #f3dfba;
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.22), rgba(16, 185, 129, 0.18));
+    border: 1px solid rgba(212, 175, 55, 0.55);
+    box-shadow: 0 0 12px rgba(212, 175, 55, 0.18);
+    white-space: nowrap;
+    vertical-align: middle;
+    margin-inline-start: 0.4rem;
+}

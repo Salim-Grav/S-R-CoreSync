@@ -646,7 +646,7 @@
                         continue;
                     }
 
-                    appendMessage(`📎 جاري رفع وتحليل المستند: **${file.name}** (${(file.size / 1024).toFixed(1)} KB)...`, true);
+                    appendMessage(`📎 <span class="sr-client-badge">📤 مقدم من الزبون / Client Upload</span> جاري رفع وتحليل المستند: **${file.name}** (${(file.size / 1024).toFixed(1)} KB)...`, true);
                     typingEl.style.display = 'inline-flex';
                     messagesEl.scrollTop = messagesEl.scrollHeight;
 

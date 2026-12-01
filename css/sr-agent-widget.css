@@ -570,6 +570,21 @@ html:not([dir="rtl"]) .sr-agent-window {
     color: var(--sr-widget-gold-bright);
 }
 
+.sr-client-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    color: #f3dfba;
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.24), rgba(16, 185, 129, 0.18));
+    border: 1px solid rgba(212, 175, 55, 0.55);
+    white-space: nowrap;
+    margin-inline-end: 6px;
+}
+
 
 
 /* Trust Badge & Footer */

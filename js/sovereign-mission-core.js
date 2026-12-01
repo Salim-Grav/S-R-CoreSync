@@ -62,7 +62,7 @@
         if (el) { el.textContent = value; }
     }
 
-    /** Renders log lines safely (textContent only - no HTML injection). lines: [[cssClass, text], ...] */
+    /** Renders log lines safely (textContent only - no HTML injection). lines: [[cssClass, text, badgeText?], ...] */
     function renderLog(container, lines) {
         if (!container) { return; }
         container.textContent = '';
@@ -70,15 +70,32 @@
             var div = document.createElement('div');
             if (line[0]) { div.className = line[0]; }
             div.textContent = line[1];
+            if (line[2]) {
+                var badge = document.createElement('span');
+                badge.className = 'sr-client-badge';
+                badge.textContent = line[2];
+                div.appendChild(badge);
+            }
             container.appendChild(div);
         });
     }
 
+    function resolveLocaleTag() {
+        var lang = (document.documentElement.getAttribute('lang') || 'ar').trim().toLowerCase().split(/[-_]/)[0];
+        if (lang === 'ar') { return 'ar-EG-u-nu-arab'; }
+        if (lang === 'nl') { return 'nl-NL-u-nu-latn'; }
+        return (lang || 'en') + '-u-nu-latn';
+    }
+
     function money(value, currency) {
+        if (window.SRFormat && typeof window.SRFormat.formatCurrency === 'function') {
+            return window.SRFormat.formatCurrency(value, currency);
+        }
+        var tag = resolveLocaleTag();
         try {
-            return new Intl.NumberFormat('en-US', { style: 'currency', currency: currency, maximumFractionDigits: 2 }).format(value);
+            return new Intl.NumberFormat(tag, { style: 'currency', currency: currency, maximumFractionDigits: 2 }).format(value);
         } catch (e) {
-            return currency + ' ' + Number(value).toLocaleString('en-US', { maximumFractionDigits: 2 });
+            return currency + ' ' + Number(value).toLocaleString(tag, { maximumFractionDigits: 2 });
         }
     }
 

@@ -67,7 +67,7 @@
         var rows = [
             ["104 — التحكيم الدولي", "قضايا نشطة في السجل", String(arb.active), "OK"],
             ["104 — التحكيم الدولي", "إجمالي قيمة المطالبات", core.money(arb.value, "EUR"), "OK"],
-            ["104 — التحكيم الدولي", "مستندات الأدلة المفهرسة", arb.docs.toLocaleString("en-US"), "OK"],
+            ["104 — التحكيم الدولي", "مستندات الأدلة المفهرسة", (window.SRFormat ? window.SRFormat.formatNumber(arb.docs) : arb.docs.toLocaleString(document.documentElement.lang === "ar" ? "ar-EG-u-nu-arab" : "en-US")), "OK"],
             ["104 — التحكيم الدولي", "أحكام مختومة تشفيرياً", String(arb.awards), "OK"],
 
             ["105 — جسر CBDC", "عملات رقمية سيادية مدعومة", String(cbdc.currencies), "OK"],
@@ -104,9 +104,9 @@
         });
     }
 
-    function addLog(cls, text) {
+    function addLog(cls, text, clientBadge) {
         var timestamp = new Date().toISOString().substring(11, 19) + "Z";
-        logs.unshift([cls, "[" + timestamp + "] " + text]);
+        logs.unshift([cls, "[" + timestamp + "] " + text, clientBadge || null]);
         if (logs.length > 50) logs.pop();
         core.renderLog(terminalEl, logs);
         core.setText("log-count", String(logs.length));
@@ -261,13 +261,13 @@
                         escrow.disputedLockedEUR += 1850000;
                         renderKPIs();
                         renderMatrix();
-                        addLog("log-red", "[APPEAL LODGED] Appeal " + ap.appeal_id + " filed on case " + ap.case_id + "! Escrow automatically LOCKED (" + ap.escrow_action + ").");
+                        addLog("log-red", "[APPEAL LODGED] Appeal " + ap.appeal_id + " filed on case " + ap.case_id + "! Escrow automatically LOCKED (" + ap.escrow_action + ").", "📤 مقدم من الزبون / Client Upload");
                         addLog("log-gold", "[GROUNDS] " + ap.grounds);
                     } else if (data.event === "evidence_uploaded") {
                         forensics.evidenceCount += 1;
                         renderKPIs();
                         renderMatrix();
-                        addLog("log-blue", "[EVIDENCE UPLOAD] ISO/IEC 27037 forensic item ingested into WORM chain-of-custody.");
+                        addLog("log-blue", "[EVIDENCE UPLOAD] ISO/IEC 27037 forensic item ingested into WORM chain-of-custody.", "📤 مقدم من الزبون / Client Upload");
                     } else if (data.event === "connected") {
                         addLog("log-blue", "[PULSE INIT] " + (data.payload ? data.payload.message : "Live Stream OK"));
                     }
