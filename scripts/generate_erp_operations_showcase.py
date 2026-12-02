@@ -91,7 +91,7 @@ def create_showcase():
         ("SETTLED TREASURY (MTD)", "€148,650.00", "+28.4% MoM • 100% Reconciled", '#f3dfba', '#0e3425'),
         ("ACTIVE ENTERPRISE CLIENTS", "42 Companies", "Netherlands, Nordics, GCC & DACH", '#34d399', '#08261a'),
         ("SETTLEMENT EFFICIENCY", "98.6% Instant", "iDEAL, SEPA Instant & Stripe Wire", '#60a5fa', '#0c2238'),
-        ("TAX & BTW COMPLIANCE", "21% Dutch / 0% RC", "KvK 96515865 • EU Reverse Charge", '#fbbf24', '#2d2208')
+        ("TAX & BTW COMPLIANCE", "21% Dutch / 0% RC", "EU Reverse Charge", '#fbbf24', '#2d2208')
     ]
     box_w = 445
     for i, (title, val, sub, col, bg) in enumerate(metrics):
@@ -159,7 +159,7 @@ def create_showcase():
     # Invoice Top Header Meta
     draw.text((inv_x1 + 24, inv_y1 + 20), "S&R CoreSync Intelligent Solutions - Connected Systems", fill='#f3dfba', font=font_bold)
     draw.text((inv_x1 + 24, inv_y1 + 44), "Keizersgracht 482, 1016 EG Amsterdam, Netherlands", fill='#94a3b8', font=font_small)
-    draw.text((inv_x1 + 24, inv_y1 + 64), "KvK: 96515865  •  BTW/VAT ID: NL867549210B01  •  IBAN: NL91ABNA0418111116", fill='#64748b', font=font_code)
+    draw.text((inv_x1 + 24, inv_y1 + 64), "IBAN: NL91ABNA0418111116", fill='#64748b', font=font_code)
 
     draw.text((inv_x1 + 560, inv_y1 + 20), "OFFICIAL TAX INVOICE", fill='#34d399', font=font_bold)
     draw.text((inv_x1 + 560, inv_y1 + 44), "Issue Date: 26 Oct 2026", fill='#94a3b8', font=font_small)
@@ -170,7 +170,7 @@ def create_showcase():
     # Billed To Block
     draw.text((inv_x1 + 24, inv_y1 + 108), "BILLED TO (CLIENT):", fill='#f3dfba', font=font_badge)
     draw.text((inv_x1 + 24, inv_y1 + 132), "Van Dijk Logistics B.V.  |  Attn: Executive Financial Board", fill='#ffffff', font=font_body)
-    draw.text((inv_x1 + 24, inv_y1 + 154), "Waalhaven Oostzijde 14, 3087 BM Rotterdam, Netherlands  •  KvK: 64918234  •  BTW: NL854219982B01", fill='#94a3b8', font=font_small)
+    draw.text((inv_x1 + 24, inv_y1 + 154), "Waalhaven Oostzijde 14, 3087 BM Rotterdam, Netherlands", fill='#94a3b8', font=font_small)
 
     # Invoice Items Table
     tbl_y = inv_y1 + 188
