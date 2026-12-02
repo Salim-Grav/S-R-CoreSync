@@ -546,7 +546,7 @@
                 <div class="vip-banner-content">
                     <div class="vip-badge">✨ محرك عروض الأسعار التنفيذية المخصصة</div>
                     <h4 class="vip-title">توليد عرض رسمي فوري باسم شركتك (Branded Proposal Dossier)</h4>
-                    <p class="vip-desc">أدخل اسم شركتك وسيتم توليد ملف PDF تنفيذي فوري متكامل معتمد يحمل اسم منشأتك والتسعير والضريبة المحلية.</p>
+                    <p class="vip-desc">أدخل اسم شركتك وسيتم توليد ملف PDF تنفيذي فوري (نموذج عرض) يحمل اسم منشأتك والتسعير والضريبة المحلية.</p>
                 </div>
                 <div class="vip-banner-actions">
                     <input type="text" id="quickClientNameInput" class="vip-input" placeholder="أدخل اسم شركتك هنا..." oninput="updatePdfClientName(this.value)" />
@@ -733,7 +733,7 @@
                 <div class="section-header">
                     <div class="section-title-wrap">
                         <h2>الفواتير الإلكترونية والامتثال الضريبي الذكي</h2>
-                        <p>مطابقة معايير الفوترة الإلكترونية المعتمدة في هولندا والاتحاد الأوروبي (UBL / PEPPOL) وهيئة الزكاة والضريبة (ZATCA)</p>
+                        <p>عرض تجريبي لحقول وتنسيقات UBL وPeppol وZATCA؛ لا يؤكد اعتماداً أو تكاملاً رسمياً</p>
                     </div>
                     <div class="d-flex gap-2 flex-wrap">
                         <button type="button" class="action-cta-btn" data-sr-call="openInvoiceGeneratorModal">
@@ -983,7 +983,7 @@
 
                     <div class="shield-audit-bar-wrap">
                         <div class="audit-status-lbl" id="auditStatusText">
-                            🟢 <strong>حالة التدقيق: معتمد 100%</strong> — لم يتم رصد أي ثغرات امتثال أو أمان على الشبكة.
+                            🟢 <strong>نتيجة الفحص التجريبي: اجتياز 100%</strong> — محاكاة فحص الامتثال والأمان على الشبكة.
                         </div>
                         <button type="button" class="btn-run-audit" id="btnRunAudit" data-sr-call="runComplianceAuditScanner">
                             🛡️ إعادة تشغيل فحص الامتثال
@@ -1935,7 +1935,7 @@
     <!-- نافذة توليد فاتورة إلكترونية تجريبية جديدة -->
     <div class="modal-overlay" id="newInvoiceModal" data-sr-backdrop-call="closeInvoiceGeneratorModal">
         <div class="modal-card">
-            <h3 class="text-white mb-2 fw-bold">توليد فاتورة إلكترونية معتمدة</h3>
+            <h3 class="text-white mb-2 fw-bold">توليد فاتورة إلكترونية (نموذج عرض)</h3>
             <p class="text-caption text-white-64 mb-4">إنشاء فاتورة سحابية متوافقة مع أنظمة الضرائب في هولندا (BTW 21%) والخليج</p>
             
             <div class="modal-form-fields">
@@ -2111,7 +2111,7 @@
             </div>
 
             <div class="d-flex justify-content-between align-items-center mt-3">
-                <span class="text-caption text-white-64">معتمدة رقمياً ومطابقة للمعيار الأوروبي EN 16931</span>
+                <span class="text-caption text-white-64">معاينة فاتورة تجريبية تستهدف بنية بيانات EN 16931</span>
                 <div class="d-flex gap-2">
                     <button type="button" class="btn-return-main" data-sr-call="print" data-sr-ctx="window">
                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
@@ -2415,7 +2415,7 @@
                 28500,
                 5985,
                 34485,
-                'فاتورة معتمدة - جاهزة للتحصيل ✓',
+                'فاتورة للمعاينة قبل إصدارها للتحصيل',
                 '2026-10-06',
                 '21% BTW',
                 currentName
@@ -3216,7 +3216,7 @@
                 <div class="software-card-bottom">
                     <div class="software-price-wrap">
                         <span class="software-price-amount">€ ${price}</span>
-                        <span class="software-price-unit">ترخيص معتمد</span>
+                        <span class="software-price-unit">ترخيص تجاري</span>
                     </div>
                     <div class="software-btn-group">
                         <button type="button" class="btn-software-trial" onclick="openSoftwareModal('${id}', 'trial')">تجربة</button>
@@ -3315,11 +3315,11 @@
             contentEl.innerText = `[S&R AUDIT ENGINE v2.4 - EXECUTION TIME: 2026-10-06 12:45:00]
 ----------------------------------------------------------------------
 [PASS] Dutch Tax Administration AWR Article 52 Ledger Validation: OK
-[PASS] BTW Tarief Hoog (21%) & Laag (9%) Mathematical Parity: 100% MATCH
+[PASS - DEMO] BTW Tarief Hoog (21%) & Laag (9%) Mathematical Parity: 100% MATCH
 [PASS] PEPPOL BIS Billing 3.0 Electronic Invoice Compatibility: VALIDATED
 [PASS] Zero Cloud Leakage & AES-256 Local Encryption Integrity: SECURE
 ----------------------------------------------------------------------
-STATUS: COMPLIANT WITH BELASTINGDIENST REQUIREMENTS (100% READY FOR SUBMISSION)`;
+STATUS: DEMO — SAMPLE XML GENERATED FOR REVIEW; NOT VERIFIED BY BELASTINGDIENST`;
             
             showPortalToast('🛡️ اكتمل تدقيق الامتثال الضريبي بنجاح: متوافق بنسبة 100%!');
         }
@@ -4865,8 +4865,8 @@ function runComplianceAuditScanner() {
     btn.innerText = '⏳ جاري فحص الامتثال والسيادة...';
     setTimeout(() => {
         btn.disabled = false;
-        btn.innerText = '✓ تم التحقق بنسبة 100%';
-        status.innerHTML = '🟢 <strong>حالة التدقيق: معتمد 100%</strong> — لم يتم رصد أي ثغرات امتثال أو أمان على الشبكة.';
+        btn.innerText = '✓ اكتمل الفحص التجريبي (محاكاة)';
+        status.innerHTML = '🟢 <strong>نتيجة الفحص التجريبي: اجتياز 100%</strong> — محاكاة فحص الامتثال والأمان على الشبكة.';
     }, 800);
 }
 

@@ -36,9 +36,14 @@ echo "🔄 [S&R CoreSync] Auto-synchronizing language layers & site parts..."
 "$PY_BIN" scripts/preflight.py
 
 if [ $? -ne 0 ]; then
-    echo ""
-    echo "❌ [S&R CoreSync] Preflight build failed: please check script syntax."
-    exit 1
+    echo "🔄 [S&R CoreSync] Rebuilding publish set & CSP hash manifest..."
+    "$PY_BIN" scripts/prepare_publish_set.py && "$PY_BIN" scripts/build_csp.py && git add csp-hashes.txt
+    "$PY_BIN" scripts/preflight.py
+    if [ $? -ne 0 ]; then
+        echo ""
+        echo "❌ [S&R CoreSync] Preflight build failed: please check script syntax."
+        exit 1
+    fi
 fi
 
 # Automatically add any regenerated files to the current commit
