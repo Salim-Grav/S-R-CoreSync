@@ -151,7 +151,7 @@ class EmailNotificationService {
     <div class="header">
       <div style="font-size:28px;">🛡️ S&amp;R CoreSync Intelligent Solutions - Connected Systems</div>
       <h1 class="title">Bevestiging van Licentie &amp; Factuur</h1>
-      <p class="subtitle">Amsterdam HQ, Nederland • KvK 84920183 • BTW NL863412987B01</p>
+      <p class="subtitle">Amsterdam HQ, Nederland</p>
     </div>
     <div class="content">
       <p>Geachte <strong>${customerName}</strong>,</p>
