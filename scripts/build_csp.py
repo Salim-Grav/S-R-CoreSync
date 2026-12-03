@@ -67,7 +67,7 @@ def collect():
             for body in INLINE.findall(doc):
                 if body.strip() == '':
                     continue
-                digest = hashlib.sha256(body.encode('utf-8')).digest()
+                digest = hashlib.sha256(body.replace('\r\n', '\n').encode('utf-8')).digest()
                 hashes.add("'sha256-" + base64.b64encode(digest).decode() + "'")
     return pages, sorted(hashes)
 
