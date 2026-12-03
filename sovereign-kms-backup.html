@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>منظومة الأمان وإدارة المفاتيح KMS والنسخ الاحتياطي السيادي | S&R CoreSync</title>
-    <meta name="description" content="البوابة السيادية لإدارة المفاتيح التشفيرية KMS، وحاويات الأمان العتادية HSM، والنسخ الاحتياطي التلقائي والتعافي من الكوارث في أمستردام">
+    <meta name="description" content="واجهة عرض تجريبية لمفاهيم إدارة المفاتيح التشفيرية KMS والنسخ الاحتياطي (بيانات محاكاة وليست بيئة تشغيلية فعلية)">
     <link rel="icon" type="image/png" href="assets/branding/coresync-emblem-8k.png">
     <link rel="stylesheet" href="./assets/fonts/gf/fonts.css?v=20261122">
     <style>
@@ -476,13 +476,13 @@
                 <img src="assets/branding/coresync-emblem-8k.png" alt="S&R CoreSync Emblem" class="brand-logo">
                 <div class="brand-text">
                     <h1>S&R CoreSync | منظومة الأمان السيادية وإدارة المفاتيح KMS</h1>
-                    <p>FIPS 140-3 Level 4 Hardware Security Module (HSM) • عقد النسخ الاحتياطي في أمستردام • التعافي من الكوارث</p>
+                    <p>واجهة محاكاة تجريبية لإدارة المفاتيح والنسخ الاحتياطي (لا تمثل عتاد FIPS 140-3 أو HSM تشغيلي فعلي)</p>
                 </div>
             </div>
             <div class="header-badges">
                 <div class="status-pill">
                     <span class="status-dot"></span>
-                    <span>AMS-01 HSM: Active & Armed</span>
+                    <span>Demo Simulation: Non-Operational</span>
                 </div>
                 <div class="status-pill status-pill-replica">
                     <span>DR Replica: FRA-02 Synced (0.8s)</span>
@@ -492,6 +492,11 @@
             </div>
         </div>
     </header>
+        <!-- Demo Safety Disclaimer Banner -->
+        <div style="background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.4); border-radius: 10px; padding: 12px 18px; margin: 16px auto; max-width: 1320px; color: #fde68a; font-size: 0.9rem; line-height: 1.6; text-align: center;" role="note">
+            <strong>تنبيه عرض تجريبي (Demo Only):</strong> جميع البيانات والأرقام والحالات المعروضة في هذه الصفحة هي أمثلة تجريبية ومحاكاة واجهة فقط، ولا تمثل اعتمادات رسمية أو معاملات حقيقية أو تدقيقاً مستقلاً.
+        </div>
+
 
     <!-- Main Container -->
     <main class="main-container">
@@ -499,7 +504,7 @@
         <!-- 4 Financial & Security KPI Cards -->
         <div class="kpi-grid">
             <div class="kpi-card">
-                <div class="kpi-title">المفاتيح المشفرة النشطة (Active Keys)</div>
+                <div class="kpi-title">أمثلة مفاتيح تجريبية (Demo Keys)</div>
                 <div class="kpi-value">128 مفتاحاً</div>
                 <div class="kpi-sub">تشفير مظروفي AES-256-GCM & Ed25519</div>
             </div>
@@ -515,8 +520,8 @@
             </div>
             <div class="kpi-card">
                 <div class="kpi-title">الامتثال السيادي الأوروبي (EU Compliance)</div>
-                <div class="kpi-value">GDPR Art 32 / NIS2</div>
-                <div class="kpi-sub">معايير الدفع المصرفي PSD2</div>
+                <div class="kpi-value">أطر مرجعية (Demo)</div>
+                <div class="kpi-sub">عرض توضيحي — غير مدقق تشغيلياً</div>
             </div>
         </div>
 
@@ -537,7 +542,7 @@
                 <div class="key-card">
                     <div class="key-top">
                         <span class="key-name">sr-master-kek-2026</span>
-                        <span class="key-badge">Master KEK • Active</span>
+                        <span class="key-badge">Master KEK • Demo</span>
                     </div>
                     <div class="key-meta">
                         <span>الخوارزمية: RSA-4096 / OAEP</span>
@@ -553,11 +558,11 @@
                 <div class="key-card">
                     <div class="key-top">
                         <span class="key-name">sr-psd2-settlement-signer</span>
-                        <span class="key-badge">PSD2 / iDEAL • Active</span>
+                        <span class="key-badge">Demo Signer • Sample</span>
                     </div>
                     <div class="key-meta">
                         <span>الخوارزمية: Ed25519 / Curve25519</span>
-                        <span>العقدة: High-Throughput Hardware HSM</span>
+                        <span>العقدة: محاكاة افتراضية (Demo Node)</span>
                         <span>توقيع المعاملات: اللحظي التلقائي</span>
                     </div>
                     <div class="key-hash mono">
@@ -569,7 +574,7 @@
                 <div class="key-card">
                     <div class="key-top">
                         <span class="key-name">sr-tenant-envelope-vault</span>
-                        <span class="key-badge">Multi-Tenant • Active</span>
+                        <span class="key-badge">Multi-Tenant • Demo</span>
                     </div>
                     <div class="key-meta">
                         <span>الخوارزمية: ChaCha20-Poly1305</span>
@@ -585,7 +590,7 @@
                 <div class="key-card">
                     <div class="key-top">
                         <span class="key-name">sr-ai-concierge-webhook-token</span>
-                        <span class="key-badge">WhatsApp &amp; Telegram • Active</span>
+                        <span class="key-badge">Demo Channel • Sample</span>
                     </div>
                     <div class="key-meta">
                         <span>الخوارزمية: HMAC-SHA256 &amp; ECDSA P-384</span>
@@ -633,9 +638,9 @@
                 </div>
 
                 <div class="backup-terminal mono" id="terminalFeed">
-                    <div class="log-line"><span class="log-time">[22:30:02]</span> <span class="log-ok">[OK]</span> AMS-01 HSM: Master keys verified healthy. 0 anomalies detected.</div>
-                    <div class="log-line"><span class="log-time">[22:30:15]</span> <span class="log-info">[SYNC]</span> Snapshot #84920 synchronized to FRA-02 secondary vault.</div>
-                    <div class="log-line"><span class="log-time">[22:30:30]</span> <span class="log-ok">[WORM]</span> Write-Once-Read-Many retention lock applied for 365 days.</div>
+                    <div class="log-line"><span class="log-time">[22:30:02]</span> <span class="log-ok">[OK]</span> Demo Log: Simulated key health check (sample data only).</div>
+                    <div class="log-line"><span class="log-time">[22:30:15]</span> <span class="log-info">[SYNC]</span> Demo Log: Simulated snapshot #84920 sync (sample data only).</div>
+                    <div class="log-line"><span class="log-time">[22:30:30]</span> <span class="log-ok">[WORM]</span> Demo Log: Simulated retention lock example (sample data only).</div>
                     <div class="log-line"><span class="log-time">[22:30:45]</span> <span class="log-info">[HEARTBEAT]</span> Cross-region latency AMS &lt;-&gt; FRA: 7.8ms. RPO within target.</div>
                     <div class="log-line"><span class="log-time">[22:31:00]</span> <span class="log-ok">[ENCLAVE]</span> Zero-knowledge decryption authorization confirmed.</div>
                 </div>
@@ -648,7 +653,7 @@
     <!-- Footer -->
     <footer>
         <p>S&R CoreSync • Keizersgracht 482, 1016 EG Amsterdam, Netherlands • الهاتف: +31 618111116</p>
-        <p class="footer-disclaimer">جميع المفاتيح التشفيرية محفوظة داخل عتاد FIPS 140-3 Level 4 مشفر بالكامل في أمستردام وفق المادة 32 من اللائحة العامة لحماية البيانات GDPR.</p>
+        <p class="footer-disclaimer">تنبيه: جميع المفاتيح والأرقام وسجلات النسخ الاحتياطي المعروضة هنا بيانات محاكاة تجريبية ولا تمثل عتاد FIPS 140-3 أو نسخاً احتياطية فعلية.</p>
     </footer>
 
     <!-- Interactive Script -->
@@ -693,7 +698,7 @@
         btnRotateKeys.addEventListener('click', () => {
             appendLog('INFO', 'Key rotation triggered for master keyring. Generating new cryptographic versions...');
             setTimeout(() => {
-                appendLog('OK', 'Master KEK and Settlement Signers rotated successfully. New version v2026.2 active.');
+                appendLog('DEMO', 'Simulated key rotation completed (demo data only).');
                 alert('تم تدوير المفاتيح التشفيرية بنجاح واعتماد الإصدار الجديد دون انقطاع الخدمة!');
             }, 600);
         });
