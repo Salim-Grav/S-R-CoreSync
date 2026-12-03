@@ -522,7 +522,6 @@
 
             <div class="flex items-center justify-between text-[9px] text-zinc-400 font-mono z-10 pt-2 border-t border-white/10">
               <span>Keizersgracht 482, Amsterdam</span>
-              <span class="text-amber-400 font-bold">KVK: 84920194</span>
             </div>
           </div>
 
@@ -785,7 +784,6 @@
 
             <div class="flex items-center justify-between text-[9px] text-zinc-400 font-mono pt-2 border-t border-white/10">
               <span>Keizersgracht 482, Amsterdam</span>
-              <span class="text-amber-400 font-bold">KVK: 84920194</span>
             </div>
           </div>
         </div>
@@ -800,7 +798,6 @@
             
             <div class="flex items-center justify-between">
               <span class="text-[9px] text-cyan-300 font-mono tracking-wider">ENTERPRISE SYSTEM CONNECT</span>
-              <span class="text-[9px] text-zinc-400 font-mono">BTW: NL863920194B01</span>
             </div>
 
             <div class="flex items-center justify-between my-auto px-2">
@@ -1488,7 +1485,6 @@
           
           <line x1="60" y1="465" x2="790" y2="465" stroke="#333" stroke-width="2"/>
           <text x="60" y="505" font-family="'JetBrains Mono', monospace" font-size="16" fill="#a1a1aa">Keizersgracht 482, Amsterdam</text>
-          <text x="650" y="505" font-family="'JetBrains Mono', monospace" font-size="16" font-weight="700" fill="#d4af37">KVK: 84920194</text>
         </svg>`;
       }
       return '';
@@ -1544,8 +1540,8 @@
         const tokensJson = {
           brand: "S&R CoreSync",
           headquarters: "Keizersgracht 482, Amsterdam, The Netherlands",
-          kvk: "84920194",
-          btw: "NL863920194B01",
+          kvk: "",
+          btw: "",
           colors: {
             royalGold: { hex: "#d4af37", rgb: "rgb(197, 168, 128)", usage: "Primary Luxury Brand & High-Tier Assets" },
             cyberCyan: { hex: "#38bdf8", rgb: "rgb(56, 189, 248)", usage: "Cloud Architecture & Tech Interfaces" },
@@ -1581,8 +1577,6 @@ S&R CORESYNC — OFFICIAL BRAND KIT
 -----------------------------------------------------
 Company: S&R CoreSync
 Address: Keizersgracht 482, 1016 EG Amsterdam, The Netherlands
-Commercial Register (KVK): 84920194
-VAT Number (BTW): NL863920194B01
 
 Founders & Executive Team:
 - Eng. Mohammad Salim Aziza (CTO & Co-Founder // Cloud Architect)
@@ -1644,7 +1638,7 @@ USAGE RULES:
           'EMAIL;TYPE=WORK,INTERNET:salim@coresync.cloud',
           'URL:https://coresync.cloud',
           'ADR;TYPE=WORK:;;Keizersgracht 482;Amsterdam;North Holland;1016 EG;Netherlands',
-          'NOTE:S&R CoreSync - Enterprise Cloud ERP & Financial Intelligence. KVK: 84920194, BTW: NL863920194B01',
+          'NOTE:S&R CoreSync - Enterprise Cloud ERP & Financial Intelligence.',
           'END:VCARD'
         ].join('\r\n');
       } else {
@@ -1659,7 +1653,7 @@ USAGE RULES:
           'EMAIL;TYPE=WORK,INTERNET:raed@coresync.cloud',
           'URL:https://coresync.cloud',
           'ADR;TYPE=WORK:;;Keizersgracht 482;Amsterdam;North Holland;1016 EG;Netherlands',
-          'NOTE:S&R CoreSync - Enterprise Cloud ERP & Financial Intelligence. KVK: 84920194, BTW: NL863920194B01',
+          'NOTE:S&R CoreSync - Enterprise Cloud ERP & Financial Intelligence.',
           'END:VCARD'
         ].join('\r\n');
       }

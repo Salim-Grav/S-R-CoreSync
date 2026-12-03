@@ -4755,7 +4755,7 @@ Support & Auditing: info@sr-coresync.com | WhatsApp: +31 6 1811 1116
         const certContent = [
             '========================================================================',
             ' S&R CoreSync Intelligent Solutions - Connected Systems — Official Software License Certificate (.key)',
-            ' Amsterdam HQ, Keizersgracht, The Netherlands • BTW NL863412987B01',
+            ' Amsterdam HQ, Keizersgracht, The Netherlands',
             '========================================================================',
             '',
             `LICENSE_KEY        : ${lic.key}`,

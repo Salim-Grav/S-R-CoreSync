@@ -85,7 +85,7 @@ def generate_kms_showcase():
         ("ACTIVE CRYPTO KEYS", "128 Keys", "AES-256-GCM, Ed25519 & RSA-4096", '#f3dfba', '#0e3425'),
         ("DISASTER RECOVERY", "RTO < 2.4 min", "Zero Data Loss RPO < 15 seconds", '#34d399', '#08261a'),
         ("IMMUTABLE STORAGE", "100% WORM", "Write-Once-Read-Many 365 Days", '#60a5fa', '#0c2238'),
-        ("EU SOVEREIGNTY", "GDPR Art 32", "NIS2 Compliant • KvK 96515865", '#fbbf24', '#2d2208')
+        ("EU SOVEREIGNTY", "GDPR Art 32", "NIS2 Compliant", '#fbbf24', '#2d2208')
     ]
     box_w = 445
     for i, (title, val, sub, col, bg) in enumerate(metrics):
@@ -151,7 +151,7 @@ def generate_kms_showcase():
         ("[22:30:15]", "[SYNC]", "Snapshot #84920 synchronized to FRA-02 secondary vault.", '#38bdf8'),
         ("[22:30:30]", "[WORM]", "Write-Once-Read-Many retention lock applied for 365 days.", '#34d399'),
         ("[22:30:45]", "[HEARTBEAT]", "Cross-region latency AMS <-> FRA: 7.8ms. RPO within target.", '#38bdf8'),
-        ("[22:31:00]", "[ENCLAVE]", "Zero-knowledge decryption authorization confirmed for KvK 96515865.", '#34d399'),
+        ("[22:31:00]", "[ENCLAVE]", "Zero-knowledge decryption authorization confirmed.", '#34d399'),
         ("[22:31:15]", "[SNAPSHOT]", "Snapshot #84921 generated. SHA-256 Digest: 8f9b4c02da317822fe.", '#34d399'),
         ("[22:31:30]", "[FAILOVER-TEST]", "Simulated DR failover completed. RTO benchmark: 1.2s.", '#fbbf24'),
         ("[22:31:45]", "[SECURITY]", "FIPS 140-3 Level 4 physical tamper boundaries armed and secure.", '#34d399')
@@ -166,7 +166,7 @@ def generate_kms_showcase():
 
     # Bottom Bar
     draw.rectangle([(0, 990), (W, 1080)], fill='#030d09', outline='#c5a880', width=1)
-    draw.text((40, 1025), "S&R CoreSync Sovereign Infrastructure • Keizersgracht 482, Amsterdam • KvK: 96515865 • +31 618111116", fill='#94a3b8', font=font_body)
+    draw.text((40, 1025), "S&R CoreSync Sovereign Infrastructure • Keizersgracht 482, Amsterdam • +31 618111116", fill='#94a3b8', font=font_body)
     draw.text((1420, 1025), "Milestone 70 Complete: KMS & Backup Verified", fill='#34d399', font=font_bold)
 
     out_paths = [
@@ -313,7 +313,7 @@ def generate_kpi_showcase():
 
     # Bottom Bar
     draw.rectangle([(0, 990), (W, 1080)], fill='#030d09', outline='#c5a880', width=1)
-    draw.text((40, 1025), "S&R CoreSync Executive Analytics • Keizersgracht 482, Amsterdam • KvK: 96515865 • +31 618111116", fill='#94a3b8', font=font_body)
+    draw.text((40, 1025), "S&R CoreSync Executive Analytics • Keizersgracht 482, Amsterdam • +31 618111116", fill='#94a3b8', font=font_body)
     draw.text((1420, 1025), "Milestone 71 Complete: Executive KPI Live", fill='#34d399', font=font_bold)
 
     out_paths = [
