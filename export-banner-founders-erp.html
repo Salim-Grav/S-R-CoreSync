@@ -1585,171 +1585,18 @@
         }
 
         function sendRoiDirectWhatsApp() {
-            const msg = `*تقرير دراسة التوفير والعائد الاستثماري (ROI) - S&R CoreSync*\n` +
-                        `━━━━━━━━━━━━━━━━━━━━\n` +
-                        `🏢 *التكلفة التشغيلية الحالية:* € ${calculatedRoiData.costMonthly.toLocaleString()}/شهرياً\n` +
-                        `👥 *حجم الفريق الإداري والمالي:* ${calculatedRoiData.teamSize} موظف\n` +
-                        `💰 *التوفير المالي السنوي المتوقع:* € ${calculatedRoiData.annualSavings.toLocaleString()}\n` +
-                        `⏱️ *الساعات الإدارية المستردة:* ${calculatedRoiData.hoursSaved} ساعة/شهرياً\n` +
-                        `🚀 *مضاعف العائد على الاستثمار:* ${calculatedRoiData.multiplier}x\n` +
-                        `━━━━━━━━━━━━━━━━━━━━\n` +
-                        `_أود مناقشة خطة التدقيق المالي والأتمتة السحابية لشركتنا مع الاستشاري التنفيذي._`;
-            window.open(`https://wa.me/31618111116?text=${encodeURIComponent(msg)}`, '_blank');
-        }
+    const request = 'I used the ROI calculator and would like to discuss the results. Please provide a secure channel before I share business figures.';
+    if (typeof LuxuryAudio !== 'undefined') LuxuryAudio.play('open');
+    window.open(`https://wa.me/31618111116?text=${encodeURIComponent(request)}`, '_blank', 'noopener,noreferrer');
+}
 
-        function sendRoiDirectEmail() {
-            const subject = encodeURIComponent('طلب تدقيق مالي ودراسة جدوى ROI - S&R CoreSync');
-            const body = encodeURIComponent(
-                `تحية طيبة فريق S&R CoreSync،\n\n` +
-                `قمت بحساب مؤشرات التوفير عبر حاسبة الـ ROI على موقعكم وكانت النتائج كالتالي:\n` +
-                `- التكلفة التشغيلية الشهرية: €${calculatedRoiData.costMonthly.toLocaleString()}\n` +
-                `- حجم الفريق: ${calculatedRoiData.teamSize} موظف\n` +
-                `- التوفير السنوي المتوقع: €${calculatedRoiData.annualSavings.toLocaleString()}\n` +
-                `- ساعات العمل المستردة شهرياً: ${calculatedRoiData.hoursSaved} ساعة\n` +
-                `- مضاعف العائد الاستثماري: ${calculatedRoiData.multiplier}x\n\n` +
-                `نرجو التواصل معنا لترتيب جلسة استشارية وتدقيق مالي وسحابي مفصل لشركتنا.\n\n` +
-                `مع خالص التقدير،`
-            );
-            window.location.href = `mailto:info@sr-coresync.com?subject=${subject}&body=${body}`;
-        }
-
-        function exportRoiPdfReport() {
-            const data = calculatedRoiData || { annualSavings: 19500, hoursSaved: 96, costMonthly: 6500, teamSize: 12, multiplier: '3.8' };
-            const refCode = 'SR-ROI-' + Math.floor(1000 + Math.random() * 9000);
-            const today = new Date().toLocaleDateString('ar-NL', { year: 'numeric', month: 'long', day: 'numeric' });
-
-            const printHtml = `<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-    <meta charset="utf-8">
-    <title>تقرير دراسة الجدوى والوفر المالي المعتمد - S&R CoreSync</title>
-    <style>
-        @page { size: A4 portrait; margin: 15mm; }
-        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
-        body { margin: 0; padding: 20px; color: #0f172a; background: #ffffff; }
-        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #d4af37; padding-bottom: 18px; margin-bottom: 24px; }
-        .brand-title { font-size: 22px; font-weight: 800; color: #022319; margin: 0; }
-        .brand-sub { font-size: 12px; color: #d4af37; margin: 4px 0 0; font-weight: 700; text-transform: uppercase; }
-        .meta-box { text-align: left; font-size: 12px; color: #475569; }
-        .meta-ref { font-weight: 800; color: #022319; font-size: 14px; }
-        .section-title { font-size: 15px; font-weight: 800; color: #022319; margin: 20px 0 10px; border-right: 4px solid #d4af37; padding-right: 10px; }
-        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
-        th { background: #f8fafc; border: 1px solid #e2e8f0; padding: 10px 14px; font-size: 13px; text-align: right; color: #334155; }
-        td { border: 1px solid #e2e8f0; padding: 10px 14px; font-size: 13px; }
-        .results-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
-        .metric-card { background: #f8fafc; border: 1px solid #d4af37; border-radius: 8px; padding: 14px; text-align: center; }
-        .metric-val { font-size: 20px; font-weight: 800; color: #022319; }
-        .metric-lbl { font-size: 11px; color: #64748b; margin-top: 4px; }
-        .executive-summary { background: #f0fdf4; border: 1px solid #86efac; border-radius: 8px; padding: 16px; font-size: 13px; line-height: 1.6; color: #166534; margin-bottom: 28px; }
-        .signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 36px; padding-top: 20px; border-top: 1px dashed #cbd5e1; }
-        .sign-box { text-align: center; }
-        .sign-title { font-size: 11px; color: #64748b; text-transform: uppercase; font-weight: bold; margin-bottom: 8px; }
-        .sign-name { font-size: 14px; font-weight: 800; color: #022319; }
-        .sign-role { font-size: 11px; color: #d4af37; font-weight: 600; }
-        .sign-badge { display: inline-block; margin-top: 8px; border: 1px solid #10b981; color: #10b981; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: bold; }
-        .footer { text-align: center; font-size: 11px; color: #94a3b8; margin-top: 30px; }
-        @media print {
-            body { padding: 0; }
-            .no-print { display: none !important; }
-        }
-    </style>
-</head>
-<body>
-    <div class="header">
-        <div>
-            <h1 class="brand-title">S&R CoreSync</h1>
-            <div class="brand-sub">Enterprise Cloud Architecture & Financial Intelligence • Amsterdam</div>
-        </div>
-        <div class="meta-box">
-            <div class="meta-ref">\${refCode}</div>
-            <div>تاريخ التقييم: \${today}</div>
-            <div style="color:#10b981;font-weight:bold;">تقرير جدوى معتمد ✓</div>
-        </div>
-    </div>
-
-    <div class="section-title">1. المؤشرات التشغيلية والمالية الأساسية</div>
-    <table>
-        <thead>
-            <tr>
-                <th>المعيار</th>
-                <th>القيمة المقاسة</th>
-                <th>الأثر المؤسسي المباشر</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td><strong>التكلفة التشغيلية الشهرية الحالية</strong></td>
-                <td>€ \${data.costMonthly.toLocaleString()} / شهرياً</td>
-                <td>المصروفات المباشرة على العمليات والبرمجيات والمحاسبة</td>
-            </tr>
-            <tr>
-                <td><strong>حجم الفريق الإداري والمالي</strong></td>
-                <td>\${data.teamSize} موظفاً</td>
-                <td>الكادر المستهدف بهندسة الأتمتة واسترداد الساعات المهدرة</td>
-            </tr>
-        </tbody>
-    </table>
-
-    <div class="section-title">2. نتائج هندسة الكفاءة والعائد على الاستثمار المتوقع (ROI)</div>
-    <div class="results-grid">
-        <div class="metric-card">
-            <div class="metric-val">€ \${data.annualSavings.toLocaleString()}</div>
-            <div class="metric-lbl">التوفير السنوي المتوقع</div>
-        </div>
-        <div class="metric-card">
-            <div class="metric-val" style="color:#0284c7;">\${data.hoursSaved} ساعة</div>
-            <div class="metric-lbl">ساعات مستردة شهرياً</div>
-        </div>
-        <div class="metric-card">
-            <div class="metric-val" style="color:#10b981;">\${data.multiplier}x</div>
-            <div class="metric-lbl">مضاعف العائد الاستثماري</div>
-        </div>
-        <div class="metric-card">
-            <div class="metric-val" style="color:#d4af37;">&lt; 2 شهر</div>
-            <div class="metric-lbl">فترة استرداد الاستثمار</div>
-        </div>
-    </div>
-
-    <div class="executive-summary">
-        <strong>الخلاصة الاستشارية المعتمدة:</strong>
-        تؤكد مخرجات التدقيق الأولي أن تطبيق البنية السحابية ومنظومة الـ ERP المخصصة لشركة S&R CoreSync سيمكن مؤسستكم من تقليص الهدر اليدوي بنسبة تصل إلى 42%، وتحقيق وفر مالي سنوي قدره <strong>€ \${data.annualSavings.toLocaleString()}</strong> مع استرداد كامل تكلفة التطوير خلال أقل من شهرين من الإطلاق المعتمد.
-    </div>
-
-    <div class="signatures">
-        <div class="sign-box">
-            <div class="sign-title">الاعتماد التقني والهندسي السحابي</div>
-            <div class="sign-name">م. محمد سليم عزيزة</div>
-            <div class="sign-role">كبير مهندسي السحابة والذكاء الاصطناعي • CTO</div>
-            <div class="sign-badge">تم الاعتماد التقني ✓</div>
-        </div>
-        <div class="sign-box">
-            <div class="sign-title">الاعتماد المالي والضريبي الأوروبي</div>
-            <div class="sign-name">أ. محمد رائد كعكة</div>
-            <div class="sign-role">المسؤول المالي وخبير أنظمة الـ ERP والضرائب • CFO</div>
-            <div class="sign-badge">تم الاعتماد المالي ✓</div>
-        </div>
-    </div>
-
-    <div class="footer">
-        S&R CoreSync • Keizersgracht, Amsterdam, The Netherlands • www.sr-coresync.com • info@sr-coresync.com
-    </div>
-    <script src="js/sr-ar-numerals.js?v=20261120" defer><\/script>
-</body>
-</html>`;
-
-            const printWin = window.open('', '_blank');
-            if (printWin) {
-                printWin.document.open();
-                printWin.document.write(printHtml);
-                printWin.document.close();
-                setTimeout(() => {
-                    printWin.focus();
-                    printWin.print();
-                }, 350);
-            }
-        }
-
-        function applyRoiToConsultation() {
+function sendRoiDirectEmail() {
+    const subject = encodeURIComponent('Request to discuss the ROI calculator - S&R CoreSync');
+    const body = encodeURIComponent('I used the ROI calculator and would like to discuss the results. Please provide a secure channel before I share business figures.');
+    if (typeof LuxuryAudio !== 'undefined') LuxuryAudio.play('open');
+    window.location.href = `mailto:info@sr-coresync.com?subject=${subject}&body=${body}`;
+}
+function applyRoiToConsultation() {
             closeRoiCalculatorModal();
             openExecutiveBookingModal('both');
             const notesEl = document.getElementById('bookingNotes');

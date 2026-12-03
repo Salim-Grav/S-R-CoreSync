@@ -30,8 +30,8 @@
 2. ينظّف كل حقل (إزالة HTML، تحديد الطول القصوى).
 3. يرفض حركة الروبوتات (honeypot + تحديد معدّل).
 4. يحفظ في Cloudflare KV (اختياري، اسم الربط `LEADS`).
-5. يوزّع البيانات على webhooks التشغيل (Make / n8n / Google Sheets).
-6. يُشعر صندوق البريد التنفيذي عبر ربط Email أو webhook.
+5. يخزّن تفاصيل الطلب في D1/KV. إشعارات البريد وTelegram وwebhooks تحمل رقم الطلب ووسوم التوجيه فقط، لا الاسم أو وسائل الاتصال أو الملاحظات.
+6. يحمي مسارات الإدارة وفحص الإعدادات ذات البيانات التشغيلية أو الآثار الجانبية (`/digest` و`/notify/resend` و`/notify/check` و`/mail/check` و`/mail/selftest`) بـCloudflare Access JWT وتحقق إضافي من قائمة بريد المالك/الموظفين؛ تُرفض هذه المسارات إذا لم تُضبط قيم Access.
 7. يعيد استجابة JSON واضحة `{status, leadId, recorded, dispatched}`.
 
 ---
@@ -81,7 +81,25 @@ npx wrangler secret put RESEND_API_KEY       # تنبيه بريدي عبر Rese
 npx wrangler secret put BREVO_API_KEY        # تنبيه بريدي عبر Brevo  (اختر واحداً)
 npx wrangler secret put LEAD_WEBHOOK_URLS    # اختياري: روابط Make / n8n / Sheets
 npx wrangler secret put EMAIL_WEBHOOK_URL    # اختياري: endpoint يرسل البريد
+npx wrangler secret put ACCESS_TEAM_ISSUER   # مثال: https://<team>.cloudflareaccess.com
+npx wrangler secret put ACCESS_AUDIENCE      # AUD tags مفصولة بفواصل لكل تطبيق مسار إداري
+npx wrangler secret put ACCESS_ADMIN_EMAILS  # عناوين مسموحة مفصولة بفواصل
 ```
+
+أنشئ تطبيقات Cloudflare Access لمسارات الإدارة فقط، ثم خزّن قيم الجهة المصدرة
+وكل قيم `AUD` مفصولة بفواصل وقائمة البريد عبر Wrangler secrets. يقبل الـWorker
+أي `AUD` موجود في القائمة ويتحقق من توقيع
+`Cf-Access-Jwt-Assertion` و`iss` و`aud` و`exp` و`nbf`، ثم يطابق البريد مع
+القائمة الخادمية. عند غياب الإعدادات يرفض هذه المسارات بـ503. لا تضع JWT أو قيم
+التهيئة في GitHub Pages أو واجهة العميل. هذه حماية لمسارات الإدارة المحددة؛
+مصادقة العملاء وتفويض العضوية على مستوى كل مشروع ما زالا مطلوبين قبل إطلاق
+بوابة الملفات الخاصة.
+
+**لا تحمِ Worker كله خلف Access حالياً**؛ هذا سيمنع وصول العملاء إلى `POST /lead`
+والمسارات العامة الأخرى. احمِ فقط هذه الأنماط في تطبيقات Access: `/digest*`,
+`/api/digest*`, `/notify/*`, `/api/notify/*`, `/mail/*`, `/api/mail/*` على
+`sr-lead-capture.sr-coresync.workers.dev`. استخدم سياسة `Allow` لبريد المالك
+والموظفين، ثم أضف قيمة `AUD` لكل تطبيق إلى `ACCESS_AUDIENCE` مفصولة بفواصل.
 
 ترتيب إرسال البريد: `SEND_EMAIL` (Cloudflare Email Routing) ← `RESEND_API_KEY`
 ← `BREVO_API_KEY` ← `EMAIL_WEBHOOK_URL`. أول خيار متاح يُستخدم فقط.
