@@ -53,6 +53,7 @@ window.submitContactForm = async function (event) {
         service: val('contact-service', 'service'),
         budget: val('contact-budget', 'budget'),
         message: val('contact-details', 'details') || val('', 'message'),
+        privacyConsent: val('contact-privacy-consent', 'privacy-consent') || '',
         lang: document.documentElement.lang || 'ar',
         sourceUrl: location.href
     };
@@ -69,7 +70,8 @@ window.submitContactForm = async function (event) {
         notes: [
             raw.service ? ('Service: ' + raw.service) : '',
             raw.budget ? ('Budget: ' + raw.budget) : '',
-            raw.message ? ('Details: ' + raw.message) : ''
+            raw.message ? ('Details: ' + raw.message) : '',
+            raw.privacyConsent ? ('Privacy Consent: ' + raw.privacyConsent) : ''
         ].filter(Boolean).join(' | '),
         website: ''
     };

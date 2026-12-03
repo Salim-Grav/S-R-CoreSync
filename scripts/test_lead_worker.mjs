@@ -116,7 +116,37 @@ async function run() {
         body.announced === 'sent:webhook', String(body.announced));
     assert('Webhook received the sanitized payload', relayed.length === 1 && typeof relayed[0].body === 'string' && relayed[0].body.length > 0);
 
-    // 4. Stored payload must not carry HTML -----------------------------------
+    // 4. Consent logging ---------------------------------------------------------
+    const consentPayload = {
+        purpose: 'contact-form',
+        granted: true,
+        language: 'ar',
+        sourceUrl: 'https://sr-coresync.com/ar/index.html'
+    };
+    res = await worker.fetch(req('/consent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(consentPayload)
+    }), env, {});
+    body = await res.json();
+    assert('POST consent returns 200', res.status === 200, `got ${res.status}`);
+    assert('POST consent reports success', body.status === 'success');
+    assert('POST consent returns a consentId', /^CONSENT-SR-/.test(body.consentId || ''), body.consentId);
+    assert('POST consent reports recorded', body.recorded === true);
+
+    // Consent without purpose should fail
+    res = await worker.fetch(req('/consent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ granted: true })
+    }), env, {});
+    assert('POST consent without purpose returns 422', res.status === 422, `got ${res.status}`);
+
+    // Consent GET should fail
+    res = await worker.fetch(req('/consent', { method: 'GET' }), env, {});
+    assert('GET /consent returns 405', res.status === 405, `got ${res.status}`);
+
+    // 4b. Stored payload must not carry HTML -----------------------------------
     res = await worker.fetch(req('/lead', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

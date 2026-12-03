@@ -1965,6 +1965,79 @@ export default {
             }));
         }
 
+        // ---- Admin: list recent leads (Access-protected) -----------------------
+        if (request.method === 'GET' && (path === '/admin/leads' || path === '/api/admin/leads')) {
+            const access = await verifyAdminAccess(request, env);
+            if (!access.ok) {
+                return jsonResponse({ status: 'error', error: access.reason }, access.status || 401, cors);
+            }
+            const limit = Number((new URL(request.url)).searchParams.get('limit') || '50');
+            const safeLimit = Math.min(Math.max(limit, 1), 200);
+            const items = [];
+            if (env && env.LEADS) {
+                try {
+                    const list = await env.LEADS.list({ prefix: 'lead:', limit: safeLimit });
+                    for (const key of list.keys) {
+                        if (!key.name.startsWith('lead:')) continue;
+                        const val = await env.LEADS.get(key.name, 'json');
+                        if (val) {
+                            items.push({
+                                leadId: val.leadId,
+                                timestamp: val.timestamp || val.receivedAt,
+                                clientName: val.clientName,
+                                email: val.email,
+                                phone: val.phone,
+                                language: val.language,
+                                source: val.source,
+                                recorded: true
+                            });
+                        }
+                    }
+                } catch (e) {
+                    return jsonResponse({ status: 'error', error: 'kv-list-failed' }, 500, cors);
+                }
+            }
+            items.sort(function (a, b) {
+                return (b.timestamp || '').localeCompare(a.timestamp || '');
+            });
+            return jsonResponse({ status: 'success', count: items.length, leads: items.slice(0, safeLimit) }, 200, cors);
+        }
+
+        // ---- Admin: list recent consents (Access-protected) --------------------
+        if (request.method === 'GET' && (path === '/admin/consents' || path === '/api/admin/consents')) {
+            const access = await verifyAdminAccess(request, env);
+            if (!access.ok) {
+                return jsonResponse({ status: 'error', error: access.reason }, access.status || 401, cors);
+            }
+            const limit = Number((new URL(request.url)).searchParams.get('limit') || '50');
+            const safeLimit = Math.min(Math.max(limit, 1), 200);
+            const items = [];
+            if (env && env.LEADS) {
+                try {
+                    const list = await env.LEADS.list({ prefix: 'consent:', limit: safeLimit });
+                    for (const key of list.keys) {
+                        if (!key.name.startsWith('consent:')) continue;
+                        const val = await env.LEADS.get(key.name, 'json');
+                        if (val) {
+                            items.push({
+                                consentId: val.consentId,
+                                timestamp: val.timestamp,
+                                purpose: val.purpose,
+                                granted: val.granted,
+                                language: val.language
+                            });
+                        }
+                    }
+                } catch (e) {
+                    return jsonResponse({ status: 'error', error: 'kv-list-failed' }, 500, cors);
+                }
+            }
+            items.sort(function (a, b) {
+                return (b.timestamp || '').localeCompare(a.timestamp || '');
+            });
+            return jsonResponse({ status: 'success', count: items.length, consents: items.slice(0, safeLimit) }, 200, cors);
+        }
+
         // ---- Contract delivery: full template text in the email body -------
         if (path === '/contract') {
             if (request.method !== 'POST') {
@@ -2022,6 +2095,58 @@ export default {
                 chars: text.length,
                 attached: pdf ? pdf.filename : null
             }, 200, cors);
+        }
+
+        // ---- Consent logging endpoint (GDPR / AVG privacy consent) -----------
+        if (path === '/consent' || path === '/v1/consent' || path === '/api/consent') {
+            if (request.method !== 'POST') {
+                return jsonResponse({ status: 'error', error: 'method-not-allowed' }, 405, cors);
+            }
+            const declaredLength = Number(request.headers.get('Content-Length') || '0');
+            if (declaredLength > 8 * 1024) {
+                return jsonResponse({ status: 'error', error: 'payload-too-large' }, 413, cors);
+            }
+            let raw;
+            try {
+                raw = await request.text();
+            } catch (err) {
+                return jsonResponse({ status: 'error', error: 'unable-to-read-body' }, 400, cors);
+            }
+            if (!raw || raw.length > 8 * 1024) {
+                return jsonResponse({ status: 'error', error: 'invalid-or-oversized-payload' }, 400, cors);
+            }
+            let payload;
+            try {
+                payload = JSON.parse(raw);
+            } catch (err) {
+                return jsonResponse({ status: 'error', error: 'invalid-json-payload' }, 400, cors);
+            }
+            if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+                return jsonResponse({ status: 'error', error: 'invalid-json-payload' }, 400, cors);
+            }
+            const consentId = 'CONSENT-SR-' + new Date().toUTCString().slice(0, 16).replace(/[^A-Za-z0-9]/g, '-') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+            const consentRecord = {
+                consentId: consentId,
+                timestamp: new Date().toISOString(),
+                purpose: cleanText(payload.purpose, 80),
+                granted: payload.granted === true,
+                language: cleanText(payload.language, 8),
+                sourceUrl: cleanUrl(payload.sourceUrl),
+                ip: request.headers.get('CF-Connecting-IP') || 'unknown',
+                ua: request.headers.get('User-Agent') || '',
+                version: 'v1'
+            };
+            if (!consentRecord.purpose) {
+                return jsonResponse({ status: 'error', error: 'purpose-required' }, 422, cors);
+            }
+            try {
+                if (env && env.LEADS) {
+                    await env.LEADS.put('consent:' + consentId, JSON.stringify(consentRecord), { expirationTtl: 30 * 86400 });
+                }
+            } catch (e) {
+                // Never block consent logging because KV failed.
+            }
+            return jsonResponse({ status: 'success', consentId: consentId, recorded: true }, 200, cors);
         }
 
         // ---- Only POST is accepted on the capture routes -------------------
