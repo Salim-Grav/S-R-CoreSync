@@ -95,8 +95,8 @@ def main():
                     resolved = os.path.join(resolved, 'index.html')
                 if not os.path.exists(resolved):
                     rel = os.path.relpath(page, target).replace('\\', '/')
-                    broken[url] += 1
-                    broken_sources[url].add(rel)
+                    broken[raw] += 1
+                    broken_sources[raw].add(rel)
 
     print('=' * 70)
     print('S&R CoreSync - local link integrity (%s)' % os.path.basename(target))
