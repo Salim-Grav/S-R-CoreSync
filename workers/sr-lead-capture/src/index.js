@@ -57,6 +57,8 @@ const MAX_CONTRACT_BYTES = 96 * 1024;
 const MAX_CONTRACT_TEXT = 60000;
 const RATE_LIMIT_WINDOW_SEC = 600;
 const RATE_LIMIT_MAX = 8;
+let accessJwksCache = null;
+let accessJwksExpiresAt = 0;
 
 const FIELD_LIMITS = {
     clientName: 120,
@@ -128,6 +130,77 @@ function resolveAllowedOrigins(env) {
     const raw = (env && env.ALLOWED_ORIGINS) || '';
     const list = raw.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
     return list.length ? list : DEFAULT_ALLOWED_ORIGINS;
+}
+
+function decodeBase64Url(value) {
+    const base64 = String(value || '').replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64 + '='.repeat((4 - base64.length % 4) % 4);
+    const binary = atob(padded);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+}
+
+async function loadAccessJwks(issuer) {
+    if (accessJwksCache && Date.now() < accessJwksExpiresAt) return accessJwksCache;
+    const response = await fetch(issuer + '/cdn-cgi/access/certs', {
+        headers: { 'Accept': 'application/json' }
+    });
+    if (!response.ok) throw new Error('access-jwks-unavailable');
+    const payload = await response.json();
+    if (!payload || !Array.isArray(payload.keys)) throw new Error('access-jwks-invalid');
+    accessJwksCache = payload.keys;
+    accessJwksExpiresAt = Date.now() + 5 * 60 * 1000;
+    return accessJwksCache;
+}
+
+async function verifyAdminAccess(request, env) {
+    const issuer = String((env && env.ACCESS_TEAM_ISSUER) || '').replace(/\/$/, '');
+    const audiences = String((env && env.ACCESS_AUDIENCE) || '')
+        .split(',').map(function (value) { return value.trim(); }).filter(Boolean);
+    const allowedEmails = String((env && env.ACCESS_ADMIN_EMAILS) || '')
+        .split(',').map(function (email) { return email.trim().toLowerCase(); }).filter(Boolean);
+    if (!issuer || !audiences.length || !allowedEmails.length) {
+        return { ok: false, status: 503, reason: 'access-auth-not-configured' };
+    }
+
+    const token = request.headers.get('Cf-Access-Jwt-Assertion') || '';
+    if (!token) return { ok: false, status: 401, reason: 'unauthorized' };
+    const parts = token.split('.');
+    if (parts.length !== 3) return { ok: false, status: 401, reason: 'unauthorized' };
+
+    try {
+        const header = JSON.parse(new TextDecoder().decode(decodeBase64Url(parts[0])));
+        const claims = JSON.parse(new TextDecoder().decode(decodeBase64Url(parts[1])));
+        if (header.alg !== 'RS256' || !header.kid || claims.iss !== issuer) {
+            return { ok: false, status: 401, reason: 'unauthorized' };
+        }
+
+        const aud = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
+        const now = Math.floor(Date.now() / 1000);
+        if (!aud.some(function (value) { return audiences.includes(value); }) || !claims.sub || !claims.email
+            || !Number.isFinite(claims.exp) || claims.exp <= now
+            || (Number.isFinite(claims.nbf) && claims.nbf > now + 30)) {
+            return { ok: false, status: 401, reason: 'unauthorized' };
+        }
+
+        const keys = await loadAccessJwks(issuer);
+        const jwk = keys.find(function (key) { return key.kid === header.kid && key.kty === 'RSA'; });
+        if (!jwk) return { ok: false, status: 401, reason: 'unauthorized' };
+        const publicKey = await crypto.subtle.importKey(
+            'jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+        const valid = await crypto.subtle.verify(
+            'RSASSA-PKCS1-v1_5', publicKey, decodeBase64Url(parts[2]),
+            new TextEncoder().encode(parts[0] + '.' + parts[1]));
+        if (!valid) return { ok: false, status: 401, reason: 'unauthorized' };
+
+        if (!allowedEmails.includes(String(claims.email).toLowerCase())) {
+            return { ok: false, status: 403, reason: 'forbidden' };
+        }
+        return { ok: true, issuer: claims.iss, subject: claims.sub, email: String(claims.email).toLowerCase() };
+    } catch (error) {
+        return { ok: false, status: 401, reason: 'unauthorized' };
+    }
 }
 
 function buildCorsHeaders(request, env) {
@@ -893,31 +966,18 @@ const PUBLIC_SOURCE_LABELS = {
 
 function leadTextFromRow(row) {
     const lines = [
-        '\u{1F514} Lead reminder',
-        '',
-        'Name    : ' + (row.client_name || '-') + (row.company_name ? ' (' + row.company_name + ')' : ''),
-        'Phone   : ' + (row.phone || '-'),
-        'Email   : ' + (row.email || '-'),
-        'Package : ' + (row.package || '-'),
-        'Lang    : ' + (row.language || '-'),
+        '\u{1F514} Lead reminder — open the private lead console',
+        'Reference: ' + (row.lead_id || '-'),
         'Received: ' + String(row.received_at || '').slice(0, 16).replace('T', ' ')
     ];
-    if (row.notes) lines.push('Notes   : ' + String(row.notes).slice(0, 400));
-    if (row.source_url) lines.push('Source  : ' + row.source_url);
     return lines.join('\n');
 }
 
 async function buildDigest(env) {
     const stats = await buildPublicStats(env);
-    var recent = [];
     var unannounced = 0;
     if (env && env.DB) {
         try {
-            const rows = await env.DB.prepare(
-                "SELECT client_name, received_at, notify_status FROM leads " +
-                "WHERE received_at >= datetime('now', '-7 days') ORDER BY received_at DESC LIMIT 5"
-            ).all();
-            recent = (rows && rows.results) || [];
             const bad = await env.DB.prepare(
                 "SELECT COUNT(*) AS n FROM leads WHERE notify_status IS NULL "
                 + "OR notify_status NOT IN ('sent','resent','sent:webhook')"
@@ -931,8 +991,7 @@ async function buildDigest(env) {
         week: stats.consultations7d || 0,
         month: stats.consultations30d || 0,
         total: stats.total || 0,
-        unannounced: unannounced,
-        recent: recent
+        unannounced: unannounced
     };
 }
 
@@ -947,16 +1006,6 @@ function digestText(digest) {
     if (digest.unannounced > 0) {
         lines.push('');
         lines.push('\u26A0 ' + digest.unannounced + ' lead(s) were never announced.');
-    }
-    if (digest.recent && digest.recent.length) {
-        lines.push('');
-        lines.push('Recent:');
-        digest.recent.forEach(function (row) {
-            const when = String(row.received_at || '').slice(0, 16).replace('T', ' ');
-            const announced = ['sent', 'resent', 'sent:webhook'].indexOf(row.notify_status) !== -1;
-            const flag = announced ? '' : ' (no alert)';
-            lines.push('  \u2022 ' + (row.client_name || 'unknown') + ' \u2014 ' + when + flag);
-        });
     }
     return lines.join('\n');
 }
@@ -1704,10 +1753,10 @@ export default {
         }
 
         // ---- Weekly digest to Telegram ---------------------------------------
-        // Public on purpose (a scheduled job has to reach it) but throttled in KV
-        // to once every six hours, so the worst an abuser can do is make the
-        // owner receive the same summary a little more often.
+        // Private operation. A scheduled caller must send the server-side token.
         if (request.method === 'GET' && (path === '/digest' || path === '/api/digest')) {
+            const admin = await verifyAdminAccess(request, env);
+            if (!admin.ok) return jsonResponse({ sent: false, reason: admin.reason }, admin.status, cors);
             if (!env || !env.LEADS) {
                 return jsonResponse({ sent: false, reason: 'no-kv-binding' }, 503, cors);
             }
@@ -1730,10 +1779,11 @@ export default {
         }
 
         // ---- Re-announce leads whose alert never left -------------------------
-        // Same trade-off as /digest: reachable without a shared secret so a
-        // scheduled job can call it, throttled to once an hour in KV, and it can
-        // only ever message the configured owner chat.
+        // Requires server-side authorization. The alert itself carries only a
+        // reference; personal data remains in the private lead store.
         if (request.method === 'GET' && (path === '/notify/resend' || path === '/api/notify/resend')) {
+            const admin = await verifyAdminAccess(request, env);
+            if (!admin.ok) return jsonResponse({ resent: 0, reason: admin.reason }, admin.status, cors);
             if (!env || !env.DB) {
                 return jsonResponse({ resent: 0, reason: 'no-d1-binding' }, 503, cors);
             }
@@ -1746,8 +1796,7 @@ export default {
             }
 
             const rows = await env.DB.prepare(
-                "SELECT lead_id, client_name, company_name, email, phone, package, notes, "
-                + "language, source_url, received_at FROM leads WHERE notify_status IS NULL "
+                "SELECT lead_id, received_at FROM leads WHERE notify_status IS NULL "
                 + "OR notify_status NOT IN ('sent','resent','sent:webhook') ORDER BY received_at ASC LIMIT 20"
             ).all();
             const pending = (rows && rows.results) || [];
@@ -1771,7 +1820,10 @@ export default {
         // ---- Telegram self-check ---------------------------------------------
         // Presence of a secret is not validity: after a /revoke the stored token
         // answers 401 and every notification is lost. This route asks Telegram.
+        // It is operational metadata and must only be available to Access admins.
         if (request.method === 'GET' && (path === '/notify/check' || path === '/api/notify/check')) {
+            const admin = await verifyAdminAccess(request, env);
+            if (!admin.ok) return jsonResponse({ configured: false, ok: false, reason: admin.reason }, admin.status, cors);
             const token = env && env.TELEGRAM_BOT_TOKEN;
             const chat = env && env.TELEGRAM_CHAT_ID;
             if (!token || !chat) {
@@ -1797,8 +1849,12 @@ export default {
         // ---- Mail self-check -------------------------------------------------
         // Same rule as Telegram: two stored variables are not proof. With ?deep=1
         // the worker opens a real STARTTLS session and authenticates, so the
-        // answer is "the mailbox works" rather than "the secrets exist".
+        // answer is "the mailbox works" rather than "the secrets exist". This
+        // endpoint exposes mailbox metadata and therefore requires Access admin.
         if (request.method === 'GET' && (path === '/mail/check' || path === '/api/mail/check')) {
+            const admin = await verifyAdminAccess(request, env);
+            if (!admin.ok) return jsonResponse({ ok: false, reason: admin.reason }, admin.status,
+                Object.assign({}, cors, { 'Cache-Control': 'no-store' }));
             const headers = Object.assign({}, cors, { 'Cache-Control': 'no-store' });
             const configured = smtpConfigured(env);
             const body = {
@@ -1837,8 +1893,12 @@ export default {
         // ---- One real message, to prove the mailbox sends ---------------------
         // /mail/check authenticates; this actually delivers. Throttled ten
         // minutes in KV so a crawler cannot turn it into a mail bomb, and it only
-        // ever posts to the address the owner configured.
+        // ever posts to the address the owner configured. Require Access admin
+        // because this route has a real outbound-email side effect.
         if (request.method === 'GET' && (path === '/mail/selftest' || path === '/api/mail/selftest')) {
+            const admin = await verifyAdminAccess(request, env);
+            if (!admin.ok) return jsonResponse({ ok: false, reason: admin.reason }, admin.status,
+                Object.assign({}, cors, { 'Cache-Control': 'no-store' }));
             const headers = Object.assign({}, cors, { 'Cache-Control': 'no-store' });
             if (!smtpConfigured(env) || !env.NOTIFY_EMAIL) {
                 return jsonResponse({ ok: false, reason: 'mail-not-configured' }, 200, headers);
@@ -2042,15 +2102,24 @@ export default {
         // ---- Persist + relay ---------------------------------------------------
         const persistedD1 = await persistLeadD1(lead, env);
         const stored = await persistLead(lead, env);
-        const relayed = await relayToWebhooks(lead, env, ctx);
-        const telegram = await sendTelegram(lead, env);
+        // External notification channels receive only a non-sensitive reference
+        // and routing labels. Names, contact details, notes and source URLs stay
+        // in D1/KV and are not copied to email, Telegram, or automation relays.
+        const notice = {
+            leadId: lead.leadId,
+            package: lead.package,
+            language: lead.language,
+            channel: lead.channel
+        };
+        const relayed = await relayToWebhooks(notice, env, ctx);
+        const telegram = await sendTelegram(notice, env);
         // The webhook relay is the independent second channel: if Telegram is
         // down but the relay delivered, the lead did reach a human.
         const announce = (telegram && telegram.ok) ? 'sent'
             : ((relayed && relayed.dispatched > 0) ? 'sent:webhook'
                 : ('failed:' + ((telegram && telegram.reason) || 'unknown')));
         await markNotified(env, lead.leadId, announce);
-        await notifyByEmail(lead, env, ctx);
+        await notifyByEmail(notice, env, ctx);
 
         console.log('[LeadWorker] Lead captured', lead.leadId, 'stored=' + stored.stored,
             'd1=' + persistedD1, 'dispatched=' + relayed.dispatched,

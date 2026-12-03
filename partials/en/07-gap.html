@@ -3610,37 +3610,18 @@
         }
 
         function sendRoiDirectWhatsApp() {
-            const msg = `*Enterprise ROI & Savings Assessment - S&R CoreSync*\n` +
-                        `━━━━━━━━━━━━━━━━━━━━\n` +
-                        `🏢 *Current Monthly Cost:* € ${calculatedRoiData.costMonthly.toLocaleString()}/mo\n` +
-                        `👥 *Team Size:* ${calculatedRoiData.teamSize} employees\n` +
-                        `💰 *Expected Annual Savings:* € ${calculatedRoiData.annualSavings.toLocaleString()}\n` +
-                        `⏱️ *Admin Hours Recovered:* ${calculatedRoiData.hoursSaved} hrs/mo\n` +
-                        `🚀 *Projected ROI Multiplier:* ${calculatedRoiData.multiplier}x\n` +
-                        `━━━━━━━━━━━━━━━━━━━━\n` +
-                        `_I would like to discuss our enterprise software and cloud automation roadmap._`;
-            if (typeof LuxuryAudio !== 'undefined') LuxuryAudio.play('open');
-            window.open(`https://wa.me/31618111116?text=${encodeURIComponent(msg)}`, '_blank');
-        }
+    const request = 'I used the ROI calculator and would like to discuss the results. Please provide a secure channel before I share business figures.';
+    if (typeof LuxuryAudio !== 'undefined') LuxuryAudio.play('open');
+    window.open(`https://wa.me/31618111116?text=${encodeURIComponent(request)}`, '_blank', 'noopener,noreferrer');
+}
 
-        function sendRoiDirectEmail() {
-            const subject = encodeURIComponent('Enterprise ROI Assessment & Technical Audit - S&R CoreSync');
-            const body = encodeURIComponent(
-                `Dear S&R CoreSync Team,\n\n` +
-                `I simulated our enterprise metrics using your online ROI calculator with the following results:\n` +
-                `- Current Operational Cost: €${calculatedRoiData.costMonthly.toLocaleString()}/month\n` +
-                `- Team Size: ${calculatedRoiData.teamSize} employees\n` +
-                `- Estimated Annual Savings: €${calculatedRoiData.annualSavings.toLocaleString()}\n` +
-                `- Administrative Hours Recovered: ${calculatedRoiData.hoursSaved} hrs/month\n` +
-                `- Projected ROI Multiplier: ${calculatedRoiData.multiplier}x\n\n` +
-                `Please contact us to schedule an executive audit session.\n\n` +
-                `Best regards,`
-            );
-            if (typeof LuxuryAudio !== 'undefined') LuxuryAudio.play('open');
-            window.location.href = `mailto:info@sr-coresync.com?subject=${subject}&body=${body}`;
-        }
-
-        function applyRoiToConsultation() {
+function sendRoiDirectEmail() {
+    const subject = encodeURIComponent('Request to discuss the ROI calculator - S&R CoreSync');
+    const body = encodeURIComponent('I used the ROI calculator and would like to discuss the results. Please provide a secure channel before I share business figures.');
+    if (typeof LuxuryAudio !== 'undefined') LuxuryAudio.play('open');
+    window.location.href = `mailto:info@sr-coresync.com?subject=${subject}&body=${body}`;
+}
+function applyRoiToConsultation() {
             closeRoiCalculatorModal();
             openExecutiveBookingModal('both');
             const notesEl = document.getElementById('bookingNotes');
@@ -5306,111 +5287,6 @@ let currentFoundersTarget = 'salim';
         
     </script>
     <script src="../js/sr-software-apps.js" defer></script>
-<script>
-/* sr-contact-endpoint v2 */
-window.__SR_CONTACT_ENDPOINT__ = 'https://sr-lead-capture.sr-coresync.workers.dev/lead';
-window.__SR_CONTACT_FALLBACK__ = 'http://localhost:5678/webhook/Contact';
-
-window.submitContactForm = async function (event) {
-    if (event && event.preventDefault) event.preventDefault();
-    var form = (event && event.target) || document.querySelector('form.form-cta');
-    if (!form) return;
-
-    var btn = form.querySelector('button[type="submit"], input[type="submit"]');
-    var label = btn ? (btn.innerHTML || btn.value) : '';
-    if (btn) btn.disabled = true;
-
-    function val(id, name) {
-        var el = document.getElementById(id) || form.querySelector('[name="' + name + '"]');
-        return el ? String(el.value || '').trim() : '';
-    }
-
-    var raw = {
-        name: val('contact-name', 'name'),
-        email: val('contact-email', 'email'),
-        country: val('contact-country', 'country'),
-        phone: val('contact-phone', 'phone'),
-        service: val('contact-service', 'service'),
-        budget: val('contact-budget', 'budget'),
-        message: val('contact-details', 'details') || val('', 'message'),
-        lang: document.documentElement.lang || 'ar',
-        sourceUrl: location.href
-    };
-
-    // Worker schema (whitelisted fields).
-    var workerPayload = {
-        clientName: raw.name,
-        email: raw.email,
-        phone: raw.phone,
-        companyName: raw.country,
-        language: (raw.lang || 'ar').slice(0, 8),
-        channel: 'contact-form',
-        sourceUrl: raw.sourceUrl,
-        notes: [
-            raw.service ? ('Service: ' + raw.service) : '',
-            raw.budget ? ('Budget: ' + raw.budget) : '',
-            raw.message ? ('Details: ' + raw.message) : ''
-        ].filter(Boolean).join(' | '),
-        website: ''
-    };
-
-    async function post(url, body) {
-        var res = await fetch(url, {
-            method: 'POST',
-            mode: 'cors',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(body)
-        });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return res;
-    }
-
-    var sent = false;
-    try {
-        await post(window.__SR_CONTACT_ENDPOINT__, workerPayload);
-        sent = true;
-    } catch (primaryError) {
-        console.warn('Primary contact endpoint failed:', primaryError.message);
-        try {
-            await post(window.__SR_CONTACT_FALLBACK__, raw);
-            sent = true;
-        } catch (fallbackError) {
-            console.error('Contact endpoints unavailable:', fallbackError.message);
-        }
-    }
-
-    if (btn) { btn.disabled = false; if (btn.tagName === 'BUTTON') btn.innerHTML = label; else btn.value = label; }
-
-    if (sent) {
-        alert('Thank you for contacting S&R CoreSync! We have received your inquiry and our founding partners will be in touch shortly.');
-        form.reset();
-    } else {
-        var line = [
-            'Name: ' + raw.name,
-            'Email: ' + raw.email,
-            'Phone: ' + raw.phone,
-            'Country: ' + raw.country,
-            'Service: ' + raw.service,
-            'Budget: ' + raw.budget,
-            'Details: ' + raw.message
-        ].join('\n');
-        window.location.href = 'mailto:info@sr-coresync.com?subject=' +
-            encodeURIComponent('S&R CoreSync contact request') +
-            '&body=' + encodeURIComponent(line);
-    }
-};
-
-if (typeof window.openPublishSoftwareModal !== 'function') {
-    window.openPublishSoftwareModal = function () {
-        if (typeof window.sendDirectInfoEmail === 'function') {
-            window.sendDirectInfoEmail('Publish software with S&R CoreSync');
-        } else {
-            window.location.href = 'mailto:info@sr-coresync.com?subject=' +
-                encodeURIComponent('Publish software with S&R CoreSync');
-        }
-    };
-}
-</script>
 <script src="../js/sr-events.js" defer></script>
     <script src="../js/sr-testimonials.js" defer></script>
 <!-- SRX:BEGIN:srx_behavior -->

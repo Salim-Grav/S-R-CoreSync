@@ -12,9 +12,9 @@ of this file, via any medium, is strictly prohibited.
 
 """Configure the contact form endpoint for all pages.
 
-Primary  : https://api.sr-coresync.com/lead   (Cloudflare Worker, public + CORS)
-Fallback : the n8n webhook (only useful when that host is publicly reachable)
-Final    : mailto to info@sr-coresync.com so a lead is never lost
+Primary  : https://sr-lead-capture.sr-coresync.workers.dev/lead
+Failure  : keep the form data in place and show the page's localized error message.
+Never copy client details into a mailto URL or send them to a local development hook.
 
 The Worker expects `clientName` plus `email` or `phone`; the other form fields
 are folded into `notes` because the Worker whitelists a fixed field set.
@@ -25,13 +25,11 @@ import os
 import re
 
 WORKER_ENDPOINT = "https://sr-lead-capture.sr-coresync.workers.dev/lead"
-N8N_ENDPOINT = "http://localhost:5678/webhook/Contact"
 MARK = "/* sr-contact-endpoint v2 */"
 
 BLOCK = """<script>
 %s
 window.__SR_CONTACT_ENDPOINT__ = %r;
-window.__SR_CONTACT_FALLBACK__ = %r;
 
 window.submitContactForm = async function (event) {
     if (event && event.preventDefault) event.preventDefault();
@@ -92,13 +90,9 @@ window.submitContactForm = async function (event) {
         await post(window.__SR_CONTACT_ENDPOINT__, workerPayload);
         sent = true;
     } catch (primaryError) {
-        console.warn('Primary contact endpoint failed:', primaryError.message);
-        try {
-            await post(window.__SR_CONTACT_FALLBACK__, raw);
-            sent = true;
-        } catch (fallbackError) {
-            console.error('Contact endpoints unavailable:', fallbackError.message);
-        }
+        // Never place personal details in an email URL or forward them to a
+        // local development webhook. Keep the form intact so the visitor can retry.
+        console.error('Contact submission failed; form data was retained.');
     }
 
     if (btn) { btn.disabled = false; if (btn.tagName === 'BUTTON') btn.innerHTML = label; else btn.value = label; }
@@ -107,18 +101,7 @@ window.submitContactForm = async function (event) {
         alert('\\u0634\\u0643\\u0631\\u0627\\u064b \\u0644\\u062a\\u0648\\u0627\\u0635\\u0644\\u0643 \\u0645\\u0639 S&R CoreSync Intelligent Solutions - Connected Systems! \\u062a\\u0645 \\u0627\\u0633\\u062a\\u0644\\u0627\\u0645 \\u0637\\u0644\\u0628\\u0643 \\u0648\\u0633\\u064a\\u062a\\u0648\\u0627\\u0635\\u0644 \\u0645\\u0639\\u0643 \\u0627\\u0644\\u0634\\u0631\\u064a\\u0643\\u0627\\u0646 \\u0627\\u0644\\u0645\\u0624\\u0633\\u0633\\u0627\\u0646 \\u0642\\u0631\\u064a\\u0628\\u0627\\u064b.');
         form.reset();
     } else {
-        var line = [
-            '\\u0627\\u0644\\u0627\\u0633\\u0645: ' + raw.name,
-            '\\u0627\\u0644\\u0628\\u0631\\u064a\\u062f: ' + raw.email,
-            '\\u0627\\u0644\\u0647\\u0627\\u062a\\u0641: ' + raw.phone,
-            '\\u0627\\u0644\\u062f\\u0648\\u0644\\u0629: ' + raw.country,
-            '\\u0627\\u0644\\u062e\\u062f\\u0645\\u0629: ' + raw.service,
-            '\\u0627\\u0644\\u0645\\u064a\\u0632\\u0627\\u0646\\u064a\\u0629: ' + raw.budget,
-            '\\u0627\\u0644\\u062a\\u0641\\u0627\\u0635\\u064a\\u0644: ' + raw.message
-        ].join('\\n');
-        window.location.href = 'mailto:info@sr-coresync.com?subject=' +
-            encodeURIComponent('S&R CoreSync contact request') +
-            '&body=' + encodeURIComponent(line);
+        alert(form.getAttribute('data-error-msg') || 'Unable to send the request. Your entries remain in the form; please try again.');
     }
 };
 
@@ -133,7 +116,7 @@ if (typeof window.openPublishSoftwareModal !== 'function') {
     };
 }
 </script>
-""" % (MARK, WORKER_ENDPOINT, N8N_ENDPOINT)
+""" % (MARK, WORKER_ENDPOINT)
 
 OLD_MARK = "/* sr-contact-webhook */"
 
@@ -141,6 +124,17 @@ paths = ["index.html"]
 for d in sorted(os.listdir(".")):
     if re.match(r"^[a-z]{2,3}$", d) and os.path.isfile(os.path.join(d, "index.html")):
         paths.append(os.path.join(d, "index.html"))
+
+# Keep the source fragments safe as well as the published landing pages, so a
+# later extraction/rebuild cannot restore the local webhook or mailto fallback.
+for root, _dirs, files in os.walk("partials"):
+    for name in sorted(files):
+        if not name.lower().endswith(".html"):
+            continue
+        path = os.path.join(root, name)
+        source = io.open(path, encoding="utf-8", errors="ignore").read()
+        if "window.__SR_CONTACT_ENDPOINT__" in source or OLD_MARK in source:
+            paths.append(path)
 
 changed = 0
 for path in paths:
