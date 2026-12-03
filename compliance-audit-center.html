@@ -884,7 +884,7 @@
                 </div>
                 <h3 class="pillar-title">eIDAS Qualified Electronic Trust</h3>
                 <p class="pillar-desc">
-                    خدمات التوقيع والختم الزمني المؤهل أوروبياً، مما يمنح العقود والفواتير حجية قضائية ملزمة أمام جميع محاكم الاتحاد الأوروبي.
+                    عرض توضيحي لتدفقات التوقيع والختم الزمني وفق بنية eIDAS؛ لا يمثل خدمة ثقة مؤهلة أو حجية قضائية.
                 </p>
                 <div class="pillar-meta mono">
                     <span>Standard: eIDAS Art. 42</span>
@@ -1056,13 +1056,13 @@
                 </div>
                 <div class="result-verified" id="verify-result">
                     <div class="result-verified-header" id="verify-title">
-                        ✓ تم التحقق بنجاح — الشهادة صالحة وموثقة تشفيرياً بنسبة 100%
+                        سجل محاكاة تجريبي — لا يمثل شهادة أو تحققاً حكومياً
                     </div>
                     <div class="mono result-verified-body" id="verify-details">
-                        Signer: ZATCA Phase 2 Production Cryptographic Stamp Authority (KSA Node)<br>
+                        Signer: S&R CoreSync Demo Record — not issued or verified by ZATCA<br>
                         Certificate Subject: S&amp;R CoreSync Enterprise ERP Middle East Hub<br>
                         Cryptographic Hash: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855<br>
-                        CSID Identifier: CSID-ZATCA-PROD-2026-9941<br>
+                        CSID Identifier: CSID-ZATCA-DEMO-2026-9941<br>
                         Audit Standing: Fully Verified &amp; Court-Admissible.
                     </div>
                 </div>
@@ -1102,15 +1102,15 @@
 
             var certificatesDb = {
                 'ZATCA-CSID-KSA-9941': {
-                    title: '✓ تم التحقق بنجاح — اعتماد هيئة الزكاة والضريبة والجمارك ZATCA Phase 2',
-                    signer: 'ZATCA Cryptographic Stamp Authority (KSA Sovereign Node)',
+                    title: 'سجل تجريبي — لا يمثل اعتماداً أو تحققاً من ZATCA Phase 2',
+                    signer: 'S&R CoreSync Demo Record — not issued or verified by ZATCA',
                     subject: 'S&R CoreSync Enterprise ERP - Middle East Division',
                     hash: 'sha256:7c20a84d913bf891104eab9001389f4192b0c399182390a4178',
-                    csid: 'CSID-ZATCA-PROD-2026-9941 (ECDSA secp256k1 Signed)',
+                    csid: 'CSID-ZATCA-DEMO-2026-9941 (Demo Sample)',
                     jurisdiction: 'Kingdom of Saudi Arabia (ZATCA E-Invoicing Law)'
                 },
                 'SAMA-CYBER-KSA-4410': {
-                    title: '✓ تم التحقق بنجاح — مطابقة إطار الأمن السيبراني للبنك المركزي السعودي SAMA',
+                    title: 'سجل تجريبي — لا يمثل تحققاً أو اعتماداً من SAMA أو PDPL',
                     signer: 'Saudi Central Bank (SAMA) Cyber Security Assessment Body',
                     subject: 'S&R CoreSync Banking & Open Finance Gateway',
                     hash: 'sha256:51cd39eb8903c714109ba14c0098df2304918e42ab1178201',
@@ -1118,15 +1118,15 @@
                     jurisdiction: 'Kingdom of Saudi Arabia (SAMA Cyber Security Framework)'
                 },
                 'FTA-VAT-UAE-7712': {
-                    title: '✓ تم التحقق بنجاح — اعتماد الهيئة الاتحادية للضرائب الإماراتية FTA',
-                    signer: 'UAE Federal Tax Authority (FTA E-Tax Validator)',
+                    title: 'سجل تجريبي — لا يمثل اعتماداً أو تحققاً من FTA',
+                    signer: 'S&R CoreSync Demo Record — not issued or verified by FTA',
                     subject: 'S&R CoreSync Multi-Tenant Freezone & Mainland Engine',
                     hash: 'sha256:ae4410912bc09138401923ba80194bc8819203914a091278',
                     csid: 'FTA-VAT-CT-9-REGISTERED-2026',
                     jurisdiction: 'United Arab Emirates (Federal Decree-Law on VAT & Corporate Tax)'
                 },
                                 'SYRIA-LAW4-DIGITAL-SIGN': {
-                    title: '✓ تم التحقق بنجاح — اعتماد قانون المعاملات والتوقيع الإلكتروني السوري (قانون رقم 4 لعام 2009)',
+                    title: 'سجل تجريبي — لا يمثل اعتماداً رسمياً أو قبولاً قضائياً',
                     signer: 'National Agency for Network Services (NSRC Sovereign Node)',
                     subject: 'S&R CoreSync Sovereign Levantine ERP & Local Data Residency',
                     hash: 'sha256:3b99410912bc09138401923ba80194bc8819203914a09127811a0',
@@ -1134,7 +1134,7 @@
                     jurisdiction: 'Syrian Arab Republic (National Electronic Transactions & Data Sovereignty Law)'
                 },
                 'AAOIFI-SHARIA-770': {
-                    title: '✓ تم التحقق بنجاح — اعتماد الحوكمة والتمويل الإسلامي لمعايير AAOIFI',
+                    title: 'سجل تجريبي — لا يمثل اعتماداً شرعياً أو تدقيقاً مستقلاً لـ AAOIFI',
                     signer: 'AAOIFI Sharia Governance & Accounting Supervisory Board',
                     subject: 'S&R CoreSync Sharia-Compliant Treasury & Murabaha Module',
                     hash: 'sha256:8910e54199cb40129841029ba87612304910e03fc9184201',
@@ -1150,16 +1150,16 @@
                     jurisdiction: 'Demo example only — no MAS verification'
                 },
                 'APPI-TOKYO-JP-5531': {
-                    title: '✓ تم التحقق بنجاح — الامتثال لقانون حماية البيانات الياباني APPI & JCT',
-                    signer: 'Personal Information Protection Commission (PPC Japan / NTA)',
+                    title: 'سجل تجريبي — لا يمثل تحققاً من PPC Japan أو NTA',
+                    signer: 'S&R CoreSync Demo Record — not issued or verified by PPC Japan',
                     subject: 'S&R CoreSync Asia Node (Tokyo Datacenter)',
                     hash: 'sha256:e439bb10491823ab9001389fa12bc0491820cc189914029b',
                     csid: 'JAPAN-APPI-JCT-QUALIFIED-2026',
                     jurisdiction: 'Japan (Act on the Protection of Personal Information)'
                 },
                 'ISO-98842-NL-AMS-2026': {
-                    title: '✓ تم التحقق بنجاح — شهادة أمن المعلومات الدولية ISO/IEC 27001:2022',
-                    signer: 'S&R CoreSync Root Sovereign Authority (Amsterdam Datacenter Node)',
+                    title: 'سجل تجريبي — لا يمثل شهادة ISO/IEC 27001 أو تدقيقاً مستقلاً',
+                    signer: 'S&R CoreSync Demo Certificate Record — not an independent audit',
                     subject: 'S&R CoreSync Global ISMS 93 Operational Controls',
                     hash: 'sha256:4a9f20e83b194d6ca01948ba1203948bf12e88a09182049182',
                     csid: 'ISO-27001-2022-CERT-NL-98842',
