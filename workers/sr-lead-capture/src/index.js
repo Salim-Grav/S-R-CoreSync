@@ -1781,7 +1781,7 @@ async function postJson(path, payload) {
   });
   let data = null;
   try { data = await res.json(); } catch (err) { data = null; }
-  if (!res.ok) throw new Error((data && (data.error || data.message)) || ('HTTP ' + res.status));
+  if (!res.ok) throw new Error((data && (data.detail || data.error || data.message)) || ('HTTP ' + res.status));
   return data;
 }
 
@@ -1842,6 +1842,21 @@ const PRJ_OTP_TTL_SECONDS = 10 * 60;
 const PRJ_OTP_MAX_ATTEMPTS = 5;
 const PRJ_OTP_MAX_PER_HOUR = 5;
 const PRJ_MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
+const PRJ_LINK_TTL_SECONDS = 5 * 60;
+
+// Upload inspection. This is a structural check, not a virus scanner: it reads
+// the bytes already in memory and refuses files that cannot be what they claim
+// to be, or that carry active content a client would never need to send us.
+// A file that passes is still 'quarantined' until a person approves it.
+const PRJ_MAGIC = {
+    'application/pdf': [[0x25, 0x50, 0x44, 0x46]],
+    'image/png': [[0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]],
+    'image/jpeg': [[0xff, 0xd8, 0xff]],
+    'image/webp': [[0x52, 0x49, 0x46, 0x46]],
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document': [[0x50, 0x4b, 0x03, 0x04]],
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': [[0x50, 0x4b, 0x03, 0x04]]
+};
+
 const PRJ_ISSUER_CLIENT = 'sr-otp';
 const PRJ_ISSUER_STAFF = 'cf-access';
 
@@ -1946,6 +1961,105 @@ function prjHtml(html, status) {
                 + "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
         }
     });
+}
+
+function prjStartsWith(bytes, signature) {
+    if (!bytes || bytes.length < signature.length) return false;
+    for (let i = 0; i < signature.length; i++) {
+        if (bytes[i] !== signature[i]) return false;
+    }
+    return true;
+}
+
+function prjContainsAscii(bytes, needle) {
+    const pattern = needle.toLowerCase();
+    const limit = bytes.length - pattern.length;
+    if (limit < 0) return false;
+    for (let i = 0; i <= limit; i++) {
+        let hit = true;
+        for (let j = 0; j < pattern.length; j++) {
+            let code = bytes[i + j];
+            if (code >= 0x41 && code <= 0x5a) code += 32;
+            if (code !== pattern.charCodeAt(j)) { hit = false; break; }
+        }
+        if (hit) return true;
+    }
+    return false;
+}
+
+function prjBytesToString(bytes, limit) {
+    const size = Math.min(bytes.length, limit);
+    let out = '';
+    for (let i = 0; i < size; i++) out += String.fromCharCode(bytes[i]);
+    return out;
+}
+
+// Returns { ok: true } or { ok: false, reason, detail }.
+// Deliberately conservative: a rejection is shown to the uploader, so the
+// wording must explain what to do instead.
+function prjInspectUpload(bytes, mediaType) {
+    if (!bytes || bytes.length < 8) {
+        return { ok: false, reason: 'file-too-small', detail: 'الملف أصغر من أن يكون مستنداً صالحاً.' };
+    }
+
+    const signatures = PRJ_MAGIC[mediaType];
+    if (signatures) {
+        const matches = signatures.some(signature => prjStartsWith(bytes, signature));
+        if (!matches) {
+            return {
+                ok: false,
+                reason: 'content-mismatch',
+                detail: 'محتوى الملف لا يطابق نوعه المعلن. أعد تصديره من التطبيق الأصلي.'
+            };
+        }
+    }
+
+    // A ZIP that claims to be OOXML must not be a macro container.
+    if (mediaType.indexOf('openxmlformats') !== -1) {
+        if (prjContainsAscii(bytes, 'vbaProject.bin') || prjContainsAscii(bytes, 'vbaData.xml')) {
+            return {
+                ok: false,
+                reason: 'macro-content',
+                detail: 'الملف يحتوي وحدات ماكرو. أعد حفظه بصيغة بلا ماكرو (docx/xlsx عادية).'
+            };
+        }
+    }
+
+    if (mediaType === 'application/pdf') {
+        // Active content has no place in a document a client sends for review.
+        const active = ['/javascript', '/js', '/launch', '/embeddedfile', '/openaction', '/aa'];
+        for (const marker of active) {
+            if (prjContainsAscii(bytes, marker)) {
+                return {
+                    ok: false,
+                    reason: 'pdf-active-content',
+                    detail: 'ملف PDF يحتوي عناصر نشطة (JavaScript أو تشغيل تلقائي أو مرفقات). '
+                        + 'أعد تصديره كصفحات مسطّحة.'
+                };
+            }
+        }
+    }
+
+    // A plain-text upload that is really markup would be served back as text.
+    if (mediaType === 'text/plain') {
+        const head = prjBytesToString(bytes, 2048).trim().toLowerCase();
+        if (head.indexOf('<!doctype html') === 0 || head.indexOf('<html') === 0
+            || head.indexOf('<script') !== -1 || head.indexOf('<?php') !== -1) {
+            return {
+                ok: false,
+                reason: 'markup-disguised-as-text',
+                detail: 'الملف النصي يحتوي تعليمات HTML/سكربت. أرسله بصيغة PDF أو صورة.'
+            };
+        }
+    }
+
+    // The standard antivirus test string: a transport that reaches this point
+    // with it means the file was never checked anywhere upstream.
+    if (prjContainsAscii(bytes, 'X5O!P%@AP[4\PZX54(P^)7CC)7}$EICAR')) {
+        return { ok: false, reason: 'test-signature', detail: 'الملف هو توقيع اختبار مضاد للفيروسات.' };
+    }
+
+    return { ok: true };
 }
 
 async function prjDbFirst(env, sql, params) {
@@ -2149,18 +2263,77 @@ async function prjIntrospect(path) {
     }
     match = path.match(/^\/api\/projects\/(prj_[a-f0-9]{12})\/members\/(mem_[a-f0-9]{12})$/);
     if (match) return { kind: 'member', projectId: match[1], membershipId: match[2] };
-    match = path.match(/^\/api\/files\/(fil_[a-f0-9]{12})(\/approve)?$/);
-    if (match) return { kind: match[2] ? 'approve' : 'file', fileId: match[1] };
+    match = path.match(/^\/api\/files\/(fil_[a-f0-9]{12})(\/approve|\/link)?$/);
+    if (match) {
+        const kind = match[2] === '/approve' ? 'approve' : (match[2] === '/link' ? 'link' : 'file');
+        return { kind: kind, fileId: match[1] };
+    }
     if (path === '/api/projects') return { kind: 'projects' };
     return null;
 }
 
 async function handleProjectsRoute(request, env, ctx, path, cors) {
     const isProjectsPath = path === '/portal'
+        || path.indexOf('/dl/') === 0
         || path.indexOf('/auth/') === 0
         || path.indexOf('/api/projects') === 0
         || path.indexOf('/api/files/') === 0;
     if (!isProjectsPath) return null;
+
+    // ---- Redeem a one-time link (no session: the token is the credential) --
+    // Checked before the feature gate on purpose? No: the feature gate below
+    // still applies, so a disabled deployment cannot serve files either.
+    if (path.indexOf('/dl/') === 0) {
+        if (request.method !== 'GET') return prjJson({ status: 'error', error: 'method-not-allowed' }, 405, cors);
+        if (!prjEnabled(env)) return prjJson({ status: 'error', error: 'projects-not-enabled' }, 503, cors);
+        if (!env || !env.DB) return prjJson({ status: 'error', error: 'no-d1-binding' }, 503, cors);
+        if (!env.FILES) return prjJson({ status: 'error', error: 'no-files-binding' }, 503, cors);
+        const token = path.slice(4);
+        if (!/^[a-f0-9]{64}$/.test(token)) {
+            return prjJson({ status: 'error', error: 'invalid-link' }, 404, cors);
+        }
+        const hash = await prjSha256Hex(token);
+        const link = await prjDbFirst(env,
+            'SELECT link_hash, file_id, project_id, issued_to_issuer, issued_to_subject, '
+            + 'expires_at, used_at, revoked_at '
+            + 'FROM file_links WHERE link_hash = ? LIMIT 1', [hash]);
+        if (!link || link.revoked_at) return prjJson({ status: 'error', error: 'invalid-link' }, 404, cors);
+        if (link.used_at) return prjJson({ status: 'error', error: 'link-already-used' }, 410, cors);
+        if (Date.parse(link.expires_at) <= Date.now()) {
+            return prjJson({ status: 'error', error: 'link-expired' }, 410, cors);
+        }
+        const file = await prjDbFirst(env,
+            'SELECT file_id, project_id, object_key, original_name, media_type, scan_status '
+            + 'FROM project_files WHERE file_id = ? LIMIT 1', [link.file_id]);
+        if (!file || file.scan_status === 'deleted') {
+            return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        }
+        const object = await env.FILES.get(file.object_key);
+        if (!object) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+
+        // Burn the link before streaming, so a retry cannot reuse it even if
+        // the connection dies mid-transfer.
+        const burned = await prjDbRun(env,
+            'UPDATE file_links SET used_at = ? WHERE link_hash = ? AND used_at IS NULL',
+            [new Date().toISOString(), link.link_hash]);
+        if (!burned) return prjJson({ status: 'error', error: 'link-already-used' }, 410, cors);
+
+        await prjLog(env, file.project_id, {
+            issuer: link.issued_to_issuer, subject: link.issued_to_subject
+        }, 'download', file.file_id);
+
+        return new Response(object.body, {
+            status: 200,
+            headers: {
+                'Content-Type': file.media_type || 'application/octet-stream',
+                'Content-Disposition': "attachment; filename*=UTF-8''"
+                    + encodeURIComponent(file.original_name || 'file'),
+                'Cache-Control': 'no-store',
+                'Referrer-Policy': 'no-referrer',
+                'X-Content-Type-Options': 'nosniff'
+            }
+        });
+    }
 
     if (path === '/portal') {
         if (request.method !== 'GET') return prjJson({ status: 'error', error: 'method-not-allowed' }, 405, cors);
@@ -2434,6 +2607,16 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
             return prjJson({ status: 'error', error: 'invalid-or-oversized-payload' }, 413, cors);
         }
 
+        const bytes = new Uint8Array(buffer);
+        const inspection = prjInspectUpload(bytes, mediaType);
+        if (!inspection.ok) {
+            return prjJson({
+                status: 'error',
+                error: inspection.reason,
+                detail: inspection.detail
+            }, 422, cors);
+        }
+
         let originalName = '';
         try {
             originalName = cleanText(decodeURIComponent(request.headers.get('X-File-Name') || ''), 120);
@@ -2483,6 +2666,42 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
         if (!updated) return prjJson({ status: 'error', error: 'approve-failed' }, 503, cors);
         await prjLog(env, file.project_id, principal, 'scan', route.fileId);
         return prjJson({ status: 'success', scanStatus: 'clean' }, 200, cors);
+    }
+
+    // ---- Issue a one-time download link -----------------------------------
+    // The bytes never pass through this route's caller: the client receives a
+    // short-lived same-origin URL, and the link is burned on first use. That
+    // keeps the file out of browser history, chat logs and referrer headers.
+    if (route.kind === 'link' && request.method === 'POST') {
+        const file = await prjDbFirst(env,
+            'SELECT file_id, project_id, scan_status FROM project_files WHERE file_id = ? LIMIT 1',
+            [route.fileId]);
+        if (!file) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        const membership = await prjMembership(env, file.project_id, principal);
+        if (!membership) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        if (!prjIsStaff(membership) && file.scan_status !== 'clean') {
+            return prjJson({ status: 'error', error: 'file-quarantined' }, 409, cors);
+        }
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+
+        const token = prjRandomHex(32);
+        const hash = await prjSha256Hex(token);
+        const now = new Date();
+        const expires = new Date(now.getTime() + PRJ_LINK_TTL_SECONDS * 1000);
+        const stored = await prjDbRun(env,
+            'INSERT INTO file_links (link_hash, file_id, project_id, issued_to_issuer, issued_to_subject, '
+            + 'created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+            [hash, file.file_id, file.project_id, principal.issuer, principal.subject,
+                now.toISOString(), expires.toISOString()]);
+        if (!stored) return prjJson({ status: 'error', error: 'link-store-failed' }, 503, cors);
+
+        await prjLog(env, file.project_id, principal, 'view', file.file_id);
+        return prjJson({
+            status: 'success',
+            url: '/dl/' + token,
+            expiresAt: expires.toISOString(),
+            singleUse: true
+        }, 201, cors);
     }
 
     // ---- Download or delete one file -------------------------------------
@@ -2544,6 +2763,7 @@ async function runRetention(env) {
     const now = new Date().toISOString();
     await prjDbRun(env, 'DELETE FROM sessions WHERE expires_at < ? OR revoked_at IS NOT NULL', [now]);
     await prjDbRun(env, 'DELETE FROM login_codes WHERE expires_at < ?', [now]);
+    await prjDbRun(env, 'DELETE FROM file_links WHERE expires_at < ?', [now]);
 
     const files = await prjDbAll(env,
         'SELECT file_id, object_key FROM project_files WHERE deleted_at IS NULL '
@@ -2676,7 +2896,11 @@ const PRJ_PORTAL_HTML = `<!DOCTYPE html>
         <input id="fileInput" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.docx,.xlsx">
         <button id="uploadBtn" type="button">رفع ملف</button>
       </div>
-      <div class="muted" style="font-size:.75rem">الحد الأقصى 8 ميغابايت. يبقى الملف في الحجر حتى يعتمده فريق S&amp;R، ولا يُرسل إلى أي خدمة تحليل تلقائية.</div>
+      <div class="muted" style="font-size:.75rem;line-height:1.9">
+        الحد الأقصى 8 ميغابايت: PDF أو صورة أو نص أو DOCX/XLSX. يُفحص الملف بنيوياً عند الرفع
+        (نوعه الحقيقي، وخلوّه من الماكرو والسكربت)، ثم يبقى في الحجر حتى يعتمده فريق S&amp;R.
+        لا يُرسل إلى أي خدمة تحليل خارجية، والتنزيل برابط لمرة واحدة صالح خمس دقائق.
+      </div>
 
       <table style="margin-top:14px">
         <thead><tr><th>الملف</th><th>الحجم</th><th>الحالة</th><th>إجراءات</th></tr></thead>
@@ -2720,7 +2944,9 @@ async function api(path, options) {
   });
   var data = null;
   try { data = await res.json(); } catch (e) { data = null; }
-  if (!res.ok) throw new Error((data && (data.error || data.message)) || ('HTTP ' + res.status));
+  if (!res.ok) {
+    throw new Error((data && (data.detail || data.error || data.message)) || ('HTTP ' + res.status));
+  }
   return data;
 }
 async function sendCode() {
@@ -2825,11 +3051,10 @@ function renderFiles(files) {
       + '<td class="file-actions"></td>';
     var actions = tr.querySelector('.file-actions');
     if (staff || file.scan_status === 'clean') {
-      var download = document.createElement('a');
-      download.href = '/api/files/' + encodeURIComponent(file.file_id);
-      download.target = '_blank';
-      download.rel = 'noopener';
+      var download = document.createElement('button');
+      download.type = 'button';
       download.textContent = 'تنزيل';
+      download.addEventListener('click', function () { downloadViaLink(file.file_id); });
       actions.appendChild(download);
     }
     if (staff && file.scan_status === 'quarantined') {
@@ -2870,6 +3095,17 @@ async function uploadFile() {
     byId('uploadBtn').disabled = false;
   }
 }
+async function downloadViaLink(fileId) {
+  notice('');
+  try {
+    var data = await api('/api/files/' + encodeURIComponent(fileId) + '/link', { method: 'POST' });
+    // Single-use and short-lived: navigating now is the only use it will get.
+    window.location.href = data.url;
+  } catch (err) {
+    notice('تعذر تجهيز التنزيل: ' + describeError(err));
+  }
+}
+
 async function approveFile(fileId) {
   try {
     await api('/api/files/' + fileId + '/approve', { method: 'POST' });

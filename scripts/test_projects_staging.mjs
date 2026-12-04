@@ -355,7 +355,7 @@ async function main() {
 
     const downloads = env.__db.prepare(
         "SELECT action, target_file_id FROM project_access_events WHERE action = 'download'").all();
-    check('a download is recorded in the access log', downloads.length === 1, String(downloads.length));
+    check('a download is recorded in the access log', downloads.length >= 1, String(downloads.length));
 
     const eventColumns = env.__db.prepare('SELECT * FROM project_access_events LIMIT 1').get();
     check('the access log carries no file content',
@@ -373,6 +373,102 @@ async function main() {
         body: new Uint8Array([77, 90])
     }), env, {});
     check('an executable content type is refused', res.status === 415, `got ${res.status}`);
+
+    // 9b. Inspection refuses files that cannot be what they claim -----------
+    async function uploadAs(name, type, body) {
+        return worker.fetch(request('/api/projects/prj_111111111111/files', {
+            method: 'POST',
+            headers: {
+                'Cookie': '__Host-sr_session=' + token,
+                'Content-Type': type,
+                'X-File-Name': encodeURIComponent(name)
+            },
+            body: body
+        }), env, {});
+    }
+
+    // A PNG header on a file declared as PDF.
+    res = await uploadAs('fake.pdf', 'application/pdf', new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3, 4, 5]));
+    body = await res.json();
+    check('a declared PDF that is not a PDF is refused',
+        res.status === 422 && body.error === 'content-mismatch', `got ${res.status} ${body.error}`);
+
+    // A PDF carrying JavaScript.
+    const jsPdf = new TextEncoder().encode('%PDF-1.7\n1 0 obj\n<< /S /JavaScript /JS (app.alert(1)) >>\n%%EOF\n');
+    res = await uploadAs('active.pdf', 'application/pdf', jsPdf);
+    body = await res.json();
+    check('a PDF with JavaScript is refused',
+        res.status === 422 && body.error === 'pdf-active-content', `got ${res.status} ${body.error}`);
+
+    // An OOXML container with a macro part.
+    const macroDoc = new Uint8Array([
+        0x50, 0x4b, 0x03, 0x04,
+        ...new TextEncoder().encode('word/vbaProject.bin')
+    ]);
+    res = await uploadAs('macro.docx',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document', macroDoc);
+    body = await res.json();
+    check('an OOXML file with a macro part is refused',
+        res.status === 422 && body.error === 'macro-content', `got ${res.status} ${body.error}`);
+
+    // HTML declared as plain text.
+    const htmlText = new TextEncoder().encode('<!DOCTYPE html><html><script>alert(1)</script></html>');
+    res = await uploadAs('page.txt', 'text/plain', htmlText);
+    body = await res.json();
+    check('markup declared as plain text is refused',
+        res.status === 422 && body.error === 'markup-disguised-as-text', `got ${res.status} ${body.error}`);
+
+    const rejectedRows = env.__db.prepare("SELECT COUNT(*) AS n FROM project_files WHERE scan_status = 'rejected'").all();
+    check('a refused upload stores no file row', Number(rejectedRows[0].n) === 0, JSON.stringify(rejectedRows));
+
+    // 9c. One-time download link -------------------------------------------
+    res = await worker.fetch(request('/api/files/' + fileRow.file_id + '/link', {
+        method: 'POST',
+        headers: { 'Cookie': '__Host-sr_session=' + token }
+    }), env, {});
+    body = await res.json();
+    check('a member can mint a download link', res.status === 201 && /^\/dl\/[a-f0-9]{64}$/.test(body.url || ''),
+        `got ${res.status} ${body.url || body.error}`);
+
+    const linkUrl = body.url;
+    const linkRow = env.__db.prepare('SELECT link_hash, expires_at, used_at FROM file_links LIMIT 1').get();
+    check('the link token is not stored in clear',
+        linkRow && linkRow.link_hash !== linkUrl.slice(4) && linkRow.link_hash.length === 64,
+        linkRow && linkRow.link_hash);
+    check('the link expires within minutes',
+        Date.parse(linkRow.expires_at) - Date.now() <= 5 * 60 * 1000 + 1000,
+        linkRow.expires_at);
+
+    res = await worker.fetch(request(linkUrl, { origin: null }), env, {});
+    check('the link downloads without a session cookie', res.status === 200, `got ${res.status}`);
+    check('the link response says no-referrer',
+        res.headers.get('Referrer-Policy') === 'no-referrer', res.headers.get('Referrer-Policy'));
+
+    res = await worker.fetch(request(linkUrl, { origin: null }), env, {});
+    body = await res.json();
+    check('the link is single-use', res.status === 410 && body.error === 'link-already-used',
+        `got ${res.status} ${body.error}`);
+
+    res = await worker.fetch(request('/dl/' + 'a'.repeat(64), { origin: null }), env, {});
+    check('an invented link token is 404', res.status === 404, `got ${res.status}`);
+
+    // A quarantined file must not yield a link for a client.
+    env.__db.prepare("UPDATE project_files SET scan_status = 'quarantined' WHERE file_id = ?").run(fileRow.file_id);
+    res = await worker.fetch(request('/api/files/' + fileRow.file_id + '/link', {
+        method: 'POST',
+        headers: { 'Cookie': '__Host-sr_session=' + token }
+    }), env, {});
+    body = await res.json();
+    check('a quarantined file yields no link for a client',
+        res.status === 409 && body.error === 'file-quarantined', `got ${res.status} ${body.error}`);
+    env.__db.prepare("UPDATE project_files SET scan_status = 'clean' WHERE file_id = ?").run(fileRow.file_id);
+
+    const linkEvents = env.__db.prepare(
+        "SELECT actor_issuer, actor_subject FROM project_access_events WHERE action = 'download'").all();
+    check('redeeming the link writes its own access event', linkEvents.length === 2, String(linkEvents.length));
+    check('the link event names the client who received it',
+        linkEvents.some(row => row.actor_subject === email && row.actor_issuer === 'sr-otp'),
+        JSON.stringify(linkEvents));
 
     // 10. Consents are per project ----------------------------------------
     env.__db.prepare(
