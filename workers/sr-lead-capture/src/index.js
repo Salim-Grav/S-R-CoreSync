@@ -1616,6 +1616,9 @@ const ADMIN_PANEL_HTML = `<!DOCTYPE html>
   .loading { color: #94a3b8; font-style: italic; }
   .error { color: #f87171; background: rgba(248,113,113,0.1); padding: 12px; border-radius: 8px; margin-bottom: 16px; }
   .meta { font-size: 0.75rem; color: #94a3b8; margin-top: 8px; line-height: 1.7; }
+  .op-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 860px) { .op-grid { grid-template-columns: 1fr; } }
+  .op-grid input, .op-grid select { width: 100%; margin: 6px 0; padding: 9px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.14); background: #0b1f17; color: #fff; font-size: 0.85rem; }
   code { font-size: 0.75rem; }
 </style>
 </head>
@@ -1651,6 +1654,39 @@ const ADMIN_PANEL_HTML = `<!DOCTYPE html>
       </table>
       <div id="consents-empty" class="empty" style="display:none">لا توجد موافقات مسجلة.</div>
     </div>
+  </div>
+
+  <div class="card" style="margin-top: 24px;">
+    <h2>تشغيل المشاريع</h2>
+    <div class="op-grid">
+      <div>
+        <div class="meta">إنشاء مشروع من طلب وارد (Access)</div>
+        <input id="newLeadId" placeholder="LEAD-SR-… (اختياري)">
+        <select id="newService">
+          <option value="cloud-software">cloud-software</option>
+          <option value="mobile-web">mobile-web</option>
+          <option value="enterprise">enterprise</option>
+          <option value="automation-ai">automation-ai</option>
+          <option value="finance-governance">finance-governance</option>
+          <option value="cloud-security">cloud-security</option>
+          <option value="identity">identity</option>
+          <option value="web-design">web-design</option>
+          <option value="ecommerce">ecommerce</option>
+        </select>
+        <button class="btn" id="createProjectBtn" type="button">إنشاء مشروع</button>
+      </div>
+      <div>
+        <div class="meta">إضافة عضو إلى مشروع (Access)</div>
+        <input id="memberProject" placeholder="prj_…">
+        <input id="memberEmail" type="email" placeholder="client@example.com">
+        <select id="memberRole">
+          <option value="client">client</option>
+          <option value="staff">staff</option>
+        </select>
+        <button class="btn" id="addMemberBtn" type="button">إضافة عضو</button>
+      </div>
+    </div>
+    <div id="opResult" class="meta"></div>
   </div>
 
   <div class="meta">
@@ -1730,13 +1766,1130 @@ async function loadConsents() {
   }
 }
 
+async function postJson(path, payload) {
+  const res = await fetch(path, {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  let data = null;
+  try { data = await res.json(); } catch (err) { data = null; }
+  if (!res.ok) throw new Error((data && (data.error || data.message)) || ('HTTP ' + res.status));
+  return data;
+}
+
+async function createProject() {
+  const out = document.getElementById('opResult');
+  out.textContent = '';
+  try {
+    const data = await postJson('/api/projects', {
+      serviceKey: document.getElementById('newService').value,
+      leadId: document.getElementById('newLeadId').value.trim() || undefined
+    });
+    out.textContent = 'أُنشئ المشروع: ' + data.projectId + ' — أضف العميل بعضوية client.';
+  } catch (err) {
+    out.textContent = 'تعذر الإنشاء: ' + err.message;
+  }
+}
+
+async function addMember() {
+  const out = document.getElementById('opResult');
+  out.textContent = '';
+  const projectId = document.getElementById('memberProject').value.trim();
+  try {
+    await postJson('/api/projects/' + encodeURIComponent(projectId) + '/members', {
+      email: document.getElementById('memberEmail').value.trim(),
+      role: document.getElementById('memberRole').value
+    });
+    out.textContent = 'أُضيف العضو إلى ' + projectId + '.';
+  } catch (err) {
+    out.textContent = 'تعذر الإضافة: ' + err.message;
+  }
+}
+
+document.getElementById('createProjectBtn').addEventListener('click', createProject);
+document.getElementById('addMemberBtn').addEventListener('click', addMember);
 loadLeads();
 loadConsents();
 </script>
 </body>
 </html>`;
 
+// ===========================================================================
+// Phase 2 — client identity, per-project authorization, private files
+// ===========================================================================
+// Everything in this block is dormant until PROJECTS_ENABLED=1 and the D1/R2
+// bindings exist. That keeps a deploy safe before the owner applies the
+// migrations and creates the private bucket: the public lead path is untouched.
+//
+// Identity model:
+//   client  -> email one-time code, session cookie, issuer 'sr-otp'
+//   staff   -> Cloudflare Access JWT, issuer 'cf-access', subject = verified email
+// A membership row is the only thing that grants access to a project. Staff
+// membership is keyed by email so an invite matches the Access identity; the
+// Access signature, audience and server-side allowlist are still verified first.
+
+const PRJ_SESSION_COOKIE = '__Host-sr_session';
+const PRJ_SESSION_TTL_SECONDS = 12 * 60 * 60;
+const PRJ_OTP_TTL_SECONDS = 10 * 60;
+const PRJ_OTP_MAX_ATTEMPTS = 5;
+const PRJ_OTP_MAX_PER_HOUR = 5;
+const PRJ_MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
+const PRJ_ISSUER_CLIENT = 'sr-otp';
+const PRJ_ISSUER_STAFF = 'cf-access';
+
+const PRJ_SERVICE_KEYS = [
+    'cloud-software', 'mobile-web', 'enterprise', 'automation-ai',
+    'finance-governance', 'cloud-security', 'identity', 'web-design',
+    'ecommerce'
+];
+
+const PRJ_UPLOAD_TYPES = {
+    'application/pdf': 'pdf',
+    'image/png': 'png',
+    'image/jpeg': 'jpg',
+    'image/webp': 'webp',
+    'text/plain': 'txt',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx'
+};
+
+function prjEnabled(env) {
+    return String((env && env.PROJECTS_ENABLED) || '') === '1';
+}
+
+function prjSecret(env) {
+    const value = env && env.SESSION_SECRET;
+    return (typeof value === 'string' && value.length >= 32) ? value : '';
+}
+
+function prjRandomHex(bytes) {
+    const buffer = new Uint8Array(bytes);
+    crypto.getRandomValues(buffer);
+    return Array.from(buffer).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+}
+
+async function prjSha256Hex(input) {
+    const data = typeof input === 'string' ? new TextEncoder().encode(input) : input;
+    const digest = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(digest)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+}
+
+async function prjHmacHex(secret, message) {
+    const key = await crypto.subtle.importKey(
+        'raw', new TextEncoder().encode(secret),
+        { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    const signature = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(message));
+    return Array.from(new Uint8Array(signature)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+}
+
+function prjConstantTimeEqual(a, b) {
+    const left = String(a || '');
+    const right = String(b || '');
+    if (left.length !== right.length) return false;
+    let diff = 0;
+    for (let i = 0; i < left.length; i++) diff |= left.charCodeAt(i) ^ right.charCodeAt(i);
+    return diff === 0;
+}
+
+function prjNormalizeEmail(value) {
+    const email = cleanText(value, 160).toLowerCase();
+    if (!email) return '';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return '';
+    return email;
+}
+
+function prjReadCookie(request, name) {
+    const raw = request.headers.get('Cookie') || '';
+    const parts = raw.split(';');
+    for (let i = 0; i < parts.length; i++) {
+        const part = parts[i].trim();
+        const eq = part.indexOf('=');
+        if (eq === -1) continue;
+        if (part.slice(0, eq) === name) {
+            try { return decodeURIComponent(part.slice(eq + 1)); } catch (e) { return ''; }
+        }
+    }
+    return '';
+}
+
+function prjSessionCookie(token, maxAge) {
+    return PRJ_SESSION_COOKIE + '=' + token + '; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=' + maxAge;
+}
+
+function prjClearSessionCookie() {
+    return PRJ_SESSION_COOKIE + '=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0';
+}
+
+function prjJson(payload, status, extraHeaders) {
+    return jsonResponse(payload, status, extraHeaders);
+}
+
+function prjHtml(html, status) {
+    return new Response(html, {
+        status: status || 200,
+        headers: {
+            'Content-Type': 'text/html; charset=utf-8',
+            'Cache-Control': 'no-store',
+            'X-Content-Type-Options': 'nosniff',
+            'X-Frame-Options': 'DENY',
+            'Referrer-Policy': 'no-referrer',
+            'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; "
+                + "style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; "
+                + "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+        }
+    });
+}
+
+async function prjDbFirst(env, sql, params) {
+    try {
+        const statement = env.DB.prepare(sql);
+        const bound = params && params.length ? statement.bind.apply(statement, params) : statement;
+        return await bound.first();
+    } catch (error) {
+        console.error('[LeadWorker] d1 first failed:', error && error.message);
+        return null;
+    }
+}
+
+async function prjDbAll(env, sql, params) {
+    try {
+        const statement = env.DB.prepare(sql);
+        const bound = params && params.length ? statement.bind.apply(statement, params) : statement;
+        const result = await bound.all();
+        return (result && result.results) || [];
+    } catch (error) {
+        console.error('[LeadWorker] d1 all failed:', error && error.message);
+        return [];
+    }
+}
+
+async function prjDbRun(env, sql, params) {
+    try {
+        const statement = env.DB.prepare(sql);
+        const bound = params && params.length ? statement.bind.apply(statement, params) : statement;
+        await bound.run();
+        return true;
+    } catch (error) {
+        console.error('[LeadWorker] d1 run failed:', error && error.message);
+        return false;
+    }
+}
+
+async function prjReadJson(request, maxBytes) {
+    const declared = Number(request.headers.get('Content-Length') || '0');
+    if (declared > maxBytes) return { error: 'payload-too-large' };
+    let raw;
+    try {
+        raw = await request.text();
+    } catch (error) {
+        return { error: 'unable-to-read-body' };
+    }
+    if (!raw || raw.length > maxBytes) return { error: 'invalid-or-oversized-payload' };
+    try {
+        const payload = JSON.parse(raw);
+        if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+            return { error: 'invalid-json-payload' };
+        }
+        return { payload: payload };
+    } catch (error) {
+        return { error: 'invalid-json-payload' };
+    }
+}
+
+function prjCrossOrigin(request) {
+    const origin = request.headers.get('Origin');
+    if (!origin) return false;
+    try {
+        return new URL(origin).origin !== new URL(request.url).origin;
+    } catch (error) {
+        return true;
+    }
+}
+
+async function prjResolvePrincipal(request, env) {
+    const assertion = request.headers.get('Cf-Access-Jwt-Assertion');
+    if (assertion) {
+        const access = await verifyAdminAccess(request, env);
+        if (!access.ok) return { ok: false, status: access.status || 401, reason: access.reason };
+        return {
+            ok: true,
+            via: 'access',
+            principal: {
+                issuer: PRJ_ISSUER_STAFF,
+                subject: access.email,
+                email: access.email,
+                staff: true
+            }
+        };
+    }
+
+    const token = prjReadCookie(request, PRJ_SESSION_COOKIE);
+    if (!token) return { ok: false, status: 401, reason: 'unauthorized' };
+
+    const hash = await prjSha256Hex(token);
+    const row = await prjDbFirst(env,
+        'SELECT s.session_hash, s.expires_at, p.principal_id, p.issuer, p.subject, p.email '
+        + 'FROM sessions s JOIN principals p ON p.principal_id = s.principal_id '
+        + 'WHERE s.session_hash = ? AND s.revoked_at IS NULL LIMIT 1', [hash]);
+    if (!row) return { ok: false, status: 401, reason: 'unauthorized' };
+    if (Date.parse(row.expires_at) <= Date.now()) return { ok: false, status: 401, reason: 'session-expired' };
+
+    return {
+        ok: true,
+        via: 'session',
+        principal: {
+            issuer: row.issuer,
+            subject: row.subject,
+            email: row.email,
+            staff: false,
+            sessionHash: hash
+        }
+    };
+}
+
+async function prjMembership(env, projectId, principal) {
+    return prjDbFirst(env,
+        'SELECT membership_id, role FROM project_memberships '
+        + 'WHERE project_id = ? AND principal_issuer = ? AND principal_subject = ? '
+        + 'AND revoked_at IS NULL LIMIT 1',
+        [projectId, principal.issuer, principal.subject]);
+}
+
+async function prjLog(env, projectId, principal, action, fileId) {
+    if (!env || !env.DB) return;
+    await prjDbRun(env,
+        'INSERT INTO project_access_events '
+        + '(event_id, project_id, actor_issuer, actor_subject, action, target_file_id, created_at) '
+        + 'VALUES (?, ?, ?, ?, ?, ?, ?)',
+        ['evt_' + prjRandomHex(8), projectId, principal.issuer, principal.subject,
+            action, fileId || null, new Date().toISOString()]);
+}
+
+function prjIsStaff(membership) {
+    return !!membership && (membership.role === 'owner' || membership.role === 'staff');
+}
+
+async function prjCreateSession(env, principalId) {
+    const token = prjRandomHex(32);
+    const hash = await prjSha256Hex(token);
+    const now = new Date();
+    const expires = new Date(now.getTime() + PRJ_SESSION_TTL_SECONDS * 1000);
+    const stored = await prjDbRun(env,
+        'INSERT INTO sessions (session_hash, principal_id, created_at, expires_at) VALUES (?, ?, ?, ?)',
+        [hash, principalId, now.toISOString(), expires.toISOString()]);
+    if (!stored) return null;
+    return token;
+}
+
+async function prjSendCode(env, email) {
+    const code = sixDigitCode();
+    const now = new Date();
+    const expires = new Date(now.getTime() + PRJ_OTP_TTL_SECONDS * 1000);
+    const codeHash = await prjHmacHex(prjSecret(env), email + ':' + code);
+    const stored = await prjDbRun(env,
+        'INSERT INTO login_codes (code_id, email, code_hash, attempts, expires_at, created_at) '
+        + 'VALUES (?, ?, ?, 0, ?, ?)',
+        ['otp_' + prjRandomHex(8), email, codeHash, expires.toISOString(), now.toISOString()]);
+    if (!stored) return { ok: false, reason: 'code-store-failed' };
+
+    const subject = 'S&R CoreSync — رمز الدخول';
+    const text = 'رمز الدخول الخاص بك: ' + code + '\n'
+        + 'صالح لمدة 10 دقائق ولمرة واحدة.\n'
+        + 'إن لم تطلبه، تجاهل هذه الرسالة.';
+    const html = '<div dir="rtl" style="font-family:Segoe UI,Tahoma,sans-serif;line-height:1.8">'
+        + '<p>رمز الدخول الخاص بك إلى بوابة S&amp;R CoreSync:</p>'
+        + '<p style="font-size:24px;font-weight:700;letter-spacing:4px">' + code + '</p>'
+        + '<p>صالح لمدة 10 دقائق ولمرة واحدة. إن لم تطلبه، تجاهل هذه الرسالة.</p></div>';
+    const delivered = await deliverEmail(env, email, subject, html, text);
+    if (!delivered || !delivered.ok) {
+        return { ok: false, reason: (delivered && delivered.reason) || 'email-failed' };
+    }
+    return { ok: true };
+}
+
+function sixDigitCode() {
+    const buffer = new Uint32Array(1);
+    crypto.getRandomValues(buffer);
+    return String(100000 + (buffer[0] % 900000));
+}
+
+async function prjUpsertPrincipal(env, email) {
+    const now = new Date().toISOString();
+    const principalId = 'prn_' + prjRandomHex(8);
+    const ok = await prjDbRun(env,
+        'INSERT INTO principals (principal_id, issuer, subject, email, email_verified, created_at, last_seen_at) '
+        + 'VALUES (?, ?, ?, ?, 1, ?, ?) '
+        + 'ON CONFLICT(issuer, subject) DO UPDATE SET email_verified = 1, last_seen_at = excluded.last_seen_at',
+        [principalId, PRJ_ISSUER_CLIENT, email, email, now, now]);
+    if (!ok) return null;
+    const row = await prjDbFirst(env,
+        'SELECT principal_id FROM principals WHERE issuer = ? AND subject = ? LIMIT 1',
+        [PRJ_ISSUER_CLIENT, email]);
+    return row ? row.principal_id : null;
+}
+
+async function prjRevokeSession(env, principal) {
+    if (!principal || !principal.sessionHash) return;
+    await prjDbRun(env, 'UPDATE sessions SET revoked_at = ? WHERE session_hash = ?',
+        [new Date().toISOString(), principal.sessionHash]);
+}
+
+async function prjIntrospect(path) {
+    let match = path.match(/^\/api\/projects\/(prj_[a-f0-9]{12})(\/files|\/members|\/access-log)?$/);
+    if (match) {
+        return { kind: match[2] ? match[2].slice(1) : 'project', projectId: match[1] };
+    }
+    match = path.match(/^\/api\/projects\/(prj_[a-f0-9]{12})\/members\/(mem_[a-f0-9]{12})$/);
+    if (match) return { kind: 'member', projectId: match[1], membershipId: match[2] };
+    match = path.match(/^\/api\/files\/(fil_[a-f0-9]{12})(\/approve)?$/);
+    if (match) return { kind: match[2] ? 'approve' : 'file', fileId: match[1] };
+    if (path === '/api/projects') return { kind: 'projects' };
+    return null;
+}
+
+async function handleProjectsRoute(request, env, ctx, path, cors) {
+    const isProjectsPath = path === '/portal'
+        || path.indexOf('/auth/') === 0
+        || path.indexOf('/api/projects') === 0
+        || path.indexOf('/api/files/') === 0;
+    if (!isProjectsPath) return null;
+
+    if (path === '/portal') {
+        if (request.method !== 'GET') return prjJson({ status: 'error', error: 'method-not-allowed' }, 405, cors);
+        if (!prjEnabled(env)) return prjHtml(PRJ_DISABLED_HTML, 503);
+        return prjHtml(PRJ_PORTAL_HTML, 200);
+    }
+
+    if (!prjEnabled(env)) {
+        return prjJson({ status: 'error', error: 'projects-not-enabled' }, 503, cors);
+    }
+    if (!env || !env.DB) {
+        return prjJson({ status: 'error', error: 'no-d1-binding' }, 503, cors);
+    }
+    if (!prjSecret(env)) {
+        return prjJson({ status: 'error', error: 'session-secret-not-configured' }, 503, cors);
+    }
+
+    // ---- Auth: request a one-time code ------------------------------------
+    if (path === '/auth/request-code') {
+        if (request.method !== 'POST') return prjJson({ status: 'error', error: 'method-not-allowed' }, 405, cors);
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        const body = await prjReadJson(request, 2048);
+        if (body.error) return prjJson({ status: 'error', error: body.error }, 400, cors);
+        const email = prjNormalizeEmail(body.payload.email);
+        if (!email) return prjJson({ status: 'error', error: 'invalid-email' }, 422, cors);
+
+        const limit = await checkRateLimit(request, env, 'otp');
+        if (!limit.allowed) {
+            return prjJson({ status: 'error', error: 'rate-limited' }, 429,
+                Object.assign({}, cors, { 'Retry-After': String(limit.retryAfter || 60) }));
+        }
+        const emailKey = 'otp:email:' + await prjSha256Hex(email);
+        const attempts = Number((env.LEADS && await env.LEADS.get(emailKey)) || '0');
+        if (attempts >= PRJ_OTP_MAX_PER_HOUR) {
+            return prjJson({ status: 'error', error: 'rate-limited' }, 429, cors);
+        }
+        if (env.LEADS) {
+            await env.LEADS.put(emailKey, String(attempts + 1), { expirationTtl: 3600 });
+        }
+
+        const sent = await prjSendCode(env, email);
+        if (!sent.ok) {
+            return prjJson({ status: 'error', error: sent.reason || 'email-failed' }, 503, cors);
+        }
+        // Same answer whether or not the address already has projects.
+        return prjJson({ status: 'sent' }, 200, cors);
+    }
+
+    // ---- Auth: verify the code, create the session ------------------------
+    if (path === '/auth/verify') {
+        if (request.method !== 'POST') return prjJson({ status: 'error', error: 'method-not-allowed' }, 405, cors);
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        const body = await prjReadJson(request, 2048);
+        if (body.error) return prjJson({ status: 'error', error: body.error }, 400, cors);
+        const email = prjNormalizeEmail(body.payload.email);
+        const code = cleanText(body.payload.code, 6);
+        if (!email) return prjJson({ status: 'error', error: 'invalid-email' }, 422, cors);
+        if (!/^\d{6}$/.test(code)) return prjJson({ status: 'error', error: 'invalid-code' }, 422, cors);
+
+        const limit = await checkRateLimit(request, env, 'otp-verify');
+        if (!limit.allowed) {
+            return prjJson({ status: 'error', error: 'rate-limited' }, 429,
+                Object.assign({}, cors, { 'Retry-After': String(limit.retryAfter || 60) }));
+        }
+
+        const row = await prjDbFirst(env,
+            'SELECT code_id, code_hash, attempts, expires_at FROM login_codes '
+            + 'WHERE email = ? AND consumed_at IS NULL ORDER BY created_at DESC LIMIT 1', [email]);
+        if (!row) return prjJson({ status: 'error', error: 'invalid-code' }, 401, cors);
+        if (Date.parse(row.expires_at) <= Date.now()) {
+            return prjJson({ status: 'error', error: 'expired-code' }, 401, cors);
+        }
+        if (Number(row.attempts) >= PRJ_OTP_MAX_ATTEMPTS) {
+            return prjJson({ status: 'error', error: 'too-many-attempts' }, 429, cors);
+        }
+
+        const expected = await prjHmacHex(prjSecret(env), email + ':' + code);
+        if (!prjConstantTimeEqual(expected, row.code_hash)) {
+            await prjDbRun(env, 'UPDATE login_codes SET attempts = attempts + 1 WHERE code_id = ?', [row.code_id]);
+            return prjJson({ status: 'error', error: 'invalid-code' }, 401, cors);
+        }
+
+        await prjDbRun(env, 'UPDATE login_codes SET consumed_at = ? WHERE code_id = ?',
+            [new Date().toISOString(), row.code_id]);
+        const principalId = await prjUpsertPrincipal(env, email);
+        if (!principalId) return prjJson({ status: 'error', error: 'identity-store-failed' }, 503, cors);
+
+        const token = await prjCreateSession(env, principalId);
+        if (!token) return prjJson({ status: 'error', error: 'session-store-failed' }, 503, cors);
+
+        return prjJson({ status: 'ok', email: email }, 200,
+            Object.assign({}, cors, { 'Set-Cookie': prjSessionCookie(token, PRJ_SESSION_TTL_SECONDS) }));
+    }
+
+    // ---- Everything below needs a principal -------------------------------
+    const resolved = await prjResolvePrincipal(request, env);
+    if (!resolved.ok) {
+        return prjJson({ status: 'error', error: resolved.reason }, resolved.status || 401, cors);
+    }
+    const principal = resolved.principal;
+
+    if (path === '/auth/me') {
+        if (request.method !== 'GET') return prjJson({ status: 'error', error: 'method-not-allowed' }, 405, cors);
+        return prjJson({
+            status: 'ok',
+            email: principal.email,
+            staff: principal.staff,
+            via: resolved.via
+        }, 200, cors);
+    }
+
+    if (path === '/auth/logout') {
+        if (request.method !== 'POST') return prjJson({ status: 'error', error: 'method-not-allowed' }, 405, cors);
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        await prjRevokeSession(env, principal);
+        return prjJson({ status: 'ok' }, 200,
+            Object.assign({}, cors, { 'Set-Cookie': prjClearSessionCookie() }));
+    }
+
+    const route = await prjIntrospect(path);
+    if (!route) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+
+    // ---- List my projects --------------------------------------------------
+    if (route.kind === 'projects' && request.method === 'GET') {
+        const rows = await prjDbAll(env,
+            'SELECT p.project_id, p.service_key, p.status, p.created_at, p.updated_at, p.retention_until, m.role '
+            + 'FROM projects p JOIN project_memberships m ON m.project_id = p.project_id '
+            + 'WHERE m.principal_issuer = ? AND m.principal_subject = ? AND m.revoked_at IS NULL '
+            + 'ORDER BY p.updated_at DESC LIMIT 100',
+            [principal.issuer, principal.subject]);
+        return prjJson({ status: 'success', projects: rows }, 200, cors);
+    }
+
+    // ---- Create a project (staff only, from an intake lead) ----------------
+    if (route.kind === 'projects' && request.method === 'POST') {
+        if (!principal.staff) return prjJson({ status: 'error', error: 'forbidden' }, 403, cors);
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        const body = await prjReadJson(request, 4096);
+        if (body.error) return prjJson({ status: 'error', error: body.error }, 400, cors);
+        const serviceKey = cleanText(body.payload.serviceKey, 40);
+        if (PRJ_SERVICE_KEYS.indexOf(serviceKey) === -1) {
+            return prjJson({ status: 'error', error: 'unknown-service' }, 422, cors);
+        }
+        let leadId = null;
+        if (body.payload.leadId) {
+            const lead = await prjDbFirst(env, 'SELECT lead_id FROM leads WHERE lead_id = ? LIMIT 1',
+                [cleanText(body.payload.leadId, 40)]);
+            leadId = lead ? lead.lead_id : null;
+        }
+        const now = new Date();
+        const projectId = 'prj_' + prjRandomHex(6);
+        const retentionDays = 180;
+        const retentionUntil = new Date(now.getTime() + retentionDays * 86400 * 1000).toISOString();
+        const created = await prjDbRun(env,
+            'INSERT INTO projects (project_id, lead_id, service_key, status, created_at, updated_at, retention_until) '
+            + 'VALUES (?, ?, ?, ?, ?, ?, ?)',
+            [projectId, leadId, serviceKey, 'intake', now.toISOString(), now.toISOString(), retentionUntil]);
+        if (!created) return prjJson({ status: 'error', error: 'project-store-failed' }, 503, cors);
+        await prjDbRun(env,
+            'INSERT INTO project_memberships (membership_id, project_id, principal_issuer, principal_subject, '
+            + 'role, assigned_by_issuer, assigned_by_subject, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+            ['mem_' + prjRandomHex(6), projectId, principal.issuer, principal.subject,
+                'owner', principal.issuer, principal.subject, now.toISOString()]);
+        await prjLog(env, projectId, principal, 'assign', null);
+        return prjJson({ status: 'success', projectId: projectId }, 201, cors);
+    }
+
+    // ---- Project detail ----------------------------------------------------
+    if (route.kind === 'project' && request.method === 'GET') {
+        const project = await prjDbFirst(env, 'SELECT * FROM projects WHERE project_id = ? LIMIT 1', [route.projectId]);
+        const membership = project ? await prjMembership(env, route.projectId, principal) : null;
+        if (!project || !membership) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        const files = await prjDbAll(env,
+            'SELECT file_id, original_name, media_type, byte_size, scan_status, created_at, delete_after '
+            + 'FROM project_files WHERE project_id = ? AND scan_status != ? ORDER BY created_at DESC LIMIT 100',
+            [route.projectId, 'deleted']);
+        const consents = await prjDbAll(env,
+            'SELECT consent_id, purpose, granted, policy_version, captured_at, withdrawn_at '
+            + 'FROM project_consents WHERE project_id = ? ORDER BY captured_at DESC LIMIT 100',
+            [route.projectId]);
+        return prjJson({
+            status: 'success',
+            project: project,
+            role: membership.role,
+            files: files,
+            consents: consents
+        }, 200, cors);
+    }
+
+    // ---- Add a member (owner/staff) ---------------------------------------
+    if (route.kind === 'members' && request.method === 'POST') {
+        const membership = await prjMembership(env, route.projectId, principal);
+        if (!prjIsStaff(membership)) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        const body = await prjReadJson(request, 2048);
+        if (body.error) return prjJson({ status: 'error', error: body.error }, 400, cors);
+        const email = prjNormalizeEmail(body.payload.email);
+        const role = cleanText(body.payload.role, 16);
+        if (!email) return prjJson({ status: 'error', error: 'invalid-email' }, 422, cors);
+        if (role !== 'client' && role !== 'staff') {
+            return prjJson({ status: 'error', error: 'invalid-role' }, 422, cors);
+        }
+        const issuer = role === 'staff' ? PRJ_ISSUER_STAFF : PRJ_ISSUER_CLIENT;
+        if (role === 'client') {
+            await prjUpsertPrincipal(env, email);
+        }
+        const now = new Date().toISOString();
+        const added = await prjDbRun(env,
+            'INSERT INTO project_memberships (membership_id, project_id, principal_issuer, principal_subject, '
+            + 'role, assigned_by_issuer, assigned_by_subject, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+            ['mem_' + prjRandomHex(6), route.projectId, issuer, email, role,
+                principal.issuer, principal.subject, now]);
+        if (!added) return prjJson({ status: 'error', error: 'membership-exists-or-store-failed' }, 409, cors);
+        await prjLog(env, route.projectId, principal, 'assign', null);
+        return prjJson({ status: 'success' }, 201, cors);
+    }
+
+    // ---- Revoke a member ---------------------------------------------------
+    if (route.kind === 'member' && request.method === 'DELETE') {
+        const membership = await prjMembership(env, route.projectId, principal);
+        if (!membership || membership.role !== 'owner') {
+            return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        }
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        const revoked = await prjDbRun(env,
+            'UPDATE project_memberships SET revoked_at = ? WHERE membership_id = ? AND project_id = ? '
+            + 'AND revoked_at IS NULL',
+            [new Date().toISOString(), route.membershipId, route.projectId]);
+        if (!revoked) return prjJson({ status: 'error', error: 'revoke-failed' }, 503, cors);
+        await prjLog(env, route.projectId, principal, 'revoke', null);
+        return prjJson({ status: 'success' }, 200, cors);
+    }
+
+    // ---- Access log (owner/staff only) ------------------------------------
+    if (route.kind === 'access-log' && request.method === 'GET') {
+        const membership = await prjMembership(env, route.projectId, principal);
+        if (!prjIsStaff(membership)) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        const events = await prjDbAll(env,
+            'SELECT event_id, action, actor_issuer, actor_subject, target_file_id, created_at '
+            + 'FROM project_access_events WHERE project_id = ? ORDER BY created_at DESC LIMIT 200',
+            [route.projectId]);
+        return prjJson({ status: 'success', events: events }, 200, cors);
+    }
+
+    // ---- Upload a file into a project -------------------------------------
+    if (route.kind === 'files' && request.method === 'POST') {
+        const membership = await prjMembership(env, route.projectId, principal);
+        if (!membership) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        if (!env.FILES) return prjJson({ status: 'error', error: 'no-files-binding' }, 503, cors);
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+
+        const declared = Number(request.headers.get('Content-Length') || '0');
+        if (!declared || declared > PRJ_MAX_UPLOAD_BYTES) {
+            return prjJson({ status: 'error', error: 'payload-too-large', maxBytes: PRJ_MAX_UPLOAD_BYTES }, 413, cors);
+        }
+        const mediaType = String(request.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
+        if (!PRJ_UPLOAD_TYPES[mediaType]) {
+            return prjJson({ status: 'error', error: 'unsupported-media-type' }, 415, cors);
+        }
+
+        let buffer;
+        try {
+            buffer = await request.arrayBuffer();
+        } catch (error) {
+            return prjJson({ status: 'error', error: 'unable-to-read-body' }, 400, cors);
+        }
+        if (!buffer || buffer.byteLength === 0 || buffer.byteLength > PRJ_MAX_UPLOAD_BYTES) {
+            return prjJson({ status: 'error', error: 'invalid-or-oversized-payload' }, 413, cors);
+        }
+
+        let originalName = '';
+        try {
+            originalName = cleanText(decodeURIComponent(request.headers.get('X-File-Name') || ''), 120);
+        } catch (error) {
+            originalName = '';
+        }
+        originalName = originalName.replace(/[\\/:*?"<>|]/g, '_').trim() || ('file.' + PRJ_UPLOAD_TYPES[mediaType]);
+
+        const fileId = 'fil_' + prjRandomHex(6);
+        const objectKey = 'p/' + route.projectId + '/' + prjRandomHex(16);
+        const sha256 = await prjSha256Hex(buffer);
+        const now = new Date();
+        const deleteAfter = new Date(now.getTime() + 90 * 86400 * 1000).toISOString();
+
+        try {
+            await env.FILES.put(objectKey, buffer, { httpMetadata: { contentType: mediaType } });
+        } catch (error) {
+            return prjJson({ status: 'error', error: 'file-store-failed' }, 503, cors);
+        }
+
+        const stored = await prjDbRun(env,
+            'INSERT INTO project_files (file_id, project_id, object_key, original_name, media_type, byte_size, '
+            + 'sha256, scan_status, uploaded_by_issuer, uploaded_by_subject, created_at, delete_after) '
+            + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            [fileId, route.projectId, objectKey, originalName, mediaType, buffer.byteLength, sha256,
+                'quarantined', principal.issuer, principal.subject, now.toISOString(), deleteAfter]);
+        if (!stored) {
+            try { await env.FILES.delete(objectKey); } catch (error) { /* best effort */ }
+            return prjJson({ status: 'error', error: 'file-record-failed' }, 503, cors);
+        }
+
+        await prjLog(env, route.projectId, principal, 'upload', fileId);
+        return prjJson({ status: 'success', fileId: fileId, scanStatus: 'quarantined' }, 201, cors);
+    }
+
+    // ---- Approve a quarantined file (owner/staff) -------------------------
+    if (route.kind === 'approve' && request.method === 'POST') {
+        const file = await prjDbFirst(env,
+            'SELECT file_id, project_id, scan_status FROM project_files WHERE file_id = ? LIMIT 1', [route.fileId]);
+        if (!file) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        const membership = await prjMembership(env, file.project_id, principal);
+        if (!prjIsStaff(membership)) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        const updated = await prjDbRun(env,
+            'UPDATE project_files SET scan_status = ? WHERE file_id = ? AND scan_status = ?',
+            ['clean', route.fileId, 'quarantined']);
+        if (!updated) return prjJson({ status: 'error', error: 'approve-failed' }, 503, cors);
+        await prjLog(env, file.project_id, principal, 'scan', route.fileId);
+        return prjJson({ status: 'success', scanStatus: 'clean' }, 200, cors);
+    }
+
+    // ---- Download or delete one file -------------------------------------
+    if (route.kind === 'file') {
+        const file = await prjDbFirst(env,
+            'SELECT file_id, project_id, object_key, original_name, media_type, scan_status, '
+            + 'uploaded_by_issuer, uploaded_by_subject FROM project_files WHERE file_id = ? LIMIT 1',
+            [route.fileId]);
+        if (!file) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        const membership = await prjMembership(env, file.project_id, principal);
+        if (!membership) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+
+        if (request.method === 'GET') {
+            if (!prjIsStaff(membership) && file.scan_status !== 'clean') {
+                return prjJson({ status: 'error', error: 'file-quarantined' }, 409, cors);
+            }
+            if (!env.FILES) return prjJson({ status: 'error', error: 'no-files-binding' }, 503, cors);
+            const object = await env.FILES.get(file.object_key);
+            if (!object) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+            await prjLog(env, file.project_id, principal, 'download', file.file_id);
+            const filename = encodeURIComponent(file.original_name || 'file');
+            return new Response(object.body, {
+                status: 200,
+                headers: {
+                    'Content-Type': file.media_type || 'application/octet-stream',
+                    'Content-Disposition': "attachment; filename*=UTF-8''" + filename,
+                    'Cache-Control': 'no-store',
+                    'X-Content-Type-Options': 'nosniff'
+                }
+            });
+        }
+
+        if (request.method === 'DELETE') {
+            const ownFile = file.uploaded_by_issuer === principal.issuer
+                && file.uploaded_by_subject === principal.subject;
+            if (!prjIsStaff(membership) && !ownFile) {
+                return prjJson({ status: 'error', error: 'forbidden' }, 403, cors);
+            }
+            if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+            if (env.FILES) {
+                try { await env.FILES.delete(file.object_key); } catch (error) { /* best effort */ }
+            }
+            const deleted = await prjDbRun(env,
+                'UPDATE project_files SET scan_status = ?, deleted_at = ? WHERE file_id = ?',
+                ['deleted', new Date().toISOString(), file.file_id]);
+            if (!deleted) return prjJson({ status: 'error', error: 'delete-failed' }, 503, cors);
+            await prjLog(env, file.project_id, principal, 'delete', file.file_id);
+            return prjJson({ status: 'success' }, 200, cors);
+        }
+
+        return prjJson({ status: 'error', error: 'method-not-allowed' }, 405, cors);
+    }
+
+    return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+}
+
+async function runRetention(env) {
+    if (!env || !env.DB) return { ok: false, reason: 'no-d1-binding' };
+    const now = new Date().toISOString();
+    await prjDbRun(env, 'DELETE FROM sessions WHERE expires_at < ? OR revoked_at IS NOT NULL', [now]);
+    await prjDbRun(env, 'DELETE FROM login_codes WHERE expires_at < ?', [now]);
+
+    const files = await prjDbAll(env,
+        'SELECT file_id, object_key FROM project_files WHERE deleted_at IS NULL '
+        + 'AND delete_after IS NOT NULL AND delete_after < ? LIMIT 200', [now]);
+    let purged = 0;
+    for (const file of files) {
+        if (env.FILES) {
+            try { await env.FILES.delete(file.object_key); } catch (error) { /* best effort */ }
+        }
+        await prjDbRun(env,
+            'UPDATE project_files SET scan_status = ?, deleted_at = ? WHERE file_id = ?',
+            ['deleted', now, file.file_id]);
+        purged++;
+    }
+
+    await prjDbRun(env,
+        "UPDATE projects SET status = 'deletion-pending', updated_at = ? "
+        + "WHERE retention_until IS NOT NULL AND retention_until < ? "
+        + "AND status NOT IN ('closed', 'deletion-pending')", [now, now]);
+
+    return { ok: true, purged: purged, filesChecked: files.length };
+}
+
+
+const PRJ_DISABLED_HTML = `<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>S&R CoreSync — البوابة غير مفعّلة</title>
+<style>body{font-family:'Segoe UI',Tahoma,sans-serif;background:#06150f;color:#e2e8f0;padding:48px;line-height:1.9}
+main{max-width:640px;margin:0 auto;border:1px solid rgba(212,175,55,.3);border-radius:16px;padding:32px}
+h1{color:#d4af37;font-size:1.3rem;margin-top:0}code{color:#f3dfba}</style></head>
+<body><main><h1>البوابة غير مفعّلة بعد</h1>
+<p>لم يُفعّل مالك المنصة طبقة المشاريع على هذا العامل. لا توجد بيانات عملاء هنا.</p>
+<p>المتطلبات: تطبيق ترحيلات D1، ربط R2 خاص، ضبط <code>SESSION_SECRET</code>، ثم <code>PROJECTS_ENABLED=1</code>.</p>
+</main></body></html>`;
+
+const PRJ_PORTAL_HTML = `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>S&R CoreSync — بوابة العميل</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Segoe UI',Tahoma,sans-serif;background:#06150f;color:#e2e8f0;line-height:1.7}
+  .wrap{max-width:1040px;margin:0 auto;padding:28px 18px 64px}
+  header{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid rgba(212,175,55,.25);padding-bottom:16px;margin-bottom:24px}
+  h1{font-size:1.25rem;color:#d4af37;margin:0}
+  .muted{color:#94a3b8;font-size:.8rem}
+  .card{background:rgba(255,255,255,.03);border:1px solid rgba(212,175,55,.18);border-radius:16px;padding:22px;margin-bottom:18px}
+  .card h2{font-size:1rem;margin:0 0 14px;color:#fff}
+  label{display:block;font-size:.8rem;color:#cbd5e1;margin:12px 0 6px}
+  input[type=email],input[type=text]{width:100%;padding:11px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:#0b1f17;color:#fff;font-size:.95rem}
+  input:focus{outline:2px solid rgba(212,175,55,.45);border-color:transparent}
+  button{background:linear-gradient(135deg,#fce0ad,#d4af37);color:#06150f;border:0;border-radius:10px;padding:10px 18px;font-weight:700;cursor:pointer;font-size:.9rem}
+  button.secondary{background:rgba(255,255,255,.06);color:#e2e8f0;border:1px solid rgba(255,255,255,.14)}
+  button:disabled{opacity:.55;cursor:not-allowed}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .error{background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.3);color:#fca5a5;padding:10px 12px;border-radius:10px;font-size:.85rem;margin-bottom:12px}
+  .ok{background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.3);color:#6ee7b7;padding:10px 12px;border-radius:10px;font-size:.85rem;margin-bottom:12px}
+  .hidden{display:none!important}
+  .projects{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+  .project{border:1px solid rgba(212,175,55,.2);border-radius:14px;padding:16px;cursor:pointer;background:rgba(255,255,255,.02)}
+  .project:hover{border-color:rgba(212,175,55,.55)}
+  .project b{display:block;color:#fff;font-size:.95rem}
+  .tag{display:inline-block;font-size:.7rem;padding:2px 8px;border-radius:20px;background:rgba(212,175,55,.14);color:#f3dfba;margin-top:8px}
+  table{width:100%;border-collapse:collapse;font-size:.82rem}
+  th,td{text-align:right;padding:9px 6px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:middle}
+  th{color:#94a3b8;font-size:.72rem;font-weight:600}
+  a{color:#f3dfba}
+  .pill{font-size:.7rem;padding:2px 8px;border-radius:20px}
+  .pill.clean{background:rgba(52,211,153,.15);color:#34d399}
+  .pill.quarantined{background:rgba(251,191,36,.15);color:#fbbf24}
+  .pill.other{background:rgba(148,163,184,.15);color:#cbd5e1}
+  .file-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .file-actions button{padding:5px 10px;font-size:.75rem}
+  .danger{background:rgba(248,113,113,.15)!important;color:#fca5a5!important;border:1px solid rgba(248,113,113,.3)!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>بوابة العميل</h1>
+      <div class="muted">S&amp;R CoreSync — مساحة مشاريعك الخاصة</div>
+    </div>
+    <div class="row hidden" id="userBox">
+      <span class="muted" id="userEmail"></span>
+      <button class="secondary" id="logoutBtn" type="button">خروج</button>
+    </div>
+  </header>
+
+  <div id="notice" class="error hidden"></div>
+
+  <section class="card" id="loginCard">
+    <h2>الدخول برمز على بريدك</h2>
+    <p class="muted">لا كلمة مرور. نرسل رمزاً من ستة أرقام صالحاً لعشر دقائق. لا نكشف إن كان البريد مسجلاً أم لا.</p>
+    <label for="email">البريد الإلكتروني</label>
+    <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+    <div class="row" style="margin-top:14px">
+      <button id="sendBtn" type="button">أرسل الرمز</button>
+    </div>
+    <div id="codeBox" class="hidden">
+      <label for="code">الرمز المرسل</label>
+      <input id="code" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000">
+      <div class="row" style="margin-top:14px">
+        <button id="verifyBtn" type="button">تأكيد الدخول</button>
+        <button class="secondary" id="resendBtn" type="button">إعادة الإرسال</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="app" class="hidden">
+    <div class="card">
+      <h2>مشاريعي</h2>
+      <div id="projectsEmpty" class="muted hidden">لا توجد مشاريع مرتبطة بهذا البريد بعد.</div>
+      <div class="projects" id="projects"></div>
+    </div>
+
+    <div class="card hidden" id="projectCard">
+      <div class="row" style="justify-content:space-between">
+        <h2 id="projectTitle" style="margin:0">المشروع</h2>
+        <button class="secondary" id="backBtn" type="button">رجوع</button>
+      </div>
+      <div class="muted" id="projectMeta" style="margin-top:6px"></div>
+
+      <div class="row" style="margin:18px 0 8px">
+        <input id="fileInput" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.docx,.xlsx">
+        <button id="uploadBtn" type="button">رفع ملف</button>
+      </div>
+      <div class="muted" style="font-size:.75rem">الحد الأقصى 8 ميغابايت. يبقى الملف في الحجر حتى يعتمده فريق S&amp;R، ولا يُرسل إلى أي خدمة تحليل تلقائية.</div>
+
+      <table style="margin-top:14px">
+        <thead><tr><th>الملف</th><th>الحجم</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+        <tbody id="filesBody"></tbody>
+      </table>
+      <div id="filesEmpty" class="muted hidden" style="margin-top:10px">لا ملفات بعد.</div>
+    </div>
+  </section>
+</div>
+
+<script>
+var state = { email: '', projects: [], current: null, role: '' };
+
+function byId(id) { return document.getElementById(id); }
+function show(id) { byId(id).classList.remove('hidden'); }
+function hide(id) { byId(id).classList.add('hidden'); }
+function notice(message, ok) {
+  var box = byId('notice');
+  box.textContent = message || '';
+  box.className = message ? (ok ? 'ok' : 'error') : 'error hidden';
+}
+function escapeHtml(value) {
+  return String(value === null || value === undefined ? '' : value).replace(/[&<>"']/g, function (ch) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+  });
+}
+async function api(path, options) {
+  var opts = options || {};
+  var headers = Object.assign({ 'Accept': 'application/json' }, opts.headers || {});
+  var res = await fetch(path, {
+    method: opts.method || 'GET',
+    headers: headers,
+    body: opts.body,
+    credentials: 'same-origin'
+  });
+  var data = null;
+  try { data = await res.json(); } catch (e) { data = null; }
+  if (!res.ok) throw new Error((data && (data.error || data.message)) || ('HTTP ' + res.status));
+  return data;
+}
+async function sendCode() {
+  var email = byId('email').value.trim();
+  if (!email) { notice('أدخل بريدك الإلكتروني أولاً.'); return; }
+  byId('sendBtn').disabled = true;
+  notice('');
+  try {
+    await api('/auth/request-code', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email }) });
+    state.email = email;
+    show('codeBox');
+    notice('أُرسل الرمز. تحقق من بريدك خلال دقائق.', true);
+  } catch (err) {
+    notice('تعذر إرسال الرمز: ' + err.message);
+  } finally {
+    byId('sendBtn').disabled = false;
+  }
+}
+async function verifyCode() {
+  var code = byId('code').value.trim();
+  if (!/^[0-9]{6}$/.test(code)) { notice('الرمز يجب أن يكون ستة أرقام.'); return; }
+  byId('verifyBtn').disabled = true;
+  notice('');
+  try {
+    await api('/auth/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: state.email, code: code }) });
+    await enterApp();
+  } catch (err) {
+    notice('تعذر الدخول: ' + err.message);
+  } finally {
+    byId('verifyBtn').disabled = false;
+  }
+}
+async function enterApp() {
+  var me = await api('/auth/me');
+  state.email = me.email;
+  byId('userEmail').textContent = me.email;
+  show('userBox');
+  hide('loginCard');
+  show('app');
+  await loadProjects();
+}
+async function logout() {
+  try { await api('/auth/logout', { method: 'POST' }); } catch (e) { /* ignore */ }
+  state = { email: '', projects: [], current: null, role: '' };
+  hide('app');
+  hide('userBox');
+  show('loginCard');
+  hide('codeBox');
+  byId('code').value = '';
+  notice('');
+}
+async function loadProjects() {
+  var data = await api('/api/projects');
+  state.projects = data.projects || [];
+  var list = byId('projects');
+  list.innerHTML = '';
+  if (!state.projects.length) { show('projectsEmpty'); return; }
+  hide('projectsEmpty');
+  state.projects.forEach(function (project) {
+    var card = document.createElement('div');
+    card.className = 'project';
+    card.innerHTML = '<b>' + escapeHtml(project.service_key) + '</b>'
+      + '<div class="muted">' + escapeHtml(project.status) + '</div>'
+      + '<span class="tag">' + escapeHtml(project.role) + '</span>';
+    card.addEventListener('click', function () { openProject(project.project_id); });
+    list.appendChild(card);
+  });
+}
+async function openProject(projectId) {
+  notice('');
+  try {
+    var data = await api('/api/projects/' + projectId);
+    state.current = data.project;
+    state.role = data.role;
+    show('projectCard');
+    byId('projectTitle').textContent = data.project.service_key;
+    byId('projectMeta').textContent = 'الحالة: ' + data.project.status + ' — رقم المشروع: ' + data.project.project_id;
+    renderFiles(data.files || []);
+  } catch (err) {
+    notice('تعذر فتح المشروع: ' + err.message);
+  }
+}
+function fmtSize(bytes) {
+  var n = Number(bytes) || 0;
+  if (n < 1024) return n + ' B';
+  if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+  return (n / 1048576).toFixed(1) + ' MB';
+}
+function renderFiles(files) {
+  var body = byId('filesBody');
+  body.innerHTML = '';
+  if (!files.length) { show('filesEmpty'); return; }
+  hide('filesEmpty');
+  var staff = state.role === 'owner' || state.role === 'staff';
+  files.forEach(function (file) {
+    var tr = document.createElement('tr');
+    var statusClass = file.scan_status === 'clean' ? 'clean' : (file.scan_status === 'quarantined' ? 'quarantined' : 'other');
+    var label = file.scan_status === 'clean' ? 'معتمد' : (file.scan_status === 'quarantined' ? 'قيد المراجعة' : file.scan_status);
+    tr.innerHTML = '<td>' + escapeHtml(file.original_name) + '</td>'
+      + '<td>' + fmtSize(file.byte_size) + '</td>'
+      + '<td><span class="pill ' + statusClass + '">' + escapeHtml(label) + '</span></td>'
+      + '<td class="file-actions"></td>';
+    var actions = tr.querySelector('.file-actions');
+    if (staff || file.scan_status === 'clean') {
+      var download = document.createElement('a');
+      download.href = '/api/files/' + encodeURIComponent(file.file_id);
+      download.target = '_blank';
+      download.rel = 'noopener';
+      download.textContent = 'تنزيل';
+      actions.appendChild(download);
+    }
+    if (staff && file.scan_status === 'quarantined') {
+      var approve = document.createElement('button');
+      approve.type = 'button';
+      approve.textContent = 'اعتماد';
+      approve.addEventListener('click', function () { approveFile(file.file_id); });
+      actions.appendChild(approve);
+    }
+    var remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'danger';
+    remove.textContent = 'حذف';
+    remove.addEventListener('click', function () { deleteFile(file.file_id); });
+    actions.appendChild(remove);
+    body.appendChild(tr);
+  });
+}
+async function uploadFile() {
+  var input = byId('fileInput');
+  if (!input.files || !input.files.length) { notice('اختر ملفاً أولاً.'); return; }
+  var file = input.files[0];
+  if (file.size > 8 * 1024 * 1024) { notice('الحد الأقصى 8 ميغابايت.'); return; }
+  byId('uploadBtn').disabled = true;
+  notice('');
+  try {
+    await api('/api/projects/' + state.current.project_id + '/files', {
+      method: 'POST',
+      headers: { 'Content-Type': file.type || 'application/octet-stream', 'X-File-Name': encodeURIComponent(file.name) },
+      body: file
+    });
+    input.value = '';
+    await openProject(state.current.project_id);
+    notice('رُفع الملف وبقي في الحجر حتى الاعتماد.', true);
+  } catch (err) {
+    notice('تعذر رفع الملف: ' + err.message);
+  } finally {
+    byId('uploadBtn').disabled = false;
+  }
+}
+async function approveFile(fileId) {
+  try {
+    await api('/api/files/' + fileId + '/approve', { method: 'POST' });
+    await openProject(state.current.project_id);
+    notice('اعتُمد الملف.', true);
+  } catch (err) {
+    notice('تعذر الاعتماد: ' + err.message);
+  }
+}
+async function deleteFile(fileId) {
+  if (!confirm('حذف الملف نهائياً؟')) return;
+  try {
+    await api('/api/files/' + fileId, { method: 'DELETE' });
+    await openProject(state.current.project_id);
+    notice('حُذف الملف.', true);
+  } catch (err) {
+    notice('تعذر الحذف: ' + err.message);
+  }
+}
+byId('sendBtn').addEventListener('click', sendCode);
+byId('resendBtn').addEventListener('click', sendCode);
+byId('verifyBtn').addEventListener('click', verifyCode);
+byId('logoutBtn').addEventListener('click', logout);
+byId('uploadBtn').addEventListener('click', uploadFile);
+byId('backBtn').addEventListener('click', function () { hide('projectCard'); });
+api('/auth/me').then(enterApp).catch(function () { /* not signed in */ });
+</script>
+</body>
+</html>`;
+
 export default {
+    async scheduled(event, env, ctx) {
+        ctx.waitUntil(runRetention(env));
+    },
+
     async fetch(request, env, ctx) {
         const url = new URL(request.url);
         const cors = buildCorsHeaders(request, env);
@@ -2335,6 +3488,10 @@ export default {
                 attached: pdf ? pdf.filename : null
             }, 200, cors);
         }
+
+        // ---- Projects, client auth and private files (phase 2) ----------------
+        const projectsResponse = await handleProjectsRoute(request, env, ctx, path, cors);
+        if (projectsResponse) return projectsResponse;
 
         // ---- Consent logging endpoint (GDPR / AVG privacy consent) -----------
         // Minimum evidence only: purpose from a closed list, the policy version

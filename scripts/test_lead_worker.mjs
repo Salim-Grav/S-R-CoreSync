@@ -42,6 +42,139 @@ const kv = {
     async put(key, value) { kvStore.set(key, value); }
 };
 
+// --- Minimal in-memory D1 ---------------------------------------------------
+// Implements only the statements the identity layer issues, so the HTTP tests
+// can walk the real code path (code -> session -> membership) without wrangler.
+class FakeD1 {
+    constructor() {
+        this.principals = [];
+        this.codes = [];
+        this.sessions = [];
+        this.projects = [];
+        this.memberships = [];
+        this.events = [];
+        this.files = [];
+    }
+    prepare(sql) {
+        const db = this;
+        return {
+            args: [],
+            bind(...args) { this.args = args; return this; },
+            async first() { return db.first(sql, this.args); },
+            async all() { return { results: db.all(sql, this.args) }; },
+            async run() { db.run(sql, this.args); return { meta: { changes: 1 } }; }
+        };
+    }
+    first(sql, args) {
+        if (sql.startsWith('SELECT principal_id FROM principals')) {
+            return this.principals.find(p => p.issuer === args[0] && p.subject === args[1]) || null;
+        }
+        if (sql.startsWith('SELECT code_id, code_hash')) {
+            return this.codes
+                .filter(c => c.email === args[0] && !c.consumed_at)
+                .sort((a, b) => b.created_at.localeCompare(a.created_at))[0] || null;
+        }
+        if (sql.startsWith('SELECT s.session_hash')) {
+            const session = this.sessions.find(s => s.session_hash === args[0] && !s.revoked_at);
+            if (!session) return null;
+            const principal = this.principals.find(p => p.principal_id === session.principal_id);
+            if (!principal) return null;
+            return Object.assign({}, session, principal);
+        }
+        if (sql.startsWith('SELECT membership_id, role')) {
+            return this.memberships.find(m => m.project_id === args[0]
+                && m.principal_issuer === args[1] && m.principal_subject === args[2]
+                && !m.revoked_at) || null;
+        }
+        if (sql.startsWith('SELECT file_id, project_id')) {
+            return this.files.find(f => f.file_id === args[0]) || null;
+        }
+        if (sql.startsWith('SELECT file_id, project_id, scan_status')) {
+            return this.files.find(f => f.file_id === args[0]) || null;
+        }
+        if (sql.startsWith('SELECT * FROM projects')) {
+            return this.projects.find(p => p.project_id === args[0]) || null;
+        }
+        return null;
+    }
+    all(sql, args) {
+        if (sql.startsWith('SELECT p.project_id')) {
+            return this.projects
+                .filter(project => this.memberships.some(m => m.project_id === project.project_id
+                    && m.principal_issuer === args[0] && m.principal_subject === args[1] && !m.revoked_at))
+                .map(project => {
+                    const membership = this.memberships.find(m => m.project_id === project.project_id
+                        && m.principal_issuer === args[0] && m.principal_subject === args[1] && !m.revoked_at);
+                    return Object.assign({}, project, { role: membership.role });
+                });
+        }
+        if (sql.startsWith('SELECT file_id, original_name')) {
+            return this.files.filter(f => f.project_id === args[0] && f.scan_status !== args[1]);
+        }
+        if (sql.startsWith('SELECT consent_id')) return [];
+        if (sql.startsWith('SELECT event_id')) {
+            return this.events.filter(e => e.project_id === args[0]);
+        }
+        if (sql.startsWith('SELECT file_id, object_key')) {
+            return this.files.filter(f => !f.deleted_at && f.delete_after && f.delete_after < args[0]);
+        }
+        return [];
+    }
+    run(sql, args) {
+        if (sql.startsWith('INSERT INTO principals')) {
+            const existing = this.principals.find(p => p.issuer === args[1] && p.subject === args[2]);
+            if (existing) {
+                existing.email_verified = 1;
+                existing.last_seen_at = args[6];
+                return;
+            }
+            this.principals.push({
+                principal_id: args[0], issuer: args[1], subject: args[2], email: args[3],
+                email_verified: 1, created_at: args[4], last_seen_at: args[5]
+            });
+            return;
+        }
+        if (sql.startsWith('INSERT INTO login_codes')) {
+            this.codes.push({
+                code_id: args[0], email: args[1], code_hash: args[2], attempts: 0,
+                expires_at: args[3], consumed_at: null, created_at: args[4]
+            });
+            return;
+        }
+        if (sql.startsWith('UPDATE login_codes SET attempts')) {
+            const code = this.codes.find(c => c.code_id === args[0]);
+            if (code) code.attempts += 1;
+            return;
+        }
+        if (sql.startsWith('UPDATE login_codes SET consumed_at')) {
+            const code = this.codes.find(c => c.code_id === args[1]);
+            if (code) code.consumed_at = args[0];
+            return;
+        }
+        if (sql.startsWith('INSERT INTO sessions')) {
+            this.sessions.push({
+                session_hash: args[0], principal_id: args[1], created_at: args[2],
+                expires_at: args[3], revoked_at: null
+            });
+            return;
+        }
+        if (sql.startsWith('UPDATE sessions SET revoked_at')) {
+            const session = this.sessions.find(s => s.session_hash === args[1]);
+            if (session) session.revoked_at = args[0];
+            return;
+        }
+        if (sql.startsWith('INSERT INTO project_access_events')) {
+            this.events.push({ event_id: args[0], project_id: args[1], actor_issuer: args[2], actor_subject: args[3], action: args[4], target_file_id: args[5], created_at: args[6] });
+            return;
+        }
+        if (sql.startsWith('UPDATE project_files')) {
+            const file = this.files.find(f => f.file_id === args[args.length - 1]);
+            if (file) { file.scan_status = args[0]; file.deleted_at = args[1]; }
+            return;
+        }
+    }
+}
+
 // --- Mock webhook target ---------------------------------------------------
 const relayed = [];
 globalThis.fetch = async (url, init) => {
@@ -508,6 +641,147 @@ async function run() {
         body: goodPayload
     }), stripeEnv, {});
     assert('replayed Stripe event (>5 min) is rejected', res.status === 400, `got ${res.status}`);
+
+    // 15. Phase 2 gates ----------------------------------------------------------
+    res = await worker.fetch(req('/portal'), env, {});
+    assert('portal is 503 while PROJECTS_ENABLED is off', res.status === 503, `got ${res.status}`);
+
+    res = await worker.fetch(req('/api/projects'), env, {});
+    body = await res.json();
+    assert('projects API is disabled by default',
+        res.status === 503 && body.error === 'projects-not-enabled', `got ${res.status} ${body.error}`);
+
+    res = await worker.fetch(req('/auth/request-code', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'client@example.com' })
+    }), env, {});
+    assert('auth API is disabled by default', res.status === 503, `got ${res.status}`);
+
+    const projectsEnv = Object.assign({}, env, { PROJECTS_ENABLED: '1' });
+    res = await worker.fetch(req('/portal'), projectsEnv, {});
+    assert('portal renders when the feature is enabled', res.status === 200
+        && (res.headers.get('Content-Type') || '').indexOf('text/html') === 0,
+        `got ${res.status}`);
+
+    res = await worker.fetch(req('/api/projects'), projectsEnv, {});
+    body = await res.json();
+    assert('projects API needs a D1 binding',
+        res.status === 503 && body.error === 'no-d1-binding', `got ${res.status} ${body.error}`);
+
+    const projectsDb = Object.assign({}, projectsEnv, {
+        DB: {},
+        SESSION_SECRET: 'test-secret-that-is-long-enough-for-hmac'
+    });
+    res = await worker.fetch(req('/api/projects'), projectsDb, {});
+    assert('projects API without a session is 401', res.status === 401, `got ${res.status}`);
+
+    res = await worker.fetch(req('/api/files/fil_0123456789ab'), projectsDb, {});
+    assert('file route without a session is 401', res.status === 401, `got ${res.status}`);
+
+    res = await worker.fetch(req('/auth/request-code', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Origin': 'https://api.sr-coresync.com' },
+        body: JSON.stringify({ email: 'not-an-email' })
+    }), projectsDb, {});
+    assert('request-code rejects a malformed email', res.status === 422, `got ${res.status}`);
+
+    res = await worker.fetch(req('/auth/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Origin': 'https://api.sr-coresync.com' },
+        body: JSON.stringify({ email: 'client@example.com', code: '12' })
+    }), projectsDb, {});
+    assert('verify rejects a malformed code', res.status === 422, `got ${res.status}`);
+
+    res = await worker.fetch(req('/auth/me'), projectsDb, {});
+    assert('auth/me without a session is 401', res.status === 401, `got ${res.status}`);
+
+    // 16. Client identity: code -> session -> membership ---------------------
+    const secret = 'test-secret-that-is-long-enough-for-hmac';
+    const db = new FakeD1();
+    const idEnv = Object.assign({}, env, { PROJECTS_ENABLED: '1', DB: db, SESSION_SECRET: secret });
+    const email = 'client@example.com';
+    const code = '123456';
+
+    async function hmacHex(key, message) {
+        const imported = await crypto.subtle.importKey(
+            'raw', new TextEncoder().encode(key),
+            { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+        const sig = await crypto.subtle.sign('HMAC', imported, new TextEncoder().encode(message));
+        return Array.from(new Uint8Array(sig)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    const now = new Date();
+    db.codes.push({
+        code_id: 'otp_test',
+        email: email,
+        code_hash: await hmacHex(secret, email + ':' + code),
+        attempts: 0,
+        expires_at: new Date(now.getTime() + 600000).toISOString(),
+        consumed_at: null,
+        created_at: now.toISOString()
+    });
+
+    res = await worker.fetch(req('/auth/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Origin': 'https://api.sr-coresync.com' },
+        body: JSON.stringify({ email: email, code: code })
+    }), idEnv, {});
+    body = await res.json();
+    assert('verify accepts the issued code', res.status === 200 && body.status === 'ok', `got ${res.status} ${body.error}`);
+    const setCookie = res.headers.get('Set-Cookie') || '';
+    assert('session cookie is HttpOnly, Secure and SameSite=Lax',
+        setCookie.indexOf('__Host-sr_session=') === 0
+        && setCookie.indexOf('HttpOnly') !== -1
+        && setCookie.indexOf('Secure') !== -1
+        && setCookie.indexOf('SameSite=Lax') !== -1, setCookie);
+    const sessionToken = setCookie.split(';')[0].split('=')[1];
+    assert('session token is long', sessionToken && sessionToken.length === 64, sessionToken && sessionToken.length);
+
+    res = await worker.fetch(req('/api/projects', { headers: { 'Cookie': '__Host-sr_session=' + sessionToken } }), idEnv, {});
+    body = await res.json();
+    assert('a fresh client sees no projects', res.status === 200 && body.projects.length === 0,
+        `got ${res.status}`);
+
+    db.projects.push({
+        project_id: 'prj_aaaaaaaaaaaa', lead_id: null, service_key: 'cloud-software',
+        status: 'intake', created_at: now.toISOString(), updated_at: now.toISOString(), retention_until: null
+    });
+    db.memberships.push({
+        membership_id: 'mem_aaaaaaaaaaaa', project_id: 'prj_aaaaaaaaaaaa',
+        principal_issuer: 'sr-otp', principal_subject: email, role: 'client',
+        assigned_by_issuer: 'cf-access', assigned_by_subject: 'owner@example.com',
+        created_at: now.toISOString(), revoked_at: null
+    });
+    db.projects.push({
+        project_id: 'prj_bbbbbbbbbbbb', lead_id: null, service_key: 'ecommerce',
+        status: 'intake', created_at: now.toISOString(), updated_at: now.toISOString(), retention_until: null
+    });
+
+    res = await worker.fetch(req('/api/projects', { headers: { 'Cookie': '__Host-sr_session=' + sessionToken } }), idEnv, {});
+    body = await res.json();
+    assert('a client sees exactly the assigned project', body.projects.length === 1
+        && body.projects[0].project_id === 'prj_aaaaaaaaaaaa', JSON.stringify(body.projects));
+
+    res = await worker.fetch(req('/api/projects/prj_aaaaaaaaaaaa', { headers: { 'Cookie': '__Host-sr_session=' + sessionToken } }), idEnv, {});
+    assert('a member can open the project', res.status === 200, `got ${res.status}`);
+
+    res = await worker.fetch(req('/api/projects/prj_bbbbbbbbbbbb', { headers: { 'Cookie': '__Host-sr_session=' + sessionToken } }), idEnv, {});
+    assert('changing the project id does not grant access', res.status === 404, `got ${res.status}`);
+
+    res = await worker.fetch(req('/auth/me', { headers: { 'Cookie': '__Host-sr_session=' + sessionToken } }), idEnv, {});
+    body = await res.json();
+    assert('auth/me returns the signed-in client', body.email === email && body.staff === false);
+
+    res = await worker.fetch(req('/auth/logout', {
+        method: 'POST',
+        headers: { 'Cookie': '__Host-sr_session=' + sessionToken, 'Origin': 'https://api.sr-coresync.com' }
+    }), idEnv, {});
+    assert('logout clears the cookie', res.status === 200
+        && (res.headers.get('Set-Cookie') || '').indexOf('Max-Age=0') !== -1);
+
+    res = await worker.fetch(req('/api/projects', { headers: { 'Cookie': '__Host-sr_session=' + sessionToken } }), idEnv, {});
+    assert('a revoked session is rejected', res.status === 401, `got ${res.status}`);
 
     console.log('='.repeat(64));
     console.log(`RESULT: ${passed} passed, ${failed} failed`);

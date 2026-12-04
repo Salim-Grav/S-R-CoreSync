@@ -44,6 +44,23 @@ EVENTS_PUBLIC = "1"
 # Turnstile: soft-fail until the widget ships, then flip to hard enforcement.
 # TURNSTILE_ENFORCE = "1"
 
+# ---------------------------------------------------------------------------
+# Phase 2 — client portal, project authorization, private files.
+# Leave everything off until migrations 0003 and 0004 are applied remotely and
+# the R2 bucket exists. While off, /portal, /auth/*, /api/projects* and
+# /api/files* answer 503 and the public lead path is unchanged.
+# ---------------------------------------------------------------------------
+# PROJECTS_ENABLED = "1"
+
+# [[r2_buckets]]
+# binding = "FILES"
+# bucket_name = "sr-coresync-project-files"
+
+# Daily retention run (sessions, codes, expired file bytes). Enable together
+# with PROJECTS_ENABLED so the tables exist before the first tick.
+# [triggers]
+# crons = ["0 3 * * *"]
+
 [[kv_namespaces]]
 binding = "LEADS"
 id = "d23f177169fb4501b854056e67d21ed5"
