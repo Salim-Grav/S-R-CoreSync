@@ -116,10 +116,42 @@ async function run() {
         body.announced === 'sent:webhook', String(body.announced));
     assert('Webhook received the sanitized payload', relayed.length === 1 && typeof relayed[0].body === 'string' && relayed[0].body.length > 0);
 
+    // 3b. Consent attached to the lead (the contact form checkbox) ------------
+    res = await worker.fetch(req('/lead', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.assign({}, validLead, {
+            email: 'consent@delta.example',
+            consent: { granted: true, policyVersion: '2026-12-04' }
+        }))
+    }), env, {});
+    body = await res.json();
+    assert('Lead with consent is accepted', res.status === 200, `got ${res.status}`);
+    assert('Lead response reports the stored consent', body.consentRecorded === true);
+    const leadConsent = [...kvStore.keys()]
+        .filter(k => k.startsWith('consent:'))
+        .map(k => JSON.parse(kvStore.get(k)))
+        .find(c => c.leadId === body.leadId);
+    assert('Consent record links the lead', !!leadConsent);
+    assert('Lead consent defaults to the contact-form purpose',
+        leadConsent && leadConsent.purpose === 'contact-form');
+
+    // A lead asking us to rely on consent we cannot describe must fail, not pass silently.
+    res = await worker.fetch(req('/lead', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.assign({}, validLead, {
+            email: 'badconsent@delta.example',
+            consent: { granted: true, purpose: 'made-up', policyVersion: '2026-12-04' }
+        }))
+    }), env, {});
+    assert('Lead with an invalid consent purpose returns 422', res.status === 422, `got ${res.status}`);
+
     // 4. Consent logging ---------------------------------------------------------
     const consentPayload = {
         purpose: 'contact-form',
         granted: true,
+        policyVersion: '2026-12-04',
         language: 'ar',
         sourceUrl: 'https://sr-coresync.com/ar/index.html'
     };
@@ -134,6 +166,46 @@ async function run() {
     assert('POST consent returns a consentId', /^CONSENT-SR-/.test(body.consentId || ''), body.consentId);
     assert('POST consent reports recorded', body.recorded === true);
 
+    const storedConsent = kvStore.has('consent:' + body.consentId)
+        ? JSON.parse(kvStore.get('consent:' + body.consentId))
+        : null;
+    assert('Consent record is stored', !!storedConsent);
+    assert('Consent record keeps the policy version',
+        storedConsent && storedConsent.policyVersion === '2026-12-04');
+    assert('Consent record keeps the purpose', storedConsent && storedConsent.purpose === 'contact-form');
+    assert('Consent record stores no IP address', storedConsent && !('ip' in storedConsent));
+    assert('Consent record stores no user agent', storedConsent && !('ua' in storedConsent));
+
+    // A free-text purpose is refused: the vocabulary is closed.
+    res = await worker.fetch(req('/consent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ purpose: 'anything-i-like', granted: true, policyVersion: '2026-12-04' })
+    }), env, {});
+    body = await res.json();
+    assert('POST consent with an unknown purpose returns 422',
+        res.status === 422 && body.error === 'purpose-not-allowed', `got ${res.status} ${body.error}`);
+
+    // The policy version is part of the evidence; without it the record is useless.
+    res = await worker.fetch(req('/consent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ purpose: 'contact-form', granted: true })
+    }), env, {});
+    body = await res.json();
+    assert('POST consent without a policy version returns 422',
+        res.status === 422 && body.error === 'policy-version-required', `got ${res.status} ${body.error}`);
+
+    // Consent without a KV binding must not claim success: the caller would stop retrying.
+    res = await worker.fetch(req('/consent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(consentPayload)
+    }), Object.assign({}, env, { LEADS: null }), {});
+    body = await res.json();
+    assert('POST consent without KV returns 503', res.status === 503, `got ${res.status}`);
+    assert('POST consent without KV reports recorded=false', body.recorded === false);
+
     // Consent without purpose should fail
     res = await worker.fetch(req('/consent', {
         method: 'POST',
@@ -145,6 +217,21 @@ async function run() {
     // Consent GET should fail
     res = await worker.fetch(req('/consent', { method: 'GET' }), env, {});
     assert('GET /consent returns 405', res.status === 405, `got ${res.status}`);
+
+    // The admin console is served by the worker itself, behind Access.
+    res = await worker.fetch(req('/admin'), env, {});
+    assert('GET /admin is gated by Access when unconfigured', res.status === 503, `got ${res.status}`);
+    body = await res.json();
+    assert('GET /admin explains the missing Access config',
+        body.error === 'access-auth-not-configured', body.error);
+
+    const accessConfigured = Object.assign({}, env, {
+        ACCESS_TEAM_ISSUER: 'https://team.cloudflareaccess.com',
+        ACCESS_AUDIENCE: 'aud-tag',
+        ACCESS_ADMIN_EMAILS: 'owner@example.com'
+    });
+    res = await worker.fetch(req('/admin'), accessConfigured, {});
+    assert('GET /admin requires the Access assertion', res.status === 401, `got ${res.status}`);
 
     // 4b. Stored payload must not carry HTML -----------------------------------
     res = await worker.fetch(req('/lead', {

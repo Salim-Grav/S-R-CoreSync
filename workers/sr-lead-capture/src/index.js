@@ -57,6 +57,20 @@ const MAX_CONTRACT_BYTES = 96 * 1024;
 const MAX_CONTRACT_TEXT = 60000;
 const RATE_LIMIT_WINDOW_SEC = 600;
 const RATE_LIMIT_MAX = 8;
+
+// Consent evidence. The purpose is a closed vocabulary on purpose: a free-text
+// label cannot be aggregated or audited, and it lets a caller invent a purpose
+// the client never saw. Keep this list in step with the published privacy notice.
+const CONSENT_PURPOSES = [
+    'contact-form',
+    'store-intake',
+    'ai-transcription',
+    'ai-translation',
+    'ai-summary'
+];
+const CONSENT_POLICY_VERSION = '2026-12-04';
+const CONSENT_TTL_SECONDS = 30 * 86400;
+
 let accessJwksCache = null;
 let accessJwksExpiresAt = 0;
 
@@ -115,6 +129,53 @@ function cleanUrl(value) {
     } catch (e) {
         return '';
     }
+}
+
+function normalizeConsent(raw, defaults) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    const fallback = defaults || {};
+    const purpose = cleanText(raw.purpose || fallback.purpose, 40).toLowerCase();
+    if (!purpose) return { error: 'purpose-required' };
+    if (CONSENT_PURPOSES.indexOf(purpose) === -1) return { error: 'purpose-not-allowed' };
+    const policyVersion = cleanText(raw.policyVersion || fallback.policyVersion, 32);
+    if (!policyVersion) return { error: 'policy-version-required' };
+    return {
+        purpose: purpose,
+        policyVersion: policyVersion,
+        granted: raw.granted === true,
+        language: cleanText(raw.language || fallback.language, 8),
+        sourceUrl: cleanUrl(raw.sourceUrl || fallback.sourceUrl)
+    };
+}
+
+function generateConsentId() {
+    const d = new Date();
+    const pad = function (n) { return String(n).padStart(2, '0'); };
+    const dateStr = d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate());
+    const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
+    return 'CONSENT-SR-' + dateStr + '-' + rand;
+}
+
+// Stores the minimum evidence needed to prove consent later: what was agreed,
+// under which policy version, when, and from which page. Deliberately no IP
+// address, no user agent, and no free-text note: none of them is required to
+// prove the consent and all of them widen the breach surface.
+async function storeConsent(record, env) {
+    if (!env || !env.LEADS) return { ok: false, reason: 'no-kv-binding' };
+    const consentId = generateConsentId();
+    const payload = Object.assign({
+        consentId: consentId,
+        timestamp: new Date().toISOString(),
+        version: 'v2'
+    }, record);
+    try {
+        await env.LEADS.put('consent:' + consentId, JSON.stringify(payload), {
+            expirationTtl: CONSENT_TTL_SECONDS
+        });
+    } catch (e) {
+        return { ok: false, reason: 'consent-store-failed' };
+    }
+    return { ok: true, consentId: consentId, record: payload };
 }
 
 function jsonResponse(payload, status, extraHeaders) {
@@ -232,10 +293,12 @@ function clientKey(request) {
     return ip + '|' + agent.slice(0, 80);
 }
 
-async function checkRateLimit(request, env) {
+async function checkRateLimit(request, env, bucket) {
     // KV backed limiter when the LEADS namespace is bound, otherwise a
-    // best-effort in-memory limiter scoped to the current isolate.
-    const key = 'ratelimit:' + clientKey(request);
+    // best-effort in-memory limiter scoped to the current isolate. Each route
+    // family gets its own bucket so a burst of consent posts cannot exhaust the
+    // allowance a real lead needs.
+    const key = 'ratelimit:' + (bucket || 'lead') + ':' + clientKey(request);
     const now = Date.now();
 
     if (env && env.LEADS) {
@@ -1525,6 +1588,154 @@ function generateConciergeReply(userMessage, preferredLang) {
 // Request handler
 // ---------------------------------------------------------------------------
 
+const ADMIN_PANEL_HTML = `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>S&R CoreSync — لوحة المراجعة</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #06150f; color: #e2e8f0; margin: 0; padding: 24px; }
+  .container { max-width: 1200px; margin: 0 auto; }
+  header { border-bottom: 1px solid rgba(212,175,55,0.3); padding-bottom: 16px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  h1 { color: #d4af37; font-size: 1.4rem; margin: 0; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } body { padding: 12px; } }
+  .card { background: rgba(255,255,255,0.03); border: 1px solid rgba(212,175,55,0.2); border-radius: 16px; padding: 20px; }
+  .card h2 { font-size: 1rem; color: #fff; margin: 0 0 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th, td { text-align: right; padding: 10px 8px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  th { color: #94a3b8; font-weight: 600; font-size: 0.72rem; }
+  .empty { color: #94a3b8; text-align: center; padding: 28px; }
+  .btn { background: linear-gradient(135deg, #fce0ad, #d4af37); color: #06150f; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.85rem; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 0.75rem; font-weight: 700; }
+  .granted { background: rgba(52,211,153,0.15); color: #34d399; }
+  .denied { background: rgba(248,113,113,0.15); color: #f87171; }
+  .loading { color: #94a3b8; font-style: italic; }
+  .error { color: #f87171; background: rgba(248,113,113,0.1); padding: 12px; border-radius: 8px; margin-bottom: 16px; }
+  .meta { font-size: 0.75rem; color: #94a3b8; margin-top: 8px; line-height: 1.7; }
+  code { font-size: 0.75rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>لوحة المراجعة السيادية</h1>
+      <div class="meta">S&amp;R CoreSync — وصول محمي بـCloudflare Access</div>
+    </div>
+    <button class="btn" onclick="location.reload()">تحديث</button>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <h2>القيود الواردة</h2>
+      <div id="leads-error" class="error" style="display:none"></div>
+      <div id="leads-loading" class="loading">جاري التحميل...</div>
+      <table id="leads-table" style="display:none">
+        <thead><tr><th>المعرّف</th><th>الاسم</th><th>البريد</th><th>الهاتف</th><th>اللغة</th><th>التاريخ</th></tr></thead>
+        <tbody id="leads-body"></tbody>
+      </table>
+      <div id="leads-empty" class="empty" style="display:none">لا توجد قيود مسجلة.</div>
+    </div>
+
+    <div class="card">
+      <h2>موافقات الخصوصية</h2>
+      <div id="consents-error" class="error" style="display:none"></div>
+      <div id="consents-loading" class="loading">جاري التحميل...</div>
+      <table id="consents-table" style="display:none">
+        <thead><tr><th>المعرّف</th><th>الغرض</th><th>إصدار السياسة</th><th>الحالة</th><th>التاريخ</th></tr></thead>
+        <tbody id="consents-body"></tbody>
+      </table>
+      <div id="consents-empty" class="empty" style="display:none">لا توجد موافقات مسجلة.</div>
+    </div>
+  </div>
+
+  <div class="meta">
+    تُقرأ البيانات من مساحة KV الخاصة وتُحذف بعد 30 يوماً. لا تُسجَّل عناوين IP أو بصمات المتصفح،
+    وسجل الموافقة يحمل الغرض وإصدار السياسة والقرار فقط.
+  </div>
+</div>
+
+<script>
+function escapeHtml(value) {
+  if (value === null || value === undefined) return '';
+  return String(value).replace(/[&<>"']/g, function (ch) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+  });
+}
+
+async function fetchJson(path) {
+  const res = await fetch(path, { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return res.json();
+}
+
+async function loadLeads() {
+  const loading = document.getElementById('leads-loading');
+  const table = document.getElementById('leads-table');
+  const tbody = document.getElementById('leads-body');
+  const empty = document.getElementById('leads-empty');
+  const errorDiv = document.getElementById('leads-error');
+  try {
+    const data = await fetchJson('/api/admin/leads?limit=100');
+    loading.style.display = 'none';
+    if (!data.leads || !data.leads.length) { empty.style.display = 'block'; return; }
+    table.style.display = 'table';
+    tbody.innerHTML = data.leads.map(function (lead) {
+      return '<tr>' +
+        '<td><code>' + escapeHtml(lead.leadId) + '</code></td>' +
+        '<td>' + escapeHtml(lead.clientName || '-') + '</td>' +
+        '<td>' + escapeHtml(lead.email || '-') + '</td>' +
+        '<td>' + escapeHtml(lead.phone || '-') + '</td>' +
+        '<td>' + escapeHtml(lead.language || '-') + '</td>' +
+        '<td>' + escapeHtml(lead.timestamp || '-') + '</td>' +
+        '</tr>';
+    }).join('');
+  } catch (err) {
+    loading.style.display = 'none';
+    errorDiv.style.display = 'block';
+    errorDiv.textContent = 'تعذر تحميل القيود: ' + err.message;
+  }
+}
+
+async function loadConsents() {
+  const loading = document.getElementById('consents-loading');
+  const table = document.getElementById('consents-table');
+  const tbody = document.getElementById('consents-body');
+  const empty = document.getElementById('consents-empty');
+  const errorDiv = document.getElementById('consents-error');
+  try {
+    const data = await fetchJson('/api/admin/consents?limit=100');
+    loading.style.display = 'none';
+    if (!data.consents || !data.consents.length) { empty.style.display = 'block'; return; }
+    table.style.display = 'table';
+    tbody.innerHTML = data.consents.map(function (consent) {
+      const cls = consent.granted ? 'granted' : 'denied';
+      const label = consent.granted ? 'ممنوحة' : 'مرفوضة';
+      return '<tr>' +
+        '<td><code>' + escapeHtml(consent.consentId) + '</code></td>' +
+        '<td>' + escapeHtml(consent.purpose || '-') + '</td>' +
+        '<td>' + escapeHtml(consent.policyVersion || '-') + '</td>' +
+        '<td><span class="badge ' + cls + '">' + label + '</span></td>' +
+        '<td>' + escapeHtml(consent.timestamp || '-') + '</td>' +
+        '</tr>';
+    }).join('');
+  } catch (err) {
+    loading.style.display = 'none';
+    errorDiv.style.display = 'block';
+    errorDiv.textContent = 'تعذر تحميل الموافقات: ' + err.message;
+  }
+}
+
+loadLeads();
+loadConsents();
+</script>
+</body>
+</html>`;
+
 export default {
     async fetch(request, env, ctx) {
         const url = new URL(request.url);
@@ -1965,6 +2176,33 @@ export default {
             }));
         }
 
+        // ---- Admin console (served from this origin, Access-protected) --------
+        // The console used to be a public page on GitHub Pages that called this
+        // worker cross-origin with credentials. Browsers block that: a
+        // credentialed cross-origin response needs Access-Control-Allow-Credentials,
+        // and the Access cookie lives on the worker domain anyway. Serving the
+        // console here makes every request same-origin, keeps the shell private,
+        // and removes the public hint that an admin surface exists.
+        if (request.method === 'GET' && (path === '/admin' || path === '/admin/')) {
+            const access = await verifyAdminAccess(request, env);
+            if (!access.ok) {
+                return jsonResponse({ status: 'error', error: access.reason }, access.status || 401, cors);
+            }
+            return new Response(ADMIN_PANEL_HTML, {
+                status: 200,
+                headers: {
+                    'Content-Type': 'text/html; charset=utf-8',
+                    'Cache-Control': 'no-store',
+                    'X-Content-Type-Options': 'nosniff',
+                    'X-Frame-Options': 'DENY',
+                    'Referrer-Policy': 'no-referrer',
+                    'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; "
+                        + "style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; "
+                        + "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+                }
+            });
+        }
+
         // ---- Admin: list recent leads (Access-protected) -----------------------
         if (request.method === 'GET' && (path === '/admin/leads' || path === '/api/admin/leads')) {
             const access = await verifyAdminAccess(request, env);
@@ -2023,6 +2261,7 @@ export default {
                                 consentId: val.consentId,
                                 timestamp: val.timestamp,
                                 purpose: val.purpose,
+                                policyVersion: val.policyVersion,
                                 granted: val.granted,
                                 language: val.language
                             });
@@ -2098,9 +2337,19 @@ export default {
         }
 
         // ---- Consent logging endpoint (GDPR / AVG privacy consent) -----------
+        // Minimum evidence only: purpose from a closed list, the policy version
+        // the visitor saw, the decision, the page language and URL. No IP, no
+        // user agent, no free text. `recorded` must reflect the write: a caller
+        // that receives true will not retry, so claiming success without a
+        // stored record would silently destroy the evidence.
         if (path === '/consent' || path === '/v1/consent' || path === '/api/consent') {
             if (request.method !== 'POST') {
                 return jsonResponse({ status: 'error', error: 'method-not-allowed' }, 405, cors);
+            }
+            const limit = await checkRateLimit(request, env, 'consent');
+            if (!limit.allowed) {
+                return jsonResponse({ status: 'error', error: 'rate-limited' }, 429,
+                    Object.assign({}, cors, { 'Retry-After': String(limit.retryAfter || 60) }));
             }
             const declaredLength = Number(request.headers.get('Content-Length') || '0');
             if (declaredLength > 8 * 1024) {
@@ -2124,29 +2373,21 @@ export default {
             if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
                 return jsonResponse({ status: 'error', error: 'invalid-json-payload' }, 400, cors);
             }
-            const consentId = 'CONSENT-SR-' + new Date().toUTCString().slice(0, 16).replace(/[^A-Za-z0-9]/g, '-') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
-            const consentRecord = {
-                consentId: consentId,
-                timestamp: new Date().toISOString(),
-                purpose: cleanText(payload.purpose, 80),
-                granted: payload.granted === true,
-                language: cleanText(payload.language, 8),
-                sourceUrl: cleanUrl(payload.sourceUrl),
-                ip: request.headers.get('CF-Connecting-IP') || 'unknown',
-                ua: request.headers.get('User-Agent') || '',
-                version: 'v1'
-            };
-            if (!consentRecord.purpose) {
-                return jsonResponse({ status: 'error', error: 'purpose-required' }, 422, cors);
+
+            const consent = normalizeConsent(payload, {
+                language: payload.language,
+                sourceUrl: payload.sourceUrl
+            });
+            if (!consent || consent.error) {
+                return jsonResponse({ status: 'error', error: (consent && consent.error) || 'invalid-consent' },
+                    422, cors);
             }
-            try {
-                if (env && env.LEADS) {
-                    await env.LEADS.put('consent:' + consentId, JSON.stringify(consentRecord), { expirationTtl: 30 * 86400 });
-                }
-            } catch (e) {
-                // Never block consent logging because KV failed.
+
+            const stored = await storeConsent(consent, env);
+            if (!stored.ok) {
+                return jsonResponse({ status: 'error', error: stored.reason, recorded: false }, 503, cors);
             }
-            return jsonResponse({ status: 'success', consentId: consentId, recorded: true }, 200, cors);
+            return jsonResponse({ status: 'success', consentId: stored.consentId, recorded: true }, 200, cors);
         }
 
         // ---- Only POST is accepted on the capture routes -------------------
@@ -2224,6 +2465,26 @@ export default {
             }, 422, cors);
         }
 
+        // ---- Consent evidence attached to this request ------------------------
+        // Invalid consent fails the request instead of being silently dropped:
+        // the client asked us to rely on it. A storage failure does not lose the
+        // lead; the response reports consentRecorded:false so the console can
+        // follow up, and the lead itself is still durable.
+        let consentStored = null;
+        if (payload.consent !== undefined && payload.consent !== null) {
+            const consent = normalizeConsent(payload.consent, {
+                purpose: 'contact-form',
+                policyVersion: CONSENT_POLICY_VERSION,
+                language: lead.language,
+                sourceUrl: lead.sourceUrl
+            });
+            if (!consent || consent.error) {
+                return jsonResponse({ status: 'error', error: (consent && consent.error) || 'invalid-consent' },
+                    422, cors);
+            }
+            consentStored = await storeConsent(Object.assign({ leadId: lead.leadId }, consent), env);
+        }
+
         // ---- Persist + relay ---------------------------------------------------
         const persistedD1 = await persistLeadD1(lead, env);
         const stored = await persistLead(lead, env);
@@ -2245,6 +2506,9 @@ export default {
                 : ('failed:' + ((telegram && telegram.reason) || 'unknown')));
         await markNotified(env, lead.leadId, announce);
         await notifyByEmail(notice, env, ctx);
+        if (consentStored && !consentStored.ok) {
+            console.warn('[LeadWorker] consent not stored', lead.leadId, consentStored.reason);
+        }
 
         console.log('[LeadWorker] Lead captured', lead.leadId, 'stored=' + stored.stored,
             'd1=' + persistedD1, 'dispatched=' + relayed.dispatched,
@@ -2258,6 +2522,7 @@ export default {
             durable: persistedD1,
             dispatched: relayed.dispatched,
             announced: announce,
+            consentRecorded: !!(consentStored && consentStored.ok),
             timestamp: lead.receivedAt
         }, 200, cors);
     }

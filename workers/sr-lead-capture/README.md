@@ -31,7 +31,7 @@
 3. يرفض حركة الروبوتات (honeypot + تحديد معدّل).
 4. يحفظ في Cloudflare KV (اختياري، اسم الربط `LEADS`).
 5. يخزّن تفاصيل الطلب في D1/KV. إشعارات البريد وTelegram وwebhooks تحمل رقم الطلب ووسوم التوجيه فقط، لا الاسم أو وسائل الاتصال أو الملاحظات.
-6. يحمي مسارات الإدارة وفحص الإعدادات ذات البيانات التشغيلية أو الآثار الجانبية (`/digest` و`/notify/resend` و`/notify/check` و`/mail/check` و`/mail/selftest`) بـCloudflare Access JWT وتحقق إضافي من قائمة بريد المالك/الموظفين؛ تُرفض هذه المسارات إذا لم تُضبط قيم Access.
+6. يحمي مسارات الإدارة وفحص الإعدادات ذات البيانات التشغيلية أو الآثار الجانبية (`/admin` و`/api/admin/*` و`/digest` و`/notify/resend` و`/notify/check` و`/mail/check` و`/mail/selftest`) بـCloudflare Access JWT وتحقق إضافي من قائمة بريد المالك/الموظفين؛ تُرفض هذه المسارات إذا لم تُضبط قيم Access.
 7. يعيد استجابة JSON واضحة `{status, leadId, recorded, dispatched}`.
 
 ---
@@ -44,6 +44,8 @@
 | `POST` | `/lead` | التقاط العميل المحتمل |
 | `POST` | `/v1/lead` | مرادف |
 | `POST` | `/api/lead` | مرادف (يُستخدم كمسار احتياطي على نفس النطاق) |
+| `GET` | `/admin` | لوحة مراجعة القيود والموافقات — تُخدَم من أصل العامل نفسه، خلف Access |
+| `POST` | `/consent` | تسجيل موافقة من قائمة أغراض مغلقة، بلا بيانات شخصية إضافية |
 | `OPTIONS` | أي مسار | CORS preflight → `204` |
 
 ---
@@ -96,10 +98,13 @@ npx wrangler secret put ACCESS_ADMIN_EMAILS  # عناوين مسموحة مفص�
 بوابة الملفات الخاصة.
 
 **لا تحمِ Worker كله خلف Access حالياً**؛ هذا سيمنع وصول العملاء إلى `POST /lead`
-والمسارات العامة الأخرى. احمِ فقط هذه الأنماط في تطبيقات Access: `/digest*`,
-`/api/digest*`, `/notify/*`, `/api/notify/*`, `/mail/*`, `/api/mail/*` على
-`sr-lead-capture.sr-coresync.workers.dev`. استخدم سياسة `Allow` لبريد المالك
-والموظفين، ثم أضف قيمة `AUD` لكل تطبيق إلى `ACCESS_AUDIENCE` مفصولة بفواصل.
+والمسارات العامة الأخرى. احمِ فقط هذه الأنماط في تطبيقات Access: `/admin*`,
+`/api/admin/*`, `/digest*`, `/api/digest*`, `/notify/*`, `/api/notify/*`,
+`/mail/*`, `/api/mail/*` على `sr-lead-capture.sr-coresync.workers.dev`. استخدم
+سياسة `Allow` لبريد المالك والموظفين، ثم أضف قيمة `AUD` لكل تطبيق إلى
+`ACCESS_AUDIENCE` مفصولة بفواصل. لوحة المراجعة تُفتح على
+`https://sr-lead-capture.sr-coresync.workers.dev/admin` — لا توجد لها نسخة على
+GitHub Pages، وطلبها بلا Access يعيد 401/503.
 
 ترتيب إرسال البريد: `SEND_EMAIL` (Cloudflare Email Routing) ← `RESEND_API_KEY`
 ← `BREVO_API_KEY` ← `EMAIL_WEBHOOK_URL`. أول خيار متاح يُستخدم فقط.
@@ -180,6 +185,19 @@ node "node_modules/wrangler/bin/wrangler.js" kv key put "contract:OF-2026-1021" 
 - يتطلب مزوّد بريد مُهيّأ (`SEND_EMAIL` أو `RESEND_API_KEY` أو `BREVO_API_KEY`)،
   وإلا يعيد `502` مع `reason: no-email-provider`.
 
+### 4.8 سجل الموافقة (`POST /consent`)
+
+- الغرض من قائمة مغلقة: `contact-form` · `store-intake` · `ai-transcription` ·
+  `ai-translation` · `ai-summary`. أي غرض آخر يُرفض بـ422.
+- يتطلب `policyVersion` (إصدار السياسة الذي رآه الزائر) و`granted` منطقياً.
+- يُخزَّن في KV تحت `consent:<id>` لمدة 30 يوماً: الغرض، إصدار السياسة، القرار،
+  اللغة، ورابط الصفحة فقط. **لا IP ولا User-Agent ولا نص حر.**
+- إذا غاب ربط KV أو فشلت الكتابة يعيد 503 مع `recorded:false` — لا يدّعي نجاحاً
+  لأن العميل سيتوقف عن إعادة المحاولة.
+- نموذج التواصل يرسل الموافقة داخل طلب العميل (`consent`)، فيُخزَّن السجل مربوطاً
+  بـ`leadId`، ويعيد الطلب `consentRecorded`.
+- البيانات لا تُخزَّن في الصفحة: لوحة `/admin` تقرأها من المسارات المحمية.
+
 ---
 
 ## 5. سجل المراقبة
@@ -216,6 +234,7 @@ npx wrangler tail
 | Honeypot | الحقل `website` — يُقبل بصمت دون تخزين إن كان ممتلئاً |
 | التنقية | إزالة وسوم HTML، قطع النصوص الطويلة، رفض الروابط غير http(s) |
 | عدم التسريب | لا تُعاد أي بيانات مدخلات في الاستجابة |
+| الموافقة | غرض مغلق + إصدار سياسة + قرار فقط؛ بلا IP أو بصمة متصفح |
 | التحقق | اسم (≥2 حرف) + قناة اتصال واحدة على الأقل (بريد أو هاتف) |
 
 ---
@@ -246,4 +265,4 @@ workers/
 
 ---
 
-**التاريخ:** الخميس، 22 أكتوبر 2026 — الساعة 12:43 فجراً
+**التاريخ:** الجمعة، 04 ديسمبر 2026 — تحديث تثبيت الأساس (احتواء التسريب + لوحة العامل)

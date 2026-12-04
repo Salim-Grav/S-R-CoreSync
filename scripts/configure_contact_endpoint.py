@@ -17,7 +17,8 @@ Failure  : keep the form data in place and show the page's localized error messa
 Never copy client details into a mailto URL or send them to a local development hook.
 
 The Worker expects `clientName` plus `email` or `phone`; the other form fields
-are folded into `notes` because the Worker whitelists a fixed field set.
+are folded into `notes` because the Worker whitelists a fixed field set. The
+privacy checkbox is sent as a structured `consent` object, never as notes.
 Replaces the older `/* sr-contact-webhook */` block, so it is idempotent.
 """
 import io
@@ -53,7 +54,6 @@ window.submitContactForm = async function (event) {
         service: val('contact-service', 'service'),
         budget: val('contact-budget', 'budget'),
         message: val('contact-details', 'details') || val('', 'message'),
-        privacyConsent: val('contact-privacy-consent', 'privacy-consent') || '',
         lang: document.documentElement.lang || 'ar',
         sourceUrl: location.href
     };
@@ -70,11 +70,24 @@ window.submitContactForm = async function (event) {
         notes: [
             raw.service ? ('Service: ' + raw.service) : '',
             raw.budget ? ('Budget: ' + raw.budget) : '',
-            raw.message ? ('Details: ' + raw.message) : '',
-            raw.privacyConsent ? ('Privacy Consent: ' + raw.privacyConsent) : ''
+            raw.message ? ('Details: ' + raw.message) : ''
         ].filter(Boolean).join(' | '),
         website: ''
     };
+
+    // Consent is evidence, not a note: send it as a structured record so the
+    // worker stores the decision, the policy version and the page, without
+    // copying any personal detail into a free-text field.
+    var consentBox = form.querySelector('[name="consent"]');
+    if (consentBox) {
+        workerPayload.consent = {
+            purpose: 'contact-form',
+            granted: !!consentBox.checked,
+            policyVersion: '2026-12-04',
+            language: workerPayload.language,
+            sourceUrl: raw.sourceUrl
+        };
+    }
 
     async function post(url, body) {
         var res = await fetch(url, {
