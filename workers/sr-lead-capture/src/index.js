@@ -1709,6 +1709,12 @@ async function fetchJson(path) {
   return res.json();
 }
 
+function describeError(err) {
+  const message = (err && err.message) || '';
+  if (message === 'Failed to fetch' || message === 'Load failed') return 'تعذر الاتصال بالخادم';
+  return message;
+}
+
 async function loadLeads() {
   const loading = document.getElementById('leads-loading');
   const table = document.getElementById('leads-table');
@@ -1733,7 +1739,7 @@ async function loadLeads() {
   } catch (err) {
     loading.style.display = 'none';
     errorDiv.style.display = 'block';
-    errorDiv.textContent = 'تعذر تحميل القيود: ' + err.message;
+    errorDiv.textContent = 'تعذر تحميل القيود: ' + describeError(err);
   }
 }
 
@@ -1762,7 +1768,7 @@ async function loadConsents() {
   } catch (err) {
     loading.style.display = 'none';
     errorDiv.style.display = 'block';
-    errorDiv.textContent = 'تعذر تحميل الموافقات: ' + err.message;
+    errorDiv.textContent = 'تعذر تحميل الموافقات: ' + describeError(err);
   }
 }
 
@@ -1789,7 +1795,7 @@ async function createProject() {
     });
     out.textContent = 'أُنشئ المشروع: ' + data.projectId + ' — أضف العميل بعضوية client.';
   } catch (err) {
-    out.textContent = 'تعذر الإنشاء: ' + err.message;
+    out.textContent = 'تعذر الإنشاء: ' + describeError(err);
   }
 }
 
@@ -1804,7 +1810,7 @@ async function addMember() {
     });
     out.textContent = 'أُضيف العضو إلى ' + projectId + '.';
   } catch (err) {
-    out.textContent = 'تعذر الإضافة: ' + err.message;
+    out.textContent = 'تعذر الإضافة: ' + describeError(err);
   }
 }
 
@@ -2697,6 +2703,12 @@ function escapeHtml(value) {
     return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
   });
 }
+
+function describeError(err) {
+  var message = (err && err.message) || '';
+  if (message === 'Failed to fetch' || message === 'Load failed') return 'تعذر الاتصال بالخادم';
+  return message;
+}
 async function api(path, options) {
   var opts = options || {};
   var headers = Object.assign({ 'Accept': 'application/json' }, opts.headers || {});
@@ -2722,7 +2734,7 @@ async function sendCode() {
     show('codeBox');
     notice('أُرسل الرمز. تحقق من بريدك خلال دقائق.', true);
   } catch (err) {
-    notice('تعذر إرسال الرمز: ' + err.message);
+    notice('تعذر إرسال الرمز: ' + describeError(err));
   } finally {
     byId('sendBtn').disabled = false;
   }
@@ -2736,7 +2748,7 @@ async function verifyCode() {
     await api('/auth/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: state.email, code: code }) });
     await enterApp();
   } catch (err) {
-    notice('تعذر الدخول: ' + err.message);
+    notice('تعذر الدخول: ' + describeError(err));
   } finally {
     byId('verifyBtn').disabled = false;
   }
@@ -2788,7 +2800,7 @@ async function openProject(projectId) {
     byId('projectMeta').textContent = 'الحالة: ' + data.project.status + ' — رقم المشروع: ' + data.project.project_id;
     renderFiles(data.files || []);
   } catch (err) {
-    notice('تعذر فتح المشروع: ' + err.message);
+    notice('تعذر فتح المشروع: ' + describeError(err));
   }
 }
 function fmtSize(bytes) {
@@ -2853,7 +2865,7 @@ async function uploadFile() {
     await openProject(state.current.project_id);
     notice('رُفع الملف وبقي في الحجر حتى الاعتماد.', true);
   } catch (err) {
-    notice('تعذر رفع الملف: ' + err.message);
+    notice('تعذر رفع الملف: ' + describeError(err));
   } finally {
     byId('uploadBtn').disabled = false;
   }
@@ -2864,7 +2876,7 @@ async function approveFile(fileId) {
     await openProject(state.current.project_id);
     notice('اعتُمد الملف.', true);
   } catch (err) {
-    notice('تعذر الاعتماد: ' + err.message);
+    notice('تعذر الاعتماد: ' + describeError(err));
   }
 }
 async function deleteFile(fileId) {
@@ -2874,7 +2886,7 @@ async function deleteFile(fileId) {
     await openProject(state.current.project_id);
     notice('حُذف الملف.', true);
   } catch (err) {
-    notice('تعذر الحذف: ' + err.message);
+    notice('تعذر الحذف: ' + describeError(err));
   }
 }
 byId('sendBtn').addEventListener('click', sendCode);
