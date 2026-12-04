@@ -69,6 +69,10 @@ CREATE TABLE IF NOT EXISTS project_consents (
     granted          INTEGER NOT NULL CHECK (granted IN (0, 1)),
     policy_version   TEXT NOT NULL,
     processor_label  TEXT,
+    -- Who gave or refused this consent. Evidence without a subject cannot be
+    -- shown to that client later, and cannot be withdrawn by the right person.
+    consented_by_issuer  TEXT NOT NULL,
+    consented_by_subject TEXT NOT NULL,
     captured_at      TEXT NOT NULL,
     withdrawn_at     TEXT
 );

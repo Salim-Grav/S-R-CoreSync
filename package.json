@@ -6,7 +6,9 @@
     "start": "node scripts/serve.mjs",
     "build": "node scripts/build.mjs",
     "test": "node scripts/build.mjs",
-    "lint": "python scripts/sentinel_i18n.py"
+    "lint": "python scripts/sentinel_i18n.py",
+    "test:worker": "node scripts/test_lead_worker.mjs",
+    "test:projects": "node scripts/test_projects_staging.mjs"
   },
   "keywords": [
     "enterprise",

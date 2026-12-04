@@ -2406,8 +2406,11 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
         if (!env.FILES) return prjJson({ status: 'error', error: 'no-files-binding' }, 503, cors);
         if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
 
+        // Content-Length is an early rejection hint, not a requirement: a
+        // chunked upload has none, and refusing it would break a legitimate
+        // client. The real limit is enforced on the buffered bytes below.
         const declared = Number(request.headers.get('Content-Length') || '0');
-        if (!declared || declared > PRJ_MAX_UPLOAD_BYTES) {
+        if (declared > PRJ_MAX_UPLOAD_BYTES) {
             return prjJson({ status: 'error', error: 'payload-too-large', maxBytes: PRJ_MAX_UPLOAD_BYTES }, 413, cors);
         }
         const mediaType = String(request.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
