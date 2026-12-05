@@ -1687,7 +1687,9 @@ const INTAKE_COPY = {
         inferredLabel: 'استنتاج منّا — صحّحه',
         serviceLabel: 'الخدمة المقترحة',
         voiceNote: 'الصوت مسموح: نحفظه ونكتبه بيد أحد أعضاء فريقنا، ثم تقرأ النص وتصححه قبل التأكيد. لا يُرسل تسجيلك إلى أي خدمة نسخ خارجية.',
-        notFound: 'لم أجد هذه المسودة.'
+        notFound: 'لم أجد هذه المسودة.',
+        fileLabel: 'أرفق مستنداً',
+        fileNote: 'وصل المستند. سيراه أحد أعضاء الفريق، ويبقى السؤال مفتوحاً حتى تكتب إجابتك بكلماتك.'
     },
     en: {
         title: 'Intake assistant',
@@ -1727,7 +1729,9 @@ const INTAKE_COPY = {
         inferredLabel: 'Our inference — correct it',
         serviceLabel: 'Suggested service',
         voiceNote: 'Audio is accepted: we keep it and a person on our team writes it down, then you read and correct that transcript before confirming. Your recording is not sent to any outside transcription service.',
-        notFound: 'I could not find that draft.'
+        notFound: 'I could not find that draft.',
+        fileLabel: 'Attach a document',
+        fileNote: 'Your document arrived. A team member will read it; the question stays open until you write your answer in your own words.'
     }
 };
 
