@@ -1640,7 +1640,9 @@ const INTAKE_FILE_TYPES = [
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 ];
-const INTAKE_FILE_MAX_BYTES = 8 * 1024 * 1024;
+// 12 MB: a phone photo of a contract is routinely 6-10 MB, and the old 8 MB
+// ceiling was refusing ordinary answers. Audio keeps its own, smaller limit.
+const INTAKE_FILE_MAX_BYTES = 12 * 1024 * 1024;
 const INTAKE_FILE_TTL_DAYS = 90;
 const INTAKE_DRAFT_TTL_DAYS = 30;
 const INTAKE_MAX_ANSWER = 1200;
@@ -2268,7 +2270,7 @@ const INTAKE_PAGE_HTML = `<!DOCTYPE html>
       <button class="secondary" id="voiceBtn" type="button"
         title="سجّل إجابتك بصوتك، وسيكتبها أحد أعضاء الفريق">🎙 سجّل بصوتك</button>
       <button class="secondary" id="fileBtn" type="button"
-        title="PDF أو صورة أو Word أو Excel، حتى 8 ميغابايت">📎 أرفق مستنداً</button>
+        title="PDF أو صورة أو Word أو Excel، حتى 12 ميغابايت">📎 أرفق مستنداً</button>
       <input type="file" id="fileInput" class="hidden" accept=".pdf,.png,.jpg,.jpeg,.webp,.docx,.xlsx">
     </div>
     <div class="muted" id="voiceNote" style="margin-top:10px"></div>
@@ -2505,6 +2507,10 @@ byId('fileInput').addEventListener('change', async function (event) {
   if (!file) return;
   var button = byId('fileBtn');
   var label = button.textContent;
+  if (file.size > 12 * 1024 * 1024) {
+    say('المستند أكبر من 12 ميغابايت. صوّر الصفحة المهمة وحدها، أو اضغط الملف قبل إرساله.');
+    return;
+  }
   button.disabled = true;
   button.textContent = 'جارٍ الإرسال...';
   try {

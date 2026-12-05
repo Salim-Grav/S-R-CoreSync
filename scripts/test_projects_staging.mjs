@@ -31,6 +31,7 @@ try {
 }
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { createSign, generateKeyPairSync } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import worker from '../workers/sr-lead-capture/src/index.js';
 
@@ -650,6 +651,105 @@ async function main() {
 
     res = await worker.fetch(request('/api/admin/intake/file/' + storedDoc.file_id, { origin: null }), env, {});
     check('a held document cannot be read without Access', res.status === 401, `got ${res.status}`);
+
+    // ---- The staff side of a document, with a token that really verifies -----
+    // Up to here every admin call proved only that a stranger is refused. These
+    // prove the inverse: a signed-in person can read the document, and a rejection
+    // removes the bytes rather than a flag.
+    const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+    const jwk = Object.assign(publicKey.export({ format: 'jwk' }), { kid: 'staging-key', alg: 'RS256', use: 'sig' });
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = async function (url, init) {
+        if (String(url).endsWith('/cdn-cgi/access/certs')) {
+            return new Response(JSON.stringify({ keys: [jwk] }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+        }
+        return realFetch(url, init);
+    };
+
+    function accessToken(email) {
+        const b64 = value => Buffer.from(JSON.stringify(value)).toString('base64url');
+        const head = b64({ alg: 'RS256', kid: 'staging-key', typ: 'JWT' });
+        const now = Math.floor(Date.now() / 1000);
+        const body = b64({
+            iss: 'https://example-team.cloudflareaccess.com',
+            aud: 'staging-audience',
+            sub: 'staff-sub',
+            email: email,
+            iat: now,
+            exp: now + 600
+        });
+        const signer = createSign('RSA-SHA256');
+        signer.update(head + '.' + body);
+        return head + '.' + body + '.' + signer.sign(privateKey).toString('base64url');
+    }
+
+    const staffToken = accessToken('owner@example.com');
+    const staff = { 'Cookie': intakeCookie, 'Cf-Access-Jwt-Assertion': staffToken, 'Origin': null };
+
+    res = await worker.fetch(request('/api/admin/intake', { origin: null, headers: staff }), env, {});
+    body = await res.json();
+    check('the staff queue lists the held document',
+        res.status === 200 && Array.isArray(body.files)
+        && body.files.some(f => f.file_id === storedDoc.file_id),
+        `got ${res.status} ${body.files && body.files.length}`);
+
+    res = await worker.fetch(request('/api/admin/intake/file/' + storedDoc.file_id, { origin: null, headers: staff }), env, {});
+    const streamed = new Uint8Array(await res.arrayBuffer());
+    const docSize = env.__db.prepare('SELECT byte_size FROM intake_files WHERE file_id = ?')
+        .get(storedDoc.file_id).byte_size;
+    check('a signed-in person reads the document through the worker',
+        res.status === 200 && streamed.length === Number(docSize) && streamed.length > 0
+        && res.headers.get('Content-Type') === 'application/pdf',
+        `got ${res.status} ${streamed.length}/${docSize} ${res.headers.get('Content-Type')}`);
+    check('the download is inline, named by our id, and sniff-proof',
+        (res.headers.get('Content-Disposition') || '').indexOf('inline') === 0
+        && (res.headers.get('Content-Disposition') || '').indexOf(storedDoc.file_id) !== -1
+        && res.headers.get('X-Content-Type-Options') === 'nosniff',
+        String(res.headers.get('Content-Disposition')));
+
+    res = await worker.fetch(request('/api/admin/intake/file/' + storedDoc.file_id + '/review', {
+        method: 'POST', origin: null,
+        headers: Object.assign({ 'Content-Type': 'application/json' }, staff),
+        body: JSON.stringify({ decision: 'maybe' })
+    }), env, {});
+    body = await res.json();
+    check('a decision that is not approve or reject is refused',
+        res.status === 422 && body.error === 'unknown-decision', `got ${res.status} ${body.error}`);
+
+    res = await worker.fetch(request('/api/admin/intake/file/' + storedDoc.file_id + '/review', {
+        method: 'POST', origin: null,
+        headers: Object.assign({ 'Content-Type': 'application/json' }, staff),
+        body: JSON.stringify({ decision: 'approved', note: 'clear scan' })
+    }), env, {});
+    body = await res.json();
+    check('approving keeps the bytes and records who decided',
+        res.status === 200 && body.decision === 'approved' && body.deleted === false,
+        `got ${res.status} ${body.decision} ${body.deleted}`);
+    const reviewed = env.__db.prepare(
+        'SELECT status, reviewed_by_subject, review_note FROM intake_files WHERE file_id = ?').get(storedDoc.file_id);
+    check('the approval carries the reviewer identity, not a boolean',
+        reviewed.status === 'approved' && reviewed.reviewed_by_subject === 'owner@example.com'
+        && reviewed.review_note === 'clear scan', JSON.stringify(reviewed));
+
+    res = await document('goal', 'application/pdf', new TextEncoder().encode('%PDF-1.7\n% second\n'));
+    check('a second document can still be attached', res.status === 202, `got ${res.status}`);
+    const secondDoc = env.__db.prepare(
+        "SELECT file_id, object_key FROM intake_files WHERE draft_id = ? AND status = 'pending'").get(draftId);
+
+    res = await worker.fetch(request('/api/admin/intake/file/' + secondDoc.file_id + '/review', {
+        method: 'POST', origin: null,
+        headers: Object.assign({ 'Content-Type': 'application/json' }, staff),
+        body: JSON.stringify({ decision: 'rejected', note: 'not the right document' })
+    }), env, {});
+    body = await res.json();
+    check('rejecting reports that the bytes were deleted', res.status === 200 && body.deleted === true,
+        `got ${res.status} ${body.deleted}`);
+    check('the rejected bytes are gone from the bucket', !env.__bucket_has(secondDoc.object_key),
+        String(secondDoc.object_key));
+    res = await worker.fetch(request('/api/admin/intake/file/' + secondDoc.file_id, { origin: null, headers: staff }), env, {});
+    check('a rejected document can no longer be streamed', res.status === 404, `got ${res.status}`);
+
+    globalThis.fetch = realFetch;
 
     res = await answer('goal', 'أريد متجراً إلكترونياً يبيع 40 منتجاً بمقاسات وألوان.');
     body = await res.json();
