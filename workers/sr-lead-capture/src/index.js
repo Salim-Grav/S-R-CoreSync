@@ -219,7 +219,25 @@ async function loadAccessJwks(issuer) {
     return accessJwksCache;
 }
 
+// The reason stays server-side on purpose: six distinct failures share one opaque
+// answer to the caller, and only the log is allowed to tell them apart.
 async function verifyAdminAccess(request, env) {
+    const result = await verifyAdminAccessChecked(request, env);
+    if (!result || !result.ok) {
+        try {
+            console.warn('admin-access-denied ' + JSON.stringify({
+                status: (result && result.status) || 0,
+                reason: (result && result.reason) || 'unknown',
+                cause: (result && result.cause) || 'none',
+                hasToken: Boolean(request.headers.get('Cf-Access-Jwt-Assertion')),
+                path: new URL(request.url).pathname
+            }));
+        } catch (error) { /* logging must never break the request */ }
+    }
+    return result;
+}
+
+async function verifyAdminAccessChecked(request, env) {
     const issuer = String((env && env.ACCESS_TEAM_ISSUER) || '').replace(/\/$/, '');
     const audiences = String((env && env.ACCESS_AUDIENCE) || '')
         .split(',').map(function (value) { return value.trim(); }).filter(Boolean);
@@ -230,41 +248,51 @@ async function verifyAdminAccess(request, env) {
     }
 
     const token = request.headers.get('Cf-Access-Jwt-Assertion') || '';
-    if (!token) return { ok: false, status: 401, reason: 'unauthorized' };
+    if (!token) return { ok: false, status: 401, reason: 'unauthorized', cause: 'no-token' };
     const parts = token.split('.');
-    if (parts.length !== 3) return { ok: false, status: 401, reason: 'unauthorized' };
+    if (parts.length !== 3) return { ok: false, status: 401, reason: 'unauthorized', cause: 'malformed-token' };
 
     try {
         const header = JSON.parse(new TextDecoder().decode(decodeBase64Url(parts[0])));
         const claims = JSON.parse(new TextDecoder().decode(decodeBase64Url(parts[1])));
-        if (header.alg !== 'RS256' || !header.kid || claims.iss !== issuer) {
-            return { ok: false, status: 401, reason: 'unauthorized' };
+        if (header.alg !== 'RS256' || !header.kid) {
+            return { ok: false, status: 401, reason: 'unauthorized', cause: 'alg-or-kid' };
+        }
+        if (claims.iss !== issuer) {
+            return { ok: false, status: 401, reason: 'unauthorized', cause: 'issuer-mismatch' };
         }
 
         const aud = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
         const now = Math.floor(Date.now() / 1000);
-        if (!aud.some(function (value) { return audiences.includes(value); }) || !claims.sub || !claims.email
-            || !Number.isFinite(claims.exp) || claims.exp <= now
-            || (Number.isFinite(claims.nbf) && claims.nbf > now + 30)) {
-            return { ok: false, status: 401, reason: 'unauthorized' };
+        if (!aud.some(function (value) { return audiences.includes(value); })) {
+            return { ok: false, status: 401, reason: 'unauthorized', cause: 'audience-mismatch' };
+        }
+        if (!claims.sub || !claims.email) {
+            return { ok: false, status: 401, reason: 'unauthorized', cause: 'missing-claims' };
+        }
+        if (!Number.isFinite(claims.exp) || claims.exp <= now) {
+            return { ok: false, status: 401, reason: 'unauthorized', cause: 'token-expired' };
+        }
+        if (Number.isFinite(claims.nbf) && claims.nbf > now + 30) {
+            return { ok: false, status: 401, reason: 'unauthorized', cause: 'not-yet-valid' };
         }
 
         const keys = await loadAccessJwks(issuer);
         const jwk = keys.find(function (key) { return key.kid === header.kid && key.kty === 'RSA'; });
-        if (!jwk) return { ok: false, status: 401, reason: 'unauthorized' };
+        if (!jwk) return { ok: false, status: 401, reason: 'unauthorized', cause: 'signing-key-unknown' };
         const publicKey = await crypto.subtle.importKey(
             'jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
         const valid = await crypto.subtle.verify(
             'RSASSA-PKCS1-v1_5', publicKey, decodeBase64Url(parts[2]),
             new TextEncoder().encode(parts[0] + '.' + parts[1]));
-        if (!valid) return { ok: false, status: 401, reason: 'unauthorized' };
+        if (!valid) return { ok: false, status: 401, reason: 'unauthorized', cause: 'bad-signature' };
 
         if (!allowedEmails.includes(String(claims.email).toLowerCase())) {
-            return { ok: false, status: 403, reason: 'forbidden' };
+            return { ok: false, status: 403, reason: 'forbidden', cause: 'email-not-allowed' };
         }
         return { ok: true, issuer: claims.iss, subject: claims.sub, email: String(claims.email).toLowerCase() };
     } catch (error) {
-        return { ok: false, status: 401, reason: 'unauthorized' };
+        return { ok: false, status: 401, reason: 'unauthorized', cause: 'token-parse-error' };
     }
 }
 
