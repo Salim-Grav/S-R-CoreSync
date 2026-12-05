@@ -839,6 +839,29 @@ async function main() {
         res.status === 201 && body.languageFallback === true,
         `${res.status} ${body.languageFallback}`);
 
+    // The record button is a promise. With no storage binding the worker cannot keep
+    // it, so the payload must say so and the page hides the control.
+    const noFiles = Object.assign({}, env, { FILES: undefined });
+    res = await worker.fetch(request('/api/intake/start', {
+        method: 'POST',
+        ip: visitorIp(),
+        ...jsonBody({ language: 'ar' })
+    }), noFiles, {});
+    body = await res.json();
+    check('without a storage binding the worker says audio is off',
+        res.status === 201 && body.voiceEnabled === false,
+        `${res.status} voiceEnabled=${body.voiceEnabled}`);
+
+    res = await worker.fetch(request('/api/intake/start', {
+        method: 'POST',
+        ip: visitorIp(),
+        ...jsonBody({ language: 'ar' })
+    }), env, {});
+    body = await res.json();
+    check('with a storage binding audio stays available',
+        res.status === 201 && body.voiceEnabled === true,
+        `${res.status} voiceEnabled=${body.voiceEnabled}`);
+
     // A service card must move the fourth question, in any language.
     res = await worker.fetch(request('/api/intake/start', {
         method: 'POST',

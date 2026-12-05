@@ -1848,7 +1848,7 @@ function intakeBrief(env, draft, answers, copy) {
     };
 }
 
-function intakePublicDraft(draft, answers, copy, fallback) {
+function intakePublicDraft(draft, answers, copy, fallback, voiceEnabled) {
     const clientAnswered = answers.filter(function (a) { return a.source === 'client'; })
         .map(function (a) { return a.question_key; });
     const questions = intakeQuestions(draft.language, draft.service_key);
@@ -1858,6 +1858,9 @@ function intakePublicDraft(draft, answers, copy, fallback) {
         draftId: draft.draft_id,
         language: draft.language,
         languageFallback: fallback,
+        // False when the FILES binding is absent: the page must not offer a button
+        // whose only outcome is a 503.
+        voiceEnabled: voiceEnabled !== false,
         draftStatus: draft.status,
         serviceKey: draft.service_key,
         question: next,
@@ -1908,7 +1911,7 @@ async function handleIntakeRoute(request, env, ctx, path, cors) {
 
         const resolved = intakeCopy(language);
         const draft = await intakeLoad(env, draftId);
-        const payload = intakePublicDraft(draft, [], resolved.copy, resolved.fallback);
+        const payload = intakePublicDraft(draft, [], resolved.copy, resolved.fallback, Boolean(env.FILES));
         payload.copy = { title: resolved.copy.title, intro: resolved.copy.intro };
         return prjJson(payload, 201, Object.assign({}, cors, {
             'Set-Cookie': INTAKE_COOKIE + '=' + token + '; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age='
@@ -1946,7 +1949,7 @@ async function handleIntakeRoute(request, env, ctx, path, cors) {
 
     if (action === '' && request.method === 'GET') {
         const answers = await intakeAnswers(env, draftId);
-        const payload = intakePublicDraft(draft, answers, copy, resolved.fallback);
+        const payload = intakePublicDraft(draft, answers, copy, resolved.fallback, Boolean(env.FILES));
         payload.done = !payload.question;
         payload.copy = {
             title: copy.title, intro: copy.intro, done: copy.done,
@@ -2051,7 +2054,7 @@ async function handleIntakeRoute(request, env, ctx, path, cors) {
 
         const fresh = await intakeLoad(env, draftId);
         const all = await intakeAnswers(env, draftId);
-        const payload = intakePublicDraft(fresh, all, copy, resolved.fallback);
+        const payload = intakePublicDraft(fresh, all, copy, resolved.fallback, Boolean(env.FILES));
         payload.done = !payload.question;
         return prjJson(payload, 200, cors);
     }
@@ -2059,7 +2062,7 @@ async function handleIntakeRoute(request, env, ctx, path, cors) {
     if (action === '/confirm' && request.method === 'POST') {
         if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
         const answers = await intakeAnswers(env, draftId);
-        const payload = intakePublicDraft(draft, answers, copy, resolved.fallback);
+        const payload = intakePublicDraft(draft, answers, copy, resolved.fallback, Boolean(env.FILES));
         if (payload.question) {
             return prjJson({
                 status: 'error',
@@ -2079,7 +2082,7 @@ async function handleIntakeRoute(request, env, ctx, path, cors) {
             return prjJson({ status: 'error', error: error }, 409, cors);
         }
         const fresh = await intakeLoad(env, draftId);
-        const finalPayload = intakePublicDraft(fresh, answers, copy, resolved.fallback);
+        const finalPayload = intakePublicDraft(fresh, answers, copy, resolved.fallback, Boolean(env.FILES));
         finalPayload.done = true;
         finalPayload.message = copy.confirmed;
         return prjJson(finalPayload, 200, cors);
@@ -2212,7 +2215,13 @@ function render(data) {
   byId('counter').textContent = '\u2066' + data.answered + ' / ' + data.total + '\u2069';
   if (data.copy && data.copy.title) byId('title').textContent = data.copy.title;
   if (data.copy && data.copy.intro) byId('intro').textContent = data.copy.intro;
-  if (data.copy && data.copy.voiceNote) byId('voiceNote').textContent = data.copy.voiceNote;
+  var canRecord = data.voiceEnabled !== false;
+  byId('voiceBtn').style.display = canRecord ? '' : 'none';
+  if (!canRecord) {
+    byId('voiceNote').textContent = 'التسجيل الصوتي غير متاح بعد. اكتب إجابتك نصاً، وسنقرأها — والنتيجة نفسها.';
+  } else if (data.copy && data.copy.voiceNote) {
+    byId('voiceNote').textContent = data.copy.voiceNote;
+  }
 
   if (data.question) {
     hide('review');
