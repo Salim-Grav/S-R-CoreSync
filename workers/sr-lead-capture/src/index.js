@@ -2135,7 +2135,12 @@ async function start() {
     var data = await api('/api/intake/start', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ language: document.documentElement.lang || 'ar' })
+      body: JSON.stringify({
+        language: document.documentElement.lang || 'ar',
+        // A card can open the assistant with its own service, so the visitor is
+        // not asked to describe a service they already chose.
+        serviceKey: (new URLSearchParams(location.search).get('service') || '') || undefined
+      })
     });
     hide('start');
     render(data);
