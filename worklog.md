@@ -7,6 +7,27 @@
 
 ---
 
+### [2026-12-05 20:05] — `unauthorized` عارية: ثلاثة عدم تطابق، لا عيب واحد
+
+**ما حدث:** المالك فتح البوابة وسجّل الدخول ببريده `m.salim.aziza@outlook.com`،
+ثم وصل إلى نقطة نهاية فردّت `{"status":"error","error":"unauthorized"}` بلا تفصيل.
+
+**التشخيص من البيانات لا من التخمين:**
+1. الجلسة الحيّة تخصّ `prn_6641667463251eba` = `m.salim.aziza@outlook.com`،
+   والعضوية الوحيدة كانت على `salim.grav@gmail.com` — فحسابُه بلا مشروع.
+2. سرّ `ACCESS_AUDIENCE` لم يكن مضموناً أنه معرّف التطبيق الفعلي
+   `e320b371…d55d6b`، وأي اختلاف يعني رفض كل رمز Access بـ`unauthorized`.
+3. `ACCESS_TEAM_ISSUER` و`ACCESS_ADMIN_EMAILS` لم يكونا مطابقين لسياسة Access
+   (أربعة عناوين: Salim.grav@ · salim@ · raed@ · info@).
+
+**ما أُصلح:** عضوية `client` للبريد الذي دخل به فعلاً؛ `ACCESS_AUDIENCE` مثبّت على
+`e320b371…d55d6b`؛ `ACCESS_TEAM_ISSUER = https://sr-coresync.cloudflareaccess.com`؛
+`ACCESS_ADMIN_EMAILS` = العناوين الأربعة نفسها.
+
+**الدرس:** `unauthorized` رسالة صحيحة لكنها بلا قيمة تشخيصية. الفرق بين «بلا جلسة»،
+و«رمز لا يُصدَّق»، و«بريد خارج القائمة» يجب أن يظهر في السجل لا في واجهة المستخدم،
+لأن الواجهة لا تفرّق بينها.
+
 ### [2026-12-05 19:45] — PR #5 مفتوح، CI أخضر، ومشروع تجريبي للعميل
 
 **الـPR:** `#5` — https://github.com/Salim-Grav/S-R-CoreSync/pull/5
