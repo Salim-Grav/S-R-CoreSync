@@ -7,6 +7,20 @@
 
 ---
 
+### [2026-12-05 20:25] — الدمج إلى main، وإغلاق الفرع
+
+**مقعد Outlook أُزيل:** `mem_demo0000000002` صار `revoked_at` بدل الحذف — السجل يحتفظ
+بمن كان له وصول ومتى فقده، والقائمة لا تُظهره. مقعد `Salim.grav@gmail.com` باقٍ.
+
+**PR #5 مدموج** (merge commit `48851d15`). CI على `main` أخضر بستّة: `validate` ·
+`build` · `deploy` · `pages-source` · `drift` · `Audit Repository Credentials`.
+
+**الموقع العام نُشر من `main` وتحقق:** `sr-coresync.com` = 200، و`privacy.html` = 200
+وتحمل `id="retention"` و`id="project-portal"`. أي أن ما بُني على الفرع وصل للجمهور
+لا للعامل وحده.
+
+**حالة المستودع:** `main` هو الفرع الحالي محلياً، نظيف، ومتقدم على `origin/main` بصفر.
+
 ### [2026-12-05 20:05] — `unauthorized` عارية: ثلاثة عدم تطابق، لا عيب واحد
 
 **ما حدث:** المالك فتح البوابة وسجّل الدخول ببريده `m.salim.aziza@outlook.com`،
