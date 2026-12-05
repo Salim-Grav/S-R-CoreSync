@@ -26,45 +26,58 @@
 
 ## الحقيقة التقنية التي تسهّل الأمر
 
-العامل يقرأ `ACCESS_AUDIENCE` ويقبل **قائمة مفصولة بفواصل** (`aud1,aud2`). لذلك
-تطبيقان منفصلان لـ`/admin` و`/api/admin/*` يعملان بلا أي تعديل كود — يكفي وضع
-المعرّفين في السر.
+لوحة Access الحالية تسمح بـ**حتى خمسين وجهة (Destination) داخل تطبيق واحد**، لكل
+وجهة مضيفها ومسارها. فالحل ليس تطبيقين ولا معرّفين:
 
-> ⚠️ لا تحذف تطبيق `/*` قبل إنشاء التطبيقين الجديدين، وإلا فقدت الوصول إلى `/admin`
-> مؤقتاً (تحتاج إعادة إنشاء تطبيق).
+> **عدّل وجهات التطبيق القائم: احذف الوجهة الفارغة المسار (= `/*`)، وأضف وجهتين
+> لمسارات الفريق.** نفس التطبيق ⇒ نفس `AUD` ⇒ **لا تغيير في الأسرار ولا إعادة نشر.**
 
----
+> ⚠️ في حقل **Path** لا تكتب شرطة في البداية: الواجهة تضيفها. اكتب `admin*` لا `/admin`.
 
-# الخيار الأول: تفعلها أنت (≈10 دقائق)
+## أ) تعديل تطبيق Access (خطوات اللوحة)
 
-## أ) إنشاء تطبيقين لمسارات الفريق
+### كيف تعرف التطبيق المسؤول بيقين — لا بالاسم
 
-1. افتح <https://one.dash.cloudflare.com> → اختر حسابك.
-2. من القائمة اليسرى: **Access controls** ← **Applications**.
-3. اضغط **Create new application** ← **Self-hosted**.
-4. املأ الحقول:
+طلبٌ إلى `/portal` يعيد تحويلاً يحمل معرّف التطبيق (`aud`) في وسيط `meta`. استخرجته
+من الموقع الحيّ:
 
-| الحقل | القيمة |
-|---|---|
-| Application name | `CoreSync admin` |
-| Session Duration | `12 hours` |
-| Application domain · Subdomain | `sr-lead-capture` |
-| Application domain · Domain | `sr-coresync.workers.dev` |
-| Path | `/admin` |
+```
+Application Audience (AUD): e320b37157cdc2055cdb94dc31b475374aea44e1aa3177e030efcabf33d55d6b
+Hostname:                   sr-lead-capture.sr-coresync.workers.dev
+```
 
-5. **Next** ← في السياسة: **Action** = `Allow`، ثم **Include** ← **Emails** ←
-   اكتب نفس البريد/البُرُد الموجودة في `ACCESS_ADMIN_EMAILS` (بريدك وبريد الموظفين).
-6. **Next** ← **Add application**.
-7. كرّر الخطوات من 3 إلى 6 لتطبيق ثانٍ:
+1. افتح <https://one.dash.cloudflare.com> ← **Access controls** ← **Applications**.
+2. افتح كل تطبيق ← تبويب **Overview** ← قارن **AUD** بالرقم أعلاه.
+   التطبيق الذي يطابقه هو الذي يحجب البوابة. (غالباً هو نفسه المفتوح عندك الآن —
+   لقطتك تُظهر مضيف الاختبار `-test`، فمرّر قائمة **Destinations** للأسفل.)
+3. تبويب **Destinations**.
+4. احذف الصف الذي **Subdomain = `sr-lead-capture`** (بلا `-test`) و**Path فيه فارغ** —
+   هذا هو `/*` الذي يحجب كل شيء. لا تحذف صفوف `sr-lead-capture-test` إن كانت لاختبار
+   آخر.
+5. اضغط **Add destination** (أو أضف صفاً) واملأ:
 
-| الحقل | القيمة |
-|---|---|
-| Application name | `CoreSync admin API` |
-| Application domain | نفس المضيف |
-| Path | `/api/admin/*` |
+| Subdomain | Domain | Path |
+|---|---|---|
+| `sr-lead-capture` | `sr-coresync.workers.dev` | `admin*` |
+| `sr-lead-capture` | `sr-coresync.workers.dev` | `api/admin/*` |
 
-> `/*` في نهاية المسار ضرورية هنا: بدونها لا تُغطّى المسارات الفرعية.
-> أما `/admin` فبلا نجمة، لأنها الصفحة نفسها فقط.
+6. **Save**.
+
+بعد الحفظ يصبح: `/admin` و`/api/admin/*` خلف Access (للفريق)، و`/portal` و`/intake`
+و`/dl/*` و`/auth/*` **عامة** ويحميها نظام الجلسة الداخلي.
+
+7. تحقّق فوراً:
+
+```bash
+bash scripts/activate_projects.sh --verify-only
+```
+
+## ما لم يعد مطلوباً
+
+- **لا حاجة لمعرّفَي AUD ولا لضبط `ACCESS_AUDIENCE`** — التطبيق واحد فمعرّفه واحد،
+  وهو مضبوط أصلاً.
+- **لا حاجة لإعادة نشر العامل.**
+- لا تحذف التطبيق؛ لو حذفته لانقطع وصولك إلى `/admin` حتى تُنشئ غيره.
 
 ## ب) جمع المعرّفين (AUD)
 
