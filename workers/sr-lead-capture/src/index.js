@@ -1884,6 +1884,18 @@ function intakeBrief(env, draft, answers, copy) {
     };
 }
 
+// The subset of the copy table the page itself renders. Defined once so the start
+// response and the refresh response cannot drift apart - a drift here shows as an
+// Arabic button on a Dutch page.
+function intakePageCopy(copy) {
+    return {
+        title: copy.title, intro: copy.intro, done: copy.done,
+        confirm: copy.confirm, clientLabel: copy.clientLabel,
+        inferredLabel: copy.inferredLabel, voiceNote: copy.voiceNote,
+        fileLabel: copy.fileLabel, fileNote: copy.fileNote
+    };
+}
+
 function intakePublicDraft(draft, answers, copy, fallback, voiceEnabled) {
     const clientAnswered = answers.filter(function (a) { return a.source === 'client'; })
         .map(function (a) { return a.question_key; });
@@ -1898,6 +1910,7 @@ function intakePublicDraft(draft, answers, copy, fallback, voiceEnabled) {
         // whose only outcome is a 503.
         voiceEnabled: voiceEnabled !== false,
         fileEnabled: voiceEnabled !== false,
+        copy: intakePageCopy(copy),
         draftStatus: draft.status,
         serviceKey: draft.service_key,
         question: next,
@@ -1976,12 +1989,6 @@ async function handleIntakeRoute(request, env, ctx, path, cors) {
         const answers = await intakeAnswers(env, draftId);
         const payload = intakePublicDraft(draft, answers, copy, resolved.fallback, Boolean(env.FILES));
         payload.done = !payload.question;
-        payload.copy = {
-            title: copy.title, intro: copy.intro, done: copy.done,
-            confirm: copy.confirm, clientLabel: copy.clientLabel,
-            inferredLabel: copy.inferredLabel, voiceNote: copy.voiceNote,
-            fileLabel: copy.fileLabel, fileNote: copy.fileNote
-        };
         return prjJson(payload, 200, cors);
     }
 
