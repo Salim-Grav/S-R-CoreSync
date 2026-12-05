@@ -45,6 +45,7 @@ npx wrangler d1 execute sr-coresync --remote --file=migrations/0003_project_inta
 npx wrangler d1 execute sr-coresync --remote --file=migrations/0004_client_identity.sql
 npx wrangler d1 execute sr-coresync --remote --file=migrations/0005_file_links.sql
 npx wrangler d1 execute sr-coresync --remote --file=migrations/0006_intake_drafts.sql
+npx wrangler d1 execute sr-coresync --remote --file=migrations/0007_intake_voice.sql
 ```
 
 **تحقّق:**
@@ -124,7 +125,8 @@ curl -s -o /dev/null -w "portal   %{http_code}\n" $BASE/portal      # 200
 curl -s -o /dev/null -w "intake   %{http_code}\n" $BASE/intake       # 200
 curl -s -o /dev/null -w "projects %{http_code}\n" $BASE/api/projects # 401
 
-curl -s -o /dev/null -w "voice    %{http_code}\n" $BASE/api/intake/voice  # 501
+curl -s -o /dev/null -w "file     %{http_code}
+" $BASE/api/intake/file   # 501
 curl -s -X POST $BASE/api/intake/start \
   -H 'Content-Type: application/json' -d '{"language":"ar"}' | head -c 200  # 201 + سؤال أول
 ```
@@ -167,12 +169,26 @@ sr-lead-capture.sr-coresync.workers.dev/digest*
 
 ---
 
+## 7.1 طابور الصوت
+
+عندما يسجّل عميل إجابته صوتياً:
+
+1. يصل التسجيل إلى R2 الخاص بمفتاح عشوائي، ويُسجَّل صف `pending` في `intake_voice`.
+2. افتح `GET /api/admin/intake` لترى ما ينتظر (يتطلب Access).
+3. استمع عبر `GET /api/admin/intake/voice/<id>` — محمي بـAccess، ولا رابط عام.
+4. اكتب ما سمعته عبر `POST /api/admin/intake/voice/<id>/transcript` بجسم `{"text":"..."}`.
+5. يُخزَّن النص كإجابة العميل، ويقرأها ويصححها قبل التأكيد. **القراءة ليست اختيارية** — هي البديل النصي.
+6. التسجيل يُحذف بعد 30 يوماً تلقائياً في تشغيل الاحتفاظ اليومي.
+
+> **لا تعتمد على التسجيل وحده.** العميل يرى دائماً «تستطيع كتابة إجابتك الآن»، ولا شيء يتقدّم بانتظار أحد.
+
 ## 8. ما لا يفعله هذا التفعيل
 
 | الأمر | الحال |
 |---|---|
 | فحص فيروسات حقيقي | **لا.** الفحص بنيوي فقط (نوع، ماكرو، سكربت PDF، HTML متنكّر). |
-| تحليل صوت أو ملف آلي | **لا.** `/api/intake/voice` و`/file` تُرجع 501 عمداً. |
+| تحليل صوت آلي | **لا.** التسجيل يُحفظ في R2 الخاص ويكتبه عضو من فريقك بيده. لا مزوّد نسخ خارجي، وهذا مقصود. |
+| رفع ملفات من العميل | **لا.** `/api/intake/file` تُرجع 501 عمداً؛ لا مسار آمن لإعادة ملف إلى العميل بعد. |
 | نسخ احتياطي تلقائي لـD1 | **لا.** يُضبط من لوحة Cloudflare (Time Travel) أو بـ`d1 export` مجدول. |
 | تصدير بيانات عميل عند الطلب | **لا.** حالياً عبر الاستعلام المباشر؛ يُستحق لاحقاً. |
 | مراقبة أمنية (WAF مخصّص) | **لا.** الاعتماد على حماية Cloudflare الافتراضية. |

@@ -1,3 +1,4 @@
+import { INTAKE_COPY_LOCALES, INTAKE_COPY_KEYS, INTAKE_FALLBACK_LOCALES } from './intake-copy.js';
 /**
  * ==============================================================================
  * S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
@@ -1601,6 +1602,10 @@ function generateConciergeReply(userMessage, preferredLang) {
 // said, plus clearly marked guesses they can correct.
 
 const INTAKE_COOKIE = '__Host-sr_intake';
+// Audio, not documents: the containers a phone or a browser actually produces.
+const INTAKE_AUDIO_TYPES = ['audio/webm', 'audio/ogg', 'audio/mp4', 'audio/mpeg', 'audio/wav', 'audio/x-m4a'];
+const INTAKE_AUDIO_MAX_BYTES = 8 * 1024 * 1024;
+const INTAKE_VOICE_TTL_DAYS = 30;
 const INTAKE_DRAFT_TTL_DAYS = 30;
 const INTAKE_MAX_ANSWER = 1200;
 
@@ -1645,7 +1650,7 @@ const INTAKE_COPY = {
         clientLabel: 'بكلماتك',
         inferredLabel: 'استنتاج منّا — صحّحه',
         serviceLabel: 'الخدمة المقترحة',
-        voiceNote: 'الصوت والملفات غير مفعّلين بعد. اكتب إجابتك نصاً الآن، وسيصل الصوت لاحقاً بنفس السؤال.',
+        voiceNote: 'الصوت مسموح: نحفظه ونكتبه بيد أحد أعضاء فريقنا، ثم تقرأ النص وتصححه قبل التأكيد. لا يُرسل تسجيلك إلى أي خدمة نسخ خارجية.',
         notFound: 'لم أجد هذه المسودة.'
     },
     en: {
@@ -1685,10 +1690,15 @@ const INTAKE_COPY = {
         clientLabel: 'Your words',
         inferredLabel: 'Our inference — correct it',
         serviceLabel: 'Suggested service',
-        voiceNote: 'Voice and files are not enabled yet. Type your answer for now; the same question will accept audio later.',
+        voiceNote: 'Audio is accepted: we keep it and a person on our team writes it down, then you read and correct that transcript before confirming. Your recording is not sent to any outside transcription service.',
         notFound: 'I could not find that draft.'
     }
 };
+
+// The translated locales live in intake-copy*.js: editorial text, not routing.
+Object.keys(INTAKE_COPY_LOCALES).forEach(function (locale) {
+    INTAKE_COPY[locale] = INTAKE_COPY_LOCALES[locale];
+});
 
 // The first three questions are universal; the fourth is the one that actually
 // distinguishes the nine cards, so the visitor is never asked nine questions.
@@ -1705,10 +1715,33 @@ const INTAKE_SERVICE_QUESTION = {
     'ecommerce': 'catalog'
 };
 
+// Container signatures, checked against the declared type. Anything that does not
+// match its own label is refused before it reaches storage.
+function intakeAudioMatches(bytes, declared) {
+    const at = function (offset, codes) {
+        if (bytes.length < offset + codes.length) return false;
+        for (let i = 0; i < codes.length; i += 1) {
+            if (bytes[offset + i] !== codes[i]) return false;
+        }
+        return true;
+    };
+    const ascii = function (offset, text) {
+        return at(offset, Array.from(text).map(function (c) { return c.charCodeAt(0); }));
+    };
+    if (declared === 'audio/webm') return at(0, [0x1a, 0x45, 0xdf, 0xa3]);
+    if (declared === 'audio/ogg') return ascii(0, 'OggS');
+    if (declared === 'audio/mp4' || declared === 'audio/x-m4a') return ascii(4, 'ftyp');
+    if (declared === 'audio/mpeg') return ascii(0, 'ID3') || (bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0);
+    if (declared === 'audio/wav') return ascii(0, 'RIFF') && ascii(8, 'WAVE');
+    return false;
+}
+
 function intakeCopy(language) {
     const key = String(language || '').slice(0, 2).toLowerCase();
-    if (key === 'ar') return { copy: INTAKE_COPY.ar, fallback: false };
-    if (key === 'en') return { copy: INTAKE_COPY.en, fallback: false };
+    const copy = INTAKE_COPY[key];
+    if (copy) return { copy: copy, fallback: false };
+    // Present in the site, absent here on purpose: English plus a visible notice
+    // beats a machine translation of the question a client answers to start work.
     return { copy: INTAKE_COPY.en, fallback: true };
 }
 
@@ -1869,8 +1902,10 @@ async function handleIntakeRoute(request, env, ctx, path, cors) {
         }));
     }
 
-    // ---- Voice / file: say no clearly, keep the text path open ------------
-    if (path === '/api/intake/voice' || path === '/api/intake/file') {
+    // ---- Files are still refused, and say what to do instead ---------------
+    // Audio has a path (staff transcription, see below); arbitrary files do not,
+    // because there is no safe way to hand a client a document back yet.
+    if (path === '/api/intake/file') {
         const resolved = intakeCopy(cleanText(new URL(request.url).searchParams.get('language'), 8));
         return prjJson({
             status: 'error',
@@ -1880,7 +1915,7 @@ async function handleIntakeRoute(request, env, ctx, path, cors) {
     }
 
     // ---- Everything else needs the draft cookie --------------------------
-    const match = path.match(/^\/api\/intake\/(drf_[a-f0-9]{12})(\/answer|\/confirm)?$/);
+    const match = path.match(/^\/api\/intake\/(drf_[a-f0-9]{12})(\/answer|\/confirm|\/voice)?$/);
     if (!match) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
     const draftId = match[1];
     const action = match[2] || '';
@@ -1905,6 +1940,69 @@ async function handleIntakeRoute(request, env, ctx, path, cors) {
             inferredLabel: copy.inferredLabel, voiceNote: copy.voiceNote
         };
         return prjJson(payload, 200, cors);
+    }
+
+    // ---- Voice answer: store it, and say who will write it down -----------
+    if (action === '/voice' && request.method === 'POST') {
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        if (draft.status !== 'open') return prjJson({ status: 'error', error: 'draft-closed' }, 409, cors);
+        if (!env.FILES) return prjJson({ status: 'error', error: 'no-files-binding' }, 503, cors);
+
+        const questionKey = cleanText(new URL(request.url).searchParams.get('question'), 40);
+        const allowed = intakeQuestions(draft.language, draft.service_key)
+            .map(function (q) { return q.key; });
+        if (allowed.indexOf(questionKey) === -1) {
+            return prjJson({ status: 'error', error: 'unknown-question' }, 422, cors);
+        }
+
+        const declared = cleanText(request.headers.get('Content-Type'), 80).split(';')[0].trim().toLowerCase();
+        if (INTAKE_AUDIO_TYPES.indexOf(declared) === -1) {
+            return prjJson({ status: 'error', error: 'unsupported-audio-type' }, 415, cors);
+        }
+
+        const length = Number(request.headers.get('Content-Length') || '0');
+        if (length > INTAKE_AUDIO_MAX_BYTES) {
+            return prjJson({ status: 'error', error: 'audio-too-large' }, 413, cors);
+        }
+        const bytes = new Uint8Array(await request.arrayBuffer());
+        if (!bytes.length) return prjJson({ status: 'error', error: 'empty-audio' }, 422, cors);
+        if (bytes.length > INTAKE_AUDIO_MAX_BYTES) {
+            return prjJson({ status: 'error', error: 'audio-too-large' }, 413, cors);
+        }
+        // Sniff the container rather than trusting the header: a .exe announced as
+        // audio/mpeg must not reach the bucket.
+        if (!intakeAudioMatches(bytes, declared)) {
+            return prjJson({ status: 'error', error: 'audio-does-not-match-type' }, 422, cors);
+        }
+
+        const objectKey = 'intake-voice/' + prjRandomHex(16);
+        const now = new Date();
+        try {
+            await env.FILES.put(objectKey, bytes, {
+                httpMetadata: { contentType: declared },
+                customMetadata: { draftId: draftId, questionKey: questionKey }
+            });
+        } catch (error) {
+            return prjJson({ status: 'error', error: 'audio-store-failed' }, 503, cors);
+        }
+        const stored = await prjDbRun(env,
+            'INSERT INTO intake_voice (voice_id, draft_id, question_key, object_key, media_type, '
+            + 'byte_size, status, created_at, delete_after) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            ['vce_' + prjRandomHex(6), draftId, questionKey, objectKey, declared, bytes.length,
+                'pending', now.toISOString(),
+                new Date(now.getTime() + INTAKE_VOICE_TTL_DAYS * 86400000).toISOString()]);
+        if (!stored) {
+            try { await env.FILES.delete(objectKey); } catch (error) { /* best effort */ }
+            return prjJson({ status: 'error', error: 'audio-store-failed' }, 503, cors);
+        }
+
+        // The recording is not the answer. Say so, and keep the text path open, so
+        // the client is never blocked waiting for someone to listen.
+        return prjJson({
+            status: 'received',
+            transcribedBy: 'staff',
+            textAlternative: resolved.copy.voiceNote
+        }, 202, cors);
     }
 
     if (action === '/answer' && request.method === 'POST') {
@@ -2037,7 +2135,8 @@ const INTAKE_PAGE_HTML = `<!DOCTYPE html>
     <textarea id="answer" placeholder="اكتب إجابتك هنا..."></textarea>
     <div class="row">
       <button id="sendBtn" type="button">التالي</button>
-      <button class="secondary" id="voiceBtn" type="button" title="غير مفعّل بعد">🎙 الصوت</button>
+      <button class="secondary" id="voiceBtn" type="button"
+        title="سجّل إجابتك بصوتك، وسيكتبها أحد أعضاء الفريق">🎙 سجّل بصوتك</button>
     </div>
     <div class="muted" id="voiceNote" style="margin-top:10px"></div>
   </section>
@@ -2094,7 +2193,9 @@ function render(data) {
   state.copy = data.copy || state.copy;
   var pct = data.total ? Math.round((data.answered / data.total) * 100) : 0;
   byId('progress').style.width = pct + '%';
-  byId('counter').textContent = data.answered + ' / ' + data.total;
+  // Isolate the run: without it, bidi renders this as "4 / 0" and the progress
+  // reads backwards on the only page that shows it.
+  byId('counter').textContent = '\u2066' + data.answered + ' / ' + data.total + '\u2069';
   if (data.copy && data.copy.title) byId('title').textContent = data.copy.title;
   if (data.copy && data.copy.intro) byId('intro').textContent = data.copy.intro;
   if (data.copy && data.copy.voiceNote) byId('voiceNote').textContent = data.copy.voiceNote;
@@ -2196,8 +2297,62 @@ async function confirmDraft() {
 byId('startBtn').addEventListener('click', start);
 byId('sendBtn').addEventListener('click', send);
 byId('confirmBtn').addEventListener('click', confirmDraft);
-byId('voiceBtn').addEventListener('click', function () {
-  say(byId('voiceNote').textContent || 'الصوت غير مفعّل بعد.');
+// Recording: the clip is a convenience, never the only way in. If there is no
+// microphone, no permission, or no recorder, the text box is still right there.
+var recorder = null;
+var chunks = [];
+byId('voiceBtn').addEventListener('click', async function () {
+  var button = byId('voiceBtn');
+  if (recorder && recorder.state === 'recording') {
+    recorder.stop();
+    return;
+  }
+  if (!state.question) { say('أجب عن السؤال الحالي أولاً.'); return; }
+  if (!navigator.mediaDevices || !window.MediaRecorder) {
+    say('متصفحك لا يدعم التسجيل. اكتب إجابتك نصاً، وسنقرأها.');
+    return;
+  }
+  var stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (err) {
+    say('لم نصل إلى الميكروفون. اكتب إجابتك نصاً، والنتيجة نفسها.');
+    return;
+  }
+  var type = ['audio/webm', 'audio/ogg', 'audio/mp4'].filter(function (t) {
+    return window.MediaRecorder.isTypeSupported && window.MediaRecorder.isTypeSupported(t);
+  })[0];
+  if (!type) {
+    stream.getTracks().forEach(function (t) { t.stop(); });
+    say('صيغة التسجيل غير مدعومة هنا. اكتب إجابتك نصاً.');
+    return;
+  }
+  chunks = [];
+  recorder = new MediaRecorder(stream, { mimeType: type });
+  recorder.ondataavailable = function (event) { if (event.data && event.data.size) chunks.push(event.data); };
+  recorder.onstop = async function () {
+    stream.getTracks().forEach(function (t) { t.stop(); });
+    button.disabled = true;
+    button.textContent = 'جارٍ الإرسال...';
+    try {
+      var blob = new Blob(chunks, { type: type });
+      await api('/api/intake/' + state.draftId + '/voice?question=' + encodeURIComponent(state.question.key), {
+        method: 'POST',
+        headers: { 'Content-Type': type },
+        body: blob
+      });
+      say('وصل التسجيل. سيكتبه أحد أعضاء الفريق، وستراه هنا لتصححه. تستطيع أيضاً كتابة إجابتك الآن.');
+    } catch (err) {
+      say('تعذر إرسال التسجيل: ' + (err && err.message ? err.message : '') + ' — اكتب إجابتك نصاً.');
+    } finally {
+      button.disabled = false;
+      button.textContent = '🎙 سجّل بصوتك';
+      recorder = null;
+    }
+  };
+  recorder.start();
+  button.textContent = '⏹ أوقف التسجيل';
+  say('جارٍ التسجيل… أوقف عند الانتهاء.');
 });
 show('start');
 </script>
@@ -3441,6 +3596,18 @@ async function runRetention(env) {
         purged++;
     }
 
+    // Voice recordings: bytes out of the bucket first, then the row. A recording
+    // that outlives its question is exactly what the privacy page says does not
+    // happen, so this is not optional housekeeping.
+    const expiredVoices = await prjDbAll(env,
+        'SELECT voice_id, object_key FROM intake_voice WHERE delete_after < ? LIMIT 200', [now]);
+    for (const voice of expiredVoices) {
+        if (env.FILES) {
+            try { await env.FILES.delete(voice.object_key); } catch (error) { /* best effort */ }
+        }
+        await prjDbRun(env, 'DELETE FROM intake_voice WHERE voice_id = ?', [voice.voice_id]);
+    }
+
     // Leads that never attached to a project: purge the D1 row. The KV copy is
     // left to its own 90-day TTL rather than deleted here, because the same
     // record can be written again by a retry; the TTL always bounds it.
@@ -4362,6 +4529,78 @@ export default {
             return jsonResponse({ enabled: true, items }, 200, Object.assign({}, cors, {
                 'Cache-Control': 'public, max-age=300, stale-while-revalidate=900'
             }));
+        }
+
+        // ---- Voice queue: staff transcribe what a client spoke ----------------
+        if (path === '/api/admin/intake' || path === '/api/admin/intake/voice') {
+            const access = await verifyAdminAccess(request, env);
+            if (!access.ok) {
+                return jsonResponse({ status: 'error', error: access.reason }, access.status || 401, cors);
+            }
+            if (!prjEnabled(env)) return jsonResponse({ status: 'error', error: 'projects-not-enabled' }, 503, cors);
+            if (request.method !== 'GET') {
+                return jsonResponse({ status: 'error', error: 'method-not-allowed' }, 405, cors);
+            }
+            const rows = await prjDbAll(env,
+                'SELECT v.voice_id, v.draft_id, v.question_key, v.media_type, v.byte_size, '
+                + 'v.status, v.created_at, d.language, d.service_key '
+                + 'FROM intake_voice v JOIN intake_drafts d ON d.draft_id = v.draft_id '
+                + 'ORDER BY v.created_at ASC LIMIT 100');
+            return jsonResponse({ status: 'success', voices: rows }, 200,
+                Object.assign({}, cors, { 'Cache-Control': 'no-store' }));
+        }
+
+        let voiceRoute = path.match(/^\/api\/admin\/intake\/voice\/(vce_[a-f0-9]{12})(\/transcript)?$/);
+        if (voiceRoute) {
+            const access = await verifyAdminAccess(request, env);
+            if (!access.ok) {
+                return jsonResponse({ status: 'error', error: access.reason }, access.status || 401, cors);
+            }
+            if (!prjEnabled(env)) return jsonResponse({ status: 'error', error: 'projects-not-enabled' }, 503, cors);
+            if (!env.FILES) return jsonResponse({ status: 'error', error: 'no-files-binding' }, 503, cors);
+            const voice = await prjDbFirst(env,
+                'SELECT voice_id, draft_id, question_key, object_key, media_type, status '
+                + 'FROM intake_voice WHERE voice_id = ? LIMIT 1', [voiceRoute[1]]);
+            if (!voice) return jsonResponse({ status: 'error', error: 'not-found' }, 404, cors);
+
+            // Write the transcript: this becomes the client's answer, attributed.
+            if (voiceRoute[2] && request.method === 'POST') {
+                if (voice.status !== 'pending') {
+                    return jsonResponse({ status: 'error', error: 'already-transcribed' }, 409, cors);
+                }
+                const body = await prjReadJson(request, 4096);
+                if (body.error) return jsonResponse({ status: 'error', error: body.error }, 400, cors);
+                const spoken = cleanText(body.payload.text, INTAKE_MAX_ANSWER);
+                if (!spoken) return jsonResponse({ status: 'error', error: 'empty-transcript' }, 422, cors);
+
+                const saved = await intakeSaveAnswer(env, voice.draft_id, voice.question_key, 'client', spoken);
+                if (!saved) return jsonResponse({ status: 'error', error: 'answer-store-failed' }, 503, cors);
+                await prjDbRun(env,
+                    'UPDATE intake_voice SET status = ?, transcribed_at = ?, transcribed_by_issuer = ?, '
+                    + 'transcribed_by_subject = ? WHERE voice_id = ? AND status = ?',
+                    ['transcribed', new Date().toISOString(), 'cf-access', access.email,
+                        voice.voice_id, 'pending']);
+                await prjDbRun(env, 'UPDATE intake_drafts SET updated_at = ? WHERE draft_id = ?',
+                    [new Date().toISOString(), voice.draft_id]);
+                return jsonResponse({ status: 'success' }, 200, cors);
+            }
+
+            // Stream the recording to staff only; Access protects this path.
+            if (request.method === 'GET') {
+                const object = await env.FILES.get(voice.object_key);
+                if (!object) return jsonResponse({ status: 'error', error: 'not-found' }, 404, cors);
+                return new Response(object.body, {
+                    status: 200,
+                    headers: {
+                        'Content-Type': voice.media_type || 'application/octet-stream',
+                        'Cache-Control': 'no-store',
+                        'Content-Disposition': 'inline',
+                        'Referrer-Policy': 'no-referrer',
+                        'X-Content-Type-Options': 'nosniff'
+                    }
+                });
+            }
+            return jsonResponse({ status: 'error', error: 'method-not-allowed' }, 405, cors);
         }
 
         // ---- Admin console (served from this origin, Access-protected) --------

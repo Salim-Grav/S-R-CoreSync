@@ -149,6 +149,11 @@ function buildEnv() {
         LEADS: new MemoryKv(),
         DB: new D1Adapter(db),
         FILES: new MemoryBucket(),
+        // Present but unverifiable without a token: the admin surfaces must then
+        // answer 401, which is what the voice tests assert.
+        ACCESS_TEAM_ISSUER: 'https://example-team.cloudflareaccess.com',
+        ACCESS_AUDIENCE: 'staging-audience',
+        ACCESS_ADMIN_EMAILS: 'owner@example.com',
         PROJECTS_ENABLED: '1',
         SESSION_SECRET: 'staging-secret-value-long-enough-for-hmac-sha256',
         SEND_EMAIL: {
@@ -158,7 +163,9 @@ function buildEnv() {
             }
         },
         __db: db,
-        __migrations: applied
+        __migrations: applied,
+        // Lets a test assert that bytes reached storage, without exposing the map.
+        __bucket_has(key) { return !!this.FILES.objects.has(key); }
     };
 }
 
@@ -534,6 +541,47 @@ async function main() {
         }), env, {});
     }
 
+    // ---- Voice upload against a real draft --------------------------------
+    async function voice(question, contentType, bytes) {
+        return worker.fetch(request('/api/intake/' + draftId + '/voice?question=' + question, {
+            method: 'POST',
+            headers: { 'Content-Type': contentType, 'Cookie': intakeCookie },
+            body: bytes
+        }), env, {});
+    }
+    const webm = new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 0x01, 0x02, 0x03, 0x04]);
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+    res = await voice('goal', 'image/png', png);
+    check('a non-audio content type is refused before storage', res.status === 415, `got ${res.status}`);
+
+    res = await voice('goal', 'audio/mpeg', png);
+    check('audio whose bytes do not match its label is refused', res.status === 422, `got ${res.status}`);
+
+    res = await voice('not-a-question', 'audio/webm', webm);
+    check('audio for a question outside the catalogue is refused', res.status === 422, `got ${res.status}`);
+
+    res = await voice('goal', 'audio/webm', webm);
+    body = await res.json();
+    check('a real recording is accepted and says a person will write it down',
+        res.status === 202 && body.status === 'received' && body.transcribedBy === 'staff',
+        `${res.status} ${body.status} ${body.transcribedBy}`);
+    check('the accepted recording still offers the text alternative',
+        typeof body.textAlternative === 'string' && body.textAlternative.length > 20,
+        String(body.textAlternative).slice(0, 40));
+
+    const storedVoice = env.__db.prepare(
+        'SELECT voice_id, object_key, status, media_type FROM intake_voice WHERE draft_id = ?').get(draftId);
+    check('the recording row is pending, never already transcribed',
+        storedVoice && storedVoice.status === 'pending' && storedVoice.media_type === 'audio/webm',
+        JSON.stringify(storedVoice));
+    check('the audio is in the private bucket, not in the database',
+        !!env.__bucket_has(storedVoice.object_key), String(storedVoice.object_key));
+
+    const answerRows = env.__db.prepare(
+        "SELECT COUNT(*) AS n FROM intake_answers WHERE draft_id = ? AND question_key = 'goal'").get(draftId);
+    check('uploading audio does not fabricate an answer', Number(answerRows.n) === 0, String(answerRows.n));
+
     res = await answer('goal', 'أريد متجراً إلكترونياً يبيع 40 منتجاً بمقاسات وألوان.');
     body = await res.json();
     check('an answer advances to the next question',
@@ -592,11 +640,28 @@ async function main() {
     res = await answer('catalog', 'تغيير بعد التأكيد.');
     check('a confirmed draft no longer accepts answers', res.status === 409, `got ${res.status}`);
 
-    res = await worker.fetch(request('/api/intake/voice', { origin: null }), env, {});
+    res = await worker.fetch(request('/api/intake/file', { origin: null }), env, {});
     body = await res.json();
-    check('voice is refused honestly with a text alternative',
+    check('files are still refused honestly, with a text alternative',
         res.status === 501 && body.error === 'not-enabled' && !!body.textAlternative,
         `got ${res.status} ${body.error}`);
+
+    // ---- Voice: upload, validation, and the one property that must never slip --
+    res = await worker.fetch(request('/api/admin/intake', { origin: null }), env, {});
+    check('the voice queue is never readable without Access', res.status === 401, `got ${res.status}`);
+    res = await worker.fetch(request('/api/admin/intake/voice/vce_0123456789ab', { origin: null }), env, {});
+    check('a recording cannot be streamed without Access', res.status === 401, `got ${res.status}`);
+    res = await worker.fetch(request('/api/admin/intake/voice/vce_0123456789ab/transcript', {
+        method: 'POST', origin: null, ...jsonBody({ text: 'x' })
+    }), env, {});
+    check('a transcript cannot be written without Access', res.status === 401, `got ${res.status}`);
+
+    res = await worker.fetch(request('/api/intake/drf_0123456789ab/voice?question=goal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'audio/webm' },
+        body: new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 0, 0, 0, 0])
+    }), env, {});
+    check('voice without a draft cookie is a 404, not an orphan upload', res.status === 404, `got ${res.status}`);
 
     res = await worker.fetch(request('/api/intake/start', {
         method: 'POST',
@@ -715,6 +780,61 @@ async function main() {
     const revokeEvent = env.__db.prepare(
         "SELECT action FROM project_access_events WHERE action = 'revoke' ORDER BY created_at DESC LIMIT 1").get();
     check('revocation is written to the access log', !!revokeEvent);
+
+    // 11c. Intake in the client's language ------------------------------------
+    // The requirement is one clear question in the client's language. A locale
+    // that silently renders English, or worse `undefined`, breaks it without
+    // failing anything else, so the copy is checked per language.
+    const translated = ['de', 'nl', 'fr', 'es', 'it', 'pt', 'da', 'sv', 'no', 'fi',
+        'pl', 'cs', 'sk', 'hu', 'ro', 'bg', 'hr', 'sl', 'lt', 'lv', 'et'];
+    const englishGoal = 'What outcome do you want?';
+
+    let localeVisitor = 0;
+    function visitorIp() {
+        // One address per locale: the limiter is per visitor, not per test run.
+        localeVisitor += 1;
+        return '198.51.100.' + localeVisitor;
+    }
+
+    for (const locale of translated) {
+        res = await worker.fetch(request('/api/intake/start', {
+            method: 'POST',
+            ip: visitorIp(),
+            ...jsonBody({ language: locale })
+        }), env, {});
+        body = await res.json();
+        const first = (body.question && body.question.text) || '';
+        check(`${locale}: the first question is asked in ${locale}, not English`,
+            res.status === 201 && first.length > 8 && first !== englishGoal,
+            `${res.status} "${first.slice(0, 40)}"`);
+        check(`${locale}: no locale is silently reported as a fallback`,
+            body.languageFallback === false, String(body.languageFallback));
+        check(`${locale}: every question carries a hint`,
+            !!(body.question && body.question.hint), String(body.question && body.question.hint));
+    }
+
+    // The four published-but-untranslated locales must say so, not pretend.
+    for (const locale of ['ckb', 'ku', 'ga', 'mt']) {
+        res = await worker.fetch(request('/api/intake/start', {
+            method: 'POST',
+            ip: visitorIp(),
+            ...jsonBody({ language: locale })
+        }), env, {});
+        body = await res.json();
+        check(`${locale}: falls back to English and admits it`,
+            res.status === 201 && body.languageFallback === true,
+            `${res.status} ${body.languageFallback}`);
+    }
+
+    // A service card must move the fourth question, in any language.
+    res = await worker.fetch(request('/api/intake/start', {
+        method: 'POST',
+        ip: visitorIp(),
+        ...jsonBody({ language: 'de', serviceKey: 'ecommerce' })
+    }), env, {});
+    body = await res.json();
+    check('the service key is accepted at start and kept on the draft',
+        res.status === 201 && body.serviceKey === 'ecommerce', `${res.status} ${body.serviceKey}`);
 
     // 12. Logout ------------------------------------------------------------
     res = await worker.fetch(request('/auth/logout', {
