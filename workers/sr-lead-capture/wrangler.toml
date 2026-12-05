@@ -52,13 +52,12 @@ EVENTS_PUBLIC = "1"
 # ---------------------------------------------------------------------------
 PROJECTS_ENABLED = "1"
 
-# Still off: R2 is not enabled on the account (Cloudflare 10042), and a binding to a
-# bucket that cannot exist fails the deploy. While absent, /api/files and voice
-# uploads answer 503 no-files-binding, and runRetention skips object deletion.
-# Turn both lines back on the moment the bucket exists.
-# [[r2_buckets]]
-# binding = "FILES"
-# bucket_name = "sr-coresync-project-files"
+# Private bucket, no public URL: every byte leaves through the worker on a one-time
+# link. The binding name must stay FILES - the worker guards on env.FILES, and a
+# different name would read as "storage missing" and close every file route.
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "sr-coresync-project-files"
 
 # Daily retention run (sessions, codes, expired leads). Safe without R2: the file
 # half is guarded by the binding check above.

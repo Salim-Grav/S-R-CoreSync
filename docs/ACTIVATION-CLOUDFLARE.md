@@ -107,7 +107,8 @@ bash scripts/activate_projects.sh --verify-only
 
 - D1 `sr-coresync`: الترحيلات **0003–0007 مطبَّقة** (15 جدولاً)، والقديمة `leads` /
   `consents` / `payments` لم تُمس (كل الترحيلات إضافية: `CREATE` فقط، بلا `ALTER` أو `DROP`).
-- الحاوية `sr-coresync-project-files`: **غير موجودة** (R2 مقفل).
+- الحاوية `sr-coresync-project-files`: **موجودة ومربوطة** كـ`FILES` (Standard،
+  بلا واجهة عامة). الصوت مُختبَر برفع حقيقي: صف `intake_voice` + كائن في R2.
 - `PROJECTS_ENABLED`: **مغلق** — كل المسارات الجديدة ما زالت `503` في الإنتاج.
 - أي مسار ملفات/صوت بدون الحاوية يعيد `503 no-files-binding` صراحةً، لا خطأ غامضاً.
 
