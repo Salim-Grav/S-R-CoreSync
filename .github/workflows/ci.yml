@@ -47,7 +47,7 @@ jobs:
         with:
           # Node 22+ ships a global WebSocket, required by the DevTools
           # protocol client used in the browser console audit.
-          node-version: '22'
+          node-version: '24'
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -146,6 +146,9 @@ jobs:
       - name: Test the Cloudflare Lead Capture Worker
         run: node scripts/test_lead_worker.mjs
 
+      - name: Test phase-2 project layer against real migrations
+        run: node scripts/test_projects_staging.mjs
+
       - name: Audit Localized Relative Paths
         run: python scripts/audit_language_paths.py
 
@@ -210,6 +213,9 @@ jobs:
 
       - name: Build & Verify Transactional E-mails
         run: python scripts/build_email_templates.py
+
+      - name: Verify the consent policy version matches the worker
+        run: python scripts/sync_consent_policy_version.py --check
 
       - name: Verify CSP hash manifest is in sync
         run: python scripts/build_csp.py --check

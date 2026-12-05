@@ -1,0 +1,895 @@
+/**
+ * ==============================================================================
+ * S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
+ * PROPRIETARY & CONFIDENTIAL INTELLECTUAL PROPERTY
+ *
+ * Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
+ * ==============================================================================
+ */
+
+/**
+ * Local staging harness for the phase-2 identity and project layer.
+ *
+ * The unit suite (scripts/test_lead_worker.mjs) proves the routing contract
+ * against a hand-written fake. This harness proves the *migrations* and the
+ * real SQL: it loads every file in workers/sr-lead-capture/migrations into an
+ * in-memory SQLite database through node:sqlite, exposes a D1-shaped adapter,
+ * an R2-shaped in-memory bucket, and a capturing email transport, then drives
+ * the worker end to end.
+ *
+ * Usage: node scripts/test_projects_staging.mjs
+ * Exit code 0 only when every check passes.
+ */
+// node:sqlite is built in on Node 24. On Node 22 it needs --experimental-sqlite,
+// so resolve it dynamically and fail with an instruction instead of a raw stack.
+let DatabaseSync;
+try {
+    ({ DatabaseSync } = await import('node:sqlite'));
+} catch (error) {
+    console.error('node:sqlite is unavailable. Run this harness on Node 24, or on Node 22 with --experimental-sqlite.');
+    process.exit(1);
+}
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import worker from '../workers/sr-lead-capture/src/index.js';
+
+const MIGRATIONS = fileURLToPath(new URL('../workers/sr-lead-capture/migrations/', import.meta.url));
+
+let passed = 0;
+let failed = 0;
+
+function check(name, condition, detail) {
+    if (condition) {
+        passed++;
+        console.log(`  PASS  ${name}`);
+    } else {
+        failed++;
+        console.log(`  FAIL  ${name}${detail ? ' -> ' + detail : ''}`);
+    }
+}
+
+// --- D1-shaped adapter over node:sqlite ------------------------------------
+// node:sqlite is synchronous; the wrapper returns promises so the worker code
+// under test does not need a second code path.
+class D1Adapter {
+    constructor(db) { this.db = db; }
+
+    prepare(sql) {
+        const db = this.db;
+        return {
+            args: [],
+            bind(...args) { this.args = args; return this; },
+            async first() {
+                const row = db.prepare(sql).get(...this.args);
+                return row === undefined ? null : row;
+            },
+            async all() {
+                return { results: db.prepare(sql).all(...this.args) };
+            },
+            async run() {
+                db.prepare(sql).run(...this.args);
+                return { meta: { changes: 1 } };
+            }
+        };
+    }
+
+    async batch(statements) {
+        const out = [];
+        for (const statement of statements) out.push(await statement.run());
+        return out;
+    }
+}
+
+// --- R2-shaped in-memory bucket -------------------------------------------
+class MemoryBucket {
+    constructor() { this.objects = new Map(); }
+
+    async put(key, value, options) {
+        let bytes;
+        if (value instanceof ArrayBuffer) {
+            bytes = new Uint8Array(value.slice(0));
+        } else if (ArrayBuffer.isView(value)) {
+            bytes = new Uint8Array(value.buffer.slice(value.byteOffset, value.byteOffset + value.byteLength));
+        } else {
+            bytes = new Uint8Array(0);
+        }
+        this.objects.set(key, {
+            bytes: bytes,
+            contentType: (options && options.httpMetadata && options.httpMetadata.contentType) || 'application/octet-stream'
+        });
+        return { key: key, size: bytes.byteLength };
+    }
+
+    async get(key) {
+        const object = this.objects.get(key);
+        if (!object) return null;
+        return {
+            body: object.bytes,
+            httpMetadata: { contentType: object.contentType },
+            size: object.bytes.byteLength
+        };
+    }
+
+    async delete(key) { this.objects.delete(key); }
+
+    async list() {
+        return { objects: [...this.objects.keys()].map(key => ({ key })) };
+    }
+}
+
+// --- KV-shaped store -------------------------------------------------------
+class MemoryKv {
+    constructor() { this.map = new Map(); }
+    async get(key, type) {
+        if (!this.map.has(key)) return null;
+        const value = this.map.get(key);
+        return type === 'json' ? JSON.parse(value) : value;
+    }
+    async put(key, value, options) {
+        void options;
+        this.map.set(key, String(value));
+    }
+    async delete(key) { this.map.delete(key); }
+}
+
+// --- Capture transport -----------------------------------------------------
+const outbox = [];
+
+function buildEnv() {
+    const db = new DatabaseSync(':memory:');
+    db.exec('PRAGMA foreign_keys = ON');
+    const applied = readdirSync(MIGRATIONS).filter(name => name.endsWith('.sql')).sort();
+    for (const name of applied) {
+        db.exec(readFileSync(join(MIGRATIONS, name), 'utf8'));
+    }
+    return {
+        ALLOWED_ORIGINS: 'https://sr-coresync.com',
+        MAIL_FROM: 'info@sr-coresync.com',
+        LEADS: new MemoryKv(),
+        DB: new D1Adapter(db),
+        FILES: new MemoryBucket(),
+        // Present but unverifiable without a token: the admin surfaces must then
+        // answer 401, which is what the voice tests assert.
+        ACCESS_TEAM_ISSUER: 'https://example-team.cloudflareaccess.com',
+        ACCESS_AUDIENCE: 'staging-audience',
+        ACCESS_ADMIN_EMAILS: 'owner@example.com',
+        PROJECTS_ENABLED: '1',
+        SESSION_SECRET: 'staging-secret-value-long-enough-for-hmac-sha256',
+        SEND_EMAIL: {
+            async send(message) {
+                outbox.push(message);
+                return { ok: true };
+            }
+        },
+        __db: db,
+        __migrations: applied,
+        // Lets a test assert that bytes reached storage, without exposing the map.
+        __bucket_has(key) { return !!this.FILES.objects.has(key); }
+    };
+}
+
+const SELF = 'https://sr-lead-capture.sr-coresync.workers.dev';
+// The portal is served from the worker origin, so its own fetch() calls are
+// same-origin; the harness must send that Origin or the CSRF gate refuses.
+const ORIGIN = SELF;
+
+function request(path, options = {}) {
+    const headers = Object.assign({ 'Accept': 'application/json' }, options.headers || {});
+    if (options.origin !== null) headers['Origin'] = options.origin || ORIGIN;
+    headers['CF-Connecting-IP'] = options.ip || '203.0.113.10';
+    return new Request(SELF + path, {
+        method: options.method || 'GET',
+        headers: headers,
+        body: options.body
+    });
+}
+
+function jsonBody(payload) {
+    return { 'Content-Type': 'application/json', body: JSON.stringify(payload) };
+}
+
+function lastCodeFor(email) {
+    for (let i = outbox.length - 1; i >= 0; i--) {
+        const message = outbox[i];
+        if (message.to === email) {
+            const match = String(message.text || '').match(/\b(\d{6})\b/);
+            if (match) return match[1];
+        }
+    }
+    return null;
+}
+
+async function main() {
+    console.log('='.repeat(70));
+    console.log('S&R CoreSync — phase 2 staging harness (real SQLite, real SQL)');
+    console.log('='.repeat(70));
+
+    const env = buildEnv();
+    console.log(`  migrations applied: ${env.__migrations.join(', ')}`);
+
+    // 1. Schema sanity -------------------------------------------------------
+    const tables = env.__db.prepare(
+        "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").all().map(row => row.name);
+    for (const expected of ['projects', 'project_memberships', 'project_files', 'project_consents',
+        'project_access_events', 'principals', 'login_codes', 'sessions', 'leads']) {
+        check(`migration created ${expected}`, tables.includes(expected), tables.join(','));
+    }
+
+    // 2. Closed door before sign-in -----------------------------------------
+    let res = await worker.fetch(request('/api/projects'), env, {});
+    check('projects API needs a session', res.status === 401, `got ${res.status}`);
+
+    // 3. Request a code ------------------------------------------------------
+    const email = 'staging.client@example.com';
+    const before = outbox.length;
+    res = await worker.fetch(request('/auth/request-code', {
+        method: 'POST',
+        ...jsonBody({ email: email })
+    }), env, {});
+    check('request-code accepts a valid address', res.status === 200, `got ${res.status}`);
+    check('request-code sends exactly one message', outbox.length === before + 1, `outbox ${outbox.length}`);
+
+    const code = lastCodeFor(email);
+    check('the emailed message contains a six-digit code', /^\d{6}$/.test(code || ''), String(code));
+
+    const storedCode = env.__db.prepare('SELECT email, code_hash FROM login_codes ORDER BY created_at DESC LIMIT 1').get();
+    check('the plaintext code is never stored',
+        storedCode && storedCode.code_hash !== code && /^[a-f0-9]{64}$/.test(storedCode.code_hash),
+        storedCode && storedCode.code_hash);
+
+    // 4. Wrong code does not create a session -------------------------------
+    res = await worker.fetch(request('/auth/verify', {
+        method: 'POST',
+        ...jsonBody({ email: email, code: code === '000000' ? '111111' : '000000' })
+    }), env, {});
+    check('a wrong code is rejected', res.status === 401, `got ${res.status}`);
+    const attempts = env.__db.prepare('SELECT attempts FROM login_codes ORDER BY created_at DESC LIMIT 1').get();
+    check('a wrong code increments the attempt counter', Number(attempts.attempts) === 1, String(attempts.attempts));
+
+    // 5. Correct code creates a session ------------------------------------
+    res = await worker.fetch(request('/auth/verify', {
+        method: 'POST',
+        ...jsonBody({ email: email, code: code })
+    }), env, {});
+    check('the correct code signs the client in', res.status === 200, `got ${res.status}`);
+    const setCookie = res.headers.get('Set-Cookie') || '';
+    const token = (setCookie.split(';')[0] || '').split('=')[1] || '';
+    check('the session cookie is __Host-prefixed', setCookie.startsWith('__Host-sr_session='), setCookie.slice(0, 40));
+
+    const sessionRow = env.__db.prepare('SELECT session_hash FROM sessions LIMIT 1').get();
+    check('the session cookie value is not stored as-is',
+        sessionRow && sessionRow.session_hash !== token && sessionRow.session_hash.length === 64,
+        sessionRow && sessionRow.session_hash);
+
+    const usedCode = env.__db.prepare('SELECT consumed_at FROM login_codes ORDER BY created_at DESC LIMIT 1').get();
+    check('the code is single-use', !!usedCode.consumed_at);
+
+    // 6. Replaying the code fails -----------------------------------------
+    res = await worker.fetch(request('/auth/verify', {
+        method: 'POST',
+        ...jsonBody({ email: email, code: code })
+    }), env, {});
+    check('a consumed code cannot be replayed', res.status === 401, `got ${res.status}`);
+
+    // 7. Project membership isolation --------------------------------------
+    // Access JWT verification is exercised in the unit suite. This harness
+    // seeds the membership rows the staff handlers write, so the SQL and the
+    // authorization predicates are the ones under test.
+    const now = new Date().toISOString();
+    const insertProject = env.__db.prepare(
+        'INSERT INTO projects (project_id, lead_id, service_key, status, created_at, updated_at, retention_until) '
+        + 'VALUES (?, ?, ?, ?, ?, ?, ?)');
+    const retention = new Date(Date.now() + 180 * 86400000).toISOString();
+    insertProject.run('prj_111111111111', null, 'cloud-software', 'intake', now, now, retention);
+    insertProject.run('prj_222222222222', null, 'ecommerce', 'intake', now, now, retention);
+
+    const insertMember = env.__db.prepare(
+        'INSERT INTO project_memberships (membership_id, project_id, principal_issuer, principal_subject, role, '
+        + 'assigned_by_issuer, assigned_by_subject, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
+    insertMember.run('mem_111111111111', 'prj_111111111111', 'cf-access', 'owner@example.com', 'owner',
+        'cf-access', 'owner@example.com', now);
+    insertMember.run('mem_222222222222', 'prj_111111111111', 'sr-otp', email, 'client',
+        'cf-access', 'owner@example.com', now);
+
+    res = await worker.fetch(request('/api/projects', { headers: { 'Cookie': '__Host-sr_session=' + token } }), env, {});
+    let body = await res.json();
+    check('the client sees only the assigned project',
+        res.status === 200 && body.projects.length === 1 && body.projects[0].project_id === 'prj_111111111111',
+        JSON.stringify(body.projects));
+
+    res = await worker.fetch(request('/api/projects/prj_222222222222',
+        { headers: { 'Cookie': '__Host-sr_session=' + token } }), env, {});
+    check('another project id returns 404, not its contents', res.status === 404, `got ${res.status}`);
+
+    res = await worker.fetch(request('/api/projects/prj_111111111111',
+        { headers: { 'Cookie': '__Host-sr_session=' + token } }), env, {});
+    body = await res.json();
+    check('the member can open the project', res.status === 200 && body.role === 'client', `got ${res.status}`);
+
+    res = await worker.fetch(request('/api/projects/prj_111111111111/access-log',
+        { headers: { 'Cookie': '__Host-sr_session=' + token } }), env, {});
+    check('a client cannot read the access log', res.status === 404, `got ${res.status}`);
+
+    // 8. Upload, quarantine, approve, download ------------------------------
+    const payload = new Uint8Array([37, 80, 68, 70, 45, 49, 46, 55, 10]); // "%PDF-1.7\n"
+    res = await worker.fetch(request('/api/projects/prj_111111111111/files', {
+        method: 'POST',
+        headers: {
+            'Cookie': '__Host-sr_session=' + token,
+            'Content-Type': 'application/pdf',
+            'X-File-Name': encodeURIComponent('عقد تجريبي.pdf')
+        },
+        body: payload
+    }), env, {});
+    body = await res.json();
+    check('a member can upload an allowed type', res.status === 201, `got ${res.status} ${body.error || ''}`);
+    check('an uploaded file starts quarantined', body.scanStatus === 'quarantined', String(body.scanStatus));
+
+    const fileRow = env.__db.prepare(
+        'SELECT file_id, object_key, original_name, scan_status FROM project_files LIMIT 1').get();
+    check('the stored object key does not contain the client filename',
+        fileRow && fileRow.object_key.indexOf('عقد') === -1 && fileRow.object_key.startsWith('p/prj_111111111111/'),
+        fileRow && fileRow.object_key);
+    check('the original filename is preserved in the row',
+        fileRow && fileRow.original_name === 'عقد تجريبي.pdf', fileRow && fileRow.original_name);
+    check('the bytes landed in the private bucket', env.FILES.objects.size === 1, String(env.FILES.objects.size));
+
+    res = await worker.fetch(request('/api/files/' + fileRow.file_id,
+        { headers: { 'Cookie': '__Host-sr_session=' + token } }), env, {});
+    body = await res.json();
+    check('a client cannot download a quarantined file',
+        res.status === 409 && body.error === 'file-quarantined', `got ${res.status} ${body.error}`);
+
+    res = await worker.fetch(request('/api/files/' + fileRow.file_id + '/approve', {
+        method: 'POST',
+        headers: { 'Cookie': '__Host-sr_session=' + token }
+    }), env, {});
+    check('a client cannot approve their own upload', res.status === 404, `got ${res.status}`);
+
+    // staff approval writes the same state the /approve handler writes
+    env.__db.prepare("UPDATE project_files SET scan_status = 'clean' WHERE file_id = ?").run(fileRow.file_id);
+    res = await worker.fetch(request('/api/files/' + fileRow.file_id,
+        { headers: { 'Cookie': '__Host-sr_session=' + token } }), env, {});
+    check('an approved file downloads for the member', res.status === 200, `got ${res.status}`);
+    check('the download is sent as an attachment',
+        (res.headers.get('Content-Disposition') || '').indexOf('attachment;') === 0,
+        res.headers.get('Content-Disposition'));
+    const downloaded = new Uint8Array(await res.arrayBuffer());
+    check('the bytes round-trip unchanged',
+        downloaded.length === payload.length && downloaded.every((byte, index) => byte === payload[index]),
+        String(downloaded.length));
+
+    const downloads = env.__db.prepare(
+        "SELECT action, target_file_id FROM project_access_events WHERE action = 'download'").all();
+    check('a download is recorded in the access log', downloads.length >= 1, String(downloads.length));
+
+    const eventColumns = env.__db.prepare('SELECT * FROM project_access_events LIMIT 1').get();
+    check('the access log carries no file content',
+        eventColumns && !Object.keys(eventColumns).some(key => /content|bytes|body/i.test(key)),
+        Object.keys(eventColumns || {}).join(','));
+
+    // 9. Rejected content type ---------------------------------------------
+    res = await worker.fetch(request('/api/projects/prj_111111111111/files', {
+        method: 'POST',
+        headers: {
+            'Cookie': '__Host-sr_session=' + token,
+            'Content-Type': 'application/x-msdownload',
+            'X-File-Name': encodeURIComponent('setup.exe')
+        },
+        body: new Uint8Array([77, 90])
+    }), env, {});
+    check('an executable content type is refused', res.status === 415, `got ${res.status}`);
+
+    // 9b. Inspection refuses files that cannot be what they claim -----------
+    async function uploadAs(name, type, body) {
+        return worker.fetch(request('/api/projects/prj_111111111111/files', {
+            method: 'POST',
+            headers: {
+                'Cookie': '__Host-sr_session=' + token,
+                'Content-Type': type,
+                'X-File-Name': encodeURIComponent(name)
+            },
+            body: body
+        }), env, {});
+    }
+
+    // A PNG header on a file declared as PDF.
+    res = await uploadAs('fake.pdf', 'application/pdf', new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3, 4, 5]));
+    body = await res.json();
+    check('a declared PDF that is not a PDF is refused',
+        res.status === 422 && body.error === 'content-mismatch', `got ${res.status} ${body.error}`);
+
+    // A PDF carrying JavaScript.
+    const jsPdf = new TextEncoder().encode('%PDF-1.7\n1 0 obj\n<< /S /JavaScript /JS (app.alert(1)) >>\n%%EOF\n');
+    res = await uploadAs('active.pdf', 'application/pdf', jsPdf);
+    body = await res.json();
+    check('a PDF with JavaScript is refused',
+        res.status === 422 && body.error === 'pdf-active-content', `got ${res.status} ${body.error}`);
+
+    // An OOXML container with a macro part.
+    const macroDoc = new Uint8Array([
+        0x50, 0x4b, 0x03, 0x04,
+        ...new TextEncoder().encode('word/vbaProject.bin')
+    ]);
+    res = await uploadAs('macro.docx',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document', macroDoc);
+    body = await res.json();
+    check('an OOXML file with a macro part is refused',
+        res.status === 422 && body.error === 'macro-content', `got ${res.status} ${body.error}`);
+
+    // HTML declared as plain text.
+    const htmlText = new TextEncoder().encode('<!DOCTYPE html><html><script>alert(1)</script></html>');
+    res = await uploadAs('page.txt', 'text/plain', htmlText);
+    body = await res.json();
+    check('markup declared as plain text is refused',
+        res.status === 422 && body.error === 'markup-disguised-as-text', `got ${res.status} ${body.error}`);
+
+    const rejectedRows = env.__db.prepare("SELECT COUNT(*) AS n FROM project_files WHERE scan_status = 'rejected'").all();
+    check('a refused upload stores no file row', Number(rejectedRows[0].n) === 0, JSON.stringify(rejectedRows));
+
+    // 9c. One-time download link -------------------------------------------
+    res = await worker.fetch(request('/api/files/' + fileRow.file_id + '/link', {
+        method: 'POST',
+        headers: { 'Cookie': '__Host-sr_session=' + token }
+    }), env, {});
+    body = await res.json();
+    check('a member can mint a download link', res.status === 201 && /^\/dl\/[a-f0-9]{64}$/.test(body.url || ''),
+        `got ${res.status} ${body.url || body.error}`);
+
+    const linkUrl = body.url;
+    const linkRow = env.__db.prepare('SELECT link_hash, expires_at, used_at FROM file_links LIMIT 1').get();
+    check('the link token is not stored in clear',
+        linkRow && linkRow.link_hash !== linkUrl.slice(4) && linkRow.link_hash.length === 64,
+        linkRow && linkRow.link_hash);
+    check('the link expires within minutes',
+        Date.parse(linkRow.expires_at) - Date.now() <= 5 * 60 * 1000 + 1000,
+        linkRow.expires_at);
+
+    res = await worker.fetch(request(linkUrl, { origin: null }), env, {});
+    check('the link downloads without a session cookie', res.status === 200, `got ${res.status}`);
+    check('the link response says no-referrer',
+        res.headers.get('Referrer-Policy') === 'no-referrer', res.headers.get('Referrer-Policy'));
+
+    res = await worker.fetch(request(linkUrl, { origin: null }), env, {});
+    body = await res.json();
+    check('the link is single-use', res.status === 410 && body.error === 'link-already-used',
+        `got ${res.status} ${body.error}`);
+
+    res = await worker.fetch(request('/dl/' + 'a'.repeat(64), { origin: null }), env, {});
+    check('an invented link token is 404', res.status === 404, `got ${res.status}`);
+
+    // A quarantined file must not yield a link for a client.
+    env.__db.prepare("UPDATE project_files SET scan_status = 'quarantined' WHERE file_id = ?").run(fileRow.file_id);
+    res = await worker.fetch(request('/api/files/' + fileRow.file_id + '/link', {
+        method: 'POST',
+        headers: { 'Cookie': '__Host-sr_session=' + token }
+    }), env, {});
+    body = await res.json();
+    check('a quarantined file yields no link for a client',
+        res.status === 409 && body.error === 'file-quarantined', `got ${res.status} ${body.error}`);
+    env.__db.prepare("UPDATE project_files SET scan_status = 'clean' WHERE file_id = ?").run(fileRow.file_id);
+
+    const linkEvents = env.__db.prepare(
+        "SELECT actor_issuer, actor_subject FROM project_access_events WHERE action = 'download'").all();
+    check('redeeming the link writes its own access event', linkEvents.length === 2, String(linkEvents.length));
+    check('the link event names the client who received it',
+        linkEvents.some(row => row.actor_subject === email && row.actor_issuer === 'sr-otp'),
+        JSON.stringify(linkEvents));
+
+    // 10. Consents are per project ----------------------------------------
+    env.__db.prepare(
+        'INSERT INTO project_consents (consent_id, project_id, purpose, granted, policy_version, '
+        + 'consented_by_issuer, consented_by_subject, captured_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(
+        'pc_111111111111', 'prj_111111111111', 'ai-transcription', 1, '2026-12-04', 'sr-otp', email, now);
+    res = await worker.fetch(request('/api/projects/prj_111111111111',
+        { headers: { 'Cookie': '__Host-sr_session=' + token } }), env, {});
+    body = await res.json();
+    check('project consents are returned with the project',
+        Array.isArray(body.consents) && body.consents.length === 1
+        && body.consents[0].purpose === 'ai-transcription', JSON.stringify(body.consents));
+
+    // 11. Retention sweep ---------------------------------------------------
+    env.__db.prepare('UPDATE project_files SET delete_after = ? WHERE file_id = ?')
+        .run(new Date(Date.now() - 86400000).toISOString(), fileRow.file_id);
+    const beforeSweep = env.FILES.objects.size;
+    const pending = [];
+    await worker.scheduled({ cron: '0 3 * * *' }, env, { waitUntil: (promise) => pending.push(promise) });
+    await Promise.all(pending);
+    check('the retention sweep removes the expired object',
+        env.FILES.objects.size === beforeSweep - 1, `${beforeSweep} -> ${env.FILES.objects.size}`);
+    const swept = env.__db.prepare(
+        'SELECT scan_status, deleted_at FROM project_files WHERE file_id = ?').get(fileRow.file_id);
+    check('the swept row is marked deleted',
+        swept.scan_status === 'deleted' && !!swept.deleted_at, JSON.stringify(swept));
+
+    // 11b. Intake assistant: one question at a time, client vs inferred ------
+    res = await worker.fetch(request('/intake'), env, {});
+    check('the intake page renders', res.status === 200
+        && (res.headers.get('Content-Type') || '').indexOf('text/html') === 0, `got ${res.status}`);
+
+    res = await worker.fetch(request('/api/intake/start', {
+        method: 'POST',
+        ...jsonBody({ language: 'ar' })
+    }), env, {});
+    body = await res.json();
+    check('starting a draft returns the first question',
+        res.status === 201 && body.question && body.question.key === 'goal',
+        `got ${res.status} ${body.question && body.question.key}`);
+    check('the first question is asked in Arabic', /[؀-ۿ]/.test(body.question.text), body.question.text);
+    check('the draft is opened, not confirmed', body.draftStatus === 'open', String(body.draftStatus));
+
+    const intakeCookie = (res.headers.get('Set-Cookie') || '').split(';')[0];
+    check('the draft cookie is __Host- and HttpOnly',
+        intakeCookie.indexOf('__Host-sr_intake=') === 0
+        && (res.headers.get('Set-Cookie') || '').indexOf('HttpOnly') !== -1,
+        intakeCookie.slice(0, 30));
+    const draftId = body.draftId;
+
+    res = await worker.fetch(request('/api/intake/' + draftId + '/answer', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        ...jsonBody({ questionKey: 'goal', value: 'أريد أن يرى فريق المبيعات كل طلب في مكان واحد.' })
+    }), env, {});
+    check('answering without the draft cookie is 404', res.status === 404, `got ${res.status}`);
+
+    async function answer(key, value) {
+        return worker.fetch(request('/api/intake/' + draftId + '/answer', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Cookie': intakeCookie },
+            body: JSON.stringify({ questionKey: key, value: value })
+        }), env, {});
+    }
+
+    // ---- Voice upload against a real draft --------------------------------
+    async function voice(question, contentType, bytes) {
+        return worker.fetch(request('/api/intake/' + draftId + '/voice?question=' + question, {
+            method: 'POST',
+            headers: { 'Content-Type': contentType, 'Cookie': intakeCookie },
+            body: bytes
+        }), env, {});
+    }
+    const webm = new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 0x01, 0x02, 0x03, 0x04]);
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+    res = await voice('goal', 'image/png', png);
+    check('a non-audio content type is refused before storage', res.status === 415, `got ${res.status}`);
+
+    res = await voice('goal', 'audio/mpeg', png);
+    check('audio whose bytes do not match its label is refused', res.status === 422, `got ${res.status}`);
+
+    res = await voice('not-a-question', 'audio/webm', webm);
+    check('audio for a question outside the catalogue is refused', res.status === 422, `got ${res.status}`);
+
+    res = await voice('goal', 'audio/webm', webm);
+    body = await res.json();
+    check('a real recording is accepted and says a person will write it down',
+        res.status === 202 && body.status === 'received' && body.transcribedBy === 'staff',
+        `${res.status} ${body.status} ${body.transcribedBy}`);
+    check('the accepted recording still offers the text alternative',
+        typeof body.textAlternative === 'string' && body.textAlternative.length > 20,
+        String(body.textAlternative).slice(0, 40));
+
+    const storedVoice = env.__db.prepare(
+        'SELECT voice_id, object_key, status, media_type FROM intake_voice WHERE draft_id = ?').get(draftId);
+    check('the recording row is pending, never already transcribed',
+        storedVoice && storedVoice.status === 'pending' && storedVoice.media_type === 'audio/webm',
+        JSON.stringify(storedVoice));
+    check('the audio is in the private bucket, not in the database',
+        !!env.__bucket_has(storedVoice.object_key), String(storedVoice.object_key));
+
+    const answerRows = env.__db.prepare(
+        "SELECT COUNT(*) AS n FROM intake_answers WHERE draft_id = ? AND question_key = 'goal'").get(draftId);
+    check('uploading audio does not fabricate an answer', Number(answerRows.n) === 0, String(answerRows.n));
+
+    res = await answer('goal', 'أريد متجراً إلكترونياً يبيع 40 منتجاً بمقاسات وألوان.');
+    body = await res.json();
+    check('an answer advances to the next question',
+        res.status === 200 && body.question && body.question.key === 'current',
+        `got ${res.status} ${body.question && body.question.key}`);
+
+    const inferred = env.__db.prepare(
+        "SELECT value FROM intake_answers WHERE draft_id = ? AND source = 'inferred'").all(draftId);
+    check('a service inference is stored separately from the client words',
+        inferred.some(row => row.value === 'ecommerce'), JSON.stringify(inferred));
+
+    res = await answer('current', 'كل شيء عبر واتساب ودفتر.');
+    check('the third question follows', (await res.json()).question.key === 'deadline');
+
+    res = await answer('deadline', 'قبل الصيف.');
+    body = await res.json();
+    check('after the universal questions the service question is asked',
+        body.question && body.question.key === 'catalog',
+        `got ${body.question && body.question.key}`);
+
+    // Confirming early must fail, and say which question is missing.
+    res = await worker.fetch(request('/api/intake/' + draftId + '/confirm', {
+        method: 'POST',
+        headers: { 'Cookie': intakeCookie }
+    }), env, {});
+    body = await res.json();
+    check('confirming an incomplete draft is refused',
+        res.status === 409 && body.error === 'draft-incomplete', `got ${res.status} ${body.error}`);
+
+    res = await answer('catalog', '40 منتجاً، مقاسات وألوان.');
+    body = await res.json();
+    check('the draft closes once every question is answered', body.question === null, String(body.question));
+    check('the brief keeps the client words and the inference apart',
+        body.brief.lines.some(line => line.source === 'client')
+        && body.brief.lines.some(line => line.source === 'inferred'),
+        JSON.stringify(body.brief.lines.map(line => line.source)));
+
+    res = await worker.fetch(request('/api/intake/' + draftId, {
+        headers: { 'Cookie': intakeCookie }
+    }), env, {});
+    body = await res.json();
+    check('a finished draft reports done', res.status === 200 && body.done === true, `got ${res.status}`);
+
+    res = await worker.fetch(request('/api/intake/' + draftId + '/confirm', {
+        method: 'POST',
+        headers: { 'Cookie': intakeCookie }
+    }), env, {});
+    body = await res.json();
+    check('confirming a complete draft succeeds', res.status === 200 && body.draftStatus === 'confirmed',
+        `got ${res.status} ${body.draftStatus}`);
+    const confirmedRow = env.__db.prepare(
+        'SELECT status, confirmed_at FROM intake_drafts WHERE draft_id = ?').get(draftId);
+    check('confirmation is recorded with a timestamp',
+        confirmedRow.status === 'confirmed' && !!confirmedRow.confirmed_at, JSON.stringify(confirmedRow));
+
+    res = await answer('catalog', 'تغيير بعد التأكيد.');
+    check('a confirmed draft no longer accepts answers', res.status === 409, `got ${res.status}`);
+
+    res = await worker.fetch(request('/api/intake/file', { origin: null }), env, {});
+    body = await res.json();
+    check('files are still refused honestly, with a text alternative',
+        res.status === 501 && body.error === 'not-enabled' && !!body.textAlternative,
+        `got ${res.status} ${body.error}`);
+
+    // ---- Voice: upload, validation, and the one property that must never slip --
+    res = await worker.fetch(request('/api/admin/intake', { origin: null }), env, {});
+    check('the voice queue is never readable without Access', res.status === 401, `got ${res.status}`);
+    res = await worker.fetch(request('/api/admin/intake/voice/vce_0123456789ab', { origin: null }), env, {});
+    check('a recording cannot be streamed without Access', res.status === 401, `got ${res.status}`);
+    res = await worker.fetch(request('/api/admin/intake/voice/vce_0123456789ab/transcript', {
+        method: 'POST', origin: null, ...jsonBody({ text: 'x' })
+    }), env, {});
+    check('a transcript cannot be written without Access', res.status === 401, `got ${res.status}`);
+
+    res = await worker.fetch(request('/api/intake/drf_0123456789ab/voice?question=goal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'audio/webm' },
+        body: new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 0, 0, 0, 0])
+    }), env, {});
+    check('voice without a draft cookie is a 404, not an orphan upload', res.status === 404, `got ${res.status}`);
+
+    res = await worker.fetch(request('/api/intake/start', {
+        method: 'POST',
+        ...jsonBody({ language: 'ja' })
+    }), env, {});
+    body = await res.json();
+    check('an unsupported language falls back to English and says so',
+        body.languageFallback === true && /[A-Za-z]/.test(body.question.text),
+        String(body.languageFallback));
+
+    // 11b. Member management -------------------------------------------------
+    // A session-based owner is legitimate: prjIsStaff reads the membership role.
+    // That is what lets the panel work without a second identity provider.
+    const ownerEmail = 'owner@example.com';
+    res = await worker.fetch(request('/auth/request-code', {
+        method: 'POST',
+        ...jsonBody({ email: ownerEmail })
+    }), env, {});
+    const ownerCode = lastCodeFor(ownerEmail);
+    res = await worker.fetch(request('/auth/verify', {
+        method: 'POST',
+        ...jsonBody({ email: ownerEmail, code: ownerCode })
+    }), env, {});
+    const ownerToken = ((res.headers.get('Set-Cookie') || '').split(';')[0] || '').split('=')[1] || '';
+    check('an owner can sign in by code', res.status === 200 && ownerToken.length > 20, `got ${res.status}`);
+
+    insertMember.run('mem_333333333333', 'prj_111111111111', 'sr-otp', ownerEmail, 'owner',
+        'cf-access', ownerEmail, now);
+
+    res = await worker.fetch(request('/api/projects/prj_111111111111/members',
+        { headers: { 'Cookie': '__Host-sr_session=' + ownerToken } }), env, {});
+    body = await res.json();
+    check('the owner can list the members', res.status === 200 && Array.isArray(body.members),
+        `got ${res.status}`);
+    check('the list names who can already see the project',
+        (body.members || []).length >= 3 && (body.members || []).some(m => m.principal_subject === ownerEmail),
+        JSON.stringify((body.members || []).map(m => m.principal_subject)));
+    check('the list reports the caller so the console can hide self-revoke', body.me === ownerEmail, String(body.me));
+
+    res = await worker.fetch(request('/api/projects/prj_111111111111/members',
+        { headers: { 'Cookie': '__Host-sr_session=' + token } }), env, {});
+    check('a client cannot list the members', res.status === 404, `got ${res.status}`);
+
+    res = await worker.fetch(request('/api/projects/prj_111111111111/members', {
+        method: 'POST',
+        ...jsonBody({ email: 'second@example.com', role: 'client' }),
+        headers: { 'Cookie': '__Host-sr_session=' + ownerToken }
+    }), env, {});
+    check('the owner can add a member by email', res.status === 201, `got ${res.status}`);
+
+    const added = env.__db.prepare(
+        "SELECT principal_issuer, role FROM project_memberships WHERE principal_subject = ?").get('second@example.com');
+    check('an added client is bound to the client issuer, not the staff one',
+        added && added.principal_issuer === 'sr-otp' && added.role === 'client',
+        JSON.stringify(added));
+
+    res = await worker.fetch(request('/api/projects/prj_111111111111/members', {
+        method: 'POST',
+        ...jsonBody({ email: 'second@example.com', role: 'client' }),
+        headers: { 'Cookie': '__Host-sr_session=' + ownerToken }
+    }), env, {});
+    check('adding the same address twice is refused', res.status === 409, `got ${res.status}`);
+
+    res = await worker.fetch(request('/api/projects/prj_111111111111/members', {
+        method: 'POST',
+        ...jsonBody({ email: 'second@example.com', role: 'owner' }),
+        headers: { 'Cookie': '__Host-sr_session=' + ownerToken }
+    }), env, {});
+    check('a client cannot be promoted to owner through the member form', res.status === 422, `got ${res.status}`);
+
+    // Revoke the client and prove the cut is immediate on the very next request.
+    res = await worker.fetch(request('/api/projects/prj_111111111111/members/mem_222222222222', {
+        method: 'DELETE',
+        headers: { 'Cookie': '__Host-sr_session=' + ownerToken }
+    }), env, {});
+    check('the owner can revoke a member', res.status === 200, `got ${res.status}`);
+
+    res = await worker.fetch(request('/api/projects',
+        { headers: { 'Cookie': '__Host-sr_session=' + token } }), env, {});
+    body = await res.json();
+    check('the revoked client loses the project on the next request',
+        res.status === 200 && body.projects.length === 0, JSON.stringify(body.projects));
+
+    res = await worker.fetch(request('/api/projects/prj_111111111111',
+        { headers: { 'Cookie': '__Host-sr_session=' + token } }), env, {});
+    check('the revoked client gets 404 for the project detail', res.status === 404, `got ${res.status}`);
+
+    res = await worker.fetch(request('/api/projects/prj_111111111111/members/mem_333333333333', {
+        method: 'DELETE',
+        headers: { 'Cookie': '__Host-sr_session=' + ownerToken }
+    }), env, {});
+    body = await res.json();
+    check('the owner membership cannot be revoked, so a project always keeps an owner',
+        res.status === 409 && body.error === 'cannot-revoke-owner',
+        `got ${res.status} ${body.error || ''}`);
+
+    // A revoked member who returns must be re-addable: the unique index ignores
+    // revoked_at, so this path used to fail forever with a constraint error.
+    res = await worker.fetch(request('/api/projects/prj_111111111111/members', {
+        method: 'POST',
+        ...jsonBody({ email: email, role: 'client' }),
+        headers: { 'Cookie': '__Host-sr_session=' + ownerToken }
+    }), env, {});
+    body = await res.json();
+    check('a revoked member can be added back', res.status === 201 && body.reinstated === true,
+        `got ${res.status} ${body.error || ''}`);
+    check('reinstating reuses the original membership id, so the log still matches',
+        !!env.__db.prepare(
+            "SELECT membership_id FROM project_memberships WHERE membership_id = 'mem_222222222222' "
+            + 'AND revoked_at IS NULL').get());
+
+    res = await worker.fetch(request('/api/projects/prj_111111111111',
+        { headers: { 'Cookie': '__Host-sr_session=' + token } }), env, {});
+    check('the reinstated member regains access', res.status === 200, `got ${res.status}`);
+
+    const revokeEvent = env.__db.prepare(
+        "SELECT action FROM project_access_events WHERE action = 'revoke' ORDER BY created_at DESC LIMIT 1").get();
+    check('revocation is written to the access log', !!revokeEvent);
+
+    // 11c. Intake in the client's language ------------------------------------
+    // The requirement is one clear question in the client's language. A locale
+    // that silently renders English, or worse `undefined`, breaks it without
+    // failing anything else, so the copy is checked per language.
+    const translated = ['de', 'nl', 'fr', 'es', 'it', 'pt', 'da', 'sv', 'no', 'fi',
+        'pl', 'cs', 'sk', 'hu', 'ro', 'bg', 'hr', 'sl', 'lt', 'lv', 'et'];
+    const englishGoal = 'What outcome do you want?';
+
+    let localeVisitor = 0;
+    function visitorIp() {
+        // One address per locale: the limiter is per visitor, not per test run.
+        localeVisitor += 1;
+        return '198.51.100.' + localeVisitor;
+    }
+
+    for (const locale of translated) {
+        res = await worker.fetch(request('/api/intake/start', {
+            method: 'POST',
+            ip: visitorIp(),
+            ...jsonBody({ language: locale })
+        }), env, {});
+        body = await res.json();
+        const first = (body.question && body.question.text) || '';
+        check(`${locale}: the first question is asked in ${locale}, not English`,
+            res.status === 201 && first.length > 8 && first !== englishGoal,
+            `${res.status} "${first.slice(0, 40)}"`);
+        check(`${locale}: no locale is silently reported as a fallback`,
+            body.languageFallback === false, String(body.languageFallback));
+        check(`${locale}: every question carries a hint`,
+            !!(body.question && body.question.hint), String(body.question && body.question.hint));
+    }
+
+    // The four that once fell back now answer too, and must not be marked as a
+    // fallback: the client would stop trusting the language selector.
+    for (const locale of ['ckb', 'ku', 'ga', 'mt']) {
+        res = await worker.fetch(request('/api/intake/start', {
+            method: 'POST',
+            ip: visitorIp(),
+            ...jsonBody({ language: locale })
+        }), env, {});
+        body = await res.json();
+        const first = (body.question && body.question.text) || '';
+        check(`${locale}: asks the question in ${locale} without claiming a fallback`,
+            res.status === 201 && body.languageFallback === false && first !== englishGoal,
+            `${res.status} ${body.languageFallback} "${first.slice(0, 30)}"`);
+    }
+
+    // A published-in-the-site but absent-here language must still be honest.
+    res = await worker.fetch(request('/api/intake/start', {
+        method: 'POST',
+        ip: visitorIp(),
+        ...jsonBody({ language: 'ja' })
+    }), env, {});
+    body = await res.json();
+    check('a language we do not have is declared as a fallback, not faked',
+        res.status === 201 && body.languageFallback === true,
+        `${res.status} ${body.languageFallback}`);
+
+    // The record button is a promise. With no storage binding the worker cannot keep
+    // it, so the payload must say so and the page hides the control.
+    const noFiles = Object.assign({}, env, { FILES: undefined });
+    res = await worker.fetch(request('/api/intake/start', {
+        method: 'POST',
+        ip: visitorIp(),
+        ...jsonBody({ language: 'ar' })
+    }), noFiles, {});
+    body = await res.json();
+    check('without a storage binding the worker says audio is off',
+        res.status === 201 && body.voiceEnabled === false,
+        `${res.status} voiceEnabled=${body.voiceEnabled}`);
+
+    res = await worker.fetch(request('/api/intake/start', {
+        method: 'POST',
+        ip: visitorIp(),
+        ...jsonBody({ language: 'ar' })
+    }), env, {});
+    body = await res.json();
+    check('with a storage binding audio stays available',
+        res.status === 201 && body.voiceEnabled === true,
+        `${res.status} voiceEnabled=${body.voiceEnabled}`);
+
+    // A service card must move the fourth question, in any language.
+    res = await worker.fetch(request('/api/intake/start', {
+        method: 'POST',
+        ip: visitorIp(),
+        ...jsonBody({ language: 'de', serviceKey: 'ecommerce' })
+    }), env, {});
+    body = await res.json();
+    check('the service key is accepted at start and kept on the draft',
+        res.status === 201 && body.serviceKey === 'ecommerce', `${res.status} ${body.serviceKey}`);
+
+    // 12. Logout ------------------------------------------------------------
+    res = await worker.fetch(request('/auth/logout', {
+        method: 'POST',
+        headers: { 'Cookie': '__Host-sr_session=' + token }
+    }), env, {});
+    check('logout succeeds', res.status === 200, `got ${res.status}`);
+    res = await worker.fetch(request('/api/projects',
+        { headers: { 'Cookie': '__Host-sr_session=' + token } }), env, {});
+    check('the revoked session is refused immediately', res.status === 401, `got ${res.status}`);
+
+    console.log('='.repeat(70));
+    console.log(`RESULT: ${passed} passed, ${failed} failed`);
+    console.log('='.repeat(70));
+    env.__db.close();
+    process.exit(failed ? 1 : 0);
+}
+
+main().catch(error => {
+    console.error('Staging harness crashed:', error);
+    process.exit(1);
+});

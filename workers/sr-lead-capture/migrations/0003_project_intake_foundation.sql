@@ -69,6 +69,10 @@ CREATE TABLE IF NOT EXISTS project_consents (
     granted          INTEGER NOT NULL CHECK (granted IN (0, 1)),
     policy_version   TEXT NOT NULL,
     processor_label  TEXT,
+    -- Who gave or refused this consent. Evidence without a subject cannot be
+    -- shown to that client later, and cannot be withdrawn by the right person.
+    consented_by_issuer  TEXT NOT NULL,
+    consented_by_subject TEXT NOT NULL,
     captured_at      TEXT NOT NULL,
     withdrawn_at     TEXT
 );
@@ -83,7 +87,7 @@ CREATE TABLE IF NOT EXISTS project_access_events (
     project_id        TEXT NOT NULL REFERENCES projects(project_id) ON DELETE CASCADE,
     actor_issuer      TEXT NOT NULL,
     actor_subject     TEXT NOT NULL,
-    action            TEXT NOT NULL CHECK (action IN ('view', 'upload', 'download', 'assign', 'revoke', 'delete', 'consent')),
+    action            TEXT NOT NULL CHECK (action IN ('view', 'upload', 'download', 'assign', 'revoke', 'delete', 'consent', 'scan')),
     target_file_id    TEXT REFERENCES project_files(file_id) ON DELETE SET NULL,
     created_at        TEXT NOT NULL
 );

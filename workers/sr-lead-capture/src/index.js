@@ -1,3 +1,4 @@
+import { INTAKE_COPY_LOCALES, INTAKE_COPY_KEYS, INTAKE_FALLBACK_LOCALES } from './intake-copy.js';
 /**
  * ==============================================================================
  * S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
@@ -57,6 +58,23 @@ const MAX_CONTRACT_BYTES = 96 * 1024;
 const MAX_CONTRACT_TEXT = 60000;
 const RATE_LIMIT_WINDOW_SEC = 600;
 const RATE_LIMIT_MAX = 8;
+
+// Consent evidence. The purpose is a closed vocabulary on purpose: a free-text
+// label cannot be aggregated or audited, and it lets a caller invent a purpose
+// the client never saw. Keep this list in step with the published privacy notice.
+const CONSENT_PURPOSES = [
+    'contact-form',
+    'store-intake',
+    'ai-transcription',
+    'ai-translation',
+    'ai-summary'
+];
+const CONSENT_POLICY_VERSION = '2026-12-04';
+const CONSENT_TTL_SECONDS = 30 * 86400;
+// A lead that never became a project is a sales record, not a client record.
+// Twelve months is the disclosed ceiling; the privacy page states this number.
+const LEAD_RETENTION_DAYS = 365;
+
 let accessJwksCache = null;
 let accessJwksExpiresAt = 0;
 
@@ -117,6 +135,53 @@ function cleanUrl(value) {
     }
 }
 
+function normalizeConsent(raw, defaults) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    const fallback = defaults || {};
+    const purpose = cleanText(raw.purpose || fallback.purpose, 40).toLowerCase();
+    if (!purpose) return { error: 'purpose-required' };
+    if (CONSENT_PURPOSES.indexOf(purpose) === -1) return { error: 'purpose-not-allowed' };
+    const policyVersion = cleanText(raw.policyVersion || fallback.policyVersion, 32);
+    if (!policyVersion) return { error: 'policy-version-required' };
+    return {
+        purpose: purpose,
+        policyVersion: policyVersion,
+        granted: raw.granted === true,
+        language: cleanText(raw.language || fallback.language, 8),
+        sourceUrl: cleanUrl(raw.sourceUrl || fallback.sourceUrl)
+    };
+}
+
+function generateConsentId() {
+    const d = new Date();
+    const pad = function (n) { return String(n).padStart(2, '0'); };
+    const dateStr = d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate());
+    const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
+    return 'CONSENT-SR-' + dateStr + '-' + rand;
+}
+
+// Stores the minimum evidence needed to prove consent later: what was agreed,
+// under which policy version, when, and from which page. Deliberately no IP
+// address, no user agent, and no free-text note: none of them is required to
+// prove the consent and all of them widen the breach surface.
+async function storeConsent(record, env) {
+    if (!env || !env.LEADS) return { ok: false, reason: 'no-kv-binding' };
+    const consentId = generateConsentId();
+    const payload = Object.assign({
+        consentId: consentId,
+        timestamp: new Date().toISOString(),
+        version: 'v2'
+    }, record);
+    try {
+        await env.LEADS.put('consent:' + consentId, JSON.stringify(payload), {
+            expirationTtl: CONSENT_TTL_SECONDS
+        });
+    } catch (e) {
+        return { ok: false, reason: 'consent-store-failed' };
+    }
+    return { ok: true, consentId: consentId, record: payload };
+}
+
 function jsonResponse(payload, status, extraHeaders) {
     const headers = Object.assign({
         'Content-Type': 'application/json; charset=utf-8',
@@ -154,7 +219,25 @@ async function loadAccessJwks(issuer) {
     return accessJwksCache;
 }
 
+// The reason stays server-side on purpose: six distinct failures share one opaque
+// answer to the caller, and only the log is allowed to tell them apart.
 async function verifyAdminAccess(request, env) {
+    const result = await verifyAdminAccessChecked(request, env);
+    if (!result || !result.ok) {
+        try {
+            console.warn('admin-access-denied ' + JSON.stringify({
+                status: (result && result.status) || 0,
+                reason: (result && result.reason) || 'unknown',
+                cause: (result && result.cause) || 'none',
+                hasToken: Boolean(request.headers.get('Cf-Access-Jwt-Assertion')),
+                path: new URL(request.url).pathname
+            }));
+        } catch (error) { /* logging must never break the request */ }
+    }
+    return result;
+}
+
+async function verifyAdminAccessChecked(request, env) {
     const issuer = String((env && env.ACCESS_TEAM_ISSUER) || '').replace(/\/$/, '');
     const audiences = String((env && env.ACCESS_AUDIENCE) || '')
         .split(',').map(function (value) { return value.trim(); }).filter(Boolean);
@@ -165,41 +248,51 @@ async function verifyAdminAccess(request, env) {
     }
 
     const token = request.headers.get('Cf-Access-Jwt-Assertion') || '';
-    if (!token) return { ok: false, status: 401, reason: 'unauthorized' };
+    if (!token) return { ok: false, status: 401, reason: 'unauthorized', cause: 'no-token' };
     const parts = token.split('.');
-    if (parts.length !== 3) return { ok: false, status: 401, reason: 'unauthorized' };
+    if (parts.length !== 3) return { ok: false, status: 401, reason: 'unauthorized', cause: 'malformed-token' };
 
     try {
         const header = JSON.parse(new TextDecoder().decode(decodeBase64Url(parts[0])));
         const claims = JSON.parse(new TextDecoder().decode(decodeBase64Url(parts[1])));
-        if (header.alg !== 'RS256' || !header.kid || claims.iss !== issuer) {
-            return { ok: false, status: 401, reason: 'unauthorized' };
+        if (header.alg !== 'RS256' || !header.kid) {
+            return { ok: false, status: 401, reason: 'unauthorized', cause: 'alg-or-kid' };
+        }
+        if (claims.iss !== issuer) {
+            return { ok: false, status: 401, reason: 'unauthorized', cause: 'issuer-mismatch' };
         }
 
         const aud = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
         const now = Math.floor(Date.now() / 1000);
-        if (!aud.some(function (value) { return audiences.includes(value); }) || !claims.sub || !claims.email
-            || !Number.isFinite(claims.exp) || claims.exp <= now
-            || (Number.isFinite(claims.nbf) && claims.nbf > now + 30)) {
-            return { ok: false, status: 401, reason: 'unauthorized' };
+        if (!aud.some(function (value) { return audiences.includes(value); })) {
+            return { ok: false, status: 401, reason: 'unauthorized', cause: 'audience-mismatch' };
+        }
+        if (!claims.sub || !claims.email) {
+            return { ok: false, status: 401, reason: 'unauthorized', cause: 'missing-claims' };
+        }
+        if (!Number.isFinite(claims.exp) || claims.exp <= now) {
+            return { ok: false, status: 401, reason: 'unauthorized', cause: 'token-expired' };
+        }
+        if (Number.isFinite(claims.nbf) && claims.nbf > now + 30) {
+            return { ok: false, status: 401, reason: 'unauthorized', cause: 'not-yet-valid' };
         }
 
         const keys = await loadAccessJwks(issuer);
         const jwk = keys.find(function (key) { return key.kid === header.kid && key.kty === 'RSA'; });
-        if (!jwk) return { ok: false, status: 401, reason: 'unauthorized' };
+        if (!jwk) return { ok: false, status: 401, reason: 'unauthorized', cause: 'signing-key-unknown' };
         const publicKey = await crypto.subtle.importKey(
             'jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
         const valid = await crypto.subtle.verify(
             'RSASSA-PKCS1-v1_5', publicKey, decodeBase64Url(parts[2]),
             new TextEncoder().encode(parts[0] + '.' + parts[1]));
-        if (!valid) return { ok: false, status: 401, reason: 'unauthorized' };
+        if (!valid) return { ok: false, status: 401, reason: 'unauthorized', cause: 'bad-signature' };
 
         if (!allowedEmails.includes(String(claims.email).toLowerCase())) {
-            return { ok: false, status: 403, reason: 'forbidden' };
+            return { ok: false, status: 403, reason: 'forbidden', cause: 'email-not-allowed' };
         }
         return { ok: true, issuer: claims.iss, subject: claims.sub, email: String(claims.email).toLowerCase() };
     } catch (error) {
-        return { ok: false, status: 401, reason: 'unauthorized' };
+        return { ok: false, status: 401, reason: 'unauthorized', cause: 'token-parse-error' };
     }
 }
 
@@ -232,10 +325,12 @@ function clientKey(request) {
     return ip + '|' + agent.slice(0, 80);
 }
 
-async function checkRateLimit(request, env) {
+async function checkRateLimit(request, env, bucket) {
     // KV backed limiter when the LEADS namespace is bound, otherwise a
-    // best-effort in-memory limiter scoped to the current isolate.
-    const key = 'ratelimit:' + clientKey(request);
+    // best-effort in-memory limiter scoped to the current isolate. Each route
+    // family gets its own bucket so a burst of consent posts cannot exhaust the
+    // allowance a real lead needs.
+    const key = 'ratelimit:' + (bucket || 'lead') + ':' + clientKey(request);
     const now = Date.now();
 
     if (env && env.LEADS) {
@@ -1525,7 +1620,2611 @@ function generateConciergeReply(userMessage, preferredLang) {
 // Request handler
 // ---------------------------------------------------------------------------
 
+
+// ===========================================================================
+// Intake assistant (phase 3, text slice)
+// ===========================================================================
+// One question at a time, in the visitor's language, with the client's own
+// words kept separate from anything the system derives. Nothing here prices,
+// proposes, or invents scope: the draft is a transcript of what the client
+// said, plus clearly marked guesses they can correct.
+
+const INTAKE_COOKIE = '__Host-sr_intake';
+// Audio, not documents: the containers a phone or a browser actually produces.
+const INTAKE_AUDIO_TYPES = ['audio/webm', 'audio/ogg', 'audio/mp4', 'audio/mpeg', 'audio/wav', 'audio/x-m4a'];
+const INTAKE_AUDIO_MAX_BYTES = 8 * 1024 * 1024;
+const INTAKE_VOICE_TTL_DAYS = 30;
+const INTAKE_DRAFT_TTL_DAYS = 30;
+const INTAKE_MAX_ANSWER = 1200;
+
+// Question catalogue. `ar` and `en` are authored; any other locale receives the
+// English wording and the response says so, rather than machine-translating a
+// question a client must be able to trust.
+const INTAKE_COPY = {
+    ar: {
+        title: 'مساعد الاستقبال',
+        intro: 'سؤال واحد في كل مرة. تكتب بكلماتك، ولا نحسب سعراً قبل أن تقرأ المسودة وتصححها.',
+        goal: 'ما النتيجة التي تريد الوصول إليها؟',
+        goalHint: 'مثال: أريد أن يرى فريق المبيعات كل طلب في مكان واحد بدل البريد.',
+        current: 'كيف يعمل هذا الأمر عندك اليوم؟',
+        currentHint: 'الأدوات، الجداول، أو الخطوات اليدوية التي تستخدمها الآن.',
+        deadline: 'متى تحتاج أن يعمل؟',
+        deadlineHint: 'تاريخ تقريبي يكفي، أو «لا موعد محدد».',
+        systems: 'ما الأنظمة التي يجب أن تتصل ببعضها؟',
+        systemsHint: 'مثال: ERP، متجر، محاسبة، واتساب.',
+        data: 'أي بيانات يجب أن تبقى في هولندا أو الاتحاد الأوروبي؟',
+        dataHint: 'اكتب «لا أعرف» إن لم تكن متأكداً — سنسأل لاحقاً.',
+        audience: 'من سيستخدمه يومياً؟',
+        audienceHint: 'عدد الأشخاص وأدوارهم.',
+        content: 'ما الصفحات أو الأقسام التي تحتاجها؟',
+        contentHint: 'مثال: صفحة خدمات، مدونة، نموذج تواصل.',
+        platforms: 'أين يجب أن يعمل التطبيق؟',
+        platformsHint: 'مثال: متصفح، iOS، Android.',
+        processes: 'أي عمليات تتكرر كل أسبوع وتُستهلك يدوياً؟',
+        processesHint: 'مثال: إدخال فواتير، مطابقة مدفوعات.',
+        reports: 'أي تقارير يحتاجها القرار الشهري؟',
+        reportsHint: 'مثال: تدفق نقدي، تكلفة مشروع، أعمار الذمم.',
+        risks: 'ما أكبر خطر تقني أو أمني تقلق منه الآن؟',
+        risksHint: 'مثال: وصول موظفين سابقين، نسخ احتياطي غير مُختبر.',
+        identities: 'من يجب أن يدخل النظام، وكيف تُلغى صلاحيته اليوم؟',
+        identitiesHint: 'مثال: 12 موظفاً، حساب واحد مشترك.',
+        brand: 'ما الإحساس الذي تريد أن يتركه التصميم؟',
+        brandHint: 'مثال: هادئ ومهني، أو جسور وملوّن.',
+        catalog: 'كم منتجاً تبيع، وهل لكل منها خيارات؟',
+        catalogHint: 'مثال: 40 منتجاً، مقاسات وألوان.',
+        done: 'هذه مسودتك. اقرأها وصحّح ما لم تقله.',
+        confirm: 'أؤكد أن هذه المسودة تصف ما أريده',
+        confirmed: 'أُكّدت المسودة. لن نبني عرضاً على غير ما أكدته.',
+        clientLabel: 'بكلماتك',
+        inferredLabel: 'استنتاج منّا — صحّحه',
+        serviceLabel: 'الخدمة المقترحة',
+        voiceNote: 'الصوت مسموح: نحفظه ونكتبه بيد أحد أعضاء فريقنا، ثم تقرأ النص وتصححه قبل التأكيد. لا يُرسل تسجيلك إلى أي خدمة نسخ خارجية.',
+        notFound: 'لم أجد هذه المسودة.'
+    },
+    en: {
+        title: 'Intake assistant',
+        intro: 'One question at a time. Your words only; nothing is priced before you read and correct the draft.',
+        goal: 'What outcome do you want?',
+        goalHint: 'e.g. I want sales to see every request in one place instead of email.',
+        current: 'How does this work today?',
+        currentHint: 'The tools, sheets or manual steps you use now.',
+        deadline: 'When do you need it working?',
+        deadlineHint: 'An approximate date is enough, or "no fixed date".',
+        systems: 'Which systems must talk to each other?',
+        systemsHint: 'e.g. ERP, store, accounting, WhatsApp.',
+        data: 'Which data must stay in the Netherlands or the EU?',
+        dataHint: 'Write "not sure" if you do not know; we will ask later.',
+        audience: 'Who uses it every day?',
+        audienceHint: 'How many people, and in which roles.',
+        content: 'Which pages or sections do you need?',
+        contentHint: 'e.g. services page, blog, contact form.',
+        platforms: 'Where must the app run?',
+        platformsHint: 'e.g. browser, iOS, Android.',
+        processes: 'Which weekly tasks are manual and repetitive?',
+        processesHint: 'e.g. invoice entry, payment matching.',
+        reports: 'Which reports does your monthly decision need?',
+        reportsHint: 'e.g. cash flow, project cost, aged receivables.',
+        risks: 'What is the technical or security risk you worry about most?',
+        risksHint: 'e.g. former staff access, untested backups.',
+        identities: 'Who must sign in, and how is access revoked today?',
+        identitiesHint: 'e.g. 12 staff, one shared account.',
+        brand: 'What feeling should the design leave?',
+        brandHint: 'e.g. calm and professional, or bold and colourful.',
+        catalog: 'How many products do you sell, with options?',
+        catalogHint: 'e.g. 40 products, sizes and colours.',
+        done: 'This is your draft. Read it and correct anything you did not say.',
+        confirm: 'I confirm this draft describes what I want',
+        confirmed: 'Draft confirmed. We will not build a proposal on anything else.',
+        clientLabel: 'Your words',
+        inferredLabel: 'Our inference — correct it',
+        serviceLabel: 'Suggested service',
+        voiceNote: 'Audio is accepted: we keep it and a person on our team writes it down, then you read and correct that transcript before confirming. Your recording is not sent to any outside transcription service.',
+        notFound: 'I could not find that draft.'
+    }
+};
+
+// The translated locales live in intake-copy*.js: editorial text, not routing.
+Object.keys(INTAKE_COPY_LOCALES).forEach(function (locale) {
+    INTAKE_COPY[locale] = INTAKE_COPY_LOCALES[locale];
+});
+
+// The first three questions are universal; the fourth is the one that actually
+// distinguishes the nine cards, so the visitor is never asked nine questions.
+const INTAKE_UNIVERSAL = ['goal', 'current', 'deadline'];
+const INTAKE_SERVICE_QUESTION = {
+    'cloud-software': 'systems',
+    'mobile-web': 'platforms',
+    'enterprise': 'systems',
+    'automation-ai': 'processes',
+    'finance-governance': 'reports',
+    'cloud-security': 'risks',
+    'identity': 'identities',
+    'web-design': 'brand',
+    'ecommerce': 'catalog'
+};
+
+// Container signatures, checked against the declared type. Anything that does not
+// match its own label is refused before it reaches storage.
+function intakeAudioMatches(bytes, declared) {
+    const at = function (offset, codes) {
+        if (bytes.length < offset + codes.length) return false;
+        for (let i = 0; i < codes.length; i += 1) {
+            if (bytes[offset + i] !== codes[i]) return false;
+        }
+        return true;
+    };
+    const ascii = function (offset, text) {
+        return at(offset, Array.from(text).map(function (c) { return c.charCodeAt(0); }));
+    };
+    if (declared === 'audio/webm') return at(0, [0x1a, 0x45, 0xdf, 0xa3]);
+    if (declared === 'audio/ogg') return ascii(0, 'OggS');
+    if (declared === 'audio/mp4' || declared === 'audio/x-m4a') return ascii(4, 'ftyp');
+    if (declared === 'audio/mpeg') return ascii(0, 'ID3') || (bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0);
+    if (declared === 'audio/wav') return ascii(0, 'RIFF') && ascii(8, 'WAVE');
+    return false;
+}
+
+// Resolve the most specific tag we have: 'nl-BE' -> 'nl', 'ckb' -> 'ckb'.
+// A two-character slice turned 'ckb' into 'ck' and silently lost the language,
+// which is the kind of defect that only shows up for one locale out of thirty-two.
+function intakeLocaleKey(language) {
+    const tag = String(language || '').toLowerCase().replace(/_/g, '-');
+    if (!tag) return '';
+    const parts = tag.split('-').filter(Boolean);
+    for (let take = parts.length; take > 0; take -= 1) {
+        const candidate = parts.slice(0, take).join('-');
+        if (Object.prototype.hasOwnProperty.call(INTAKE_COPY, candidate)) return candidate;
+    }
+    return '';
+}
+
+function intakeCopy(language) {
+    const key = intakeLocaleKey(language);
+    const copy = key ? INTAKE_COPY[key] : null;
+    if (copy) return { copy: copy, fallback: false };
+    // Present in the site, absent here on purpose: English plus a visible notice
+    // beats a machine translation of the question a client answers to start work.
+    return { copy: INTAKE_COPY.en, fallback: true };
+}
+
+function intakeQuestions(language, serviceKey) {
+    const resolved = intakeLocaleKey(language);
+    const copy = resolved ? INTAKE_COPY[resolved] : INTAKE_COPY.en;
+    const keys = INTAKE_UNIVERSAL.slice();
+    const specific = INTAKE_SERVICE_QUESTION[serviceKey];
+    if (specific) keys.push(specific);
+    return keys.map(function (key) {
+        return {
+            key: key,
+            text: copy[key],
+            hint: copy[key + 'Hint'] || '',
+            required: true
+        };
+    });
+}
+
+// A short, honest inference: pick the service from the words used, and say so.
+function intakeInferService(answers, declared) {
+    if (declared && INTAKE_SERVICE_QUESTION[declared]) {
+        return { serviceKey: declared, because: 'declared' };
+    }
+    const haystack = answers.map(function (entry) { return entry.value; }).join(' ').toLowerCase();
+    const rules = [
+        ['ecommerce', ['shop', 'store', 'cart', 'checkout', 'متجر', 'سلة', 'الدفع']],
+        ['finance-governance', ['invoice', 'vat', 'tax', 'ledger', 'cash flow', 'فاتورة', 'ضريبة', 'محاسب']],
+        ['automation-ai', ['automat', 'workflow', 'bot', 'script', 'أتمت', 'أتمتة', 'تكرار']],
+        ['cloud-security', ['security', 'backup', 'penetration', 'access review', 'أمن', 'نسخ احتياطي', 'اختراق']],
+        ['identity', ['login', 'sso', 'mfa', 'password', 'صلاحي', 'دخول', 'تسجيل']],
+        ['mobile-web', ['ios', 'android', 'app store', 'تطبيق']],
+        ['web-design', ['design', 'brand', 'landing', 'تصميم', 'هوية']],
+        ['enterprise', ['erp', 'sap', 'integration', 'تكامل', 'مؤسس']],
+        ['cloud-software', ['portal', 'dashboard', 'crm', 'لوحة', 'منصة']]
+    ];
+    for (const rule of rules) {
+        for (const needle of rule[1]) {
+            if (haystack.indexOf(needle) !== -1) {
+                return { serviceKey: rule[0], because: 'keyword' };
+            }
+        }
+    }
+    return { serviceKey: null, because: 'unknown' };
+}
+
+async function intakeLoad(env, draftId) {
+    return prjDbFirst(env, 'SELECT * FROM intake_drafts WHERE draft_id = ? LIMIT 1', [draftId]);
+}
+
+async function intakeAnswers(env, draftId) {
+    const rows = await prjDbAll(env,
+        'SELECT question_key, source, value FROM intake_answers WHERE draft_id = ? ORDER BY created_at', [draftId]);
+    return rows;
+}
+
+async function intakeSaveAnswer(env, draftId, questionKey, source, value) {
+    return prjDbRun(env,
+        'INSERT INTO intake_answers (answer_id, draft_id, question_key, source, value, created_at) '
+        + 'VALUES (?, ?, ?, ?, ?, ?) '
+        + 'ON CONFLICT(draft_id, question_key, source) DO UPDATE SET value = excluded.value',
+        ['ans_' + prjRandomHex(6), draftId, questionKey, source, value, new Date().toISOString()]);
+}
+
+function intakeBrief(env, draft, answers, copy) {
+    void env;
+    const service = draft.service_key || null;
+    const lines = [];
+    // Order: the inference first (so a wrong guess is the first thing corrected),
+    // then the universal questions, then the service-specific one.
+    const keys = ['service'].concat(INTAKE_UNIVERSAL);
+    const specific = INTAKE_SERVICE_QUESTION[draft.service_key];
+    if (specific) keys.push(specific);
+    for (const key of keys) {
+        for (const answer of answers) {
+            if (answer.question_key !== key) continue;
+            lines.push({
+                key: key,
+                label: key === 'service' ? copy.serviceLabel : (copy[key] || key),
+                value: answer.value,
+                source: answer.source
+            });
+        }
+    }
+    return {
+        serviceKey: service,
+        serviceLabel: copy.serviceLabel,
+        lines: lines,
+        confirmed: draft.status === 'confirmed' || draft.status === 'converted'
+    };
+}
+
+function intakePublicDraft(draft, answers, copy, fallback, voiceEnabled) {
+    const clientAnswered = answers.filter(function (a) { return a.source === 'client'; })
+        .map(function (a) { return a.question_key; });
+    const questions = intakeQuestions(draft.language, draft.service_key);
+    const next = questions.filter(function (q) { return clientAnswered.indexOf(q.key) === -1; })[0] || null;
+    return {
+        status: 'success',
+        draftId: draft.draft_id,
+        language: draft.language,
+        languageFallback: fallback,
+        // False when the FILES binding is absent: the page must not offer a button
+        // whose only outcome is a 503.
+        voiceEnabled: voiceEnabled !== false,
+        draftStatus: draft.status,
+        serviceKey: draft.service_key,
+        question: next,
+        answered: questions.filter(function (q) { return clientAnswered.indexOf(q.key) !== -1; }).length,
+        total: questions.length,
+        brief: intakeBrief(null, draft, answers, copy)
+    };
+}
+
+async function handleIntakeRoute(request, env, ctx, path, cors) {
+    void ctx;
+    const isIntake = path === '/intake' || path.indexOf('/api/intake') === 0;
+    if (!isIntake) return null;
+
+    if (path === '/intake') {
+        if (request.method !== 'GET') return prjJson({ status: 'error', error: 'method-not-allowed' }, 405, cors);
+        if (!prjEnabled(env)) return prjHtml(PRJ_DISABLED_HTML, 503);
+        return prjHtml(INTAKE_PAGE_HTML, 200);
+    }
+
+    if (!prjEnabled(env)) return prjJson({ status: 'error', error: 'projects-not-enabled' }, 503, cors);
+    if (!env || !env.DB) return prjJson({ status: 'error', error: 'no-d1-binding' }, 503, cors);
+    if (!prjSecret(env)) return prjJson({ status: 'error', error: 'session-secret-not-configured' }, 503, cors);
+
+    // ---- Start a draft ----------------------------------------------------
+    if (path === '/api/intake/start') {
+        if (request.method !== 'POST') return prjJson({ status: 'error', error: 'method-not-allowed' }, 405, cors);
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        const body = await prjReadJson(request, 2048);
+        if (body.error) return prjJson({ status: 'error', error: body.error }, 400, cors);
+        const limit = await checkRateLimit(request, env, 'intake');
+        if (!limit.allowed) {
+            return prjJson({ status: 'error', error: 'rate-limited' }, 429,
+                Object.assign({}, cors, { 'Retry-After': String(limit.retryAfter || 60) }));
+        }
+        const language = cleanText(body.payload.language, 8).toLowerCase() || 'ar';
+        const declared = cleanText(body.payload.serviceKey, 40);
+        const serviceKey = INTAKE_SERVICE_QUESTION[declared] ? declared : null;
+        const token = prjRandomHex(32);
+        const hash = await prjSha256Hex(token);
+        const now = new Date().toISOString();
+        const draftId = 'drf_' + prjRandomHex(6);
+        const created = await prjDbRun(env,
+            'INSERT INTO intake_drafts (draft_id, token_hash, language, service_key, status, created_at, updated_at) '
+            + 'VALUES (?, ?, ?, ?, ?, ?, ?)',
+            [draftId, hash, language, serviceKey, 'open', now, now]);
+        if (!created) return prjJson({ status: 'error', error: 'draft-store-failed' }, 503, cors);
+
+        const resolved = intakeCopy(language);
+        const draft = await intakeLoad(env, draftId);
+        const payload = intakePublicDraft(draft, [], resolved.copy, resolved.fallback, Boolean(env.FILES));
+        payload.copy = { title: resolved.copy.title, intro: resolved.copy.intro };
+        return prjJson(payload, 201, Object.assign({}, cors, {
+            'Set-Cookie': INTAKE_COOKIE + '=' + token + '; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age='
+                + (INTAKE_DRAFT_TTL_DAYS * 86400)
+        }));
+    }
+
+    // ---- Files are still refused, and say what to do instead ---------------
+    // Audio has a path (staff transcription, see below); arbitrary files do not,
+    // because there is no safe way to hand a client a document back yet.
+    if (path === '/api/intake/file') {
+        const resolved = intakeCopy(cleanText(new URL(request.url).searchParams.get('language'), 8));
+        return prjJson({
+            status: 'error',
+            error: 'not-enabled',
+            textAlternative: resolved.copy.voiceNote
+        }, 501, cors);
+    }
+
+    // ---- Everything else needs the draft cookie --------------------------
+    const match = path.match(/^\/api\/intake\/(drf_[a-f0-9]{12})(\/answer|\/confirm|\/voice)?$/);
+    if (!match) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+    const draftId = match[1];
+    const action = match[2] || '';
+
+    const token = prjReadCookie(request, INTAKE_COOKIE);
+    const draft = token ? await intakeLoad(env, draftId) : null;
+    const tokenHash = token ? await prjSha256Hex(token) : '';
+    if (!draft || !prjConstantTimeEqual(draft.token_hash, tokenHash)) {
+        return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+    }
+
+    const resolved = intakeCopy(draft.language);
+    const copy = resolved.copy;
+
+    if (action === '' && request.method === 'GET') {
+        const answers = await intakeAnswers(env, draftId);
+        const payload = intakePublicDraft(draft, answers, copy, resolved.fallback, Boolean(env.FILES));
+        payload.done = !payload.question;
+        payload.copy = {
+            title: copy.title, intro: copy.intro, done: copy.done,
+            confirm: copy.confirm, clientLabel: copy.clientLabel,
+            inferredLabel: copy.inferredLabel, voiceNote: copy.voiceNote
+        };
+        return prjJson(payload, 200, cors);
+    }
+
+    // ---- Voice answer: store it, and say who will write it down -----------
+    if (action === '/voice' && request.method === 'POST') {
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        if (draft.status !== 'open') return prjJson({ status: 'error', error: 'draft-closed' }, 409, cors);
+        if (!env.FILES) return prjJson({ status: 'error', error: 'no-files-binding' }, 503, cors);
+
+        const questionKey = cleanText(new URL(request.url).searchParams.get('question'), 40);
+        const allowed = intakeQuestions(draft.language, draft.service_key)
+            .map(function (q) { return q.key; });
+        if (allowed.indexOf(questionKey) === -1) {
+            return prjJson({ status: 'error', error: 'unknown-question' }, 422, cors);
+        }
+
+        const declared = cleanText(request.headers.get('Content-Type'), 80).split(';')[0].trim().toLowerCase();
+        if (INTAKE_AUDIO_TYPES.indexOf(declared) === -1) {
+            return prjJson({ status: 'error', error: 'unsupported-audio-type' }, 415, cors);
+        }
+
+        const length = Number(request.headers.get('Content-Length') || '0');
+        if (length > INTAKE_AUDIO_MAX_BYTES) {
+            return prjJson({ status: 'error', error: 'audio-too-large' }, 413, cors);
+        }
+        const bytes = new Uint8Array(await request.arrayBuffer());
+        if (!bytes.length) return prjJson({ status: 'error', error: 'empty-audio' }, 422, cors);
+        if (bytes.length > INTAKE_AUDIO_MAX_BYTES) {
+            return prjJson({ status: 'error', error: 'audio-too-large' }, 413, cors);
+        }
+        // Sniff the container rather than trusting the header: a .exe announced as
+        // audio/mpeg must not reach the bucket.
+        if (!intakeAudioMatches(bytes, declared)) {
+            return prjJson({ status: 'error', error: 'audio-does-not-match-type' }, 422, cors);
+        }
+
+        const objectKey = 'intake-voice/' + prjRandomHex(16);
+        const now = new Date();
+        try {
+            await env.FILES.put(objectKey, bytes, {
+                httpMetadata: { contentType: declared },
+                customMetadata: { draftId: draftId, questionKey: questionKey }
+            });
+        } catch (error) {
+            return prjJson({ status: 'error', error: 'audio-store-failed' }, 503, cors);
+        }
+        const stored = await prjDbRun(env,
+            'INSERT INTO intake_voice (voice_id, draft_id, question_key, object_key, media_type, '
+            + 'byte_size, status, created_at, delete_after) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            ['vce_' + prjRandomHex(6), draftId, questionKey, objectKey, declared, bytes.length,
+                'pending', now.toISOString(),
+                new Date(now.getTime() + INTAKE_VOICE_TTL_DAYS * 86400000).toISOString()]);
+        if (!stored) {
+            try { await env.FILES.delete(objectKey); } catch (error) { /* best effort */ }
+            return prjJson({ status: 'error', error: 'audio-store-failed' }, 503, cors);
+        }
+
+        // The recording is not the answer. Say so, and keep the text path open, so
+        // the client is never blocked waiting for someone to listen.
+        return prjJson({
+            status: 'received',
+            transcribedBy: 'staff',
+            textAlternative: resolved.copy.voiceNote
+        }, 202, cors);
+    }
+
+    if (action === '/answer' && request.method === 'POST') {
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        if (draft.status !== 'open') return prjJson({ status: 'error', error: 'draft-closed' }, 409, cors);
+        const body = await prjReadJson(request, 4096);
+        if (body.error) return prjJson({ status: 'error', error: body.error }, 400, cors);
+        const questionKey = cleanText(body.payload.questionKey, 40);
+        const value = cleanText(body.payload.value, INTAKE_MAX_ANSWER);
+        const allowed = intakeQuestions(draft.language, draft.service_key)
+            .map(function (q) { return q.key; });
+        if (allowed.indexOf(questionKey) === -1) {
+            return prjJson({ status: 'error', error: 'unknown-question' }, 422, cors);
+        }
+        if (!value) return prjJson({ status: 'error', error: 'empty-answer' }, 422, cors);
+
+        const saved = await intakeSaveAnswer(env, draftId, questionKey, 'client', value);
+        if (!saved) return prjJson({ status: 'error', error: 'answer-store-failed' }, 503, cors);
+
+        const answers = await intakeAnswers(env, draftId);
+        // The inference is recomputed from the client's words and replaced, so a
+        // stale guess never sits next to a corrected answer.
+        const inference = intakeInferService(
+            answers.filter(function (a) { return a.source === 'client'; }), draft.service_key);
+        if (inference.serviceKey) {
+            await intakeSaveAnswer(env, draftId, 'service', 'inferred', inference.serviceKey);
+            await prjDbRun(env, 'UPDATE intake_drafts SET service_key = ?, updated_at = ? WHERE draft_id = ?',
+                [inference.serviceKey, new Date().toISOString(), draftId]);
+        }
+        await prjDbRun(env, 'UPDATE intake_drafts SET updated_at = ? WHERE draft_id = ?',
+            [new Date().toISOString(), draftId]);
+
+        const fresh = await intakeLoad(env, draftId);
+        const all = await intakeAnswers(env, draftId);
+        const payload = intakePublicDraft(fresh, all, copy, resolved.fallback, Boolean(env.FILES));
+        payload.done = !payload.question;
+        return prjJson(payload, 200, cors);
+    }
+
+    if (action === '/confirm' && request.method === 'POST') {
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        const answers = await intakeAnswers(env, draftId);
+        const payload = intakePublicDraft(draft, answers, copy, resolved.fallback, Boolean(env.FILES));
+        if (payload.question) {
+            return prjJson({
+                status: 'error',
+                error: 'draft-incomplete',
+                question: payload.question
+            }, 409, cors);
+        }
+        const saved = await prjDbRun(env,
+            "UPDATE intake_drafts SET status = 'confirmed', confirmed_at = ?, updated_at = ? "
+            + 'WHERE draft_id = ? AND status = ?',
+            [new Date().toISOString(), new Date().toISOString(), draftId, 'open']);
+        if (!saved) {
+            // The guarded UPDATE matched nothing: the draft was already
+            // confirmed, or it closed. A state conflict, not an outage.
+            const current = await intakeLoad(env, draftId);
+            const error = current && current.status === 'confirmed' ? 'already-confirmed' : 'draft-closed';
+            return prjJson({ status: 'error', error: error }, 409, cors);
+        }
+        const fresh = await intakeLoad(env, draftId);
+        const finalPayload = intakePublicDraft(fresh, answers, copy, resolved.fallback, Boolean(env.FILES));
+        finalPayload.done = true;
+        finalPayload.message = copy.confirmed;
+        return prjJson(finalPayload, 200, cors);
+    }
+
+    return prjJson({ status: 'error', error: 'method-not-allowed' }, 405, cors);
+}
+
+const INTAKE_PAGE_HTML = `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>S&R CoreSync — مساعد الاستقبال</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Segoe UI',Tahoma,sans-serif;background:#06150f;color:#e2e8f0;line-height:1.8}
+  .wrap{max-width:720px;margin:0 auto;padding:28px 18px 64px}
+  header{border-bottom:1px solid rgba(212,175,55,.25);padding-bottom:14px;margin-bottom:26px}
+  h1{font-size:1.2rem;color:#d4af37;margin:0 0 6px}
+  .muted{color:#94a3b8;font-size:.82rem}
+  .bar{height:4px;background:rgba(255,255,255,.08);border-radius:99px;margin:20px 0 8px;overflow:hidden}
+  .bar > i{display:block;height:100%;width:0;background:linear-gradient(135deg,#fce0ad,#d4af37);transition:width .3s}
+  .q{font-size:1.05rem;font-weight:600;color:#fff;margin:18px 0 6px}
+  .hint{color:#94a3b8;font-size:.82rem;margin-bottom:12px}
+  textarea{width:100%;min-height:110px;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:#0b1f17;color:#fff;font:inherit;resize:vertical}
+  textarea:focus{outline:2px solid rgba(212,175,55,.45);border-color:transparent}
+  button{background:linear-gradient(135deg,#fce0ad,#d4af37);color:#06150f;border:0;border-radius:10px;padding:10px 20px;font-weight:700;cursor:pointer;font:inherit}
+  button.secondary{background:rgba(255,255,255,.06);color:#e2e8f0;border:1px solid rgba(255,255,255,.14)}
+  button:disabled{opacity:.55;cursor:not-allowed}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+  .notice{background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.3);color:#fca5a5;padding:10px 12px;border-radius:10px;font-size:.85rem;margin:12px 0}
+  .ok{background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.3);color:#6ee7b7;padding:10px 12px;border-radius:10px;font-size:.85rem;margin:12px 0}
+  .hidden{display:none!important}
+  ul.brief{list-style:none;padding:0;margin:10px 0}
+  ul.brief li{border:1px solid rgba(212,175,55,.18);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:rgba(255,255,255,.02)}
+  ul.brief .k{font-size:.74rem;color:#94a3b8;display:block;margin-bottom:4px}
+  ul.brief .v{color:#fff}
+  .tag{display:inline-block;font-size:.68rem;padding:2px 8px;border-radius:20px;margin-inline-start:8px}
+  .tag.client{background:rgba(52,211,153,.15);color:#34d399}
+  .tag.inferred{background:rgba(251,191,36,.15);color:#fbbf24}
+  .switch{display:flex;gap:8px;align-items:center;font-size:.8rem;color:#94a3b8;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="title">مساعد الاستقبال</h1>
+    <div class="muted" id="intro">سؤال واحد في كل مرة.</div>
+  </header>
+
+  <div id="notice" class="notice hidden"></div>
+
+  <section id="start" class="hidden">
+    <div class="row">
+      <button id="startBtn" type="button">ابدأ</button>
+      <span class="muted">بلا تسجيل. تُحفظ المسودة في مساحة خاصة على خادمنا، ولا تُبنى عليها أي خطوة قبل أنت تؤكدها.</span>
+    </div>
+  </section>
+
+  <section id="step" class="hidden">
+    <div class="bar"><i id="progress"></i></div>
+    <div class="muted" id="counter"></div>
+    <div class="q" id="question"></div>
+    <div class="hint" id="hint"></div>
+    <textarea id="answer" placeholder="اكتب إجابتك هنا..."></textarea>
+    <div class="row">
+      <button id="sendBtn" type="button">التالي</button>
+      <button class="secondary" id="voiceBtn" type="button"
+        title="سجّل إجابتك بصوتك، وسيكتبها أحد أعضاء الفريق">🎙 سجّل بصوتك</button>
+    </div>
+    <div class="muted" id="voiceNote" style="margin-top:10px"></div>
+  </section>
+
+  <section id="review" class="hidden">
+    <div class="q" id="reviewTitle"></div>
+    <ul class="brief" id="brief"></ul>
+    <div class="row">
+      <button id="confirmBtn" type="button">أؤكد المسودة</button>
+    </div>
+  </section>
+
+  <section id="finished" class="hidden">
+    <div class="ok" id="finishedMsg"></div>
+  </section>
+</div>
+
+<script>
+var state = { draftId: null, question: null, copy: null, done: false };
+
+function byId(id) { return document.getElementById(id); }
+function show(id) { byId(id).classList.remove('hidden'); }
+function hide(id) { byId(id).classList.add('hidden'); }
+function say(message, ok) {
+  var box = byId('notice');
+  box.textContent = message || '';
+  box.className = message ? (ok ? 'ok' : 'notice') : 'notice hidden';
+}
+function esc(value) {
+  return String(value === null || value === undefined ? '' : value)
+    .replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+}
+async function api(path, options) {
+  var opts = options || {};
+  var res = await fetch(path, {
+    method: opts.method || 'GET',
+    headers: Object.assign({ 'Accept': 'application/json' }, opts.headers || {}),
+    body: opts.body,
+    credentials: 'same-origin'
+  });
+  var data = null;
+  try { data = await res.json(); } catch (e) { data = null; }
+  if (!res.ok) {
+    var reason = (data && (data.textAlternative || data.detail || data.error)) || ('HTTP ' + res.status);
+    throw new Error(reason);
+  }
+  return data;
+}
+function render(data) {
+  state.draftId = data.draftId;
+  state.question = data.question;
+  state.copy = data.copy || state.copy;
+  var pct = data.total ? Math.round((data.answered / data.total) * 100) : 0;
+  byId('progress').style.width = pct + '%';
+  // Isolate the run: without it, bidi renders this as "4 / 0" and the progress
+  // reads backwards on the only page that shows it.
+  byId('counter').textContent = '\u2066' + data.answered + ' / ' + data.total + '\u2069';
+  if (data.copy && data.copy.title) byId('title').textContent = data.copy.title;
+  if (data.copy && data.copy.intro) byId('intro').textContent = data.copy.intro;
+  var canRecord = data.voiceEnabled !== false;
+  byId('voiceBtn').style.display = canRecord ? '' : 'none';
+  if (!canRecord) {
+    byId('voiceNote').textContent = 'التسجيل الصوتي غير متاح بعد. اكتب إجابتك نصاً، وسنقرأها — والنتيجة نفسها.';
+  } else if (data.copy && data.copy.voiceNote) {
+    byId('voiceNote').textContent = data.copy.voiceNote;
+  }
+
+  if (data.question) {
+    hide('review');
+    hide('finished');
+    show('step');
+    byId('question').textContent = data.question.text;
+    byId('hint').textContent = data.question.hint || '';
+    byId('answer').value = '';
+    byId('answer').focus();
+    return;
+  }
+  renderReview(data);
+}
+function renderReview(data) {
+  hide('step');
+  show('review');
+  byId('reviewTitle').textContent = (data.copy && data.copy.done) || 'مسودتك:';
+  var list = byId('brief');
+  list.innerHTML = '';
+  var lines = (data.brief && data.brief.lines) || [];
+  lines.forEach(function (line) {
+    var li = document.createElement('li');
+    var tag = line.source === 'inferred' ? 'inferred' : 'client';
+    var tagText = line.source === 'inferred'
+      ? ((data.copy && data.copy.inferredLabel) || 'استنتاج')
+      : ((data.copy && data.copy.clientLabel) || 'بكلماتك');
+    li.innerHTML = '<span class="k">' + esc(line.label) + '</span>'
+      + '<span class="v">' + esc(line.value) + '</span>'
+      + '<span class="tag ' + tag + '">' + esc(tagText) + '</span>';
+    list.appendChild(li);
+  });
+  if (data.brief && data.brief.confirmed) {
+    hide('review');
+    show('finished');
+    byId('finishedMsg').textContent = (data.copy && data.copy.confirmed) || 'أُكّدت المسودة.';
+    return;
+  }
+  byId('confirmBtn').textContent = (data.copy && data.copy.confirm) || 'أؤكد المسودة';
+}
+async function start() {
+  say('');
+  byId('startBtn').disabled = true;
+  try {
+    var data = await api('/api/intake/start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        language: document.documentElement.lang || 'ar',
+        // A card can open the assistant with its own service, so the visitor is
+        // not asked to describe a service they already chose.
+        serviceKey: (new URLSearchParams(location.search).get('service') || '') || undefined
+      })
+    });
+    hide('start');
+    render(data);
+  } catch (err) {
+    say('تعذر البدء: ' + err.message);
+  } finally {
+    byId('startBtn').disabled = false;
+  }
+}
+async function send() {
+  var value = byId('answer').value.trim();
+  if (!value) { say('اكتب إجابة أولاً.'); return; }
+  byId('sendBtn').disabled = true;
+  say('');
+  try {
+    var data = await api('/api/intake/' + state.draftId + '/answer', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ questionKey: state.question.key, value: value })
+    });
+    render(data);
+  } catch (err) {
+    say('تعذر الحفظ: ' + err.message);
+  } finally {
+    byId('sendBtn').disabled = false;
+  }
+}
+async function confirmDraft() {
+  byId('confirmBtn').disabled = true;
+  say('');
+  try {
+    var data = await api('/api/intake/' + state.draftId + '/confirm', { method: 'POST' });
+    if (data.message) say(data.message, true);
+    renderReview(data);
+    hide('review');
+    show('finished');
+    byId('finishedMsg').textContent = data.message || 'أُكّدت المسودة.';
+  } catch (err) {
+    say('تعذر التأكيد: ' + err.message);
+  } finally {
+    byId('confirmBtn').disabled = false;
+  }
+}
+byId('startBtn').addEventListener('click', start);
+byId('sendBtn').addEventListener('click', send);
+byId('confirmBtn').addEventListener('click', confirmDraft);
+// Recording: the clip is a convenience, never the only way in. If there is no
+// microphone, no permission, or no recorder, the text box is still right there.
+var recorder = null;
+var chunks = [];
+byId('voiceBtn').addEventListener('click', async function () {
+  var button = byId('voiceBtn');
+  if (recorder && recorder.state === 'recording') {
+    recorder.stop();
+    return;
+  }
+  if (!state.question) { say('أجب عن السؤال الحالي أولاً.'); return; }
+  if (!navigator.mediaDevices || !window.MediaRecorder) {
+    say('متصفحك لا يدعم التسجيل. اكتب إجابتك نصاً، وسنقرأها.');
+    return;
+  }
+  var stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (err) {
+    say('لم نصل إلى الميكروفون. اكتب إجابتك نصاً، والنتيجة نفسها.');
+    return;
+  }
+  var type = ['audio/webm', 'audio/ogg', 'audio/mp4'].filter(function (t) {
+    return window.MediaRecorder.isTypeSupported && window.MediaRecorder.isTypeSupported(t);
+  })[0];
+  if (!type) {
+    stream.getTracks().forEach(function (t) { t.stop(); });
+    say('صيغة التسجيل غير مدعومة هنا. اكتب إجابتك نصاً.');
+    return;
+  }
+  chunks = [];
+  recorder = new MediaRecorder(stream, { mimeType: type });
+  recorder.ondataavailable = function (event) { if (event.data && event.data.size) chunks.push(event.data); };
+  recorder.onstop = async function () {
+    stream.getTracks().forEach(function (t) { t.stop(); });
+    button.disabled = true;
+    button.textContent = 'جارٍ الإرسال...';
+    try {
+      var blob = new Blob(chunks, { type: type });
+      await api('/api/intake/' + state.draftId + '/voice?question=' + encodeURIComponent(state.question.key), {
+        method: 'POST',
+        headers: { 'Content-Type': type },
+        body: blob
+      });
+      say('وصل التسجيل. سيكتبه أحد أعضاء الفريق، وستراه هنا لتصححه. تستطيع أيضاً كتابة إجابتك الآن.');
+    } catch (err) {
+      say('تعذر إرسال التسجيل: ' + (err && err.message ? err.message : '') + ' — اكتب إجابتك نصاً.');
+    } finally {
+      button.disabled = false;
+      button.textContent = '🎙 سجّل بصوتك';
+      recorder = null;
+    }
+  };
+  recorder.start();
+  button.textContent = '⏹ أوقف التسجيل';
+  say('جارٍ التسجيل… أوقف عند الانتهاء.');
+});
+show('start');
+</script>
+</body>
+</html>`;
+
+const ADMIN_PANEL_HTML = `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>S&R CoreSync — لوحة المراجعة</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #06150f; color: #e2e8f0; margin: 0; padding: 24px; }
+  .container { max-width: 1200px; margin: 0 auto; }
+  header { border-bottom: 1px solid rgba(212,175,55,0.3); padding-bottom: 16px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  h1 { color: #d4af37; font-size: 1.4rem; margin: 0; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } body { padding: 12px; } }
+  .card { background: rgba(255,255,255,0.03); border: 1px solid rgba(212,175,55,0.2); border-radius: 16px; padding: 20px; }
+  .card h2 { font-size: 1rem; color: #fff; margin: 0 0 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th, td { text-align: right; padding: 10px 8px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  th { color: #94a3b8; font-weight: 600; font-size: 0.72rem; }
+  .empty { color: #94a3b8; text-align: center; padding: 28px; }
+  .btn { background: linear-gradient(135deg, #fce0ad, #d4af37); color: #06150f; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.85rem; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 0.75rem; font-weight: 700; }
+  .granted { background: rgba(52,211,153,0.15); color: #34d399; }
+  .denied { background: rgba(248,113,113,0.15); color: #f87171; }
+  .loading { color: #94a3b8; font-style: italic; }
+  .error { color: #f87171; background: rgba(248,113,113,0.1); padding: 12px; border-radius: 8px; margin-bottom: 16px; }
+  .meta { font-size: 0.75rem; color: #94a3b8; margin-top: 8px; line-height: 1.7; }
+  .op-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 860px) { .op-grid { grid-template-columns: 1fr; } }
+  .op-grid input, .op-grid select { width: 100%; margin: 6px 0; padding: 9px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.14); background: #0b1f17; color: #fff; font-size: 0.85rem; }
+  textarea { width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.14); background: #0b1f17; color: #fff; font: inherit; font-size: 0.85rem; resize: vertical; }
+  code { font-size: 0.75rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>لوحة المراجعة السيادية</h1>
+      <div class="meta">S&amp;R CoreSync — وصول محمي بـCloudflare Access</div>
+    </div>
+    <button class="btn" onclick="location.reload()">تحديث</button>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <h2>القيود الواردة</h2>
+      <div id="leads-error" class="error" style="display:none"></div>
+      <div id="leads-loading" class="loading">جاري التحميل...</div>
+      <table id="leads-table" style="display:none">
+        <thead><tr><th>المعرّف</th><th>الاسم</th><th>البريد</th><th>الهاتف</th><th>اللغة</th><th>التاريخ</th></tr></thead>
+        <tbody id="leads-body"></tbody>
+      </table>
+      <div id="leads-empty" class="empty" style="display:none">لا توجد قيود مسجلة.</div>
+    </div>
+
+    <div class="card">
+      <h2>موافقات الخصوصية</h2>
+      <div id="consents-error" class="error" style="display:none"></div>
+      <div id="consents-loading" class="loading">جاري التحميل...</div>
+      <table id="consents-table" style="display:none">
+        <thead><tr><th>المعرّف</th><th>الغرض</th><th>إصدار السياسة</th><th>الحالة</th><th>التاريخ</th></tr></thead>
+        <tbody id="consents-body"></tbody>
+      </table>
+      <div id="consents-empty" class="empty" style="display:none">لا توجد موافقات مسجلة.</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top: 24px;">
+    <h2>إجابات صوتية تنتظر الكتابة</h2>
+    <div class="meta">
+      التسجيل لا يُرسل إلى أي خدمة خارجية. استمع، واكتب ما سمعه العميل بكلماته،
+      ثم يقرأه ويصححه قبل التأكيد. يُحذف التسجيل بعد 30 يوماً.
+    </div>
+    <div id="voice-error" class="error" style="display:none"></div>
+    <div id="voice-loading" class="loading">جاري التحميل...</div>
+    <div id="voice-list"></div>
+    <div id="voice-empty" class="empty" style="display:none">لا تسجيلات تنتظر.</div>
+  </div>
+
+  <div class="card" style="margin-top: 24px;">
+    <h2>تشغيل المشاريع</h2>
+    <div class="op-grid">
+      <div>
+        <div class="meta">إنشاء مشروع من طلب وارد (Access)</div>
+        <input id="newLeadId" placeholder="LEAD-SR-… (اختياري)">
+        <select id="newService">
+          <option value="cloud-software">cloud-software</option>
+          <option value="mobile-web">mobile-web</option>
+          <option value="enterprise">enterprise</option>
+          <option value="automation-ai">automation-ai</option>
+          <option value="finance-governance">finance-governance</option>
+          <option value="cloud-security">cloud-security</option>
+          <option value="identity">identity</option>
+          <option value="web-design">web-design</option>
+          <option value="ecommerce">ecommerce</option>
+        </select>
+        <button class="btn" id="createProjectBtn" type="button">إنشاء مشروع</button>
+      </div>
+      <div>
+        <div class="meta">إضافة عضو إلى مشروع (Access)</div>
+        <input id="memberProject" placeholder="prj_…">
+        <input id="memberEmail" type="email" placeholder="client@example.com">
+        <select id="memberRole">
+          <option value="client">client</option>
+          <option value="staff">staff</option>
+        </select>
+        <button class="btn" id="addMemberBtn" type="button">إضافة عضو</button>
+      </div>
+    </div>
+    <div id="opResult" class="meta"></div>
+  </div>
+
+  <div class="meta">
+    تُقرأ البيانات من مساحة KV الخاصة وتُحذف بعد 30 يوماً. لا تُسجَّل عناوين IP أو بصمات المتصفح،
+    وسجل الموافقة يحمل الغرض وإصدار السياسة والقرار فقط.
+  </div>
+</div>
+
+<script>
+function escapeHtml(value) {
+  if (value === null || value === undefined) return '';
+  return String(value).replace(/[&<>"']/g, function (ch) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+  });
+}
+
+async function fetchJson(path) {
+  const res = await fetch(path, { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return res.json();
+}
+
+function describeError(err) {
+  const message = (err && err.message) || '';
+  if (message === 'Failed to fetch' || message === 'Load failed') return 'تعذر الاتصال بالخادم';
+  return message;
+}
+
+async function loadLeads() {
+  const loading = document.getElementById('leads-loading');
+  const table = document.getElementById('leads-table');
+  const tbody = document.getElementById('leads-body');
+  const empty = document.getElementById('leads-empty');
+  const errorDiv = document.getElementById('leads-error');
+  try {
+    const data = await fetchJson('/api/admin/leads?limit=100');
+    loading.style.display = 'none';
+    if (!data.leads || !data.leads.length) { empty.style.display = 'block'; return; }
+    table.style.display = 'table';
+    tbody.innerHTML = data.leads.map(function (lead) {
+      return '<tr>' +
+        '<td><code>' + escapeHtml(lead.leadId) + '</code></td>' +
+        '<td>' + escapeHtml(lead.clientName || '-') + '</td>' +
+        '<td>' + escapeHtml(lead.email || '-') + '</td>' +
+        '<td>' + escapeHtml(lead.phone || '-') + '</td>' +
+        '<td>' + escapeHtml(lead.language || '-') + '</td>' +
+        '<td>' + escapeHtml(lead.timestamp || '-') + '</td>' +
+        '</tr>';
+    }).join('');
+  } catch (err) {
+    loading.style.display = 'none';
+    errorDiv.style.display = 'block';
+    errorDiv.textContent = 'تعذر تحميل القيود: ' + describeError(err);
+  }
+}
+
+async function loadConsents() {
+  const loading = document.getElementById('consents-loading');
+  const table = document.getElementById('consents-table');
+  const tbody = document.getElementById('consents-body');
+  const empty = document.getElementById('consents-empty');
+  const errorDiv = document.getElementById('consents-error');
+  try {
+    const data = await fetchJson('/api/admin/consents?limit=100');
+    loading.style.display = 'none';
+    if (!data.consents || !data.consents.length) { empty.style.display = 'block'; return; }
+    table.style.display = 'table';
+    tbody.innerHTML = data.consents.map(function (consent) {
+      const cls = consent.granted ? 'granted' : 'denied';
+      const label = consent.granted ? 'ممنوحة' : 'مرفوضة';
+      return '<tr>' +
+        '<td><code>' + escapeHtml(consent.consentId) + '</code></td>' +
+        '<td>' + escapeHtml(consent.purpose || '-') + '</td>' +
+        '<td>' + escapeHtml(consent.policyVersion || '-') + '</td>' +
+        '<td><span class="badge ' + cls + '">' + label + '</span></td>' +
+        '<td>' + escapeHtml(consent.timestamp || '-') + '</td>' +
+        '</tr>';
+    }).join('');
+  } catch (err) {
+    loading.style.display = 'none';
+    errorDiv.style.display = 'block';
+    errorDiv.textContent = 'تعذر تحميل الموافقات: ' + describeError(err);
+  }
+}
+
+async function postJson(path, payload) {
+  const res = await fetch(path, {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  let data = null;
+  try { data = await res.json(); } catch (err) { data = null; }
+  if (!res.ok) throw new Error((data && (data.detail || data.error || data.message)) || ('HTTP ' + res.status));
+  return data;
+}
+
+async function createProject() {
+  const out = document.getElementById('opResult');
+  out.textContent = '';
+  try {
+    const data = await postJson('/api/projects', {
+      serviceKey: document.getElementById('newService').value,
+      leadId: document.getElementById('newLeadId').value.trim() || undefined
+    });
+    out.textContent = 'أُنشئ المشروع: ' + data.projectId + ' — أضف العميل بعضوية client.';
+  } catch (err) {
+    out.textContent = 'تعذر الإنشاء: ' + describeError(err);
+  }
+}
+
+async function addMember() {
+  const out = document.getElementById('opResult');
+  out.textContent = '';
+  const projectId = document.getElementById('memberProject').value.trim();
+  try {
+    await postJson('/api/projects/' + encodeURIComponent(projectId) + '/members', {
+      email: document.getElementById('memberEmail').value.trim(),
+      role: document.getElementById('memberRole').value
+    });
+    out.textContent = 'أُضيف العضو إلى ' + projectId + '.';
+  } catch (err) {
+    out.textContent = 'تعذر الإضافة: ' + describeError(err);
+  }
+}
+
+async function loadVoices() {
+  const loading = document.getElementById('voice-loading');
+  const errorBox = document.getElementById('voice-error');
+  const list = document.getElementById('voice-list');
+  const empty = document.getElementById('voice-empty');
+  try {
+    const data = await fetchJson('/api/admin/intake');
+    loading.style.display = 'none';
+    const pending = (data.voices || []).filter(function (v) { return v.status === 'pending'; });
+    if (!pending.length) { empty.style.display = 'block'; return; }
+    pending.forEach(function (voice) {
+      const box = document.createElement('div');
+      box.style.cssText = 'border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px;margin-top:12px';
+      const head = document.createElement('div');
+      head.className = 'meta';
+      head.textContent = voice.draft_id + ' · ' + voice.question_key + ' · '
+        + voice.language + ' · ' + Math.round(Number(voice.byte_size) / 1024) + ' KB';
+      box.appendChild(head);
+
+      // The recording streams from the same Access-protected origin, so the
+      // browser's own cookie authorises it; no signed URL to leak.
+      const audio = document.createElement('audio');
+      audio.controls = true;
+      audio.preload = 'none';
+      audio.src = '/api/admin/intake/voice/' + encodeURIComponent(voice.voice_id);
+      audio.style.cssText = 'width:100%;margin-top:8px';
+      box.appendChild(audio);
+
+      const area = document.createElement('textarea');
+      area.rows = 3;
+      area.placeholder = 'اكتب ما سمعه العميل، بكلماته لا بصياغتك.';
+      area.style.cssText = 'width:100%;margin-top:8px';
+      box.appendChild(area);
+
+      const save = document.createElement('button');
+      save.type = 'button';
+      save.className = 'btn';
+      save.textContent = 'حفظ النص كإجابة العميل';
+      const out = document.createElement('span');
+      out.className = 'meta';
+      out.style.marginInlineStart = '10px';
+      save.addEventListener('click', async function () {
+        const text = area.value.trim();
+        if (text.length < 3) { out.textContent = 'اكتب النص أولاً.'; return; }
+        save.disabled = true;
+        try {
+          await postJson('/api/admin/intake/voice/' + encodeURIComponent(voice.voice_id) + '/transcript',
+            { text: text });
+          out.textContent = 'حُفظ. سيقرأه العميل ويصححه.';
+          area.disabled = true;
+          audio.remove();
+          box.style.opacity = '.6';
+        } catch (err) {
+          out.textContent = 'تعذر الحفظ: ' + describeError(err);
+          save.disabled = false;
+        }
+      });
+      box.appendChild(save);
+      box.appendChild(out);
+      list.appendChild(box);
+    });
+  } catch (err) {
+    loading.style.display = 'none';
+    errorBox.style.display = 'block';
+    errorBox.textContent = 'تعذر تحميل التسجيلات: ' + describeError(err);
+  }
+}
+
+document.getElementById('createProjectBtn').addEventListener('click', createProject);
+document.getElementById('addMemberBtn').addEventListener('click', addMember);
+loadLeads();
+loadConsents();
+loadVoices();
+</script>
+</body>
+</html>`;
+
+// ===========================================================================
+// Phase 2 — client identity, per-project authorization, private files
+// ===========================================================================
+// Everything in this block is dormant until PROJECTS_ENABLED=1 and the D1/R2
+// bindings exist. That keeps a deploy safe before the owner applies the
+// migrations and creates the private bucket: the public lead path is untouched.
+//
+// Identity model:
+//   client  -> email one-time code, session cookie, issuer 'sr-otp'
+//   staff   -> Cloudflare Access JWT, issuer 'cf-access', subject = verified email
+// A membership row is the only thing that grants access to a project. Staff
+// membership is keyed by email so an invite matches the Access identity; the
+// Access signature, audience and server-side allowlist are still verified first.
+
+const PRJ_SESSION_COOKIE = '__Host-sr_session';
+const PRJ_SESSION_TTL_SECONDS = 12 * 60 * 60;
+const PRJ_OTP_TTL_SECONDS = 10 * 60;
+const PRJ_OTP_MAX_ATTEMPTS = 5;
+const PRJ_OTP_MAX_PER_HOUR = 5;
+const PRJ_MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
+const PRJ_LINK_TTL_SECONDS = 5 * 60;
+
+// Upload inspection. This is a structural check, not a virus scanner: it reads
+// the bytes already in memory and refuses files that cannot be what they claim
+// to be, or that carry active content a client would never need to send us.
+// A file that passes is still 'quarantined' until a person approves it.
+const PRJ_MAGIC = {
+    'application/pdf': [[0x25, 0x50, 0x44, 0x46]],
+    'image/png': [[0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]],
+    'image/jpeg': [[0xff, 0xd8, 0xff]],
+    'image/webp': [[0x52, 0x49, 0x46, 0x46]],
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document': [[0x50, 0x4b, 0x03, 0x04]],
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': [[0x50, 0x4b, 0x03, 0x04]]
+};
+
+const PRJ_ISSUER_CLIENT = 'sr-otp';
+const PRJ_ISSUER_STAFF = 'cf-access';
+
+const PRJ_SERVICE_KEYS = [
+    'cloud-software', 'mobile-web', 'enterprise', 'automation-ai',
+    'finance-governance', 'cloud-security', 'identity', 'web-design',
+    'ecommerce'
+];
+
+const PRJ_UPLOAD_TYPES = {
+    'application/pdf': 'pdf',
+    'image/png': 'png',
+    'image/jpeg': 'jpg',
+    'image/webp': 'webp',
+    'text/plain': 'txt',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx'
+};
+
+function prjEnabled(env) {
+    return String((env && env.PROJECTS_ENABLED) || '') === '1';
+}
+
+function prjSecret(env) {
+    const value = env && env.SESSION_SECRET;
+    return (typeof value === 'string' && value.length >= 32) ? value : '';
+}
+
+function prjRandomHex(bytes) {
+    const buffer = new Uint8Array(bytes);
+    crypto.getRandomValues(buffer);
+    return Array.from(buffer).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+}
+
+async function prjSha256Hex(input) {
+    const data = typeof input === 'string' ? new TextEncoder().encode(input) : input;
+    const digest = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(digest)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+}
+
+async function prjHmacHex(secret, message) {
+    const key = await crypto.subtle.importKey(
+        'raw', new TextEncoder().encode(secret),
+        { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    const signature = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(message));
+    return Array.from(new Uint8Array(signature)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+}
+
+function prjConstantTimeEqual(a, b) {
+    const left = String(a || '');
+    const right = String(b || '');
+    if (left.length !== right.length) return false;
+    let diff = 0;
+    for (let i = 0; i < left.length; i++) diff |= left.charCodeAt(i) ^ right.charCodeAt(i);
+    return diff === 0;
+}
+
+function prjNormalizeEmail(value) {
+    const email = cleanText(value, 160).toLowerCase();
+    if (!email) return '';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return '';
+    return email;
+}
+
+function prjReadCookie(request, name) {
+    const raw = request.headers.get('Cookie') || '';
+    const parts = raw.split(';');
+    for (let i = 0; i < parts.length; i++) {
+        const part = parts[i].trim();
+        const eq = part.indexOf('=');
+        if (eq === -1) continue;
+        if (part.slice(0, eq) === name) {
+            try { return decodeURIComponent(part.slice(eq + 1)); } catch (e) { return ''; }
+        }
+    }
+    return '';
+}
+
+function prjSessionCookie(token, maxAge) {
+    return PRJ_SESSION_COOKIE + '=' + token + '; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=' + maxAge;
+}
+
+function prjClearSessionCookie() {
+    return PRJ_SESSION_COOKIE + '=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0';
+}
+
+function prjJson(payload, status, extraHeaders) {
+    return jsonResponse(payload, status, extraHeaders);
+}
+
+function prjHtml(html, status) {
+    return new Response(html, {
+        status: status || 200,
+        headers: {
+            'Content-Type': 'text/html; charset=utf-8',
+            'Cache-Control': 'no-store',
+            'X-Content-Type-Options': 'nosniff',
+            'X-Frame-Options': 'DENY',
+            'Referrer-Policy': 'no-referrer',
+            'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; "
+                + "style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; "
+                + "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+        }
+    });
+}
+
+function prjStartsWith(bytes, signature) {
+    if (!bytes || bytes.length < signature.length) return false;
+    for (let i = 0; i < signature.length; i++) {
+        if (bytes[i] !== signature[i]) return false;
+    }
+    return true;
+}
+
+function prjContainsAscii(bytes, needle) {
+    const pattern = needle.toLowerCase();
+    const limit = bytes.length - pattern.length;
+    if (limit < 0) return false;
+    for (let i = 0; i <= limit; i++) {
+        let hit = true;
+        for (let j = 0; j < pattern.length; j++) {
+            let code = bytes[i + j];
+            if (code >= 0x41 && code <= 0x5a) code += 32;
+            if (code !== pattern.charCodeAt(j)) { hit = false; break; }
+        }
+        if (hit) return true;
+    }
+    return false;
+}
+
+function prjBytesToString(bytes, limit) {
+    const size = Math.min(bytes.length, limit);
+    let out = '';
+    for (let i = 0; i < size; i++) out += String.fromCharCode(bytes[i]);
+    return out;
+}
+
+// Returns { ok: true } or { ok: false, reason, detail }.
+// Deliberately conservative: a rejection is shown to the uploader, so the
+// wording must explain what to do instead.
+function prjInspectUpload(bytes, mediaType) {
+    if (!bytes || bytes.length < 8) {
+        return { ok: false, reason: 'file-too-small', detail: 'الملف أصغر من أن يكون مستنداً صالحاً.' };
+    }
+
+    const signatures = PRJ_MAGIC[mediaType];
+    if (signatures) {
+        const matches = signatures.some(signature => prjStartsWith(bytes, signature));
+        if (!matches) {
+            return {
+                ok: false,
+                reason: 'content-mismatch',
+                detail: 'محتوى الملف لا يطابق نوعه المعلن. أعد تصديره من التطبيق الأصلي.'
+            };
+        }
+    }
+
+    // A ZIP that claims to be OOXML must not be a macro container.
+    if (mediaType.indexOf('openxmlformats') !== -1) {
+        if (prjContainsAscii(bytes, 'vbaProject.bin') || prjContainsAscii(bytes, 'vbaData.xml')) {
+            return {
+                ok: false,
+                reason: 'macro-content',
+                detail: 'الملف يحتوي وحدات ماكرو. أعد حفظه بصيغة بلا ماكرو (docx/xlsx عادية).'
+            };
+        }
+    }
+
+    if (mediaType === 'application/pdf') {
+        // Active content has no place in a document a client sends for review.
+        const active = ['/javascript', '/js', '/launch', '/embeddedfile', '/openaction', '/aa'];
+        for (const marker of active) {
+            if (prjContainsAscii(bytes, marker)) {
+                return {
+                    ok: false,
+                    reason: 'pdf-active-content',
+                    detail: 'ملف PDF يحتوي عناصر نشطة (JavaScript أو تشغيل تلقائي أو مرفقات). '
+                        + 'أعد تصديره كصفحات مسطّحة.'
+                };
+            }
+        }
+    }
+
+    // A plain-text upload that is really markup would be served back as text.
+    if (mediaType === 'text/plain') {
+        const head = prjBytesToString(bytes, 2048).trim().toLowerCase();
+        if (head.indexOf('<!doctype html') === 0 || head.indexOf('<html') === 0
+            || head.indexOf('<script') !== -1 || head.indexOf('<?php') !== -1) {
+            return {
+                ok: false,
+                reason: 'markup-disguised-as-text',
+                detail: 'الملف النصي يحتوي تعليمات HTML/سكربت. أرسله بصيغة PDF أو صورة.'
+            };
+        }
+    }
+
+    // The standard antivirus test string: a transport that reaches this point
+    // with it means the file was never checked anywhere upstream.
+    if (prjContainsAscii(bytes, 'X5O!P%@AP[4\PZX54(P^)7CC)7}$EICAR')) {
+        return { ok: false, reason: 'test-signature', detail: 'الملف هو توقيع اختبار مضاد للفيروسات.' };
+    }
+
+    return { ok: true };
+}
+
+async function prjDbFirst(env, sql, params) {
+    try {
+        const statement = env.DB.prepare(sql);
+        const bound = params && params.length ? statement.bind.apply(statement, params) : statement;
+        return await bound.first();
+    } catch (error) {
+        console.error('[LeadWorker] d1 first failed:', error && error.message);
+        return null;
+    }
+}
+
+async function prjDbAll(env, sql, params) {
+    try {
+        const statement = env.DB.prepare(sql);
+        const bound = params && params.length ? statement.bind.apply(statement, params) : statement;
+        const result = await bound.all();
+        return (result && result.results) || [];
+    } catch (error) {
+        console.error('[LeadWorker] d1 all failed:', error && error.message);
+        return [];
+    }
+}
+
+async function prjDbRun(env, sql, params) {
+    try {
+        const statement = env.DB.prepare(sql);
+        const bound = params && params.length ? statement.bind.apply(statement, params) : statement;
+        await bound.run();
+        return true;
+    } catch (error) {
+        console.error('[LeadWorker] d1 run failed:', error && error.message);
+        return false;
+    }
+}
+
+async function prjReadJson(request, maxBytes) {
+    const declared = Number(request.headers.get('Content-Length') || '0');
+    if (declared > maxBytes) return { error: 'payload-too-large' };
+    let raw;
+    try {
+        raw = await request.text();
+    } catch (error) {
+        return { error: 'unable-to-read-body' };
+    }
+    if (!raw || raw.length > maxBytes) return { error: 'invalid-or-oversized-payload' };
+    try {
+        const payload = JSON.parse(raw);
+        if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+            return { error: 'invalid-json-payload' };
+        }
+        return { payload: payload };
+    } catch (error) {
+        return { error: 'invalid-json-payload' };
+    }
+}
+
+function prjCrossOrigin(request) {
+    const origin = request.headers.get('Origin');
+    if (!origin) return false;
+    try {
+        return new URL(origin).origin !== new URL(request.url).origin;
+    } catch (error) {
+        return true;
+    }
+}
+
+async function prjResolvePrincipal(request, env) {
+    const assertion = request.headers.get('Cf-Access-Jwt-Assertion');
+    if (assertion) {
+        const access = await verifyAdminAccess(request, env);
+        if (!access.ok) return { ok: false, status: access.status || 401, reason: access.reason };
+        return {
+            ok: true,
+            via: 'access',
+            principal: {
+                issuer: PRJ_ISSUER_STAFF,
+                subject: access.email,
+                email: access.email,
+                staff: true
+            }
+        };
+    }
+
+    const token = prjReadCookie(request, PRJ_SESSION_COOKIE);
+    if (!token) return { ok: false, status: 401, reason: 'unauthorized' };
+
+    const hash = await prjSha256Hex(token);
+    const row = await prjDbFirst(env,
+        'SELECT s.session_hash, s.expires_at, p.principal_id, p.issuer, p.subject, p.email '
+        + 'FROM sessions s JOIN principals p ON p.principal_id = s.principal_id '
+        + 'WHERE s.session_hash = ? AND s.revoked_at IS NULL LIMIT 1', [hash]);
+    if (!row) return { ok: false, status: 401, reason: 'unauthorized' };
+    if (Date.parse(row.expires_at) <= Date.now()) return { ok: false, status: 401, reason: 'session-expired' };
+
+    return {
+        ok: true,
+        via: 'session',
+        principal: {
+            issuer: row.issuer,
+            subject: row.subject,
+            email: row.email,
+            staff: false,
+            sessionHash: hash
+        }
+    };
+}
+
+async function prjMembership(env, projectId, principal) {
+    return prjDbFirst(env,
+        'SELECT membership_id, role FROM project_memberships '
+        + 'WHERE project_id = ? AND principal_issuer = ? AND principal_subject = ? '
+        + 'AND revoked_at IS NULL LIMIT 1',
+        [projectId, principal.issuer, principal.subject]);
+}
+
+async function prjLog(env, projectId, principal, action, fileId) {
+    if (!env || !env.DB) return;
+    await prjDbRun(env,
+        'INSERT INTO project_access_events '
+        + '(event_id, project_id, actor_issuer, actor_subject, action, target_file_id, created_at) '
+        + 'VALUES (?, ?, ?, ?, ?, ?, ?)',
+        ['evt_' + prjRandomHex(8), projectId, principal.issuer, principal.subject,
+            action, fileId || null, new Date().toISOString()]);
+}
+
+function prjIsStaff(membership) {
+    return !!membership && (membership.role === 'owner' || membership.role === 'staff');
+}
+
+async function prjCreateSession(env, principalId) {
+    const token = prjRandomHex(32);
+    const hash = await prjSha256Hex(token);
+    const now = new Date();
+    const expires = new Date(now.getTime() + PRJ_SESSION_TTL_SECONDS * 1000);
+    const stored = await prjDbRun(env,
+        'INSERT INTO sessions (session_hash, principal_id, created_at, expires_at) VALUES (?, ?, ?, ?)',
+        [hash, principalId, now.toISOString(), expires.toISOString()]);
+    if (!stored) return null;
+    return token;
+}
+
+async function prjSendCode(env, email) {
+    const code = sixDigitCode();
+    const now = new Date();
+    const expires = new Date(now.getTime() + PRJ_OTP_TTL_SECONDS * 1000);
+    const codeHash = await prjHmacHex(prjSecret(env), email + ':' + code);
+    const stored = await prjDbRun(env,
+        'INSERT INTO login_codes (code_id, email, code_hash, attempts, expires_at, created_at) '
+        + 'VALUES (?, ?, ?, 0, ?, ?)',
+        ['otp_' + prjRandomHex(8), email, codeHash, expires.toISOString(), now.toISOString()]);
+    if (!stored) return { ok: false, reason: 'code-store-failed' };
+
+    const subject = 'S&R CoreSync — رمز الدخول';
+    const text = 'رمز الدخول الخاص بك: ' + code + '\n'
+        + 'صالح لمدة 10 دقائق ولمرة واحدة.\n'
+        + 'إن لم تطلبه، تجاهل هذه الرسالة.';
+    const html = '<div dir="rtl" style="font-family:Segoe UI,Tahoma,sans-serif;line-height:1.8">'
+        + '<p>رمز الدخول الخاص بك إلى بوابة S&amp;R CoreSync:</p>'
+        + '<p style="font-size:24px;font-weight:700;letter-spacing:4px">' + code + '</p>'
+        + '<p>صالح لمدة 10 دقائق ولمرة واحدة. إن لم تطلبه، تجاهل هذه الرسالة.</p></div>';
+    const delivered = await deliverEmail(env, email, subject, html, text);
+    if (!delivered || !delivered.ok) {
+        return { ok: false, reason: (delivered && delivered.reason) || 'email-failed' };
+    }
+    return { ok: true };
+}
+
+function sixDigitCode() {
+    const buffer = new Uint32Array(1);
+    crypto.getRandomValues(buffer);
+    return String(100000 + (buffer[0] % 900000));
+}
+
+async function prjUpsertPrincipal(env, email) {
+    const now = new Date().toISOString();
+    const principalId = 'prn_' + prjRandomHex(8);
+    const ok = await prjDbRun(env,
+        'INSERT INTO principals (principal_id, issuer, subject, email, email_verified, created_at, last_seen_at) '
+        + 'VALUES (?, ?, ?, ?, 1, ?, ?) '
+        + 'ON CONFLICT(issuer, subject) DO UPDATE SET email_verified = 1, last_seen_at = excluded.last_seen_at',
+        [principalId, PRJ_ISSUER_CLIENT, email, email, now, now]);
+    if (!ok) return null;
+    const row = await prjDbFirst(env,
+        'SELECT principal_id FROM principals WHERE issuer = ? AND subject = ? LIMIT 1',
+        [PRJ_ISSUER_CLIENT, email]);
+    return row ? row.principal_id : null;
+}
+
+async function prjRevokeSession(env, principal) {
+    if (!principal || !principal.sessionHash) return;
+    await prjDbRun(env, 'UPDATE sessions SET revoked_at = ? WHERE session_hash = ?',
+        [new Date().toISOString(), principal.sessionHash]);
+}
+
+async function prjIntrospect(path) {
+    let match = path.match(/^\/api\/projects\/(prj_[a-f0-9]{12})(\/files|\/members|\/access-log)?$/);
+    if (match) {
+        return { kind: match[2] ? match[2].slice(1) : 'project', projectId: match[1] };
+    }
+    match = path.match(/^\/api\/projects\/(prj_[a-f0-9]{12})\/members\/(mem_[a-f0-9]{12})$/);
+    if (match) return { kind: 'member', projectId: match[1], membershipId: match[2] };
+    match = path.match(/^\/api\/files\/(fil_[a-f0-9]{12})(\/approve|\/link)?$/);
+    if (match) {
+        const kind = match[2] === '/approve' ? 'approve' : (match[2] === '/link' ? 'link' : 'file');
+        return { kind: kind, fileId: match[1] };
+    }
+    if (path === '/api/projects') return { kind: 'projects' };
+    return null;
+}
+
+async function handleProjectsRoute(request, env, ctx, path, cors) {
+    const isProjectsPath = path === '/portal'
+        || path.indexOf('/dl/') === 0
+        || path.indexOf('/auth/') === 0
+        || path.indexOf('/api/projects') === 0
+        || path.indexOf('/api/files/') === 0;
+    if (!isProjectsPath) return null;
+
+    // ---- Redeem a one-time link (no session: the token is the credential) --
+    // Checked before the feature gate on purpose? No: the feature gate below
+    // still applies, so a disabled deployment cannot serve files either.
+    if (path.indexOf('/dl/') === 0) {
+        if (request.method !== 'GET') return prjJson({ status: 'error', error: 'method-not-allowed' }, 405, cors);
+        if (!prjEnabled(env)) return prjJson({ status: 'error', error: 'projects-not-enabled' }, 503, cors);
+        if (!env || !env.DB) return prjJson({ status: 'error', error: 'no-d1-binding' }, 503, cors);
+        if (!env.FILES) return prjJson({ status: 'error', error: 'no-files-binding' }, 503, cors);
+        const token = path.slice(4);
+        if (!/^[a-f0-9]{64}$/.test(token)) {
+            return prjJson({ status: 'error', error: 'invalid-link' }, 404, cors);
+        }
+        const hash = await prjSha256Hex(token);
+        const link = await prjDbFirst(env,
+            'SELECT link_hash, file_id, project_id, issued_to_issuer, issued_to_subject, '
+            + 'expires_at, used_at, revoked_at '
+            + 'FROM file_links WHERE link_hash = ? LIMIT 1', [hash]);
+        if (!link || link.revoked_at) return prjJson({ status: 'error', error: 'invalid-link' }, 404, cors);
+        if (link.used_at) return prjJson({ status: 'error', error: 'link-already-used' }, 410, cors);
+        if (Date.parse(link.expires_at) <= Date.now()) {
+            return prjJson({ status: 'error', error: 'link-expired' }, 410, cors);
+        }
+        const file = await prjDbFirst(env,
+            'SELECT file_id, project_id, object_key, original_name, media_type, scan_status '
+            + 'FROM project_files WHERE file_id = ? LIMIT 1', [link.file_id]);
+        if (!file || file.scan_status === 'deleted') {
+            return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        }
+        const object = await env.FILES.get(file.object_key);
+        if (!object) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+
+        // Burn the link before streaming, so a retry cannot reuse it even if
+        // the connection dies mid-transfer.
+        const burned = await prjDbRun(env,
+            'UPDATE file_links SET used_at = ? WHERE link_hash = ? AND used_at IS NULL',
+            [new Date().toISOString(), link.link_hash]);
+        if (!burned) return prjJson({ status: 'error', error: 'link-already-used' }, 410, cors);
+
+        await prjLog(env, file.project_id, {
+            issuer: link.issued_to_issuer, subject: link.issued_to_subject
+        }, 'download', file.file_id);
+
+        return new Response(object.body, {
+            status: 200,
+            headers: {
+                'Content-Type': file.media_type || 'application/octet-stream',
+                'Content-Disposition': "attachment; filename*=UTF-8''"
+                    + encodeURIComponent(file.original_name || 'file'),
+                'Cache-Control': 'no-store',
+                'Referrer-Policy': 'no-referrer',
+                'X-Content-Type-Options': 'nosniff'
+            }
+        });
+    }
+
+    if (path === '/portal') {
+        if (request.method !== 'GET') return prjJson({ status: 'error', error: 'method-not-allowed' }, 405, cors);
+        if (!prjEnabled(env)) return prjHtml(PRJ_DISABLED_HTML, 503);
+        return prjHtml(PRJ_PORTAL_HTML, 200);
+    }
+
+    if (!prjEnabled(env)) {
+        return prjJson({ status: 'error', error: 'projects-not-enabled' }, 503, cors);
+    }
+    if (!env || !env.DB) {
+        return prjJson({ status: 'error', error: 'no-d1-binding' }, 503, cors);
+    }
+    if (!prjSecret(env)) {
+        return prjJson({ status: 'error', error: 'session-secret-not-configured' }, 503, cors);
+    }
+
+    // ---- Auth: request a one-time code ------------------------------------
+    if (path === '/auth/request-code') {
+        if (request.method !== 'POST') return prjJson({ status: 'error', error: 'method-not-allowed' }, 405, cors);
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        const body = await prjReadJson(request, 2048);
+        if (body.error) return prjJson({ status: 'error', error: body.error }, 400, cors);
+        const email = prjNormalizeEmail(body.payload.email);
+        if (!email) return prjJson({ status: 'error', error: 'invalid-email' }, 422, cors);
+
+        const limit = await checkRateLimit(request, env, 'otp');
+        if (!limit.allowed) {
+            return prjJson({ status: 'error', error: 'rate-limited' }, 429,
+                Object.assign({}, cors, { 'Retry-After': String(limit.retryAfter || 60) }));
+        }
+        const emailKey = 'otp:email:' + await prjSha256Hex(email);
+        const attempts = Number((env.LEADS && await env.LEADS.get(emailKey)) || '0');
+        if (attempts >= PRJ_OTP_MAX_PER_HOUR) {
+            return prjJson({ status: 'error', error: 'rate-limited' }, 429, cors);
+        }
+        if (env.LEADS) {
+            await env.LEADS.put(emailKey, String(attempts + 1), { expirationTtl: 3600 });
+        }
+
+        const sent = await prjSendCode(env, email);
+        if (!sent.ok) {
+            return prjJson({ status: 'error', error: sent.reason || 'email-failed' }, 503, cors);
+        }
+        // Same answer whether or not the address already has projects.
+        return prjJson({ status: 'sent' }, 200, cors);
+    }
+
+    // ---- Auth: verify the code, create the session ------------------------
+    if (path === '/auth/verify') {
+        if (request.method !== 'POST') return prjJson({ status: 'error', error: 'method-not-allowed' }, 405, cors);
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        const body = await prjReadJson(request, 2048);
+        if (body.error) return prjJson({ status: 'error', error: body.error }, 400, cors);
+        const email = prjNormalizeEmail(body.payload.email);
+        const code = cleanText(body.payload.code, 6);
+        if (!email) return prjJson({ status: 'error', error: 'invalid-email' }, 422, cors);
+        if (!/^\d{6}$/.test(code)) return prjJson({ status: 'error', error: 'invalid-code' }, 422, cors);
+
+        const limit = await checkRateLimit(request, env, 'otp-verify');
+        if (!limit.allowed) {
+            return prjJson({ status: 'error', error: 'rate-limited' }, 429,
+                Object.assign({}, cors, { 'Retry-After': String(limit.retryAfter || 60) }));
+        }
+
+        const row = await prjDbFirst(env,
+            'SELECT code_id, code_hash, attempts, expires_at FROM login_codes '
+            + 'WHERE email = ? AND consumed_at IS NULL ORDER BY created_at DESC LIMIT 1', [email]);
+        if (!row) return prjJson({ status: 'error', error: 'invalid-code' }, 401, cors);
+        if (Date.parse(row.expires_at) <= Date.now()) {
+            return prjJson({ status: 'error', error: 'expired-code' }, 401, cors);
+        }
+        if (Number(row.attempts) >= PRJ_OTP_MAX_ATTEMPTS) {
+            return prjJson({ status: 'error', error: 'too-many-attempts' }, 429, cors);
+        }
+
+        const expected = await prjHmacHex(prjSecret(env), email + ':' + code);
+        if (!prjConstantTimeEqual(expected, row.code_hash)) {
+            await prjDbRun(env, 'UPDATE login_codes SET attempts = attempts + 1 WHERE code_id = ?', [row.code_id]);
+            return prjJson({ status: 'error', error: 'invalid-code' }, 401, cors);
+        }
+
+        await prjDbRun(env, 'UPDATE login_codes SET consumed_at = ? WHERE code_id = ?',
+            [new Date().toISOString(), row.code_id]);
+        const principalId = await prjUpsertPrincipal(env, email);
+        if (!principalId) return prjJson({ status: 'error', error: 'identity-store-failed' }, 503, cors);
+
+        const token = await prjCreateSession(env, principalId);
+        if (!token) return prjJson({ status: 'error', error: 'session-store-failed' }, 503, cors);
+
+        return prjJson({ status: 'ok', email: email }, 200,
+            Object.assign({}, cors, { 'Set-Cookie': prjSessionCookie(token, PRJ_SESSION_TTL_SECONDS) }));
+    }
+
+    // ---- Everything below needs a principal -------------------------------
+    const resolved = await prjResolvePrincipal(request, env);
+    if (!resolved.ok) {
+        return prjJson({ status: 'error', error: resolved.reason }, resolved.status || 401, cors);
+    }
+    const principal = resolved.principal;
+
+    if (path === '/auth/me') {
+        if (request.method !== 'GET') return prjJson({ status: 'error', error: 'method-not-allowed' }, 405, cors);
+        return prjJson({
+            status: 'ok',
+            email: principal.email,
+            staff: principal.staff,
+            via: resolved.via
+        }, 200, cors);
+    }
+
+    if (path === '/auth/logout') {
+        if (request.method !== 'POST') return prjJson({ status: 'error', error: 'method-not-allowed' }, 405, cors);
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        await prjRevokeSession(env, principal);
+        return prjJson({ status: 'ok' }, 200,
+            Object.assign({}, cors, { 'Set-Cookie': prjClearSessionCookie() }));
+    }
+
+    const route = await prjIntrospect(path);
+    if (!route) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+
+    // ---- List my projects --------------------------------------------------
+    if (route.kind === 'projects' && request.method === 'GET') {
+        const rows = await prjDbAll(env,
+            'SELECT p.project_id, p.service_key, p.status, p.created_at, p.updated_at, p.retention_until, m.role '
+            + 'FROM projects p JOIN project_memberships m ON m.project_id = p.project_id '
+            + 'WHERE m.principal_issuer = ? AND m.principal_subject = ? AND m.revoked_at IS NULL '
+            + 'ORDER BY p.updated_at DESC LIMIT 100',
+            [principal.issuer, principal.subject]);
+        return prjJson({ status: 'success', projects: rows }, 200, cors);
+    }
+
+    // ---- Create a project (staff only, from an intake lead) ----------------
+    if (route.kind === 'projects' && request.method === 'POST') {
+        if (!principal.staff) return prjJson({ status: 'error', error: 'forbidden' }, 403, cors);
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        const body = await prjReadJson(request, 4096);
+        if (body.error) return prjJson({ status: 'error', error: body.error }, 400, cors);
+        const serviceKey = cleanText(body.payload.serviceKey, 40);
+        if (PRJ_SERVICE_KEYS.indexOf(serviceKey) === -1) {
+            return prjJson({ status: 'error', error: 'unknown-service' }, 422, cors);
+        }
+        let leadId = null;
+        if (body.payload.leadId) {
+            const lead = await prjDbFirst(env, 'SELECT lead_id FROM leads WHERE lead_id = ? LIMIT 1',
+                [cleanText(body.payload.leadId, 40)]);
+            leadId = lead ? lead.lead_id : null;
+        }
+        const now = new Date();
+        const projectId = 'prj_' + prjRandomHex(6);
+        const retentionDays = 180;
+        const retentionUntil = new Date(now.getTime() + retentionDays * 86400 * 1000).toISOString();
+        const created = await prjDbRun(env,
+            'INSERT INTO projects (project_id, lead_id, service_key, status, created_at, updated_at, retention_until) '
+            + 'VALUES (?, ?, ?, ?, ?, ?, ?)',
+            [projectId, leadId, serviceKey, 'intake', now.toISOString(), now.toISOString(), retentionUntil]);
+        if (!created) return prjJson({ status: 'error', error: 'project-store-failed' }, 503, cors);
+        await prjDbRun(env,
+            'INSERT INTO project_memberships (membership_id, project_id, principal_issuer, principal_subject, '
+            + 'role, assigned_by_issuer, assigned_by_subject, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+            ['mem_' + prjRandomHex(6), projectId, principal.issuer, principal.subject,
+                'owner', principal.issuer, principal.subject, now.toISOString()]);
+        await prjLog(env, projectId, principal, 'assign', null);
+        return prjJson({ status: 'success', projectId: projectId }, 201, cors);
+    }
+
+    // ---- Project detail ----------------------------------------------------
+    if (route.kind === 'project' && request.method === 'GET') {
+        const project = await prjDbFirst(env, 'SELECT * FROM projects WHERE project_id = ? LIMIT 1', [route.projectId]);
+        const membership = project ? await prjMembership(env, route.projectId, principal) : null;
+        if (!project || !membership) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        const files = await prjDbAll(env,
+            'SELECT file_id, original_name, media_type, byte_size, scan_status, created_at, delete_after '
+            + 'FROM project_files WHERE project_id = ? AND scan_status != ? ORDER BY created_at DESC LIMIT 100',
+            [route.projectId, 'deleted']);
+        const consents = await prjDbAll(env,
+            'SELECT consent_id, purpose, granted, policy_version, captured_at, withdrawn_at '
+            + 'FROM project_consents WHERE project_id = ? ORDER BY captured_at DESC LIMIT 100',
+            [route.projectId]);
+        return prjJson({
+            status: 'success',
+            project: project,
+            role: membership.role,
+            files: files,
+            consents: consents
+        }, 200, cors);
+    }
+
+    // ---- List members (owner/staff only) ----------------------------------
+    // Without this the console had no way to show who can already see the
+    // project, so revocation was a guessing game played against an email box.
+    if (route.kind === 'members' && request.method === 'GET') {
+        const membership = await prjMembership(env, route.projectId, principal);
+        if (!prjIsStaff(membership)) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        const rows = await prjDbAll(env,
+            'SELECT membership_id, principal_subject, role, created_at, revoked_at '
+            + 'FROM project_memberships WHERE project_id = ? ORDER BY created_at ASC LIMIT 200',
+            [route.projectId]);
+        return prjJson({ status: 'success', members: rows, me: principal.subject }, 200, cors);
+    }
+
+    // ---- Add a member (owner/staff) ---------------------------------------
+    if (route.kind === 'members' && request.method === 'POST') {
+        const membership = await prjMembership(env, route.projectId, principal);
+        if (!prjIsStaff(membership)) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        const body = await prjReadJson(request, 2048);
+        if (body.error) return prjJson({ status: 'error', error: body.error }, 400, cors);
+        const email = prjNormalizeEmail(body.payload.email);
+        const role = cleanText(body.payload.role, 16);
+        if (!email) return prjJson({ status: 'error', error: 'invalid-email' }, 422, cors);
+        if (role !== 'client' && role !== 'staff') {
+            return prjJson({ status: 'error', error: 'invalid-role' }, 422, cors);
+        }
+        const issuer = role === 'staff' ? PRJ_ISSUER_STAFF : PRJ_ISSUER_CLIENT;
+        if (role === 'client') {
+            await prjUpsertPrincipal(env, email);
+        }
+        const now = new Date().toISOString();
+        // The unique index ignores revoked_at, so a revoked member cannot be
+        // re-inserted. Someone who leaves and returns is the normal case: revive
+        // the row instead of failing, and keep the original membership id so the
+        // access log still refers to the same person.
+        const existing = await prjDbFirst(env,
+            'SELECT membership_id, revoked_at FROM project_memberships '
+            + 'WHERE project_id = ? AND principal_issuer = ? AND principal_subject = ? LIMIT 1',
+            [route.projectId, issuer, email]);
+        if (existing && !existing.revoked_at) {
+            return prjJson({ status: 'error', error: 'membership-exists' }, 409, cors);
+        }
+        if (existing) {
+            const revived = await prjDbRun(env,
+                'UPDATE project_memberships SET revoked_at = NULL, role = ?, assigned_by_issuer = ?, '
+                + 'assigned_by_subject = ? WHERE membership_id = ?',
+                [role, principal.issuer, principal.subject, existing.membership_id]);
+            if (!revived) return prjJson({ status: 'error', error: 'membership-store-failed' }, 503, cors);
+            await prjLog(env, route.projectId, principal, 'assign', null);
+            return prjJson({ status: 'success', reinstated: true }, 201, cors);
+        }
+        const added = await prjDbRun(env,
+            'INSERT INTO project_memberships (membership_id, project_id, principal_issuer, principal_subject, '
+            + 'role, assigned_by_issuer, assigned_by_subject, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+            ['mem_' + prjRandomHex(6), route.projectId, issuer, email, role,
+                principal.issuer, principal.subject, now]);
+        if (!added) return prjJson({ status: 'error', error: 'membership-store-failed' }, 503, cors);
+        await prjLog(env, route.projectId, principal, 'assign', null);
+        return prjJson({ status: 'success' }, 201, cors);
+    }
+
+    // ---- Revoke a member ---------------------------------------------------
+    if (route.kind === 'member' && request.method === 'DELETE') {
+        const membership = await prjMembership(env, route.projectId, principal);
+        if (!membership || membership.role !== 'owner') {
+            return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        }
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        // The caller is an owner; the *target* is what must not be. Revoking the
+        // owner leaves a project nobody can administer — no one could re-add a
+        // member or revoke one. A different owner must be appointed first.
+        const target = await prjDbFirst(env,
+            'SELECT membership_id, role, revoked_at FROM project_memberships '
+            + 'WHERE membership_id = ? AND project_id = ? LIMIT 1',
+            [route.membershipId, route.projectId]);
+        if (!target || target.revoked_at) {
+            return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        }
+        if (target.role === 'owner') {
+            return prjJson({ status: 'error', error: 'cannot-revoke-owner' }, 409, cors);
+        }
+        const revoked = await prjDbRun(env,
+            'UPDATE project_memberships SET revoked_at = ? WHERE membership_id = ? AND project_id = ? '
+            + 'AND revoked_at IS NULL',
+            [new Date().toISOString(), route.membershipId, route.projectId]);
+        if (!revoked) return prjJson({ status: 'error', error: 'revoke-failed' }, 503, cors);
+        await prjLog(env, route.projectId, principal, 'revoke', null);
+        return prjJson({ status: 'success' }, 200, cors);
+    }
+
+    // ---- Access log (owner/staff only) ------------------------------------
+    if (route.kind === 'access-log' && request.method === 'GET') {
+        const membership = await prjMembership(env, route.projectId, principal);
+        if (!prjIsStaff(membership)) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        const events = await prjDbAll(env,
+            'SELECT event_id, action, actor_issuer, actor_subject, target_file_id, created_at '
+            + 'FROM project_access_events WHERE project_id = ? ORDER BY created_at DESC LIMIT 200',
+            [route.projectId]);
+        return prjJson({ status: 'success', events: events }, 200, cors);
+    }
+
+    // ---- Upload a file into a project -------------------------------------
+    if (route.kind === 'files' && request.method === 'POST') {
+        const membership = await prjMembership(env, route.projectId, principal);
+        if (!membership) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        if (!env.FILES) return prjJson({ status: 'error', error: 'no-files-binding' }, 503, cors);
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+
+        // Content-Length is an early rejection hint, not a requirement: a
+        // chunked upload has none, and refusing it would break a legitimate
+        // client. The real limit is enforced on the buffered bytes below.
+        const declared = Number(request.headers.get('Content-Length') || '0');
+        if (declared > PRJ_MAX_UPLOAD_BYTES) {
+            return prjJson({ status: 'error', error: 'payload-too-large', maxBytes: PRJ_MAX_UPLOAD_BYTES }, 413, cors);
+        }
+        const mediaType = String(request.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
+        if (!PRJ_UPLOAD_TYPES[mediaType]) {
+            return prjJson({ status: 'error', error: 'unsupported-media-type' }, 415, cors);
+        }
+
+        let buffer;
+        try {
+            buffer = await request.arrayBuffer();
+        } catch (error) {
+            return prjJson({ status: 'error', error: 'unable-to-read-body' }, 400, cors);
+        }
+        if (!buffer || buffer.byteLength === 0 || buffer.byteLength > PRJ_MAX_UPLOAD_BYTES) {
+            return prjJson({ status: 'error', error: 'invalid-or-oversized-payload' }, 413, cors);
+        }
+
+        const bytes = new Uint8Array(buffer);
+        const inspection = prjInspectUpload(bytes, mediaType);
+        if (!inspection.ok) {
+            return prjJson({
+                status: 'error',
+                error: inspection.reason,
+                detail: inspection.detail
+            }, 422, cors);
+        }
+
+        let originalName = '';
+        try {
+            originalName = cleanText(decodeURIComponent(request.headers.get('X-File-Name') || ''), 120);
+        } catch (error) {
+            originalName = '';
+        }
+        originalName = originalName.replace(/[\\/:*?"<>|]/g, '_').trim() || ('file.' + PRJ_UPLOAD_TYPES[mediaType]);
+
+        const fileId = 'fil_' + prjRandomHex(6);
+        const objectKey = 'p/' + route.projectId + '/' + prjRandomHex(16);
+        const sha256 = await prjSha256Hex(buffer);
+        const now = new Date();
+        const deleteAfter = new Date(now.getTime() + 90 * 86400 * 1000).toISOString();
+
+        try {
+            await env.FILES.put(objectKey, buffer, { httpMetadata: { contentType: mediaType } });
+        } catch (error) {
+            return prjJson({ status: 'error', error: 'file-store-failed' }, 503, cors);
+        }
+
+        const stored = await prjDbRun(env,
+            'INSERT INTO project_files (file_id, project_id, object_key, original_name, media_type, byte_size, '
+            + 'sha256, scan_status, uploaded_by_issuer, uploaded_by_subject, created_at, delete_after) '
+            + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            [fileId, route.projectId, objectKey, originalName, mediaType, buffer.byteLength, sha256,
+                'quarantined', principal.issuer, principal.subject, now.toISOString(), deleteAfter]);
+        if (!stored) {
+            try { await env.FILES.delete(objectKey); } catch (error) { /* best effort */ }
+            return prjJson({ status: 'error', error: 'file-record-failed' }, 503, cors);
+        }
+
+        await prjLog(env, route.projectId, principal, 'upload', fileId);
+        return prjJson({ status: 'success', fileId: fileId, scanStatus: 'quarantined' }, 201, cors);
+    }
+
+    // ---- Approve a quarantined file (owner/staff) -------------------------
+    if (route.kind === 'approve' && request.method === 'POST') {
+        const file = await prjDbFirst(env,
+            'SELECT file_id, project_id, scan_status FROM project_files WHERE file_id = ? LIMIT 1', [route.fileId]);
+        if (!file) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        const membership = await prjMembership(env, file.project_id, principal);
+        if (!prjIsStaff(membership)) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        const updated = await prjDbRun(env,
+            'UPDATE project_files SET scan_status = ? WHERE file_id = ? AND scan_status = ?',
+            ['clean', route.fileId, 'quarantined']);
+        if (!updated) return prjJson({ status: 'error', error: 'approve-failed' }, 503, cors);
+        await prjLog(env, file.project_id, principal, 'scan', route.fileId);
+        return prjJson({ status: 'success', scanStatus: 'clean' }, 200, cors);
+    }
+
+    // ---- Issue a one-time download link -----------------------------------
+    // The bytes never pass through this route's caller: the client receives a
+    // short-lived same-origin URL, and the link is burned on first use. That
+    // keeps the file out of browser history, chat logs and referrer headers.
+    if (route.kind === 'link' && request.method === 'POST') {
+        const file = await prjDbFirst(env,
+            'SELECT file_id, project_id, scan_status FROM project_files WHERE file_id = ? LIMIT 1',
+            [route.fileId]);
+        if (!file) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        const membership = await prjMembership(env, file.project_id, principal);
+        if (!membership) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        if (!prjIsStaff(membership) && file.scan_status !== 'clean') {
+            return prjJson({ status: 'error', error: 'file-quarantined' }, 409, cors);
+        }
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+
+        const token = prjRandomHex(32);
+        const hash = await prjSha256Hex(token);
+        const now = new Date();
+        const expires = new Date(now.getTime() + PRJ_LINK_TTL_SECONDS * 1000);
+        const stored = await prjDbRun(env,
+            'INSERT INTO file_links (link_hash, file_id, project_id, issued_to_issuer, issued_to_subject, '
+            + 'created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+            [hash, file.file_id, file.project_id, principal.issuer, principal.subject,
+                now.toISOString(), expires.toISOString()]);
+        if (!stored) return prjJson({ status: 'error', error: 'link-store-failed' }, 503, cors);
+
+        await prjLog(env, file.project_id, principal, 'view', file.file_id);
+        return prjJson({
+            status: 'success',
+            url: '/dl/' + token,
+            expiresAt: expires.toISOString(),
+            singleUse: true
+        }, 201, cors);
+    }
+
+    // ---- Download or delete one file -------------------------------------
+    if (route.kind === 'file') {
+        const file = await prjDbFirst(env,
+            'SELECT file_id, project_id, object_key, original_name, media_type, scan_status, '
+            + 'uploaded_by_issuer, uploaded_by_subject FROM project_files WHERE file_id = ? LIMIT 1',
+            [route.fileId]);
+        if (!file) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        const membership = await prjMembership(env, file.project_id, principal);
+        if (!membership) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+
+        if (request.method === 'GET') {
+            if (!prjIsStaff(membership) && file.scan_status !== 'clean') {
+                return prjJson({ status: 'error', error: 'file-quarantined' }, 409, cors);
+            }
+            if (!env.FILES) return prjJson({ status: 'error', error: 'no-files-binding' }, 503, cors);
+            const object = await env.FILES.get(file.object_key);
+            if (!object) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+            await prjLog(env, file.project_id, principal, 'download', file.file_id);
+            const filename = encodeURIComponent(file.original_name || 'file');
+            return new Response(object.body, {
+                status: 200,
+                headers: {
+                    'Content-Type': file.media_type || 'application/octet-stream',
+                    'Content-Disposition': "attachment; filename*=UTF-8''" + filename,
+                    'Cache-Control': 'no-store',
+                    'X-Content-Type-Options': 'nosniff'
+                }
+            });
+        }
+
+        if (request.method === 'DELETE') {
+            const ownFile = file.uploaded_by_issuer === principal.issuer
+                && file.uploaded_by_subject === principal.subject;
+            if (!prjIsStaff(membership) && !ownFile) {
+                return prjJson({ status: 'error', error: 'forbidden' }, 403, cors);
+            }
+            if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+            if (env.FILES) {
+                try { await env.FILES.delete(file.object_key); } catch (error) { /* best effort */ }
+            }
+            const deleted = await prjDbRun(env,
+                'UPDATE project_files SET scan_status = ?, deleted_at = ? WHERE file_id = ?',
+                ['deleted', new Date().toISOString(), file.file_id]);
+            if (!deleted) return prjJson({ status: 'error', error: 'delete-failed' }, 503, cors);
+            await prjLog(env, file.project_id, principal, 'delete', file.file_id);
+            return prjJson({ status: 'success' }, 200, cors);
+        }
+
+        return prjJson({ status: 'error', error: 'method-not-allowed' }, 405, cors);
+    }
+
+    return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+}
+
+async function runRetention(env) {
+    if (!env || !env.DB) return { ok: false, reason: 'no-d1-binding' };
+    const now = new Date().toISOString();
+    await prjDbRun(env, 'DELETE FROM sessions WHERE expires_at < ? OR revoked_at IS NOT NULL', [now]);
+    await prjDbRun(env, 'DELETE FROM login_codes WHERE expires_at < ?', [now]);
+    await prjDbRun(env, 'DELETE FROM file_links WHERE expires_at < ?', [now]);
+
+    const files = await prjDbAll(env,
+        'SELECT file_id, object_key FROM project_files WHERE deleted_at IS NULL '
+        + 'AND delete_after IS NOT NULL AND delete_after < ? LIMIT 200', [now]);
+    let purged = 0;
+    for (const file of files) {
+        if (env.FILES) {
+            try { await env.FILES.delete(file.object_key); } catch (error) { /* best effort */ }
+        }
+        await prjDbRun(env,
+            'UPDATE project_files SET scan_status = ?, deleted_at = ? WHERE file_id = ?',
+            ['deleted', now, file.file_id]);
+        purged++;
+    }
+
+    // Voice recordings: bytes out of the bucket first, then the row. A recording
+    // that outlives its question is exactly what the privacy page says does not
+    // happen, so this is not optional housekeeping.
+    const expiredVoices = await prjDbAll(env,
+        'SELECT voice_id, object_key FROM intake_voice WHERE delete_after < ? LIMIT 200', [now]);
+    for (const voice of expiredVoices) {
+        if (env.FILES) {
+            try { await env.FILES.delete(voice.object_key); } catch (error) { /* best effort */ }
+        }
+        await prjDbRun(env, 'DELETE FROM intake_voice WHERE voice_id = ?', [voice.voice_id]);
+    }
+
+    // Leads that never attached to a project: purge the D1 row. The KV copy is
+    // left to its own 90-day TTL rather than deleted here, because the same
+    // record can be written again by a retry; the TTL always bounds it.
+    // A lead that did become a project keeps its row: the project refers to it
+    // and the contractual record has its own retention.
+    const leadCutoff = new Date(Date.now() - LEAD_RETENTION_DAYS * 86400 * 1000).toISOString();
+    await prjDbRun(env,
+        'DELETE FROM leads WHERE received_at < ? '
+        + 'AND lead_id NOT IN (SELECT lead_id FROM projects WHERE lead_id IS NOT NULL)',
+        [leadCutoff]);
+
+    await prjDbRun(env,
+        "UPDATE projects SET status = 'deletion-pending', updated_at = ? "
+        + "WHERE retention_until IS NOT NULL AND retention_until < ? "
+        + "AND status NOT IN ('closed', 'deletion-pending')", [now, now]);
+
+    return { ok: true, purged: purged, filesChecked: files.length };
+}
+
+
+const PRJ_DISABLED_HTML = `<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>S&R CoreSync — البوابة غير مفعّلة</title>
+<style>body{font-family:'Segoe UI',Tahoma,sans-serif;background:#06150f;color:#e2e8f0;padding:48px;line-height:1.9}
+main{max-width:640px;margin:0 auto;border:1px solid rgba(212,175,55,.3);border-radius:16px;padding:32px}
+h1{color:#d4af37;font-size:1.3rem;margin-top:0}code{color:#f3dfba}</style></head>
+<body><main><h1>البوابة غير مفعّلة بعد</h1>
+<p>لم يُفعّل مالك المنصة طبقة المشاريع على هذا العامل. لا توجد بيانات عملاء هنا.</p>
+<p>المتطلبات: تطبيق ترحيلات D1، ربط R2 خاص، ضبط <code>SESSION_SECRET</code>، ثم <code>PROJECTS_ENABLED=1</code>.</p>
+</main></body></html>`;
+
+const PRJ_PORTAL_HTML = `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>S&R CoreSync — بوابة العميل</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Segoe UI',Tahoma,sans-serif;background:#06150f;color:#e2e8f0;line-height:1.7}
+  .wrap{max-width:1040px;margin:0 auto;padding:28px 18px 64px}
+  header{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid rgba(212,175,55,.25);padding-bottom:16px;margin-bottom:24px}
+  h1{font-size:1.25rem;color:#d4af37;margin:0}
+  .muted{color:#94a3b8;font-size:.8rem}
+  .card{background:rgba(255,255,255,.03);border:1px solid rgba(212,175,55,.18);border-radius:16px;padding:22px;margin-bottom:18px}
+  .card h2{font-size:1rem;margin:0 0 14px;color:#fff}
+  label{display:block;font-size:.8rem;color:#cbd5e1;margin:12px 0 6px}
+  input[type=email],input[type=text]{width:100%;padding:11px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:#0b1f17;color:#fff;font-size:.95rem}
+  input:focus{outline:2px solid rgba(212,175,55,.45);border-color:transparent}
+  button{background:linear-gradient(135deg,#fce0ad,#d4af37);color:#06150f;border:0;border-radius:10px;padding:10px 18px;font-weight:700;cursor:pointer;font-size:.9rem}
+  button.secondary{background:rgba(255,255,255,.06);color:#e2e8f0;border:1px solid rgba(255,255,255,.14)}
+  button:disabled{opacity:.55;cursor:not-allowed}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .error{background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.3);color:#fca5a5;padding:10px 12px;border-radius:10px;font-size:.85rem;margin-bottom:12px}
+  .ok{background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.3);color:#6ee7b7;padding:10px 12px;border-radius:10px;font-size:.85rem;margin-bottom:12px}
+  .hidden{display:none!important}
+  .projects{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+  .project{border:1px solid rgba(212,175,55,.2);border-radius:14px;padding:16px;cursor:pointer;background:rgba(255,255,255,.02)}
+  .project:hover{border-color:rgba(212,175,55,.55)}
+  .project b{display:block;color:#fff;font-size:.95rem}
+  .tag{display:inline-block;font-size:.7rem;padding:2px 8px;border-radius:20px;background:rgba(212,175,55,.14);color:#f3dfba;margin-top:8px}
+  table{width:100%;border-collapse:collapse;font-size:.82rem}
+  th,td{text-align:right;padding:9px 6px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:middle}
+  th{color:#94a3b8;font-size:.72rem;font-weight:600}
+  a{color:#f3dfba}
+  .pill{font-size:.7rem;padding:2px 8px;border-radius:20px}
+  .pill.clean{background:rgba(52,211,153,.15);color:#34d399}
+  .pill.quarantined{background:rgba(251,191,36,.15);color:#fbbf24}
+  .pill.other{background:rgba(148,163,184,.15);color:#cbd5e1}
+  .file-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .file-actions button{padding:5px 10px;font-size:.75rem}
+  .danger{background:rgba(248,113,113,.15)!important;color:#fca5a5!important;border:1px solid rgba(248,113,113,.3)!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>بوابة العميل</h1>
+      <div class="muted">S&amp;R CoreSync — مساحة مشاريعك الخاصة</div>
+    </div>
+    <div class="row hidden" id="userBox">
+      <span class="muted" id="userEmail"></span>
+      <button class="secondary" id="logoutBtn" type="button">خروج</button>
+    </div>
+  </header>
+
+  <div id="notice" class="error hidden"></div>
+
+  <section class="card" id="loginCard">
+    <h2>الدخول برمز على بريدك</h2>
+    <p class="muted">لا كلمة مرور. نرسل رمزاً من ستة أرقام صالحاً لعشر دقائق. لا نكشف إن كان البريد مسجلاً أم لا.</p>
+    <label for="email">البريد الإلكتروني</label>
+    <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+    <div class="row" style="margin-top:14px">
+      <button id="sendBtn" type="button">أرسل الرمز</button>
+    </div>
+    <div id="codeBox" class="hidden">
+      <label for="code">الرمز المرسل</label>
+      <input id="code" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000">
+      <div class="row" style="margin-top:14px">
+        <button id="verifyBtn" type="button">تأكيد الدخول</button>
+        <button class="secondary" id="resendBtn" type="button">إعادة الإرسال</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="app" class="hidden">
+    <div class="card">
+      <h2>مشاريعي</h2>
+      <div id="projectsEmpty" class="muted hidden">لا توجد مشاريع مرتبطة بهذا البريد بعد.</div>
+      <div class="projects" id="projects"></div>
+    </div>
+
+    <div class="card hidden" id="projectCard">
+      <div class="row" style="justify-content:space-between">
+        <h2 id="projectTitle" style="margin:0">المشروع</h2>
+        <button class="secondary" id="backBtn" type="button">رجوع</button>
+      </div>
+      <div class="muted" id="projectMeta" style="margin-top:6px"></div>
+
+      <div class="row" style="margin:18px 0 8px">
+        <input id="fileInput" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.docx,.xlsx">
+        <button id="uploadBtn" type="button">رفع ملف</button>
+      </div>
+      <div class="muted" style="font-size:.75rem;line-height:1.9">
+        الحد الأقصى 8 ميغابايت: PDF أو صورة أو نص أو DOCX/XLSX. يُفحص الملف بنيوياً عند الرفع
+        (نوعه الحقيقي، وخلوّه من الماكرو والسكربت)، ثم يبقى في الحجر حتى يعتمده فريق S&amp;R.
+        لا يُرسل إلى أي خدمة تحليل خارجية، والتنزيل برابط لمرة واحدة صالح خمس دقائق.
+      </div>
+
+      <table style="margin-top:14px">
+        <thead><tr><th>الملف</th><th>الحجم</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+        <tbody id="filesBody"></tbody>
+      </table>
+      <div id="filesEmpty" class="muted hidden" style="margin-top:10px">لا ملفات بعد.</div>
+
+      <div id="membersPanel" class="hidden" style="margin-top:26px;border-top:1px solid rgba(255,255,255,.08);padding-top:18px">
+        <div class="row" style="justify-content:space-between;align-items:baseline">
+          <h3 style="margin:0;font-size:1rem">الأعضاء</h3>
+          <span class="muted" style="font-size:.72rem">لا يرى المشروع إلا من في هذه القائمة</span>
+        </div>
+        <table style="margin-top:10px">
+          <thead><tr><th>العضو</th><th>الدور</th><th>أُضيف</th><th>إجراء</th></tr></thead>
+          <tbody id="membersBody"></tbody>
+        </table>
+        <div id="membersEmpty" class="muted hidden" style="margin-top:8px">لا أعضاء بعد.</div>
+        <div class="row" style="margin-top:12px;flex-wrap:wrap;gap:8px">
+          <input id="memberEmail" type="email" placeholder="بريد العضو" autocomplete="off"
+            style="flex:1 1 220px;min-width:180px">
+          <select id="memberRole" style="padding:9px 10px;border-radius:8px;
+            background:#0b1f17;color:#e6edf3;border:1px solid rgba(255,255,255,.15)">
+            <option value="client">عميل</option>
+            <option value="staff">فريق S&amp;R</option>
+          </select>
+          <button id="addMemberBtn" type="button">إضافة عضو</button>
+        </div>
+        <div class="muted" style="font-size:.72rem;line-height:1.9;margin-top:8px">
+          كل عضو يدخل بحسابه الخاص برمز بريدي. سحب العضوية يقطع وصوله من الطلب التالي مباشرة،
+          ولا يحذف ما رفعه. لا يمكن سحب عضوية المالك.
+        </div>
+        <div id="membersNotice" class="muted" style="font-size:.75rem;min-height:1.2em"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+var state = { email: '', projects: [], current: null, role: '' };
+
+function byId(id) { return document.getElementById(id); }
+function show(id) { byId(id).classList.remove('hidden'); }
+function hide(id) { byId(id).classList.add('hidden'); }
+function notice(message, ok) {
+  var box = byId('notice');
+  box.textContent = message || '';
+  box.className = message ? (ok ? 'ok' : 'error') : 'error hidden';
+}
+function escapeHtml(value) {
+  return String(value === null || value === undefined ? '' : value).replace(/[&<>"']/g, function (ch) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+  });
+}
+
+function describeError(err) {
+  var message = (err && err.message) || '';
+  if (message === 'Failed to fetch' || message === 'Load failed') return 'تعذر الاتصال بالخادم';
+  return message;
+}
+async function api(path, options) {
+  var opts = options || {};
+  var headers = Object.assign({ 'Accept': 'application/json' }, opts.headers || {});
+  var res = await fetch(path, {
+    method: opts.method || 'GET',
+    headers: headers,
+    body: opts.body,
+    credentials: 'same-origin'
+  });
+  var data = null;
+  try { data = await res.json(); } catch (e) { data = null; }
+  if (!res.ok) {
+    throw new Error((data && (data.detail || data.error || data.message)) || ('HTTP ' + res.status));
+  }
+  return data;
+}
+async function sendCode() {
+  var email = byId('email').value.trim();
+  if (!email) { notice('أدخل بريدك الإلكتروني أولاً.'); return; }
+  byId('sendBtn').disabled = true;
+  notice('');
+  try {
+    await api('/auth/request-code', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email }) });
+    state.email = email;
+    show('codeBox');
+    notice('أُرسل الرمز. تحقق من بريدك خلال دقائق.', true);
+  } catch (err) {
+    notice('تعذر إرسال الرمز: ' + describeError(err));
+  } finally {
+    byId('sendBtn').disabled = false;
+  }
+}
+async function verifyCode() {
+  var code = byId('code').value.trim();
+  if (!/^[0-9]{6}$/.test(code)) { notice('الرمز يجب أن يكون ستة أرقام.'); return; }
+  byId('verifyBtn').disabled = true;
+  notice('');
+  try {
+    await api('/auth/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: state.email, code: code }) });
+    await enterApp();
+  } catch (err) {
+    notice('تعذر الدخول: ' + describeError(err));
+  } finally {
+    byId('verifyBtn').disabled = false;
+  }
+}
+async function enterApp() {
+  var me = await api('/auth/me');
+  state.email = me.email;
+  byId('userEmail').textContent = me.email;
+  show('userBox');
+  hide('loginCard');
+  show('app');
+  await loadProjects();
+}
+async function logout() {
+  try { await api('/auth/logout', { method: 'POST' }); } catch (e) { /* ignore */ }
+  state = { email: '', projects: [], current: null, role: '' };
+  hide('app');
+  hide('userBox');
+  show('loginCard');
+  hide('codeBox');
+  byId('code').value = '';
+  notice('');
+}
+async function loadProjects() {
+  var data = await api('/api/projects');
+  state.projects = data.projects || [];
+  var list = byId('projects');
+  list.innerHTML = '';
+  if (!state.projects.length) { show('projectsEmpty'); return; }
+  hide('projectsEmpty');
+  state.projects.forEach(function (project) {
+    var card = document.createElement('div');
+    card.className = 'project';
+    card.innerHTML = '<b>' + escapeHtml(project.service_key) + '</b>'
+      + '<div class="muted">' + escapeHtml(project.status) + '</div>'
+      + '<span class="tag">' + escapeHtml(project.role) + '</span>';
+    card.addEventListener('click', function () { openProject(project.project_id); });
+    list.appendChild(card);
+  });
+}
+async function openProject(projectId) {
+  notice('');
+  try {
+    var data = await api('/api/projects/' + projectId);
+    state.current = data.project;
+    state.role = data.role;
+    show('projectCard');
+    byId('projectTitle').textContent = data.project.service_key;
+    byId('projectMeta').textContent = 'الحالة: ' + data.project.status + ' — رقم المشروع: ' + data.project.project_id;
+    renderFiles(data.files || []);
+    if (state.role === 'owner' || state.role === 'staff') {
+      show('membersPanel');
+      loadMembers(data.project.project_id);
+    } else {
+      hide('membersPanel');
+    }
+  } catch (err) {
+    notice('تعذر فتح المشروع: ' + describeError(err));
+  }
+}
+function memberNotice(text, ok) {
+  var box = byId('membersNotice');
+  box.textContent = text || '';
+  box.style.color = ok ? '#6ee7b7' : '#fda4af';
+}
+async function loadMembers(projectId) {
+  var body = byId('membersBody');
+  body.innerHTML = '';
+  try {
+    var data = await api('/api/projects/' + projectId + '/members');
+    var members = data.members || [];
+    var empty = byId('membersEmpty');
+    if (!members.length) { show('membersEmpty'); } else { hide('membersEmpty'); }
+    members.forEach(function (member) {
+      var live = !member.revoked_at;
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td>' + escapeHtml(member.principal_subject) + '</td>'
+        + '<td><span class="tag">' + escapeHtml(member.role === 'owner' ? 'مالك' : (member.role === 'staff' ? 'فريق' : 'عميل')) + '</span></td>'
+        + '<td class="muted">' + escapeHtml((member.created_at || '').slice(0, 10)) + '</td>'
+        + '<td class="file-actions"></td>';
+      var actions = tr.querySelector('.file-actions');
+      if (live && member.role !== 'owner' && member.principal_subject !== data.me) {
+        var revoke = document.createElement('button');
+        revoke.type = 'button';
+        revoke.className = 'danger';
+        revoke.textContent = 'سحب';
+        revoke.addEventListener('click', function () { revokeMember(projectId, member.membership_id); });
+        actions.appendChild(revoke);
+      } else {
+        actions.appendChild(document.createTextNode(live ? '—' : 'مسحوب'));
+      }
+      body.appendChild(tr);
+    });
+  } catch (err) {
+    memberNotice('تعذر تحميل الأعضاء: ' + describeError(err));
+  }
+}
+async function addMember(projectId) {
+  var email = byId('memberEmail').value.trim();
+  var role = byId('memberRole').value;
+  if (!email) { memberNotice('أدخل بريد العضو أولاً.'); return; }
+  var button = byId('addMemberBtn');
+  button.disabled = true;
+  try {
+    await api('/api/projects/' + projectId + '/members', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email, role: role })
+    });
+    byId('memberEmail').value = '';
+    memberNotice('أُضيف ' + email + '.', true);
+    loadMembers(projectId);
+  } catch (err) {
+    var reason = (err && err.message) || '';
+    if (reason === 'membership-exists-or-store-failed') reason = 'هذا البريد عضو بالفعل في المشروع.';
+    else if (reason === 'invalid-role') reason = 'الدور غير صالح.';
+    else if (reason === 'invalid-email') reason = 'البريد غير صالح.';
+    memberNotice('تعذر الإضافة: ' + reason);
+  } finally {
+    button.disabled = false;
+  }
+}
+async function revokeMember(projectId, membershipId) {
+  if (!window.confirm('سحب العضوية يقطع وصول هذا العضو فوراً. متابعة؟')) return;
+  try {
+    await api('/api/projects/' + projectId + '/members/' + membershipId, { method: 'DELETE' });
+    memberNotice('سُحبت العضوية.', true);
+    loadMembers(projectId);
+  } catch (err) {
+    memberNotice('تعذر السحب: ' + describeError(err));
+  }
+}
+function fmtSize(bytes) {
+  var n = Number(bytes) || 0;
+  if (n < 1024) return n + ' B';
+  if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+  return (n / 1048576).toFixed(1) + ' MB';
+}
+function renderFiles(files) {
+  var body = byId('filesBody');
+  body.innerHTML = '';
+  if (!files.length) { show('filesEmpty'); return; }
+  hide('filesEmpty');
+  var staff = state.role === 'owner' || state.role === 'staff';
+  files.forEach(function (file) {
+    var tr = document.createElement('tr');
+    var statusClass = file.scan_status === 'clean' ? 'clean' : (file.scan_status === 'quarantined' ? 'quarantined' : 'other');
+    var label = file.scan_status === 'clean' ? 'معتمد' : (file.scan_status === 'quarantined' ? 'قيد المراجعة' : file.scan_status);
+    tr.innerHTML = '<td>' + escapeHtml(file.original_name) + '</td>'
+      + '<td>' + fmtSize(file.byte_size) + '</td>'
+      + '<td><span class="pill ' + statusClass + '">' + escapeHtml(label) + '</span></td>'
+      + '<td class="file-actions"></td>';
+    var actions = tr.querySelector('.file-actions');
+    if (staff || file.scan_status === 'clean') {
+      var download = document.createElement('button');
+      download.type = 'button';
+      download.textContent = 'تنزيل';
+      download.addEventListener('click', function () { downloadViaLink(file.file_id); });
+      actions.appendChild(download);
+    }
+    if (staff && file.scan_status === 'quarantined') {
+      var approve = document.createElement('button');
+      approve.type = 'button';
+      approve.textContent = 'اعتماد';
+      approve.addEventListener('click', function () { approveFile(file.file_id); });
+      actions.appendChild(approve);
+    }
+    var remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'danger';
+    remove.textContent = 'حذف';
+    remove.addEventListener('click', function () { deleteFile(file.file_id); });
+    actions.appendChild(remove);
+    body.appendChild(tr);
+  });
+}
+async function uploadFile() {
+  var input = byId('fileInput');
+  if (!input.files || !input.files.length) { notice('اختر ملفاً أولاً.'); return; }
+  var file = input.files[0];
+  if (file.size > 8 * 1024 * 1024) { notice('الحد الأقصى 8 ميغابايت.'); return; }
+  byId('uploadBtn').disabled = true;
+  notice('');
+  try {
+    await api('/api/projects/' + state.current.project_id + '/files', {
+      method: 'POST',
+      headers: { 'Content-Type': file.type || 'application/octet-stream', 'X-File-Name': encodeURIComponent(file.name) },
+      body: file
+    });
+    input.value = '';
+    await openProject(state.current.project_id);
+    notice('رُفع الملف وبقي في الحجر حتى الاعتماد.', true);
+  } catch (err) {
+    notice('تعذر رفع الملف: ' + describeError(err));
+  } finally {
+    byId('uploadBtn').disabled = false;
+  }
+}
+async function downloadViaLink(fileId) {
+  notice('');
+  try {
+    var data = await api('/api/files/' + encodeURIComponent(fileId) + '/link', { method: 'POST' });
+    // Single-use and short-lived: navigating now is the only use it will get.
+    window.location.href = data.url;
+  } catch (err) {
+    notice('تعذر تجهيز التنزيل: ' + describeError(err));
+  }
+}
+
+async function approveFile(fileId) {
+  try {
+    await api('/api/files/' + fileId + '/approve', { method: 'POST' });
+    await openProject(state.current.project_id);
+    notice('اعتُمد الملف.', true);
+  } catch (err) {
+    notice('تعذر الاعتماد: ' + describeError(err));
+  }
+}
+async function deleteFile(fileId) {
+  if (!confirm('حذف الملف نهائياً؟')) return;
+  try {
+    await api('/api/files/' + fileId, { method: 'DELETE' });
+    await openProject(state.current.project_id);
+    notice('حُذف الملف.', true);
+  } catch (err) {
+    notice('تعذر الحذف: ' + describeError(err));
+  }
+}
+byId('sendBtn').addEventListener('click', sendCode);
+byId('resendBtn').addEventListener('click', sendCode);
+byId('verifyBtn').addEventListener('click', verifyCode);
+byId('logoutBtn').addEventListener('click', logout);
+byId('uploadBtn').addEventListener('click', uploadFile);
+byId('backBtn').addEventListener('click', function () { hide('projectCard'); });
+byId('addMemberBtn').addEventListener('click', function () {
+  if (state.current) addMember(state.current.project_id);
+});
+byId('memberEmail').addEventListener('keydown', function (event) {
+  if (event.key === 'Enter' && state.current) { event.preventDefault(); addMember(state.current.project_id); }
+});
+api('/auth/me').then(enterApp).catch(function () { /* not signed in */ });
+</script>
+</body>
+</html>`;
+
 export default {
+    async scheduled(event, env, ctx) {
+        ctx.waitUntil(runRetention(env));
+    },
+
     async fetch(request, env, ctx) {
         const url = new URL(request.url);
         const cors = buildCorsHeaders(request, env);
@@ -1965,6 +4664,105 @@ export default {
             }));
         }
 
+        // ---- Voice queue: staff transcribe what a client spoke ----------------
+        if (path === '/api/admin/intake' || path === '/api/admin/intake/voice') {
+            const access = await verifyAdminAccess(request, env);
+            if (!access.ok) {
+                return jsonResponse({ status: 'error', error: access.reason }, access.status || 401, cors);
+            }
+            if (!prjEnabled(env)) return jsonResponse({ status: 'error', error: 'projects-not-enabled' }, 503, cors);
+            if (request.method !== 'GET') {
+                return jsonResponse({ status: 'error', error: 'method-not-allowed' }, 405, cors);
+            }
+            const rows = await prjDbAll(env,
+                'SELECT v.voice_id, v.draft_id, v.question_key, v.media_type, v.byte_size, '
+                + 'v.status, v.created_at, d.language, d.service_key '
+                + 'FROM intake_voice v JOIN intake_drafts d ON d.draft_id = v.draft_id '
+                + 'ORDER BY v.created_at ASC LIMIT 100');
+            return jsonResponse({ status: 'success', voices: rows }, 200,
+                Object.assign({}, cors, { 'Cache-Control': 'no-store' }));
+        }
+
+        let voiceRoute = path.match(/^\/api\/admin\/intake\/voice\/(vce_[a-f0-9]{12})(\/transcript)?$/);
+        if (voiceRoute) {
+            const access = await verifyAdminAccess(request, env);
+            if (!access.ok) {
+                return jsonResponse({ status: 'error', error: access.reason }, access.status || 401, cors);
+            }
+            if (!prjEnabled(env)) return jsonResponse({ status: 'error', error: 'projects-not-enabled' }, 503, cors);
+            if (!env.FILES) return jsonResponse({ status: 'error', error: 'no-files-binding' }, 503, cors);
+            const voice = await prjDbFirst(env,
+                'SELECT voice_id, draft_id, question_key, object_key, media_type, status '
+                + 'FROM intake_voice WHERE voice_id = ? LIMIT 1', [voiceRoute[1]]);
+            if (!voice) return jsonResponse({ status: 'error', error: 'not-found' }, 404, cors);
+
+            // Write the transcript: this becomes the client's answer, attributed.
+            if (voiceRoute[2] && request.method === 'POST') {
+                if (voice.status !== 'pending') {
+                    return jsonResponse({ status: 'error', error: 'already-transcribed' }, 409, cors);
+                }
+                const body = await prjReadJson(request, 4096);
+                if (body.error) return jsonResponse({ status: 'error', error: body.error }, 400, cors);
+                const spoken = cleanText(body.payload.text, INTAKE_MAX_ANSWER);
+                if (!spoken) return jsonResponse({ status: 'error', error: 'empty-transcript' }, 422, cors);
+
+                const saved = await intakeSaveAnswer(env, voice.draft_id, voice.question_key, 'client', spoken);
+                if (!saved) return jsonResponse({ status: 'error', error: 'answer-store-failed' }, 503, cors);
+                await prjDbRun(env,
+                    'UPDATE intake_voice SET status = ?, transcribed_at = ?, transcribed_by_issuer = ?, '
+                    + 'transcribed_by_subject = ? WHERE voice_id = ? AND status = ?',
+                    ['transcribed', new Date().toISOString(), 'cf-access', access.email,
+                        voice.voice_id, 'pending']);
+                await prjDbRun(env, 'UPDATE intake_drafts SET updated_at = ? WHERE draft_id = ?',
+                    [new Date().toISOString(), voice.draft_id]);
+                return jsonResponse({ status: 'success' }, 200, cors);
+            }
+
+            // Stream the recording to staff only; Access protects this path.
+            if (request.method === 'GET') {
+                const object = await env.FILES.get(voice.object_key);
+                if (!object) return jsonResponse({ status: 'error', error: 'not-found' }, 404, cors);
+                return new Response(object.body, {
+                    status: 200,
+                    headers: {
+                        'Content-Type': voice.media_type || 'application/octet-stream',
+                        'Cache-Control': 'no-store',
+                        'Content-Disposition': 'inline',
+                        'Referrer-Policy': 'no-referrer',
+                        'X-Content-Type-Options': 'nosniff'
+                    }
+                });
+            }
+            return jsonResponse({ status: 'error', error: 'method-not-allowed' }, 405, cors);
+        }
+
+        // ---- Admin console (served from this origin, Access-protected) --------
+        // The console used to be a public page on GitHub Pages that called this
+        // worker cross-origin with credentials. Browsers block that: a
+        // credentialed cross-origin response needs Access-Control-Allow-Credentials,
+        // and the Access cookie lives on the worker domain anyway. Serving the
+        // console here makes every request same-origin, keeps the shell private,
+        // and removes the public hint that an admin surface exists.
+        if (request.method === 'GET' && (path === '/admin' || path === '/admin/')) {
+            const access = await verifyAdminAccess(request, env);
+            if (!access.ok) {
+                return jsonResponse({ status: 'error', error: access.reason }, access.status || 401, cors);
+            }
+            return new Response(ADMIN_PANEL_HTML, {
+                status: 200,
+                headers: {
+                    'Content-Type': 'text/html; charset=utf-8',
+                    'Cache-Control': 'no-store',
+                    'X-Content-Type-Options': 'nosniff',
+                    'X-Frame-Options': 'DENY',
+                    'Referrer-Policy': 'no-referrer',
+                    'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; "
+                        + "style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; "
+                        + "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+                }
+            });
+        }
+
         // ---- Admin: list recent leads (Access-protected) -----------------------
         if (request.method === 'GET' && (path === '/admin/leads' || path === '/api/admin/leads')) {
             const access = await verifyAdminAccess(request, env);
@@ -2023,6 +4821,7 @@ export default {
                                 consentId: val.consentId,
                                 timestamp: val.timestamp,
                                 purpose: val.purpose,
+                                policyVersion: val.policyVersion,
                                 granted: val.granted,
                                 language: val.language
                             });
@@ -2084,7 +4883,11 @@ export default {
             const attachPdf = body.attach !== false;
             const pdf = attachPdf ? await loadContractPdf(env, body.contractRef || to) : null;
             const delivered = await deliverEmail(env, to, subject, buildContractHtml(text), text, pdf);
-            console.log('[LeadWorker] Contract delivery', to, 'ok=' + delivered.ok, delivered.provider || delivered.reason, 'pdf=' + !!pdf);
+            // No address in the log. `to` is allowlisted, so this was never a
+            // client address, but logs should carry references, not identities:
+            // the recipient is recoverable from the stored record.
+            console.log('[LeadWorker] Contract delivery', cleanText(body.contractRef, 60) || 'no-ref',
+                'ok=' + delivered.ok, delivered.provider || delivered.reason, 'pdf=' + !!pdf);
             if (!delivered.ok) {
                 return jsonResponse({ status: 'error', message: 'Email provider unavailable', reason: delivered.reason }, 502, cors);
             }
@@ -2097,10 +4900,28 @@ export default {
             }, 200, cors);
         }
 
+        // ---- Intake assistant (phase 3) ---------------------------------------
+        const intakeResponse = await handleIntakeRoute(request, env, ctx, path, cors);
+        if (intakeResponse) return intakeResponse;
+
+        // ---- Projects, client auth and private files (phase 2) ----------------
+        const projectsResponse = await handleProjectsRoute(request, env, ctx, path, cors);
+        if (projectsResponse) return projectsResponse;
+
         // ---- Consent logging endpoint (GDPR / AVG privacy consent) -----------
+        // Minimum evidence only: purpose from a closed list, the policy version
+        // the visitor saw, the decision, the page language and URL. No IP, no
+        // user agent, no free text. `recorded` must reflect the write: a caller
+        // that receives true will not retry, so claiming success without a
+        // stored record would silently destroy the evidence.
         if (path === '/consent' || path === '/v1/consent' || path === '/api/consent') {
             if (request.method !== 'POST') {
                 return jsonResponse({ status: 'error', error: 'method-not-allowed' }, 405, cors);
+            }
+            const limit = await checkRateLimit(request, env, 'consent');
+            if (!limit.allowed) {
+                return jsonResponse({ status: 'error', error: 'rate-limited' }, 429,
+                    Object.assign({}, cors, { 'Retry-After': String(limit.retryAfter || 60) }));
             }
             const declaredLength = Number(request.headers.get('Content-Length') || '0');
             if (declaredLength > 8 * 1024) {
@@ -2124,29 +4945,21 @@ export default {
             if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
                 return jsonResponse({ status: 'error', error: 'invalid-json-payload' }, 400, cors);
             }
-            const consentId = 'CONSENT-SR-' + new Date().toUTCString().slice(0, 16).replace(/[^A-Za-z0-9]/g, '-') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
-            const consentRecord = {
-                consentId: consentId,
-                timestamp: new Date().toISOString(),
-                purpose: cleanText(payload.purpose, 80),
-                granted: payload.granted === true,
-                language: cleanText(payload.language, 8),
-                sourceUrl: cleanUrl(payload.sourceUrl),
-                ip: request.headers.get('CF-Connecting-IP') || 'unknown',
-                ua: request.headers.get('User-Agent') || '',
-                version: 'v1'
-            };
-            if (!consentRecord.purpose) {
-                return jsonResponse({ status: 'error', error: 'purpose-required' }, 422, cors);
+
+            const consent = normalizeConsent(payload, {
+                language: payload.language,
+                sourceUrl: payload.sourceUrl
+            });
+            if (!consent || consent.error) {
+                return jsonResponse({ status: 'error', error: (consent && consent.error) || 'invalid-consent' },
+                    422, cors);
             }
-            try {
-                if (env && env.LEADS) {
-                    await env.LEADS.put('consent:' + consentId, JSON.stringify(consentRecord), { expirationTtl: 30 * 86400 });
-                }
-            } catch (e) {
-                // Never block consent logging because KV failed.
+
+            const stored = await storeConsent(consent, env);
+            if (!stored.ok) {
+                return jsonResponse({ status: 'error', error: stored.reason, recorded: false }, 503, cors);
             }
-            return jsonResponse({ status: 'success', consentId: consentId, recorded: true }, 200, cors);
+            return jsonResponse({ status: 'success', consentId: stored.consentId, recorded: true }, 200, cors);
         }
 
         // ---- Only POST is accepted on the capture routes -------------------
@@ -2224,6 +5037,26 @@ export default {
             }, 422, cors);
         }
 
+        // ---- Consent evidence attached to this request ------------------------
+        // Invalid consent fails the request instead of being silently dropped:
+        // the client asked us to rely on it. A storage failure does not lose the
+        // lead; the response reports consentRecorded:false so the console can
+        // follow up, and the lead itself is still durable.
+        let consentStored = null;
+        if (payload.consent !== undefined && payload.consent !== null) {
+            const consent = normalizeConsent(payload.consent, {
+                purpose: 'contact-form',
+                policyVersion: CONSENT_POLICY_VERSION,
+                language: lead.language,
+                sourceUrl: lead.sourceUrl
+            });
+            if (!consent || consent.error) {
+                return jsonResponse({ status: 'error', error: (consent && consent.error) || 'invalid-consent' },
+                    422, cors);
+            }
+            consentStored = await storeConsent(Object.assign({ leadId: lead.leadId }, consent), env);
+        }
+
         // ---- Persist + relay ---------------------------------------------------
         const persistedD1 = await persistLeadD1(lead, env);
         const stored = await persistLead(lead, env);
@@ -2245,6 +5078,9 @@ export default {
                 : ('failed:' + ((telegram && telegram.reason) || 'unknown')));
         await markNotified(env, lead.leadId, announce);
         await notifyByEmail(notice, env, ctx);
+        if (consentStored && !consentStored.ok) {
+            console.warn('[LeadWorker] consent not stored', lead.leadId, consentStored.reason);
+        }
 
         console.log('[LeadWorker] Lead captured', lead.leadId, 'stored=' + stored.stored,
             'd1=' + persistedD1, 'dispatched=' + relayed.dispatched,
@@ -2258,6 +5094,7 @@ export default {
             durable: persistedD1,
             dispatched: relayed.dispatched,
             announced: announce,
+            consentRecorded: !!(consentStored && consentStored.ok),
             timestamp: lead.receivedAt
         }, 200, cors);
     }

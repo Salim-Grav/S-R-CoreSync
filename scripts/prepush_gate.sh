@@ -56,6 +56,9 @@ steps=(
   # فكانت البوابة تعني «آمن للـCI» لا «قابل للنشر». في 10f5e62f نجح CI وفشل
   # Deploy لأن مولّد التذييل لم يُحدَّث مع الصفحات. الآن البوابة تطابق النشر.
   "$PY scripts/check_brand_line.py"
+  # إصدار سياسة الموافقة يُعلن في الصفحة ويُسجَّل في العامل. انحرافه يعني دليل
+  # موافقة يشير إلى نص لم يره الزائر — أخطر من خطأ إملائي وأصعب في الاكتشاف.
+  "$PY scripts/sync_consent_policy_version.py --check"
   "$PY scripts/build_site.py --check"
   "$PY scripts/build_lang.py --check en"
   "$PY scripts/verify_hero_build.py en de fr"
@@ -71,6 +74,10 @@ steps=(
   "$PY scripts/sentinel_i18n.py"
   # [2026-11-26 — الاقتراح 23] اختبارات الخلفية/ـAI: كانت 230 اختباراً خارج البوابة،
   # فأي انحدار خلفي لا يوقف الدفع. تُشغّل بمفسّر المشروع نفسه.
+  # [2026-12-04] اختبارا العامل كانا في ci.yml فقط، فلم يكن الدفع يمرّ بهما.
+  # الأول يغطي عقد المسارات، والثاني يشغّل الترحيلات على SQLite حقيقي.
+  "node scripts/test_lead_worker.mjs"
+  "node scripts/test_projects_staging.mjs"
   "$PY -m pytest tests -q"
 )
 

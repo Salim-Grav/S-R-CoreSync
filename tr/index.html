@@ -11418,6 +11418,20 @@ window.submitContactForm = async function (event) {
         website: ''
     };
 
+    // Consent is evidence, not a note: send it as a structured record so the
+    // worker stores the decision, the policy version and the page, without
+    // copying any personal detail into a free-text field.
+    var consentBox = form.querySelector('[name="consent"]');
+    if (consentBox) {
+        workerPayload.consent = {
+            purpose: 'contact-form',
+            granted: !!consentBox.checked,
+            policyVersion: '2026-12-04',
+            language: workerPayload.language,
+            sourceUrl: raw.sourceUrl
+        };
+    }
+
     async function post(url, body) {
         var res = await fetch(url, {
             method: 'POST',
