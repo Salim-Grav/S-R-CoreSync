@@ -582,6 +582,75 @@ async function main() {
         "SELECT COUNT(*) AS n FROM intake_answers WHERE draft_id = ? AND question_key = 'goal'").get(draftId);
     check('uploading audio does not fabricate an answer', Number(answerRows.n) === 0, String(answerRows.n));
 
+    // ---- Documents: held, inspected, and never mistaken for an answer ------
+    async function document(question, contentType, bytes) {
+        return worker.fetch(request('/api/intake/' + draftId + '/file?question=' + question, {
+            method: 'POST',
+            headers: { 'Content-Type': contentType, 'Cookie': intakeCookie },
+            body: bytes
+        }), env, {});
+    }
+
+    res = await document('goal', 'application/x-msdownload',
+        new Uint8Array([0x4d, 0x5a, 0x90, 0x00, 0x03, 0x00, 0x00, 0x00]));
+    body = await res.json();
+    check('an executable is refused because its type is not a document type',
+        res.status === 415 && body.error === 'unsupported-file-type' && Array.isArray(body.accepted),
+        `got ${res.status} ${body.error}`);
+
+    res = await document('goal', 'application/pdf',
+        new Uint8Array([0x4d, 0x5a, 0x90, 0x00, 0x03, 0x00, 0x00, 0x00]));
+    body = await res.json();
+    check('a document whose bytes contradict its label is refused',
+        res.status === 422 && body.error === 'file-rejected',
+        `got ${res.status} ${body.error}`);
+
+    res = await document('not-a-question', 'application/pdf',
+        new TextEncoder().encode('%PDF-1.7\n% test\n'));
+    body = await res.json();
+    check('a document for a question outside the catalogue is refused',
+        res.status === 422 && body.error === 'unknown-question',
+        `got ${res.status} ${body.error}`);
+
+    res = await worker.fetch(request('/api/intake/' + draftId + '/file?question=goal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/pdf' },
+        body: new TextEncoder().encode('%PDF-1.7\n% test\n')
+    }), env, {});
+    check('a document without the draft cookie is a 404, not an orphan upload',
+        res.status === 404, `got ${res.status}`);
+
+    res = await document('goal', 'application/pdf', new TextEncoder().encode('%PDF-1.7\n% test\n'));
+    body = await res.json();
+    check('a real PDF is accepted and held for a person to read',
+        res.status === 202 && body.status === 'received' && body.reviewedBy === 'staff',
+        `got ${res.status} ${body.error || body.status}`);
+    check('the accepted document still offers the text alternative',
+        !!body.textAlternative, String(body.textAlternative).slice(0, 40));
+
+    const storedDoc = env.__db.prepare(
+        'SELECT file_id, object_key, status, media_type FROM intake_files WHERE draft_id = ?').get(draftId);
+    check('the document row is pending, never already approved',
+        storedDoc && storedDoc.status === 'pending' && storedDoc.media_type === 'application/pdf',
+        JSON.stringify(storedDoc));
+    check('the document is in the private bucket, not in the database',
+        !!env.__bucket_has(storedDoc.object_key), String(storedDoc.object_key));
+    check('the object key is random, not the client file name',
+        /^intake-files\/[a-f0-9]{32}$/.test(storedDoc.object_key), String(storedDoc.object_key));
+
+    const docAnswers = env.__db.prepare(
+        "SELECT COUNT(*) AS n FROM intake_answers WHERE draft_id = ? AND question_key = 'goal'").get(draftId);
+    check('uploading a document does not fabricate an answer', Number(docAnswers.n) === 0, String(docAnswers.n));
+
+    res = await worker.fetch(request('/api/intake/' + draftId, { origin: null, headers: { 'Cookie': intakeCookie } }), env, {});
+    body = await res.json();
+    check('a document does not close the question it was attached to',
+        res.status === 200 && body.question && body.question.key === 'goal',
+        `question=${body.question && body.question.key}`);
+
+    res = await worker.fetch(request('/api/admin/intake/file/' + storedDoc.file_id, { origin: null }), env, {});
+    check('a held document cannot be read without Access', res.status === 401, `got ${res.status}`);
+
     res = await answer('goal', 'أريد متجراً إلكترونياً يبيع 40 منتجاً بمقاسات وألوان.');
     body = await res.json();
     check('an answer advances to the next question',
@@ -640,11 +709,6 @@ async function main() {
     res = await answer('catalog', 'تغيير بعد التأكيد.');
     check('a confirmed draft no longer accepts answers', res.status === 409, `got ${res.status}`);
 
-    res = await worker.fetch(request('/api/intake/file', { origin: null }), env, {});
-    body = await res.json();
-    check('files are still refused honestly, with a text alternative',
-        res.status === 501 && body.error === 'not-enabled' && !!body.textAlternative,
-        `got ${res.status} ${body.error}`);
 
     // ---- Voice: upload, validation, and the one property that must never slip --
     res = await worker.fetch(request('/api/admin/intake', { origin: null }), env, {});

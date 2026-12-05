@@ -1634,6 +1634,14 @@ const INTAKE_COOKIE = '__Host-sr_intake';
 const INTAKE_AUDIO_TYPES = ['audio/webm', 'audio/ogg', 'audio/mp4', 'audio/mpeg', 'audio/wav', 'audio/x-m4a'];
 const INTAKE_AUDIO_MAX_BYTES = 8 * 1024 * 1024;
 const INTAKE_VOICE_TTL_DAYS = 30;
+// Documents, not archives: these six are what a client actually sends at intake.
+const INTAKE_FILE_TYPES = [
+    'application/pdf', 'image/png', 'image/jpeg', 'image/webp',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+];
+const INTAKE_FILE_MAX_BYTES = 8 * 1024 * 1024;
+const INTAKE_FILE_TTL_DAYS = 90;
 const INTAKE_DRAFT_TTL_DAYS = 30;
 const INTAKE_MAX_ANSWER = 1200;
 
@@ -1889,6 +1897,7 @@ function intakePublicDraft(draft, answers, copy, fallback, voiceEnabled) {
         // False when the FILES binding is absent: the page must not offer a button
         // whose only outcome is a 503.
         voiceEnabled: voiceEnabled !== false,
+        fileEnabled: voiceEnabled !== false,
         draftStatus: draft.status,
         serviceKey: draft.service_key,
         question: next,
@@ -1947,20 +1956,8 @@ async function handleIntakeRoute(request, env, ctx, path, cors) {
         }));
     }
 
-    // ---- Files are still refused, and say what to do instead ---------------
-    // Audio has a path (staff transcription, see below); arbitrary files do not,
-    // because there is no safe way to hand a client a document back yet.
-    if (path === '/api/intake/file') {
-        const resolved = intakeCopy(cleanText(new URL(request.url).searchParams.get('language'), 8));
-        return prjJson({
-            status: 'error',
-            error: 'not-enabled',
-            textAlternative: resolved.copy.voiceNote
-        }, 501, cors);
-    }
-
     // ---- Everything else needs the draft cookie --------------------------
-    const match = path.match(/^\/api\/intake\/(drf_[a-f0-9]{12})(\/answer|\/confirm|\/voice)?$/);
+    const match = path.match(/^\/api\/intake\/(drf_[a-f0-9]{12})(\/answer|\/confirm|\/voice|\/file)?$/);
     if (!match) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
     const draftId = match[1];
     const action = match[2] || '';
@@ -1982,7 +1979,8 @@ async function handleIntakeRoute(request, env, ctx, path, cors) {
         payload.copy = {
             title: copy.title, intro: copy.intro, done: copy.done,
             confirm: copy.confirm, clientLabel: copy.clientLabel,
-            inferredLabel: copy.inferredLabel, voiceNote: copy.voiceNote
+            inferredLabel: copy.inferredLabel, voiceNote: copy.voiceNote,
+            fileLabel: copy.fileLabel, fileNote: copy.fileNote
         };
         return prjJson(payload, 200, cors);
     }
@@ -2047,6 +2045,80 @@ async function handleIntakeRoute(request, env, ctx, path, cors) {
             status: 'received',
             transcribedBy: 'staff',
             textAlternative: resolved.copy.voiceNote
+        }, 202, cors);
+    }
+
+    // ---- Document answer: held, not read -----------------------------------
+    // A file is not an answer to a question in the client's words, so it never
+    // becomes one. It is stored quarantined and the question stays open until the
+    // client writes something; staff can read the document to ask better questions.
+    if (action === '/file' && request.method === 'POST') {
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        if (draft.status !== 'open') return prjJson({ status: 'error', error: 'draft-closed' }, 409, cors);
+        if (!env.FILES) return prjJson({ status: 'error', error: 'no-files-binding' }, 503, cors);
+
+        const questionKey = cleanText(new URL(request.url).searchParams.get('question'), 40);
+        const allowed = intakeQuestions(draft.language, draft.service_key)
+            .map(function (q) { return q.key; });
+        if (allowed.indexOf(questionKey) === -1) {
+            return prjJson({ status: 'error', error: 'unknown-question' }, 422, cors);
+        }
+
+        const declared = cleanText(request.headers.get('Content-Type'), 120).split(';')[0].trim().toLowerCase();
+        if (INTAKE_FILE_TYPES.indexOf(declared) === -1) {
+            return prjJson({
+                status: 'error',
+                error: 'unsupported-file-type',
+                accepted: INTAKE_FILE_TYPES
+            }, 415, cors);
+        }
+
+        const length = Number(request.headers.get('Content-Length') || '0');
+        if (length > INTAKE_FILE_MAX_BYTES) {
+            return prjJson({ status: 'error', error: 'file-too-large' }, 413, cors);
+        }
+        const bytes = new Uint8Array(await request.arrayBuffer());
+        if (!bytes.length) return prjJson({ status: 'error', error: 'empty-file' }, 422, cors);
+        if (bytes.length > INTAKE_FILE_MAX_BYTES) {
+            return prjJson({ status: 'error', error: 'file-too-large' }, 413, cors);
+        }
+
+        // Structural inspection only: magic bytes, encysted macros, PDF JavaScript.
+        // This is not antivirus and the privacy page says so.
+        const inspected = prjInspectUpload(bytes, declared);
+        if (!inspected.ok) {
+            return prjJson({
+                status: 'error',
+                error: 'file-rejected',
+                detail: inspected.reason
+            }, 422, cors);
+        }
+
+        const objectKey = 'intake-files/' + prjRandomHex(16);
+        const now = new Date();
+        try {
+            await env.FILES.put(objectKey, bytes, {
+                httpMetadata: { contentType: declared },
+                customMetadata: { draftId: draftId, questionKey: questionKey }
+            });
+        } catch (error) {
+            return prjJson({ status: 'error', error: 'file-store-failed' }, 503, cors);
+        }
+        const stored = await prjDbRun(env,
+            'INSERT INTO intake_files (file_id, draft_id, question_key, object_key, media_type, '
+            + 'byte_size, status, created_at, delete_after) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            ['ifile_' + prjRandomHex(6), draftId, questionKey, objectKey, declared, bytes.length,
+                'pending', now.toISOString(),
+                new Date(now.getTime() + INTAKE_FILE_TTL_DAYS * 86400000).toISOString()]);
+        if (!stored) {
+            try { await env.FILES.delete(objectKey); } catch (error) { /* best effort */ }
+            return prjJson({ status: 'error', error: 'file-store-failed' }, 503, cors);
+        }
+
+        return prjJson({
+            status: 'received',
+            reviewedBy: 'staff',
+            textAlternative: copy.fileNote || 'وصل المستند. سيراه أحد أعضاء الفريق، ويبقى السؤال مفتوحاً حتى تكتب إجابتك بكلماتك.'
         }, 202, cors);
     }
 
@@ -2182,6 +2254,9 @@ const INTAKE_PAGE_HTML = `<!DOCTYPE html>
       <button id="sendBtn" type="button">التالي</button>
       <button class="secondary" id="voiceBtn" type="button"
         title="سجّل إجابتك بصوتك، وسيكتبها أحد أعضاء الفريق">🎙 سجّل بصوتك</button>
+      <button class="secondary" id="fileBtn" type="button"
+        title="PDF أو صورة أو Word أو Excel، حتى 8 ميغابايت">📎 أرفق مستنداً</button>
+      <input type="file" id="fileInput" class="hidden" accept=".pdf,.png,.jpg,.jpeg,.webp,.docx,.xlsx">
     </div>
     <div class="muted" id="voiceNote" style="margin-top:10px"></div>
   </section>
@@ -2245,6 +2320,8 @@ function render(data) {
   if (data.copy && data.copy.intro) byId('intro').textContent = data.copy.intro;
   var canRecord = data.voiceEnabled !== false;
   byId('voiceBtn').style.display = canRecord ? '' : 'none';
+  byId('fileBtn').style.display = canRecord ? '' : 'none';
+  if (data.copy && data.copy.fileLabel) byId('fileBtn').textContent = '\u{1F4CE} ' + data.copy.fileLabel;
   if (!canRecord) {
     byId('voiceNote').textContent = 'التسجيل الصوتي غير متاح بعد. اكتب إجابتك نصاً، وسنقرأها — والنتيجة نفسها.';
   } else if (data.copy && data.copy.voiceNote) {
@@ -2405,6 +2482,33 @@ byId('voiceBtn').addEventListener('click', async function () {
   button.textContent = '⏹ أوقف التسجيل';
   say('جارٍ التسجيل… أوقف عند الانتهاء.');
 });
+byId('fileBtn').addEventListener('click', function () {
+  if (!state.question) { say('أجب عن السؤال الحالي أولاً.'); return; }
+  byId('fileInput').click();
+});
+byId('fileInput').addEventListener('change', async function (event) {
+  var file = event.target.files && event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  var button = byId('fileBtn');
+  var label = button.textContent;
+  button.disabled = true;
+  button.textContent = 'جارٍ الإرسال...';
+  try {
+    var note = state.copy && state.copy.fileNote;
+    await api('/api/intake/' + state.draftId + '/file?question=' + encodeURIComponent(state.question.key), {
+      method: 'POST',
+      headers: { 'Content-Type': file.type || 'application/octet-stream' },
+      body: file
+    });
+    say((note || 'وصل المستند. سيراه أحد أعضاء الفريق، ويبقى السؤال مفتوحاً حتى تكتب إجابتك بكلماتك.') + ' ' + file.name);
+  } catch (err) {
+    say('تعذر إرسال المستند: ' + (err && err.message ? err.message : '') + ' — تستطيع كتابة إجابتك نصاً.');
+  } finally {
+    button.disabled = false;
+    button.textContent = label;
+  }
+});
 show('start');
 </script>
 </body>
@@ -2489,6 +2593,19 @@ const ADMIN_PANEL_HTML = `<!DOCTYPE html>
     <div id="voice-loading" class="loading">جاري التحميل...</div>
     <div id="voice-list"></div>
     <div id="voice-empty" class="empty" style="display:none">لا تسجيلات تنتظر.</div>
+  </div>
+
+  <div class="card" style="margin-top: 24px;">
+    <h2>مستندات أرفقها العميل</h2>
+    <div class="meta">
+      الملف محفوظ بصيغته الأصلية واسمه عندنا رقم عشوائي لا اسم الملف. افتحه، ثم
+      اعتمده أو ارفضه — الرفض يحذف النسخة. يُحذف كل مستند بعد 90 يوماً على أي حال.
+      الفحص هنا بنيوي فقط (بصمة الصيغة، ماكرو، JavaScript داخل PDF)، وليس فحص فيروسات.
+    </div>
+    <div id="file-error" class="error" style="display:none"></div>
+    <div id="file-loading" class="loading">جاري التحميل...</div>
+    <div id="file-list"></div>
+    <div id="file-empty" class="empty" style="display:none">لا مستندات تنتظر.</div>
   </div>
 
   <div class="card" style="margin-top: 24px;">
@@ -2717,11 +2834,93 @@ async function loadVoices() {
   }
 }
 
+async function loadDocuments() {
+  const loading = document.getElementById('file-loading');
+  const errorBox = document.getElementById('file-error');
+  const list = document.getElementById('file-list');
+  const empty = document.getElementById('file-empty');
+  try {
+    const data = await fetchJson('/api/admin/intake');
+    loading.style.display = 'none';
+    const pending = (data.files || []).filter(function (f) { return f.status === 'pending'; });
+    if (!pending.length) { empty.style.display = 'block'; return; }
+    pending.forEach(function (doc) {
+      const box = document.createElement('div');
+      box.style.cssText = 'border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px;margin-top:12px';
+      const head = document.createElement('div');
+      head.className = 'meta';
+      head.textContent = doc.file_id + ' · ' + doc.question_key + ' · ' + doc.language + ' · '
+        + doc.media_type.split('/').pop() + ' · ' + Math.round(Number(doc.byte_size) / 1024) + ' KB';
+      box.appendChild(head);
+
+      // Same origin, same Access cookie: no signed URL exists to leak.
+      const open = document.createElement('a');
+      open.className = 'btn';
+      open.style.cssText = 'display:inline-block;margin-top:8px;text-decoration:none';
+      open.href = '/api/admin/intake/file/' + encodeURIComponent(doc.file_id);
+      open.target = '_blank';
+      open.rel = 'noopener noreferrer';
+      open.textContent = 'افتح المستند';
+      box.appendChild(open);
+
+      const note = document.createElement('input');
+      note.type = 'text';
+      note.placeholder = 'ملاحظة داخلية (اختياري)';
+      note.style.cssText = 'width:100%;margin-top:8px';
+      box.appendChild(note);
+
+      const out = document.createElement('span');
+      out.className = 'meta';
+      out.style.marginInlineStart = '10px';
+
+      function decide(decision) {
+        return async function () {
+          out.textContent = 'جارٍ…';
+          try {
+            await postJson('/api/admin/intake/file/' + encodeURIComponent(doc.file_id) + '/review',
+              { decision: decision, note: note.value.trim() });
+            out.textContent = decision === 'approved' ? 'اعتُمد.' : 'رُفض وحُذفت النسخة.';
+            note.disabled = true;
+            open.remove();
+            box.style.opacity = '.6';
+          } catch (err) {
+            out.textContent = 'تعذر الحفظ: ' + describeError(err);
+          }
+        };
+      }
+
+      const yes = document.createElement('button');
+      yes.type = 'button';
+      yes.className = 'btn';
+      yes.textContent = 'اعتمد';
+      yes.style.marginTop = '8px';
+      yes.addEventListener('click', decide('approved'));
+
+      const no = document.createElement('button');
+      no.type = 'button';
+      no.className = 'btn';
+      no.style.cssText = 'margin-top:8px;margin-inline-start:8px;background:#7f1d1d';
+      no.textContent = 'ارفض واحذف';
+      no.addEventListener('click', decide('rejected'));
+
+      box.appendChild(yes);
+      box.appendChild(no);
+      box.appendChild(out);
+      list.appendChild(box);
+    });
+  } catch (err) {
+    loading.style.display = 'none';
+    errorBox.style.display = 'block';
+    errorBox.textContent = 'تعذر تحميل المستندات: ' + describeError(err);
+  }
+}
+
 document.getElementById('createProjectBtn').addEventListener('click', createProject);
 document.getElementById('addMemberBtn').addEventListener('click', addMember);
 loadLeads();
 loadConsents();
 loadVoices();
+loadDocuments();
 </script>
 </body>
 </html>`;
@@ -3741,6 +3940,17 @@ async function runRetention(env) {
         await prjDbRun(env, 'DELETE FROM intake_voice WHERE voice_id = ?', [voice.voice_id]);
     }
 
+    // Attached documents follow the same rule as recordings: bytes first, row
+    // after. A document that outlives its draft is a promise broken quietly.
+    const expiredFiles = await prjDbAll(env,
+        'SELECT file_id, object_key FROM intake_files WHERE delete_after < ? LIMIT 200', [now]);
+    for (const doc of expiredFiles) {
+        if (env.FILES) {
+            try { await env.FILES.delete(doc.object_key); } catch (error) { /* best effort */ }
+        }
+        await prjDbRun(env, 'DELETE FROM intake_files WHERE file_id = ?', [doc.file_id]);
+    }
+
     // Leads that never attached to a project: purge the D1 row. The KV copy is
     // left to its own 90-day TTL rather than deleted here, because the same
     // record can be written again by a retry; the TTL always bounds it.
@@ -4679,8 +4889,70 @@ export default {
                 + 'v.status, v.created_at, d.language, d.service_key '
                 + 'FROM intake_voice v JOIN intake_drafts d ON d.draft_id = v.draft_id '
                 + 'ORDER BY v.created_at ASC LIMIT 100');
-            return jsonResponse({ status: 'success', voices: rows }, 200,
+            const documents = await prjDbAll(env,
+                'SELECT f.file_id, f.draft_id, f.question_key, f.media_type, f.byte_size, '
+                + 'f.status, f.created_at, d.language, d.service_key '
+                + 'FROM intake_files f JOIN intake_drafts d ON d.draft_id = f.draft_id '
+                + 'ORDER BY f.created_at ASC LIMIT 100');
+            return jsonResponse({ status: 'success', voices: rows, files: documents }, 200,
                 Object.assign({}, cors, { 'Cache-Control': 'no-store' }));
+        }
+
+        let fileRoute = path.match(/^\/api\/admin\/intake\/file\/(ifile_[a-f0-9]{12})(\/review)?$/);
+        if (fileRoute) {
+            const access = await verifyAdminAccess(request, env);
+            if (!access.ok) {
+                return jsonResponse({ status: 'error', error: access.reason }, access.status || 401, cors);
+            }
+            if (!prjEnabled(env)) return jsonResponse({ status: 'error', error: 'projects-not-enabled' }, 503, cors);
+            if (!env.FILES) return jsonResponse({ status: 'error', error: 'no-files-binding' }, 503, cors);
+            const doc = await prjDbFirst(env,
+                'SELECT file_id, draft_id, question_key, object_key, media_type, byte_size, status '
+                + 'FROM intake_files WHERE file_id = ? LIMIT 1', [fileRoute[1]]);
+            if (!doc) return jsonResponse({ status: 'error', error: 'not-found' }, 404, cors);
+
+            if (fileRoute[2] && request.method === 'POST') {
+                const body = await prjReadJson(request, 2048);
+                if (body.error) return jsonResponse({ status: 'error', error: body.error }, 400, cors);
+                const decision = cleanText(body.payload.decision, 20);
+                if (decision !== 'approved' && decision !== 'rejected') {
+                    return jsonResponse({ status: 'error', error: 'unknown-decision' }, 422, cors);
+                }
+                const note = cleanText(body.payload.note, 300);
+                // Rejecting means the bytes leave the bucket, not that a flag changes.
+                // The row stays so the log can still answer "what did we do with it".
+                let deleted = false;
+                if (decision === 'rejected') {
+                    try {
+                        await env.FILES.delete(doc.object_key);
+                        deleted = true;
+                    } catch (error) { /* the retention sweep collects it later */ }
+                }
+                await prjDbRun(env,
+                    'UPDATE intake_files SET status = ?, reviewed_at = ?, reviewed_by_issuer = ?, '
+                    + 'reviewed_by_subject = ?, review_note = ? WHERE file_id = ? AND status = ?',
+                    [decision, new Date().toISOString(), 'cf-access', access.email, note || null,
+                        doc.file_id, 'pending']);
+                return jsonResponse({ status: 'success', decision: decision, deleted: deleted }, 200, cors);
+            }
+
+            if (request.method !== 'GET') {
+                return jsonResponse({ status: 'error', error: 'method-not-allowed' }, 405, cors);
+            }
+
+            const object = await env.FILES.get(doc.object_key);
+            if (!object) return jsonResponse({ status: 'error', error: 'not-found' }, 404, cors);
+            // inline so a PDF or image opens in the tab; the name is ours, never the
+            // client's filename, which can carry anything.
+            return new Response(object.body, {
+                status: 200,
+                headers: Object.assign({}, cors, {
+                    'Content-Type': doc.media_type,
+                    'Content-Disposition': 'inline; filename="' + doc.file_id + '"',
+                    'X-Content-Type-Options': 'nosniff',
+                    'Cache-Control': 'no-store'
+                })
+            });
         }
 
         let voiceRoute = path.match(/^\/api\/admin\/intake\/voice\/(vce_[a-f0-9]{12})(\/transcript)?$/);

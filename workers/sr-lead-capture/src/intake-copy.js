@@ -20,6 +20,7 @@
 import { INTAKE_COPY_EXTRA } from './intake-copy-a.js';
 import { INTAKE_COPY_B } from './intake-copy-b.js';
 import { INTAKE_COPY_C } from './intake-copy-c.js';
+import { INTAKE_COPY_FILES } from './intake-copy-files.js';
 
 // Every published locale now answers in its own language. The four in
 // INTAKE_REVIEW_PENDING are written but not yet read by a native speaker; the
@@ -32,6 +33,13 @@ export const INTAKE_FALLBACK_LOCALES = [];
 export const INTAKE_COPY_LOCALES = Object.assign(
     {}, INTAKE_COPY_EXTRA, INTAKE_COPY_B, INTAKE_COPY_C);
 
+// The document strings live in their own table; fold them in so a caller never has
+// to know that one feature's copy is loaded differently from the rest.
+Object.keys(INTAKE_COPY_LOCALES).forEach(function (locale) {
+    const extra = INTAKE_COPY_FILES[locale] || INTAKE_COPY_FILES.en;
+    INTAKE_COPY_LOCALES[locale] = Object.assign({}, INTAKE_COPY_LOCALES[locale], extra);
+});
+
 // Every locale must carry the same keys, or a question silently renders as
 // `undefined` for one language only — the kind of bug that reaches a client.
 export const INTAKE_COPY_KEYS = [
@@ -42,5 +50,6 @@ export const INTAKE_COPY_KEYS = [
     'risks', 'risksHint', 'identities', 'identitiesHint',
     'brand', 'brandHint', 'catalog', 'catalogHint',
     'done', 'confirm', 'confirmed', 'clientLabel', 'inferredLabel',
-    'serviceLabel', 'voiceNote', 'notFound'
+    'serviceLabel', 'voiceNote', 'notFound',
+    'fileLabel', 'fileNote'
 ];

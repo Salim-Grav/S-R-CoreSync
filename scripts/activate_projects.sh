@@ -110,7 +110,7 @@ verify() {
   expect /portal 200 "portal is open to clients"
   expect /intake 200 "intake is open to clients"
   expect /api/projects 401 "projects API refuses anonymous callers"
-  expect /api/intake/file 501 "file upload refuses, with a text alternative"
+  expect /api/intake/drf_000000000000/file 404 "a document cannot be posted without the draft cookie"
   expect /admin 302 "admin sits behind Access"
 
   local body
