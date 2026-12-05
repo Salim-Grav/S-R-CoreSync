@@ -84,29 +84,41 @@ wrangler() {
 cd "$WORKER_DIR" || { echo "cannot enter $WORKER_DIR" >&2; exit 1; }
 
 # ------------------------------------------------------------------ verification
+# A 302 here is never a normal answer: it is Access redirecting a client to a login
+# page they cannot use. Say so, instead of reporting a bare status code.
+explain() {
+  case "$1" in
+    302) printf 'Access still covers this path (redirect to login)' ;;
+    503) printf 'worker is up but the feature is switched off' ;;
+    404) printf 'route not found on the worker' ;;
+    *) printf 'unexpected' ;;
+  esac
+}
+
+expect() {
+  local path="$1" want="$2" label="$3" code
+  code=$(curl -s -o /dev/null -w '%{http_code}' "$BASE$path")
+  if [ "$code" = "$want" ]; then
+    ok "$label ($code)"
+  else
+    bad "$label returned $code, expected $want - $(explain "$code")"
+  fi
+}
+
 verify() {
   step "Checking the live deployment"
-  local code
-  code=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/portal")
-  [ "$code" = "200" ] && ok "portal answers 200" || bad "portal returned $code (expected 200)"
-
-  code=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/intake")
-  [ "$code" = "200" ] && ok "intake answers 200" || bad "intake returned $code (expected 200)"
-
-  code=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/api/projects")
-  [ "$code" = "401" ] && ok "projects API refuses anonymous callers" \
-    || bad "projects API returned $code (expected 401)"
-
-  code=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/api/intake/file")
-  [ "$code" = "501" ] && ok "file upload still refuses, with a text alternative" \
-    || bad "file upload returned $code (expected 501)"
+  expect /portal 200 "portal is open to clients"
+  expect /intake 200 "intake is open to clients"
+  expect /api/projects 401 "projects API refuses anonymous callers"
+  expect /api/intake/file 501 "file upload refuses, with a text alternative"
+  expect /admin 302 "admin sits behind Access"
 
   local body
   body=$(curl -s -X POST "$BASE/api/intake/start" \
     -H 'Content-Type: application/json' -d '{"language":"ar"}')
   case "$body" in
     *drf_*) ok "the intake assistant starts a draft" ;;
-    *) bad "intake start did not return a draft: ${body:0:120}" ;;
+    *) bad "intake start returned no draft: $(printf '%s' "$body" | head -c 120)" ;;
   esac
 }
 
