@@ -1962,7 +1962,9 @@ async function handleIntakeRoute(request, env, ctx, path, cors) {
         const resolved = intakeCopy(language);
         const draft = await intakeLoad(env, draftId);
         const payload = intakePublicDraft(draft, [], resolved.copy, resolved.fallback, Boolean(env.FILES));
-        payload.copy = { title: resolved.copy.title, intro: resolved.copy.intro };
+        // intakePublicDraft already carries the page copy. Overwriting it with two
+        // fields is why the attach button had no label in any language.
+        payload.done = false;
         return prjJson(payload, 201, Object.assign({}, cors, {
             'Set-Cookie': INTAKE_COOKIE + '=' + token + '; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age='
                 + (INTAKE_DRAFT_TTL_DAYS * 86400)
