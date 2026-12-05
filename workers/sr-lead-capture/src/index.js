@@ -70,6 +70,9 @@ const CONSENT_PURPOSES = [
 ];
 const CONSENT_POLICY_VERSION = '2026-12-04';
 const CONSENT_TTL_SECONDS = 30 * 86400;
+// A lead that never became a project is a sales record, not a client record.
+// Twelve months is the disclosed ceiling; the privacy page states this number.
+const LEAD_RETENTION_DAYS = 365;
 
 let accessJwksCache = null;
 let accessJwksExpiresAt = 0;
@@ -1956,7 +1959,13 @@ async function handleIntakeRoute(request, env, ctx, path, cors) {
             "UPDATE intake_drafts SET status = 'confirmed', confirmed_at = ?, updated_at = ? "
             + 'WHERE draft_id = ? AND status = ?',
             [new Date().toISOString(), new Date().toISOString(), draftId, 'open']);
-        if (!saved) return prjJson({ status: 'error', error: 'confirm-failed' }, 503, cors);
+        if (!saved) {
+            // The guarded UPDATE matched nothing: the draft was already
+            // confirmed, or it closed. A state conflict, not an outage.
+            const current = await intakeLoad(env, draftId);
+            const error = current && current.status === 'confirmed' ? 'already-confirmed' : 'draft-closed';
+            return prjJson({ status: 'error', error: error }, 409, cors);
+        }
         const fresh = await intakeLoad(env, draftId);
         const finalPayload = intakePublicDraft(fresh, answers, copy, resolved.fallback);
         finalPayload.done = true;
@@ -3386,6 +3395,17 @@ async function runRetention(env) {
         purged++;
     }
 
+    // Leads that never attached to a project: purge the D1 row. The KV copy is
+    // left to its own 90-day TTL rather than deleted here, because the same
+    // record can be written again by a retry; the TTL always bounds it.
+    // A lead that did become a project keeps its row: the project refers to it
+    // and the contractual record has its own retention.
+    const leadCutoff = new Date(Date.now() - LEAD_RETENTION_DAYS * 86400 * 1000).toISOString();
+    await prjDbRun(env,
+        'DELETE FROM leads WHERE received_at < ? '
+        + 'AND lead_id NOT IN (SELECT lead_id FROM projects WHERE lead_id IS NOT NULL)',
+        [leadCutoff]);
+
     await prjDbRun(env,
         "UPDATE projects SET status = 'deletion-pending', updated_at = ? "
         + "WHERE retention_until IS NOT NULL AND retention_until < ? "
@@ -4334,7 +4354,11 @@ export default {
             const attachPdf = body.attach !== false;
             const pdf = attachPdf ? await loadContractPdf(env, body.contractRef || to) : null;
             const delivered = await deliverEmail(env, to, subject, buildContractHtml(text), text, pdf);
-            console.log('[LeadWorker] Contract delivery', to, 'ok=' + delivered.ok, delivered.provider || delivered.reason, 'pdf=' + !!pdf);
+            // No address in the log. `to` is allowlisted, so this was never a
+            // client address, but logs should carry references, not identities:
+            // the recipient is recoverable from the stored record.
+            console.log('[LeadWorker] Contract delivery', cleanText(body.contractRef, 60) || 'no-ref',
+                'ok=' + delivered.ok, delivered.provider || delivered.reason, 'pdf=' + !!pdf);
             if (!delivered.ok) {
                 return jsonResponse({ status: 'error', message: 'Email provider unavailable', reason: delivered.reason }, 502, cors);
             }
