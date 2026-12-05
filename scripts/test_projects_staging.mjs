@@ -607,6 +607,115 @@ async function main() {
         body.languageFallback === true && /[A-Za-z]/.test(body.question.text),
         String(body.languageFallback));
 
+    // 11b. Member management -------------------------------------------------
+    // A session-based owner is legitimate: prjIsStaff reads the membership role.
+    // That is what lets the panel work without a second identity provider.
+    const ownerEmail = 'owner@example.com';
+    res = await worker.fetch(request('/auth/request-code', {
+        method: 'POST',
+        ...jsonBody({ email: ownerEmail })
+    }), env, {});
+    const ownerCode = lastCodeFor(ownerEmail);
+    res = await worker.fetch(request('/auth/verify', {
+        method: 'POST',
+        ...jsonBody({ email: ownerEmail, code: ownerCode })
+    }), env, {});
+    const ownerToken = ((res.headers.get('Set-Cookie') || '').split(';')[0] || '').split('=')[1] || '';
+    check('an owner can sign in by code', res.status === 200 && ownerToken.length > 20, `got ${res.status}`);
+
+    insertMember.run('mem_333333333333', 'prj_111111111111', 'sr-otp', ownerEmail, 'owner',
+        'cf-access', ownerEmail, now);
+
+    res = await worker.fetch(request('/api/projects/prj_111111111111/members',
+        { headers: { 'Cookie': '__Host-sr_session=' + ownerToken } }), env, {});
+    body = await res.json();
+    check('the owner can list the members', res.status === 200 && Array.isArray(body.members),
+        `got ${res.status}`);
+    check('the list names who can already see the project',
+        (body.members || []).length >= 3 && (body.members || []).some(m => m.principal_subject === ownerEmail),
+        JSON.stringify((body.members || []).map(m => m.principal_subject)));
+    check('the list reports the caller so the console can hide self-revoke', body.me === ownerEmail, String(body.me));
+
+    res = await worker.fetch(request('/api/projects/prj_111111111111/members',
+        { headers: { 'Cookie': '__Host-sr_session=' + token } }), env, {});
+    check('a client cannot list the members', res.status === 404, `got ${res.status}`);
+
+    res = await worker.fetch(request('/api/projects/prj_111111111111/members', {
+        method: 'POST',
+        ...jsonBody({ email: 'second@example.com', role: 'client' }),
+        headers: { 'Cookie': '__Host-sr_session=' + ownerToken }
+    }), env, {});
+    check('the owner can add a member by email', res.status === 201, `got ${res.status}`);
+
+    const added = env.__db.prepare(
+        "SELECT principal_issuer, role FROM project_memberships WHERE principal_subject = ?").get('second@example.com');
+    check('an added client is bound to the client issuer, not the staff one',
+        added && added.principal_issuer === 'sr-otp' && added.role === 'client',
+        JSON.stringify(added));
+
+    res = await worker.fetch(request('/api/projects/prj_111111111111/members', {
+        method: 'POST',
+        ...jsonBody({ email: 'second@example.com', role: 'client' }),
+        headers: { 'Cookie': '__Host-sr_session=' + ownerToken }
+    }), env, {});
+    check('adding the same address twice is refused', res.status === 409, `got ${res.status}`);
+
+    res = await worker.fetch(request('/api/projects/prj_111111111111/members', {
+        method: 'POST',
+        ...jsonBody({ email: 'second@example.com', role: 'owner' }),
+        headers: { 'Cookie': '__Host-sr_session=' + ownerToken }
+    }), env, {});
+    check('a client cannot be promoted to owner through the member form', res.status === 422, `got ${res.status}`);
+
+    // Revoke the client and prove the cut is immediate on the very next request.
+    res = await worker.fetch(request('/api/projects/prj_111111111111/members/mem_222222222222', {
+        method: 'DELETE',
+        headers: { 'Cookie': '__Host-sr_session=' + ownerToken }
+    }), env, {});
+    check('the owner can revoke a member', res.status === 200, `got ${res.status}`);
+
+    res = await worker.fetch(request('/api/projects',
+        { headers: { 'Cookie': '__Host-sr_session=' + token } }), env, {});
+    body = await res.json();
+    check('the revoked client loses the project on the next request',
+        res.status === 200 && body.projects.length === 0, JSON.stringify(body.projects));
+
+    res = await worker.fetch(request('/api/projects/prj_111111111111',
+        { headers: { 'Cookie': '__Host-sr_session=' + token } }), env, {});
+    check('the revoked client gets 404 for the project detail', res.status === 404, `got ${res.status}`);
+
+    res = await worker.fetch(request('/api/projects/prj_111111111111/members/mem_333333333333', {
+        method: 'DELETE',
+        headers: { 'Cookie': '__Host-sr_session=' + ownerToken }
+    }), env, {});
+    body = await res.json();
+    check('the owner membership cannot be revoked, so a project always keeps an owner',
+        res.status === 409 && body.error === 'cannot-revoke-owner',
+        `got ${res.status} ${body.error || ''}`);
+
+    // A revoked member who returns must be re-addable: the unique index ignores
+    // revoked_at, so this path used to fail forever with a constraint error.
+    res = await worker.fetch(request('/api/projects/prj_111111111111/members', {
+        method: 'POST',
+        ...jsonBody({ email: email, role: 'client' }),
+        headers: { 'Cookie': '__Host-sr_session=' + ownerToken }
+    }), env, {});
+    body = await res.json();
+    check('a revoked member can be added back', res.status === 201 && body.reinstated === true,
+        `got ${res.status} ${body.error || ''}`);
+    check('reinstating reuses the original membership id, so the log still matches',
+        !!env.__db.prepare(
+            "SELECT membership_id FROM project_memberships WHERE membership_id = 'mem_222222222222' "
+            + 'AND revoked_at IS NULL').get());
+
+    res = await worker.fetch(request('/api/projects/prj_111111111111',
+        { headers: { 'Cookie': '__Host-sr_session=' + token } }), env, {});
+    check('the reinstated member regains access', res.status === 200, `got ${res.status}`);
+
+    const revokeEvent = env.__db.prepare(
+        "SELECT action FROM project_access_events WHERE action = 'revoke' ORDER BY created_at DESC LIMIT 1").get();
+    check('revocation is written to the access log', !!revokeEvent);
+
     // 12. Logout ------------------------------------------------------------
     res = await worker.fetch(request('/auth/logout', {
         method: 'POST',

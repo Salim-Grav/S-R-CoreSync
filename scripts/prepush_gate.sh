@@ -56,6 +56,9 @@ steps=(
   # فكانت البوابة تعني «آمن للـCI» لا «قابل للنشر». في 10f5e62f نجح CI وفشل
   # Deploy لأن مولّد التذييل لم يُحدَّث مع الصفحات. الآن البوابة تطابق النشر.
   "$PY scripts/check_brand_line.py"
+  # إصدار سياسة الموافقة يُعلن في الصفحة ويُسجَّل في العامل. انحرافه يعني دليل
+  # موافقة يشير إلى نص لم يره الزائر — أخطر من خطأ إملائي وأصعب في الاكتشاف.
+  "$PY scripts/sync_consent_policy_version.py --check"
   "$PY scripts/build_site.py --check"
   "$PY scripts/build_lang.py --check en"
   "$PY scripts/verify_hero_build.py en de fr"

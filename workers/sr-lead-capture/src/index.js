@@ -3139,6 +3139,19 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
         }, 200, cors);
     }
 
+    // ---- List members (owner/staff only) ----------------------------------
+    // Without this the console had no way to show who can already see the
+    // project, so revocation was a guessing game played against an email box.
+    if (route.kind === 'members' && request.method === 'GET') {
+        const membership = await prjMembership(env, route.projectId, principal);
+        if (!prjIsStaff(membership)) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        const rows = await prjDbAll(env,
+            'SELECT membership_id, principal_subject, role, created_at, revoked_at '
+            + 'FROM project_memberships WHERE project_id = ? ORDER BY created_at ASC LIMIT 200',
+            [route.projectId]);
+        return prjJson({ status: 'success', members: rows, me: principal.subject }, 200, cors);
+    }
+
     // ---- Add a member (owner/staff) ---------------------------------------
     if (route.kind === 'members' && request.method === 'POST') {
         const membership = await prjMembership(env, route.projectId, principal);
@@ -3157,12 +3170,32 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
             await prjUpsertPrincipal(env, email);
         }
         const now = new Date().toISOString();
+        // The unique index ignores revoked_at, so a revoked member cannot be
+        // re-inserted. Someone who leaves and returns is the normal case: revive
+        // the row instead of failing, and keep the original membership id so the
+        // access log still refers to the same person.
+        const existing = await prjDbFirst(env,
+            'SELECT membership_id, revoked_at FROM project_memberships '
+            + 'WHERE project_id = ? AND principal_issuer = ? AND principal_subject = ? LIMIT 1',
+            [route.projectId, issuer, email]);
+        if (existing && !existing.revoked_at) {
+            return prjJson({ status: 'error', error: 'membership-exists' }, 409, cors);
+        }
+        if (existing) {
+            const revived = await prjDbRun(env,
+                'UPDATE project_memberships SET revoked_at = NULL, role = ?, assigned_by_issuer = ?, '
+                + 'assigned_by_subject = ? WHERE membership_id = ?',
+                [role, principal.issuer, principal.subject, existing.membership_id]);
+            if (!revived) return prjJson({ status: 'error', error: 'membership-store-failed' }, 503, cors);
+            await prjLog(env, route.projectId, principal, 'assign', null);
+            return prjJson({ status: 'success', reinstated: true }, 201, cors);
+        }
         const added = await prjDbRun(env,
             'INSERT INTO project_memberships (membership_id, project_id, principal_issuer, principal_subject, '
             + 'role, assigned_by_issuer, assigned_by_subject, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
             ['mem_' + prjRandomHex(6), route.projectId, issuer, email, role,
                 principal.issuer, principal.subject, now]);
-        if (!added) return prjJson({ status: 'error', error: 'membership-exists-or-store-failed' }, 409, cors);
+        if (!added) return prjJson({ status: 'error', error: 'membership-store-failed' }, 503, cors);
         await prjLog(env, route.projectId, principal, 'assign', null);
         return prjJson({ status: 'success' }, 201, cors);
     }
@@ -3174,6 +3207,19 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
             return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
         }
         if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        // The caller is an owner; the *target* is what must not be. Revoking the
+        // owner leaves a project nobody can administer — no one could re-add a
+        // member or revoke one. A different owner must be appointed first.
+        const target = await prjDbFirst(env,
+            'SELECT membership_id, role, revoked_at FROM project_memberships '
+            + 'WHERE membership_id = ? AND project_id = ? LIMIT 1',
+            [route.membershipId, route.projectId]);
+        if (!target || target.revoked_at) {
+            return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        }
+        if (target.role === 'owner') {
+            return prjJson({ status: 'error', error: 'cannot-revoke-owner' }, 409, cors);
+        }
         const revoked = await prjDbRun(env,
             'UPDATE project_memberships SET revoked_at = ? WHERE membership_id = ? AND project_id = ? '
             + 'AND revoked_at IS NULL',
@@ -3534,6 +3580,33 @@ const PRJ_PORTAL_HTML = `<!DOCTYPE html>
         <tbody id="filesBody"></tbody>
       </table>
       <div id="filesEmpty" class="muted hidden" style="margin-top:10px">لا ملفات بعد.</div>
+
+      <div id="membersPanel" class="hidden" style="margin-top:26px;border-top:1px solid rgba(255,255,255,.08);padding-top:18px">
+        <div class="row" style="justify-content:space-between;align-items:baseline">
+          <h3 style="margin:0;font-size:1rem">الأعضاء</h3>
+          <span class="muted" style="font-size:.72rem">لا يرى المشروع إلا من في هذه القائمة</span>
+        </div>
+        <table style="margin-top:10px">
+          <thead><tr><th>العضو</th><th>الدور</th><th>أُضيف</th><th>إجراء</th></tr></thead>
+          <tbody id="membersBody"></tbody>
+        </table>
+        <div id="membersEmpty" class="muted hidden" style="margin-top:8px">لا أعضاء بعد.</div>
+        <div class="row" style="margin-top:12px;flex-wrap:wrap;gap:8px">
+          <input id="memberEmail" type="email" placeholder="بريد العضو" autocomplete="off"
+            style="flex:1 1 220px;min-width:180px">
+          <select id="memberRole" style="padding:9px 10px;border-radius:8px;
+            background:#0b1f17;color:#e6edf3;border:1px solid rgba(255,255,255,.15)">
+            <option value="client">عميل</option>
+            <option value="staff">فريق S&amp;R</option>
+          </select>
+          <button id="addMemberBtn" type="button">إضافة عضو</button>
+        </div>
+        <div class="muted" style="font-size:.72rem;line-height:1.9;margin-top:8px">
+          كل عضو يدخل بحسابه الخاص برمز بريدي. سحب العضوية يقطع وصوله من الطلب التالي مباشرة،
+          ولا يحذف ما رفعه. لا يمكن سحب عضوية المالك.
+        </div>
+        <div id="membersNotice" class="muted" style="font-size:.75rem;min-height:1.2em"></div>
+      </div>
     </div>
   </section>
 </div>
@@ -3652,8 +3725,86 @@ async function openProject(projectId) {
     byId('projectTitle').textContent = data.project.service_key;
     byId('projectMeta').textContent = 'الحالة: ' + data.project.status + ' — رقم المشروع: ' + data.project.project_id;
     renderFiles(data.files || []);
+    if (state.role === 'owner' || state.role === 'staff') {
+      show('membersPanel');
+      loadMembers(data.project.project_id);
+    } else {
+      hide('membersPanel');
+    }
   } catch (err) {
     notice('تعذر فتح المشروع: ' + describeError(err));
+  }
+}
+function memberNotice(text, ok) {
+  var box = byId('membersNotice');
+  box.textContent = text || '';
+  box.style.color = ok ? '#6ee7b7' : '#fda4af';
+}
+async function loadMembers(projectId) {
+  var body = byId('membersBody');
+  body.innerHTML = '';
+  try {
+    var data = await api('/api/projects/' + projectId + '/members');
+    var members = data.members || [];
+    var empty = byId('membersEmpty');
+    if (!members.length) { show('membersEmpty'); } else { hide('membersEmpty'); }
+    members.forEach(function (member) {
+      var live = !member.revoked_at;
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td>' + escapeHtml(member.principal_subject) + '</td>'
+        + '<td><span class="tag">' + escapeHtml(member.role === 'owner' ? 'مالك' : (member.role === 'staff' ? 'فريق' : 'عميل')) + '</span></td>'
+        + '<td class="muted">' + escapeHtml((member.created_at || '').slice(0, 10)) + '</td>'
+        + '<td class="file-actions"></td>';
+      var actions = tr.querySelector('.file-actions');
+      if (live && member.role !== 'owner' && member.principal_subject !== data.me) {
+        var revoke = document.createElement('button');
+        revoke.type = 'button';
+        revoke.className = 'danger';
+        revoke.textContent = 'سحب';
+        revoke.addEventListener('click', function () { revokeMember(projectId, member.membership_id); });
+        actions.appendChild(revoke);
+      } else {
+        actions.appendChild(document.createTextNode(live ? '—' : 'مسحوب'));
+      }
+      body.appendChild(tr);
+    });
+  } catch (err) {
+    memberNotice('تعذر تحميل الأعضاء: ' + describeError(err));
+  }
+}
+async function addMember(projectId) {
+  var email = byId('memberEmail').value.trim();
+  var role = byId('memberRole').value;
+  if (!email) { memberNotice('أدخل بريد العضو أولاً.'); return; }
+  var button = byId('addMemberBtn');
+  button.disabled = true;
+  try {
+    await api('/api/projects/' + projectId + '/members', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email, role: role })
+    });
+    byId('memberEmail').value = '';
+    memberNotice('أُضيف ' + email + '.', true);
+    loadMembers(projectId);
+  } catch (err) {
+    var reason = (err && err.message) || '';
+    if (reason === 'membership-exists-or-store-failed') reason = 'هذا البريد عضو بالفعل في المشروع.';
+    else if (reason === 'invalid-role') reason = 'الدور غير صالح.';
+    else if (reason === 'invalid-email') reason = 'البريد غير صالح.';
+    memberNotice('تعذر الإضافة: ' + reason);
+  } finally {
+    button.disabled = false;
+  }
+}
+async function revokeMember(projectId, membershipId) {
+  if (!window.confirm('سحب العضوية يقطع وصول هذا العضو فوراً. متابعة؟')) return;
+  try {
+    await api('/api/projects/' + projectId + '/members/' + membershipId, { method: 'DELETE' });
+    memberNotice('سُحبت العضوية.', true);
+    loadMembers(projectId);
+  } catch (err) {
+    memberNotice('تعذر السحب: ' + describeError(err));
   }
 }
 function fmtSize(bytes) {
@@ -3758,6 +3909,12 @@ byId('verifyBtn').addEventListener('click', verifyCode);
 byId('logoutBtn').addEventListener('click', logout);
 byId('uploadBtn').addEventListener('click', uploadFile);
 byId('backBtn').addEventListener('click', function () { hide('projectCard'); });
+byId('addMemberBtn').addEventListener('click', function () {
+  if (state.current) addMember(state.current.project_id);
+});
+byId('memberEmail').addEventListener('keydown', function (event) {
+  if (event.key === 'Enter' && state.current) { event.preventDefault(); addMember(state.current.project_id); }
+});
 api('/auth/me').then(enterApp).catch(function () { /* not signed in */ });
 </script>
 </body>

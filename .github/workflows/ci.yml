@@ -214,6 +214,9 @@ jobs:
       - name: Build & Verify Transactional E-mails
         run: python scripts/build_email_templates.py
 
+      - name: Verify the consent policy version matches the worker
+        run: python scripts/sync_consent_policy_version.py --check
+
       - name: Verify CSP hash manifest is in sync
         run: python scripts/build_csp.py --check
 
