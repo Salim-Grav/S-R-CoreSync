@@ -496,6 +496,117 @@ async function main() {
     check('the swept row is marked deleted',
         swept.scan_status === 'deleted' && !!swept.deleted_at, JSON.stringify(swept));
 
+    // 11b. Intake assistant: one question at a time, client vs inferred ------
+    res = await worker.fetch(request('/intake'), env, {});
+    check('the intake page renders', res.status === 200
+        && (res.headers.get('Content-Type') || '').indexOf('text/html') === 0, `got ${res.status}`);
+
+    res = await worker.fetch(request('/api/intake/start', {
+        method: 'POST',
+        ...jsonBody({ language: 'ar' })
+    }), env, {});
+    body = await res.json();
+    check('starting a draft returns the first question',
+        res.status === 201 && body.question && body.question.key === 'goal',
+        `got ${res.status} ${body.question && body.question.key}`);
+    check('the first question is asked in Arabic', /[؀-ۿ]/.test(body.question.text), body.question.text);
+    check('the draft is opened, not confirmed', body.draftStatus === 'open', String(body.draftStatus));
+
+    const intakeCookie = (res.headers.get('Set-Cookie') || '').split(';')[0];
+    check('the draft cookie is __Host- and HttpOnly',
+        intakeCookie.indexOf('__Host-sr_intake=') === 0
+        && (res.headers.get('Set-Cookie') || '').indexOf('HttpOnly') !== -1,
+        intakeCookie.slice(0, 30));
+    const draftId = body.draftId;
+
+    res = await worker.fetch(request('/api/intake/' + draftId + '/answer', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        ...jsonBody({ questionKey: 'goal', value: 'أريد أن يرى فريق المبيعات كل طلب في مكان واحد.' })
+    }), env, {});
+    check('answering without the draft cookie is 404', res.status === 404, `got ${res.status}`);
+
+    async function answer(key, value) {
+        return worker.fetch(request('/api/intake/' + draftId + '/answer', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Cookie': intakeCookie },
+            body: JSON.stringify({ questionKey: key, value: value })
+        }), env, {});
+    }
+
+    res = await answer('goal', 'أريد متجراً إلكترونياً يبيع 40 منتجاً بمقاسات وألوان.');
+    body = await res.json();
+    check('an answer advances to the next question',
+        res.status === 200 && body.question && body.question.key === 'current',
+        `got ${res.status} ${body.question && body.question.key}`);
+
+    const inferred = env.__db.prepare(
+        "SELECT value FROM intake_answers WHERE draft_id = ? AND source = 'inferred'").all(draftId);
+    check('a service inference is stored separately from the client words',
+        inferred.some(row => row.value === 'ecommerce'), JSON.stringify(inferred));
+
+    res = await answer('current', 'كل شيء عبر واتساب ودفتر.');
+    check('the third question follows', (await res.json()).question.key === 'deadline');
+
+    res = await answer('deadline', 'قبل الصيف.');
+    body = await res.json();
+    check('after the universal questions the service question is asked',
+        body.question && body.question.key === 'catalog',
+        `got ${body.question && body.question.key}`);
+
+    // Confirming early must fail, and say which question is missing.
+    res = await worker.fetch(request('/api/intake/' + draftId + '/confirm', {
+        method: 'POST',
+        headers: { 'Cookie': intakeCookie }
+    }), env, {});
+    body = await res.json();
+    check('confirming an incomplete draft is refused',
+        res.status === 409 && body.error === 'draft-incomplete', `got ${res.status} ${body.error}`);
+
+    res = await answer('catalog', '40 منتجاً، مقاسات وألوان.');
+    body = await res.json();
+    check('the draft closes once every question is answered', body.question === null, String(body.question));
+    check('the brief keeps the client words and the inference apart',
+        body.brief.lines.some(line => line.source === 'client')
+        && body.brief.lines.some(line => line.source === 'inferred'),
+        JSON.stringify(body.brief.lines.map(line => line.source)));
+
+    res = await worker.fetch(request('/api/intake/' + draftId, {
+        headers: { 'Cookie': intakeCookie }
+    }), env, {});
+    body = await res.json();
+    check('a finished draft reports done', res.status === 200 && body.done === true, `got ${res.status}`);
+
+    res = await worker.fetch(request('/api/intake/' + draftId + '/confirm', {
+        method: 'POST',
+        headers: { 'Cookie': intakeCookie }
+    }), env, {});
+    body = await res.json();
+    check('confirming a complete draft succeeds', res.status === 200 && body.draftStatus === 'confirmed',
+        `got ${res.status} ${body.draftStatus}`);
+    const confirmedRow = env.__db.prepare(
+        'SELECT status, confirmed_at FROM intake_drafts WHERE draft_id = ?').get(draftId);
+    check('confirmation is recorded with a timestamp',
+        confirmedRow.status === 'confirmed' && !!confirmedRow.confirmed_at, JSON.stringify(confirmedRow));
+
+    res = await answer('catalog', 'تغيير بعد التأكيد.');
+    check('a confirmed draft no longer accepts answers', res.status === 409, `got ${res.status}`);
+
+    res = await worker.fetch(request('/api/intake/voice', { origin: null }), env, {});
+    body = await res.json();
+    check('voice is refused honestly with a text alternative',
+        res.status === 501 && body.error === 'not-enabled' && !!body.textAlternative,
+        `got ${res.status} ${body.error}`);
+
+    res = await worker.fetch(request('/api/intake/start', {
+        method: 'POST',
+        ...jsonBody({ language: 'ja' })
+    }), env, {});
+    body = await res.json();
+    check('an unsupported language falls back to English and says so',
+        body.languageFallback === true && /[A-Za-z]/.test(body.question.text),
+        String(body.languageFallback));
+
     // 12. Logout ------------------------------------------------------------
     res = await worker.fetch(request('/auth/logout', {
         method: 'POST',

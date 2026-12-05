@@ -1588,6 +1588,608 @@ function generateConciergeReply(userMessage, preferredLang) {
 // Request handler
 // ---------------------------------------------------------------------------
 
+
+// ===========================================================================
+// Intake assistant (phase 3, text slice)
+// ===========================================================================
+// One question at a time, in the visitor's language, with the client's own
+// words kept separate from anything the system derives. Nothing here prices,
+// proposes, or invents scope: the draft is a transcript of what the client
+// said, plus clearly marked guesses they can correct.
+
+const INTAKE_COOKIE = '__Host-sr_intake';
+const INTAKE_DRAFT_TTL_DAYS = 30;
+const INTAKE_MAX_ANSWER = 1200;
+
+// Question catalogue. `ar` and `en` are authored; any other locale receives the
+// English wording and the response says so, rather than machine-translating a
+// question a client must be able to trust.
+const INTAKE_COPY = {
+    ar: {
+        title: 'مساعد الاستقبال',
+        intro: 'سؤال واحد في كل مرة. تكتب بكلماتك، ولا نحسب سعراً قبل أن تقرأ المسودة وتصححها.',
+        goal: 'ما النتيجة التي تريد الوصول إليها؟',
+        goalHint: 'مثال: أريد أن يرى فريق المبيعات كل طلب في مكان واحد بدل البريد.',
+        current: 'كيف يعمل هذا الأمر عندك اليوم؟',
+        currentHint: 'الأدوات، الجداول، أو الخطوات اليدوية التي تستخدمها الآن.',
+        deadline: 'متى تحتاج أن يعمل؟',
+        deadlineHint: 'تاريخ تقريبي يكفي، أو «لا موعد محدد».',
+        systems: 'ما الأنظمة التي يجب أن تتصل ببعضها؟',
+        systemsHint: 'مثال: ERP، متجر، محاسبة، واتساب.',
+        data: 'أي بيانات يجب أن تبقى في هولندا أو الاتحاد الأوروبي؟',
+        dataHint: 'اكتب «لا أعرف» إن لم تكن متأكداً — سنسأل لاحقاً.',
+        audience: 'من سيستخدمه يومياً؟',
+        audienceHint: 'عدد الأشخاص وأدوارهم.',
+        content: 'ما الصفحات أو الأقسام التي تحتاجها؟',
+        contentHint: 'مثال: صفحة خدمات، مدونة، نموذج تواصل.',
+        platforms: 'أين يجب أن يعمل التطبيق؟',
+        platformsHint: 'مثال: متصفح، iOS، Android.',
+        processes: 'أي عمليات تتكرر كل أسبوع وتُستهلك يدوياً؟',
+        processesHint: 'مثال: إدخال فواتير، مطابقة مدفوعات.',
+        reports: 'أي تقارير يحتاجها القرار الشهري؟',
+        reportsHint: 'مثال: تدفق نقدي، تكلفة مشروع، أعمار الذمم.',
+        risks: 'ما أكبر خطر تقني أو أمني تقلق منه الآن؟',
+        risksHint: 'مثال: وصول موظفين سابقين، نسخ احتياطي غير مُختبر.',
+        identities: 'من يجب أن يدخل النظام، وكيف تُلغى صلاحيته اليوم؟',
+        identitiesHint: 'مثال: 12 موظفاً، حساب واحد مشترك.',
+        brand: 'ما الإحساس الذي تريد أن يتركه التصميم؟',
+        brandHint: 'مثال: هادئ ومهني، أو جسور وملوّن.',
+        catalog: 'كم منتجاً تبيع، وهل لكل منها خيارات؟',
+        catalogHint: 'مثال: 40 منتجاً، مقاسات وألوان.',
+        done: 'هذه مسودتك. اقرأها وصحّح ما لم تقله.',
+        confirm: 'أؤكد أن هذه المسودة تصف ما أريده',
+        confirmed: 'أُكّدت المسودة. لن نبني عرضاً على غير ما أكدته.',
+        clientLabel: 'بكلماتك',
+        inferredLabel: 'استنتاج منّا — صحّحه',
+        serviceLabel: 'الخدمة المقترحة',
+        voiceNote: 'الصوت والملفات غير مفعّلين بعد. اكتب إجابتك نصاً الآن، وسيصل الصوت لاحقاً بنفس السؤال.',
+        notFound: 'لم أجد هذه المسودة.'
+    },
+    en: {
+        title: 'Intake assistant',
+        intro: 'One question at a time. Your words only; nothing is priced before you read and correct the draft.',
+        goal: 'What outcome do you want?',
+        goalHint: 'e.g. I want sales to see every request in one place instead of email.',
+        current: 'How does this work today?',
+        currentHint: 'The tools, sheets or manual steps you use now.',
+        deadline: 'When do you need it working?',
+        deadlineHint: 'An approximate date is enough, or "no fixed date".',
+        systems: 'Which systems must talk to each other?',
+        systemsHint: 'e.g. ERP, store, accounting, WhatsApp.',
+        data: 'Which data must stay in the Netherlands or the EU?',
+        dataHint: 'Write "not sure" if you do not know; we will ask later.',
+        audience: 'Who uses it every day?',
+        audienceHint: 'How many people, and in which roles.',
+        content: 'Which pages or sections do you need?',
+        contentHint: 'e.g. services page, blog, contact form.',
+        platforms: 'Where must the app run?',
+        platformsHint: 'e.g. browser, iOS, Android.',
+        processes: 'Which weekly tasks are manual and repetitive?',
+        processesHint: 'e.g. invoice entry, payment matching.',
+        reports: 'Which reports does your monthly decision need?',
+        reportsHint: 'e.g. cash flow, project cost, aged receivables.',
+        risks: 'What is the technical or security risk you worry about most?',
+        risksHint: 'e.g. former staff access, untested backups.',
+        identities: 'Who must sign in, and how is access revoked today?',
+        identitiesHint: 'e.g. 12 staff, one shared account.',
+        brand: 'What feeling should the design leave?',
+        brandHint: 'e.g. calm and professional, or bold and colourful.',
+        catalog: 'How many products do you sell, with options?',
+        catalogHint: 'e.g. 40 products, sizes and colours.',
+        done: 'This is your draft. Read it and correct anything you did not say.',
+        confirm: 'I confirm this draft describes what I want',
+        confirmed: 'Draft confirmed. We will not build a proposal on anything else.',
+        clientLabel: 'Your words',
+        inferredLabel: 'Our inference — correct it',
+        serviceLabel: 'Suggested service',
+        voiceNote: 'Voice and files are not enabled yet. Type your answer for now; the same question will accept audio later.',
+        notFound: 'I could not find that draft.'
+    }
+};
+
+// The first three questions are universal; the fourth is the one that actually
+// distinguishes the nine cards, so the visitor is never asked nine questions.
+const INTAKE_UNIVERSAL = ['goal', 'current', 'deadline'];
+const INTAKE_SERVICE_QUESTION = {
+    'cloud-software': 'systems',
+    'mobile-web': 'platforms',
+    'enterprise': 'systems',
+    'automation-ai': 'processes',
+    'finance-governance': 'reports',
+    'cloud-security': 'risks',
+    'identity': 'identities',
+    'web-design': 'brand',
+    'ecommerce': 'catalog'
+};
+
+function intakeCopy(language) {
+    const key = String(language || '').slice(0, 2).toLowerCase();
+    if (key === 'ar') return { copy: INTAKE_COPY.ar, fallback: false };
+    if (key === 'en') return { copy: INTAKE_COPY.en, fallback: false };
+    return { copy: INTAKE_COPY.en, fallback: true };
+}
+
+function intakeQuestions(language, serviceKey) {
+    const chosen = INTAKE_COPY[String(language || '').slice(0, 2).toLowerCase()] ? language : 'en';
+    const copy = INTAKE_COPY[String(chosen).slice(0, 2).toLowerCase()];
+    const keys = INTAKE_UNIVERSAL.slice();
+    const specific = INTAKE_SERVICE_QUESTION[serviceKey];
+    if (specific) keys.push(specific);
+    return keys.map(function (key) {
+        return {
+            key: key,
+            text: copy[key],
+            hint: copy[key + 'Hint'] || '',
+            required: true
+        };
+    });
+}
+
+// A short, honest inference: pick the service from the words used, and say so.
+function intakeInferService(answers, declared) {
+    if (declared && INTAKE_SERVICE_QUESTION[declared]) {
+        return { serviceKey: declared, because: 'declared' };
+    }
+    const haystack = answers.map(function (entry) { return entry.value; }).join(' ').toLowerCase();
+    const rules = [
+        ['ecommerce', ['shop', 'store', 'cart', 'checkout', 'متجر', 'سلة', 'الدفع']],
+        ['finance-governance', ['invoice', 'vat', 'tax', 'ledger', 'cash flow', 'فاتورة', 'ضريبة', 'محاسب']],
+        ['automation-ai', ['automat', 'workflow', 'bot', 'script', 'أتمت', 'أتمتة', 'تكرار']],
+        ['cloud-security', ['security', 'backup', 'penetration', 'access review', 'أمن', 'نسخ احتياطي', 'اختراق']],
+        ['identity', ['login', 'sso', 'mfa', 'password', 'صلاحي', 'دخول', 'تسجيل']],
+        ['mobile-web', ['ios', 'android', 'app store', 'تطبيق']],
+        ['web-design', ['design', 'brand', 'landing', 'تصميم', 'هوية']],
+        ['enterprise', ['erp', 'sap', 'integration', 'تكامل', 'مؤسس']],
+        ['cloud-software', ['portal', 'dashboard', 'crm', 'لوحة', 'منصة']]
+    ];
+    for (const rule of rules) {
+        for (const needle of rule[1]) {
+            if (haystack.indexOf(needle) !== -1) {
+                return { serviceKey: rule[0], because: 'keyword' };
+            }
+        }
+    }
+    return { serviceKey: null, because: 'unknown' };
+}
+
+async function intakeLoad(env, draftId) {
+    return prjDbFirst(env, 'SELECT * FROM intake_drafts WHERE draft_id = ? LIMIT 1', [draftId]);
+}
+
+async function intakeAnswers(env, draftId) {
+    const rows = await prjDbAll(env,
+        'SELECT question_key, source, value FROM intake_answers WHERE draft_id = ? ORDER BY created_at', [draftId]);
+    return rows;
+}
+
+async function intakeSaveAnswer(env, draftId, questionKey, source, value) {
+    return prjDbRun(env,
+        'INSERT INTO intake_answers (answer_id, draft_id, question_key, source, value, created_at) '
+        + 'VALUES (?, ?, ?, ?, ?, ?) '
+        + 'ON CONFLICT(draft_id, question_key, source) DO UPDATE SET value = excluded.value',
+        ['ans_' + prjRandomHex(6), draftId, questionKey, source, value, new Date().toISOString()]);
+}
+
+function intakeBrief(env, draft, answers, copy) {
+    void env;
+    const service = draft.service_key || null;
+    const lines = [];
+    // Order: the inference first (so a wrong guess is the first thing corrected),
+    // then the universal questions, then the service-specific one.
+    const keys = ['service'].concat(INTAKE_UNIVERSAL);
+    const specific = INTAKE_SERVICE_QUESTION[draft.service_key];
+    if (specific) keys.push(specific);
+    for (const key of keys) {
+        for (const answer of answers) {
+            if (answer.question_key !== key) continue;
+            lines.push({
+                key: key,
+                label: key === 'service' ? copy.serviceLabel : (copy[key] || key),
+                value: answer.value,
+                source: answer.source
+            });
+        }
+    }
+    return {
+        serviceKey: service,
+        serviceLabel: copy.serviceLabel,
+        lines: lines,
+        confirmed: draft.status === 'confirmed' || draft.status === 'converted'
+    };
+}
+
+function intakePublicDraft(draft, answers, copy, fallback) {
+    const clientAnswered = answers.filter(function (a) { return a.source === 'client'; })
+        .map(function (a) { return a.question_key; });
+    const questions = intakeQuestions(draft.language, draft.service_key);
+    const next = questions.filter(function (q) { return clientAnswered.indexOf(q.key) === -1; })[0] || null;
+    return {
+        status: 'success',
+        draftId: draft.draft_id,
+        language: draft.language,
+        languageFallback: fallback,
+        draftStatus: draft.status,
+        serviceKey: draft.service_key,
+        question: next,
+        answered: questions.filter(function (q) { return clientAnswered.indexOf(q.key) !== -1; }).length,
+        total: questions.length,
+        brief: intakeBrief(null, draft, answers, copy)
+    };
+}
+
+async function handleIntakeRoute(request, env, ctx, path, cors) {
+    void ctx;
+    const isIntake = path === '/intake' || path.indexOf('/api/intake') === 0;
+    if (!isIntake) return null;
+
+    if (path === '/intake') {
+        if (request.method !== 'GET') return prjJson({ status: 'error', error: 'method-not-allowed' }, 405, cors);
+        if (!prjEnabled(env)) return prjHtml(PRJ_DISABLED_HTML, 503);
+        return prjHtml(INTAKE_PAGE_HTML, 200);
+    }
+
+    if (!prjEnabled(env)) return prjJson({ status: 'error', error: 'projects-not-enabled' }, 503, cors);
+    if (!env || !env.DB) return prjJson({ status: 'error', error: 'no-d1-binding' }, 503, cors);
+    if (!prjSecret(env)) return prjJson({ status: 'error', error: 'session-secret-not-configured' }, 503, cors);
+
+    // ---- Start a draft ----------------------------------------------------
+    if (path === '/api/intake/start') {
+        if (request.method !== 'POST') return prjJson({ status: 'error', error: 'method-not-allowed' }, 405, cors);
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        const body = await prjReadJson(request, 2048);
+        if (body.error) return prjJson({ status: 'error', error: body.error }, 400, cors);
+        const limit = await checkRateLimit(request, env, 'intake');
+        if (!limit.allowed) {
+            return prjJson({ status: 'error', error: 'rate-limited' }, 429,
+                Object.assign({}, cors, { 'Retry-After': String(limit.retryAfter || 60) }));
+        }
+        const language = cleanText(body.payload.language, 8).toLowerCase() || 'ar';
+        const declared = cleanText(body.payload.serviceKey, 40);
+        const serviceKey = INTAKE_SERVICE_QUESTION[declared] ? declared : null;
+        const token = prjRandomHex(32);
+        const hash = await prjSha256Hex(token);
+        const now = new Date().toISOString();
+        const draftId = 'drf_' + prjRandomHex(6);
+        const created = await prjDbRun(env,
+            'INSERT INTO intake_drafts (draft_id, token_hash, language, service_key, status, created_at, updated_at) '
+            + 'VALUES (?, ?, ?, ?, ?, ?, ?)',
+            [draftId, hash, language, serviceKey, 'open', now, now]);
+        if (!created) return prjJson({ status: 'error', error: 'draft-store-failed' }, 503, cors);
+
+        const resolved = intakeCopy(language);
+        const draft = await intakeLoad(env, draftId);
+        const payload = intakePublicDraft(draft, [], resolved.copy, resolved.fallback);
+        payload.copy = { title: resolved.copy.title, intro: resolved.copy.intro };
+        return prjJson(payload, 201, Object.assign({}, cors, {
+            'Set-Cookie': INTAKE_COOKIE + '=' + token + '; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age='
+                + (INTAKE_DRAFT_TTL_DAYS * 86400)
+        }));
+    }
+
+    // ---- Voice / file: say no clearly, keep the text path open ------------
+    if (path === '/api/intake/voice' || path === '/api/intake/file') {
+        const resolved = intakeCopy(cleanText(new URL(request.url).searchParams.get('language'), 8));
+        return prjJson({
+            status: 'error',
+            error: 'not-enabled',
+            textAlternative: resolved.copy.voiceNote
+        }, 501, cors);
+    }
+
+    // ---- Everything else needs the draft cookie --------------------------
+    const match = path.match(/^\/api\/intake\/(drf_[a-f0-9]{12})(\/answer|\/confirm)?$/);
+    if (!match) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+    const draftId = match[1];
+    const action = match[2] || '';
+
+    const token = prjReadCookie(request, INTAKE_COOKIE);
+    const draft = token ? await intakeLoad(env, draftId) : null;
+    const tokenHash = token ? await prjSha256Hex(token) : '';
+    if (!draft || !prjConstantTimeEqual(draft.token_hash, tokenHash)) {
+        return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+    }
+
+    const resolved = intakeCopy(draft.language);
+    const copy = resolved.copy;
+
+    if (action === '' && request.method === 'GET') {
+        const answers = await intakeAnswers(env, draftId);
+        const payload = intakePublicDraft(draft, answers, copy, resolved.fallback);
+        payload.done = !payload.question;
+        payload.copy = {
+            title: copy.title, intro: copy.intro, done: copy.done,
+            confirm: copy.confirm, clientLabel: copy.clientLabel,
+            inferredLabel: copy.inferredLabel, voiceNote: copy.voiceNote
+        };
+        return prjJson(payload, 200, cors);
+    }
+
+    if (action === '/answer' && request.method === 'POST') {
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        if (draft.status !== 'open') return prjJson({ status: 'error', error: 'draft-closed' }, 409, cors);
+        const body = await prjReadJson(request, 4096);
+        if (body.error) return prjJson({ status: 'error', error: body.error }, 400, cors);
+        const questionKey = cleanText(body.payload.questionKey, 40);
+        const value = cleanText(body.payload.value, INTAKE_MAX_ANSWER);
+        const allowed = intakeQuestions(draft.language, draft.service_key)
+            .map(function (q) { return q.key; });
+        if (allowed.indexOf(questionKey) === -1) {
+            return prjJson({ status: 'error', error: 'unknown-question' }, 422, cors);
+        }
+        if (!value) return prjJson({ status: 'error', error: 'empty-answer' }, 422, cors);
+
+        const saved = await intakeSaveAnswer(env, draftId, questionKey, 'client', value);
+        if (!saved) return prjJson({ status: 'error', error: 'answer-store-failed' }, 503, cors);
+
+        const answers = await intakeAnswers(env, draftId);
+        // The inference is recomputed from the client's words and replaced, so a
+        // stale guess never sits next to a corrected answer.
+        const inference = intakeInferService(
+            answers.filter(function (a) { return a.source === 'client'; }), draft.service_key);
+        if (inference.serviceKey) {
+            await intakeSaveAnswer(env, draftId, 'service', 'inferred', inference.serviceKey);
+            await prjDbRun(env, 'UPDATE intake_drafts SET service_key = ?, updated_at = ? WHERE draft_id = ?',
+                [inference.serviceKey, new Date().toISOString(), draftId]);
+        }
+        await prjDbRun(env, 'UPDATE intake_drafts SET updated_at = ? WHERE draft_id = ?',
+            [new Date().toISOString(), draftId]);
+
+        const fresh = await intakeLoad(env, draftId);
+        const all = await intakeAnswers(env, draftId);
+        const payload = intakePublicDraft(fresh, all, copy, resolved.fallback);
+        payload.done = !payload.question;
+        return prjJson(payload, 200, cors);
+    }
+
+    if (action === '/confirm' && request.method === 'POST') {
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        const answers = await intakeAnswers(env, draftId);
+        const payload = intakePublicDraft(draft, answers, copy, resolved.fallback);
+        if (payload.question) {
+            return prjJson({
+                status: 'error',
+                error: 'draft-incomplete',
+                question: payload.question
+            }, 409, cors);
+        }
+        const saved = await prjDbRun(env,
+            "UPDATE intake_drafts SET status = 'confirmed', confirmed_at = ?, updated_at = ? "
+            + 'WHERE draft_id = ? AND status = ?',
+            [new Date().toISOString(), new Date().toISOString(), draftId, 'open']);
+        if (!saved) return prjJson({ status: 'error', error: 'confirm-failed' }, 503, cors);
+        const fresh = await intakeLoad(env, draftId);
+        const finalPayload = intakePublicDraft(fresh, answers, copy, resolved.fallback);
+        finalPayload.done = true;
+        finalPayload.message = copy.confirmed;
+        return prjJson(finalPayload, 200, cors);
+    }
+
+    return prjJson({ status: 'error', error: 'method-not-allowed' }, 405, cors);
+}
+
+const INTAKE_PAGE_HTML = `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>S&R CoreSync — مساعد الاستقبال</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Segoe UI',Tahoma,sans-serif;background:#06150f;color:#e2e8f0;line-height:1.8}
+  .wrap{max-width:720px;margin:0 auto;padding:28px 18px 64px}
+  header{border-bottom:1px solid rgba(212,175,55,.25);padding-bottom:14px;margin-bottom:26px}
+  h1{font-size:1.2rem;color:#d4af37;margin:0 0 6px}
+  .muted{color:#94a3b8;font-size:.82rem}
+  .bar{height:4px;background:rgba(255,255,255,.08);border-radius:99px;margin:20px 0 8px;overflow:hidden}
+  .bar > i{display:block;height:100%;width:0;background:linear-gradient(135deg,#fce0ad,#d4af37);transition:width .3s}
+  .q{font-size:1.05rem;font-weight:600;color:#fff;margin:18px 0 6px}
+  .hint{color:#94a3b8;font-size:.82rem;margin-bottom:12px}
+  textarea{width:100%;min-height:110px;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:#0b1f17;color:#fff;font:inherit;resize:vertical}
+  textarea:focus{outline:2px solid rgba(212,175,55,.45);border-color:transparent}
+  button{background:linear-gradient(135deg,#fce0ad,#d4af37);color:#06150f;border:0;border-radius:10px;padding:10px 20px;font-weight:700;cursor:pointer;font:inherit}
+  button.secondary{background:rgba(255,255,255,.06);color:#e2e8f0;border:1px solid rgba(255,255,255,.14)}
+  button:disabled{opacity:.55;cursor:not-allowed}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+  .notice{background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.3);color:#fca5a5;padding:10px 12px;border-radius:10px;font-size:.85rem;margin:12px 0}
+  .ok{background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.3);color:#6ee7b7;padding:10px 12px;border-radius:10px;font-size:.85rem;margin:12px 0}
+  .hidden{display:none!important}
+  ul.brief{list-style:none;padding:0;margin:10px 0}
+  ul.brief li{border:1px solid rgba(212,175,55,.18);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:rgba(255,255,255,.02)}
+  ul.brief .k{font-size:.74rem;color:#94a3b8;display:block;margin-bottom:4px}
+  ul.brief .v{color:#fff}
+  .tag{display:inline-block;font-size:.68rem;padding:2px 8px;border-radius:20px;margin-inline-start:8px}
+  .tag.client{background:rgba(52,211,153,.15);color:#34d399}
+  .tag.inferred{background:rgba(251,191,36,.15);color:#fbbf24}
+  .switch{display:flex;gap:8px;align-items:center;font-size:.8rem;color:#94a3b8;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="title">مساعد الاستقبال</h1>
+    <div class="muted" id="intro">سؤال واحد في كل مرة.</div>
+  </header>
+
+  <div id="notice" class="notice hidden"></div>
+
+  <section id="start" class="hidden">
+    <div class="row">
+      <button id="startBtn" type="button">ابدأ</button>
+      <span class="muted">بلا تسجيل. تُحفظ المسودة في مساحة خاصة على خادمنا، ولا تُبنى عليها أي خطوة قبل أنت تؤكدها.</span>
+    </div>
+  </section>
+
+  <section id="step" class="hidden">
+    <div class="bar"><i id="progress"></i></div>
+    <div class="muted" id="counter"></div>
+    <div class="q" id="question"></div>
+    <div class="hint" id="hint"></div>
+    <textarea id="answer" placeholder="اكتب إجابتك هنا..."></textarea>
+    <div class="row">
+      <button id="sendBtn" type="button">التالي</button>
+      <button class="secondary" id="voiceBtn" type="button" title="غير مفعّل بعد">🎙 الصوت</button>
+    </div>
+    <div class="muted" id="voiceNote" style="margin-top:10px"></div>
+  </section>
+
+  <section id="review" class="hidden">
+    <div class="q" id="reviewTitle"></div>
+    <ul class="brief" id="brief"></ul>
+    <div class="row">
+      <button id="confirmBtn" type="button">أؤكد المسودة</button>
+    </div>
+  </section>
+
+  <section id="finished" class="hidden">
+    <div class="ok" id="finishedMsg"></div>
+  </section>
+</div>
+
+<script>
+var state = { draftId: null, question: null, copy: null, done: false };
+
+function byId(id) { return document.getElementById(id); }
+function show(id) { byId(id).classList.remove('hidden'); }
+function hide(id) { byId(id).classList.add('hidden'); }
+function say(message, ok) {
+  var box = byId('notice');
+  box.textContent = message || '';
+  box.className = message ? (ok ? 'ok' : 'notice') : 'notice hidden';
+}
+function esc(value) {
+  return String(value === null || value === undefined ? '' : value)
+    .replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+}
+async function api(path, options) {
+  var opts = options || {};
+  var res = await fetch(path, {
+    method: opts.method || 'GET',
+    headers: Object.assign({ 'Accept': 'application/json' }, opts.headers || {}),
+    body: opts.body,
+    credentials: 'same-origin'
+  });
+  var data = null;
+  try { data = await res.json(); } catch (e) { data = null; }
+  if (!res.ok) {
+    var reason = (data && (data.textAlternative || data.detail || data.error)) || ('HTTP ' + res.status);
+    throw new Error(reason);
+  }
+  return data;
+}
+function render(data) {
+  state.draftId = data.draftId;
+  state.question = data.question;
+  state.copy = data.copy || state.copy;
+  var pct = data.total ? Math.round((data.answered / data.total) * 100) : 0;
+  byId('progress').style.width = pct + '%';
+  byId('counter').textContent = data.answered + ' / ' + data.total;
+  if (data.copy && data.copy.title) byId('title').textContent = data.copy.title;
+  if (data.copy && data.copy.intro) byId('intro').textContent = data.copy.intro;
+  if (data.copy && data.copy.voiceNote) byId('voiceNote').textContent = data.copy.voiceNote;
+
+  if (data.question) {
+    hide('review');
+    hide('finished');
+    show('step');
+    byId('question').textContent = data.question.text;
+    byId('hint').textContent = data.question.hint || '';
+    byId('answer').value = '';
+    byId('answer').focus();
+    return;
+  }
+  renderReview(data);
+}
+function renderReview(data) {
+  hide('step');
+  show('review');
+  byId('reviewTitle').textContent = (data.copy && data.copy.done) || 'مسودتك:';
+  var list = byId('brief');
+  list.innerHTML = '';
+  var lines = (data.brief && data.brief.lines) || [];
+  lines.forEach(function (line) {
+    var li = document.createElement('li');
+    var tag = line.source === 'inferred' ? 'inferred' : 'client';
+    var tagText = line.source === 'inferred'
+      ? ((data.copy && data.copy.inferredLabel) || 'استنتاج')
+      : ((data.copy && data.copy.clientLabel) || 'بكلماتك');
+    li.innerHTML = '<span class="k">' + esc(line.label) + '</span>'
+      + '<span class="v">' + esc(line.value) + '</span>'
+      + '<span class="tag ' + tag + '">' + esc(tagText) + '</span>';
+    list.appendChild(li);
+  });
+  if (data.brief && data.brief.confirmed) {
+    hide('review');
+    show('finished');
+    byId('finishedMsg').textContent = (data.copy && data.copy.confirmed) || 'أُكّدت المسودة.';
+    return;
+  }
+  byId('confirmBtn').textContent = (data.copy && data.copy.confirm) || 'أؤكد المسودة';
+}
+async function start() {
+  say('');
+  byId('startBtn').disabled = true;
+  try {
+    var data = await api('/api/intake/start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ language: document.documentElement.lang || 'ar' })
+    });
+    hide('start');
+    render(data);
+  } catch (err) {
+    say('تعذر البدء: ' + err.message);
+  } finally {
+    byId('startBtn').disabled = false;
+  }
+}
+async function send() {
+  var value = byId('answer').value.trim();
+  if (!value) { say('اكتب إجابة أولاً.'); return; }
+  byId('sendBtn').disabled = true;
+  say('');
+  try {
+    var data = await api('/api/intake/' + state.draftId + '/answer', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ questionKey: state.question.key, value: value })
+    });
+    render(data);
+  } catch (err) {
+    say('تعذر الحفظ: ' + err.message);
+  } finally {
+    byId('sendBtn').disabled = false;
+  }
+}
+async function confirmDraft() {
+  byId('confirmBtn').disabled = true;
+  say('');
+  try {
+    var data = await api('/api/intake/' + state.draftId + '/confirm', { method: 'POST' });
+    if (data.message) say(data.message, true);
+    renderReview(data);
+    hide('review');
+    show('finished');
+    byId('finishedMsg').textContent = data.message || 'أُكّدت المسودة.';
+  } catch (err) {
+    say('تعذر التأكيد: ' + err.message);
+  } finally {
+    byId('confirmBtn').disabled = false;
+  }
+}
+byId('startBtn').addEventListener('click', start);
+byId('sendBtn').addEventListener('click', send);
+byId('confirmBtn').addEventListener('click', confirmDraft);
+byId('voiceBtn').addEventListener('click', function () {
+  say(byId('voiceNote').textContent || 'الصوت غير مفعّل بعد.');
+});
+show('start');
+</script>
+</body>
+</html>`;
+
 const ADMIN_PANEL_HTML = `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -3739,6 +4341,10 @@ export default {
                 attached: pdf ? pdf.filename : null
             }, 200, cors);
         }
+
+        // ---- Intake assistant (phase 3) ---------------------------------------
+        const intakeResponse = await handleIntakeRoute(request, env, ctx, path, cors);
+        if (intakeResponse) return intakeResponse;
 
         // ---- Projects, client auth and private files (phase 2) ----------------
         const projectsResponse = await handleProjectsRoute(request, env, ctx, path, cors);
