@@ -50,16 +50,20 @@ EVENTS_PUBLIC = "1"
 # the R2 bucket exists. While off, /portal, /auth/*, /api/projects* and
 # /api/files* answer 503 and the public lead path is unchanged.
 # ---------------------------------------------------------------------------
-# PROJECTS_ENABLED = "1"
+PROJECTS_ENABLED = "1"
 
+# Still off: R2 is not enabled on the account (Cloudflare 10042), and a binding to a
+# bucket that cannot exist fails the deploy. While absent, /api/files and voice
+# uploads answer 503 no-files-binding, and runRetention skips object deletion.
+# Turn both lines back on the moment the bucket exists.
 # [[r2_buckets]]
 # binding = "FILES"
 # bucket_name = "sr-coresync-project-files"
 
-# Daily retention run (sessions, codes, expired file bytes). Enable together
-# with PROJECTS_ENABLED so the tables exist before the first tick.
-# [triggers]
-# crons = ["0 3 * * *"]
+# Daily retention run (sessions, codes, expired leads). Safe without R2: the file
+# half is guarded by the binding check above.
+[triggers]
+crons = ["0 3 * * *"]
 
 [[kv_namespaces]]
 binding = "LEADS"
