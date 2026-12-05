@@ -813,7 +813,8 @@ async function main() {
             !!(body.question && body.question.hint), String(body.question && body.question.hint));
     }
 
-    // The four published-but-untranslated locales must say so, not pretend.
+    // The four that once fell back now answer too, and must not be marked as a
+    // fallback: the client would stop trusting the language selector.
     for (const locale of ['ckb', 'ku', 'ga', 'mt']) {
         res = await worker.fetch(request('/api/intake/start', {
             method: 'POST',
@@ -821,10 +822,22 @@ async function main() {
             ...jsonBody({ language: locale })
         }), env, {});
         body = await res.json();
-        check(`${locale}: falls back to English and admits it`,
-            res.status === 201 && body.languageFallback === true,
-            `${res.status} ${body.languageFallback}`);
+        const first = (body.question && body.question.text) || '';
+        check(`${locale}: asks the question in ${locale} without claiming a fallback`,
+            res.status === 201 && body.languageFallback === false && first !== englishGoal,
+            `${res.status} ${body.languageFallback} "${first.slice(0, 30)}"`);
     }
+
+    // A published-in-the-site but absent-here language must still be honest.
+    res = await worker.fetch(request('/api/intake/start', {
+        method: 'POST',
+        ip: visitorIp(),
+        ...jsonBody({ language: 'ja' })
+    }), env, {});
+    body = await res.json();
+    check('a language we do not have is declared as a fallback, not faked',
+        res.status === 201 && body.languageFallback === true,
+        `${res.status} ${body.languageFallback}`);
 
     // A service card must move the fourth question, in any language.
     res = await worker.fetch(request('/api/intake/start', {

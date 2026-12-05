@@ -10,19 +10,27 @@
 /**
  * Intake copy, merged table.
  *
- * `INTAKE_FALLBACK_LOCALES` names the languages the site publishes but this
- * assistant does not yet ask questions in: ckb, ku, ga, mt. A visitor who lands
- * there gets English with `languageFallback: true`, and the page says so, because
- * a rough translation of the one question a client answers to start a paid
- * engagement is worse than a language they can read and a visible notice.
+ * All 32 published locales are covered. `INTAKE_REVIEW_PENDING` lists the four
+ * that still need a native read-through (ckb, ku, ga, mt): they were written as
+ * short, plain sentences so a single odd word cannot change the meaning of the
+ * whole question, but they have not been reviewed by a speaker. Treat that as the
+ * one open quality item in this file, not as a finished translation.
  */
 
 import { INTAKE_COPY_EXTRA } from './intake-copy-a.js';
 import { INTAKE_COPY_B } from './intake-copy-b.js';
+import { INTAKE_COPY_C } from './intake-copy-c.js';
 
-export const INTAKE_FALLBACK_LOCALES = ['ckb', 'ku', 'ga', 'mt'];
+// Every published locale now answers in its own language. The four in
+// INTAKE_REVIEW_PENDING are written but not yet read by a native speaker; the
+// owner asked for full coverage, and the honest place to record the remaining
+// risk is here rather than in a chat message that scrolls away.
+export const INTAKE_REVIEW_PENDING = ['ckb', 'ku', 'ga', 'mt'];
 
-export const INTAKE_COPY_LOCALES = Object.assign({}, INTAKE_COPY_EXTRA, INTAKE_COPY_B);
+export const INTAKE_FALLBACK_LOCALES = [];
+
+export const INTAKE_COPY_LOCALES = Object.assign(
+    {}, INTAKE_COPY_EXTRA, INTAKE_COPY_B, INTAKE_COPY_C);
 
 // Every locale must carry the same keys, or a question silently renders as
 // `undefined` for one language only — the kind of bug that reaches a client.

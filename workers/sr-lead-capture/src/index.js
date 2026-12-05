@@ -1736,9 +1736,23 @@ function intakeAudioMatches(bytes, declared) {
     return false;
 }
 
+// Resolve the most specific tag we have: 'nl-BE' -> 'nl', 'ckb' -> 'ckb'.
+// A two-character slice turned 'ckb' into 'ck' and silently lost the language,
+// which is the kind of defect that only shows up for one locale out of thirty-two.
+function intakeLocaleKey(language) {
+    const tag = String(language || '').toLowerCase().replace(/_/g, '-');
+    if (!tag) return '';
+    const parts = tag.split('-').filter(Boolean);
+    for (let take = parts.length; take > 0; take -= 1) {
+        const candidate = parts.slice(0, take).join('-');
+        if (Object.prototype.hasOwnProperty.call(INTAKE_COPY, candidate)) return candidate;
+    }
+    return '';
+}
+
 function intakeCopy(language) {
-    const key = String(language || '').slice(0, 2).toLowerCase();
-    const copy = INTAKE_COPY[key];
+    const key = intakeLocaleKey(language);
+    const copy = key ? INTAKE_COPY[key] : null;
     if (copy) return { copy: copy, fallback: false };
     // Present in the site, absent here on purpose: English plus a visible notice
     // beats a machine translation of the question a client answers to start work.
@@ -1746,8 +1760,8 @@ function intakeCopy(language) {
 }
 
 function intakeQuestions(language, serviceKey) {
-    const chosen = INTAKE_COPY[String(language || '').slice(0, 2).toLowerCase()] ? language : 'en';
-    const copy = INTAKE_COPY[String(chosen).slice(0, 2).toLowerCase()];
+    const resolved = intakeLocaleKey(language);
+    const copy = resolved ? INTAKE_COPY[resolved] : INTAKE_COPY.en;
     const keys = INTAKE_UNIVERSAL.slice();
     const specific = INTAKE_SERVICE_QUESTION[serviceKey];
     if (specific) keys.push(specific);
@@ -2390,6 +2404,7 @@ const ADMIN_PANEL_HTML = `<!DOCTYPE html>
   .op-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
   @media (max-width: 860px) { .op-grid { grid-template-columns: 1fr; } }
   .op-grid input, .op-grid select { width: 100%; margin: 6px 0; padding: 9px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.14); background: #0b1f17; color: #fff; font-size: 0.85rem; }
+  textarea { width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.14); background: #0b1f17; color: #fff; font: inherit; font-size: 0.85rem; resize: vertical; }
   code { font-size: 0.75rem; }
 </style>
 </head>
@@ -2425,6 +2440,18 @@ const ADMIN_PANEL_HTML = `<!DOCTYPE html>
       </table>
       <div id="consents-empty" class="empty" style="display:none">لا توجد موافقات مسجلة.</div>
     </div>
+  </div>
+
+  <div class="card" style="margin-top: 24px;">
+    <h2>إجابات صوتية تنتظر الكتابة</h2>
+    <div class="meta">
+      التسجيل لا يُرسل إلى أي خدمة خارجية. استمع، واكتب ما سمعه العميل بكلماته،
+      ثم يقرأه ويصححه قبل التأكيد. يُحذف التسجيل بعد 30 يوماً.
+    </div>
+    <div id="voice-error" class="error" style="display:none"></div>
+    <div id="voice-loading" class="loading">جاري التحميل...</div>
+    <div id="voice-list"></div>
+    <div id="voice-empty" class="empty" style="display:none">لا تسجيلات تنتظر.</div>
   </div>
 
   <div class="card" style="margin-top: 24px;">
@@ -2585,10 +2612,79 @@ async function addMember() {
   }
 }
 
+async function loadVoices() {
+  const loading = document.getElementById('voice-loading');
+  const errorBox = document.getElementById('voice-error');
+  const list = document.getElementById('voice-list');
+  const empty = document.getElementById('voice-empty');
+  try {
+    const data = await fetchJson('/api/admin/intake');
+    loading.style.display = 'none';
+    const pending = (data.voices || []).filter(function (v) { return v.status === 'pending'; });
+    if (!pending.length) { empty.style.display = 'block'; return; }
+    pending.forEach(function (voice) {
+      const box = document.createElement('div');
+      box.style.cssText = 'border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px;margin-top:12px';
+      const head = document.createElement('div');
+      head.className = 'meta';
+      head.textContent = voice.draft_id + ' · ' + voice.question_key + ' · '
+        + voice.language + ' · ' + Math.round(Number(voice.byte_size) / 1024) + ' KB';
+      box.appendChild(head);
+
+      // The recording streams from the same Access-protected origin, so the
+      // browser's own cookie authorises it; no signed URL to leak.
+      const audio = document.createElement('audio');
+      audio.controls = true;
+      audio.preload = 'none';
+      audio.src = '/api/admin/intake/voice/' + encodeURIComponent(voice.voice_id);
+      audio.style.cssText = 'width:100%;margin-top:8px';
+      box.appendChild(audio);
+
+      const area = document.createElement('textarea');
+      area.rows = 3;
+      area.placeholder = 'اكتب ما سمعه العميل، بكلماته لا بصياغتك.';
+      area.style.cssText = 'width:100%;margin-top:8px';
+      box.appendChild(area);
+
+      const save = document.createElement('button');
+      save.type = 'button';
+      save.className = 'btn';
+      save.textContent = 'حفظ النص كإجابة العميل';
+      const out = document.createElement('span');
+      out.className = 'meta';
+      out.style.marginInlineStart = '10px';
+      save.addEventListener('click', async function () {
+        const text = area.value.trim();
+        if (text.length < 3) { out.textContent = 'اكتب النص أولاً.'; return; }
+        save.disabled = true;
+        try {
+          await postJson('/api/admin/intake/voice/' + encodeURIComponent(voice.voice_id) + '/transcript',
+            { text: text });
+          out.textContent = 'حُفظ. سيقرأه العميل ويصححه.';
+          area.disabled = true;
+          audio.remove();
+          box.style.opacity = '.6';
+        } catch (err) {
+          out.textContent = 'تعذر الحفظ: ' + describeError(err);
+          save.disabled = false;
+        }
+      });
+      box.appendChild(save);
+      box.appendChild(out);
+      list.appendChild(box);
+    });
+  } catch (err) {
+    loading.style.display = 'none';
+    errorBox.style.display = 'block';
+    errorBox.textContent = 'تعذر تحميل التسجيلات: ' + describeError(err);
+  }
+}
+
 document.getElementById('createProjectBtn').addEventListener('click', createProject);
 document.getElementById('addMemberBtn').addEventListener('click', addMember);
 loadLeads();
 loadConsents();
+loadVoices();
 </script>
 </body>
 </html>`;
