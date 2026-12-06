@@ -2917,56 +2917,28 @@ async function loadVoices() {
 
       // The recording streams from the same Access-protected origin, so the
       // browser's own cookie authorises it; no signed URL to leak.
-      const audio = document.createElement('audio');
-      audio.controls = true;
-      audio.preload = 'none';
-      audio.style.cssText = 'width:100%;margin-top:8px';
+      // No embedded player.
+      //
+      // It was tried four ways - the element's own request, byte ranges, a blob read
+      // through fetch, and the duration workaround - and it stayed at 0:00 on the
+      // owner's machine while the same URL played when opened directly. Rather than
+      // ship a control that lies, the recording opens where it demonstrably works.
+      // What did get established: the stored files are valid WebM/Opus with real
+      // audio (2.5 s and 19 s), so nothing is lost by the player's failure.
+      const listen = document.createElement('a');
+      listen.className = 'btn';
+      listen.style.cssText = 'display:inline-block;margin-top:8px;text-decoration:none';
+      listen.href = '/api/admin/intake/voice/' + encodeURIComponent(voice.voice_id);
+      listen.target = '_blank';
+      listen.rel = 'noopener noreferrer';
+      listen.textContent = '▶ استمع للتسجيل';
+      box.appendChild(listen);
 
-      const warn = document.createElement('div');
-      warn.className = 'meta';
-      warn.style.cssText = 'color:#fca5a5;display:none;margin-top:6px';
-
-      // Read the bytes with fetch and hand the element a blob, instead of letting it
-      // make its own request. Its own request is the one thing that never worked:
-      // the same URL played as a plain link, and the element still showed 0:00. This
-      // removes the element's request from the chain entirely - it plays from memory,
-      // where no range, redirect or cookie rule can interfere.
-      const src = '/api/admin/intake/voice/' + encodeURIComponent(voice.voice_id);
-      (async function loadClip() {
-        try {
-          const res = await fetch(src, { credentials: 'same-origin' });
-          if (!res.ok) {
-            warn.style.display = 'block';
-            warn.textContent = 'تعذر تحميل التسجيل — الرد: HTTP ' + res.status + '.';
-            return;
-          }
-          const blob = await res.blob();
-          if (!blob.size) {
-            warn.style.display = 'block';
-            warn.textContent = 'التسجيل وصل فارغاً (0 بايت).';
-            return;
-          }
-          audio.src = URL.createObjectURL(blob);
-
-          // A MediaRecorder file carries no duration, so the bar would read 0:00.
-          audio.addEventListener('loadedmetadata', function () {
-            if (audio.duration === Infinity || isNaN(audio.duration)) {
-              audio.currentTime = 1e101;
-              const settle = function () {
-                audio.currentTime = 0;
-                audio.removeEventListener('timeupdate', settle);
-              };
-              audio.addEventListener('timeupdate', settle);
-            }
-          });
-        } catch (err) {
-          warn.style.display = 'block';
-          warn.textContent = 'تعذر تحميل التسجيل: ' + (err && err.message ? err.message : 'خطأ شبكة');
-        }
-      })();
-
-      box.appendChild(audio);
-      box.appendChild(warn);
+      const hint = document.createElement('div');
+      hint.className = 'meta';
+      hint.style.marginTop = '6px';
+      hint.textContent = 'يفتح في تبويب جديد. اتركه مفتوحاً واكتب النص هنا.';
+      box.appendChild(hint);
 
       const area = document.createElement('textarea');
       area.rows = 3;
