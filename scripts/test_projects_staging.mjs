@@ -980,6 +980,23 @@ async function main() {
         /لم يبدأ|No work has started|أي عمل/.test(body.copy.receiptStatus),
         String(body.copy.receiptStatus));
 
+    // Greek and Turkish were the last gap: the pages existed and the assistant did
+    // not, so the visitor was greeted in English on a Greek page.
+    for (const language of ['el', 'tr']) {
+        const res2 = await worker.fetch(request('/api/intake/start', {
+            method: 'POST', origin: null, ...jsonBody({ language: language, serviceKey: 'cloud-software' })
+        }), env, {});
+        const body2 = await res2.json();
+        check('the assistant answers in ' + language + ' without falling back',
+            res2.status === 201 && body2.languageFallback === false
+            && /[Ͱ-Ͽ]|[Ğ-ſ]/.test(body2.copy.title),
+            JSON.stringify({ status: res2.status, fallback: body2.languageFallback, title: body2.copy.title, err: body2.error }));
+        check('the ' + language + ' page words are complete',
+            ['start', 'next', 'placeholder', 'privacy', 'receipt', 'keepLink']
+                .every(function (k) { return typeof body2.copy[k] === 'string' && body2.copy[k].length; }),
+            Object.keys(body2.copy).length + ' keys');
+    }
+
     // A Dutch client must not be handed the Arabic fallback for any of these.
     const nlStart = await worker.fetch(request('/api/intake/start', {
         method: 'POST', origin: null, ...jsonBody({ language: 'nl', serviceKey: 'cloud-software' })

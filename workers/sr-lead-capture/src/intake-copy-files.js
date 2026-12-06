@@ -15,6 +15,14 @@
  * document, and the document never becomes the client's answer on its own.
  */
 export const INTAKE_COPY_FILES = {
+    el: {
+        fileLabel: 'Επισύναψη εγγράφου',
+        fileNote: 'Το έγγραφο έφτασε. Ένα μέλος της ομάδας θα το δει· η ερώτηση παραμένει ανοιχτή μέχρι να γράψετε την απάντησή σας με δικά σας λόγια.'
+    },
+    tr: {
+        fileLabel: 'Belge ekle',
+        fileNote: 'Belge ulaştı. Ekibimizden biri görecek; siz kendi sözcüklerinizle yazana kadar soru açık kalır.'
+    },
     en: {
         fileLabel: 'Attach a document',
         fileNote: 'Your document arrived. A team member will read it; the question stays open until you write your answer in your own words.'

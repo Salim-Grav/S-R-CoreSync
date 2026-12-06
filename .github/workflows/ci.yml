@@ -126,6 +126,7 @@ jobs:
 
       - name: Audit Cross-language API Parity
         run: python scripts/audit_language_api_parity.py
+      - run: node scripts/check_language_parity.mjs
 
       # Informational report: the portals still contain brand names, product
       # versions, client names and language-code tokens that are identical to

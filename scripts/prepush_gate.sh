@@ -37,6 +37,7 @@ steps=(
   "$PY scripts/check_dock_handler.py"
   "$PY scripts/check_command_handlers.py"
   "$PY scripts/audit_language_api_parity.py"
+  "node scripts/check_language_parity.mjs"
   "$PY scripts/audit_arabic_containment.py"
   "$PY scripts/audit_language_paths.py"
   "$PY scripts/check_script_tags.py"

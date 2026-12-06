@@ -16,6 +16,40 @@
  * are interface strings, not questions, and they change for different reasons.
  */
 export const INTAKE_COPY_PAGE = {
+    el: {
+        start: 'Ξεκινήστε', next: 'Επόμενο', confirm: 'Επιβεβαιώνω το προσχέδιο',
+        placeholder: 'Γράψτε την απάντησή σας εδώ...',
+        privacy: 'Χωρίς εγγραφή. Το προσχέδιο φυλάσσεται σε ιδιωτικό χώρο στον διακομιστή μας και τίποτα δεν προχωρά πριν το επιβεβαιώσετε.',
+        record: 'Ηχογραφήστε την απάντηση', stop: 'Διακοπή ηχογράφησης', sending: 'Αποστολή...',
+        answerFirst: 'Απαντήστε πρώτα στην τρέχουσα ερώτηση.',
+        noMic: 'Δεν έχουμε πρόσβαση στο μικρόφωνο ή το πρόγραμμα περιήγησής σας δεν ηχογραφεί. Γράψτε την απάντηση — το αποτέλεσμα είναι το ίδιο.',
+        recording: 'Ηχογράφηση... σταματήστε όταν τελειώσετε.',
+        voiceReceived: 'Η ηχογράφηση έφτασε. Ένα μέλος της ομάδας θα τη γράψει και θα δείτε το κείμενο εδώ για διόρθωση. Μπορείτε να γράψετε την απάντηση τώρα κιόλας.',
+        voiceOff: 'Η ηχογράφηση δεν είναι ακόμη διαθέσιμη. Γράψτε την απάντηση — τη διαβάζουμε και το αποτέλεσμα είναι το ίδιο.',
+        fileTooLarge: 'Το έγγραφο είναι μεγαλύτερο από 12 MB. Φωτογραφήστε μόνο τη σελίδα που μετράει ή συμπιέστε το πριν το στείλετε.',
+        sendFailed: 'Η αποστολή απέτυχε. Μπορείτε να γράψετε την απάντηση — το αποτέλεσμα είναι το ίδιο.',
+        confirmed: 'Το προσχέδιο επιβεβαιώθηκε.',
+        receipt: 'Αυτά έφτασαν σε εμάς.',
+        receiptStatus: 'Κατάσταση: σε εξέταση. Δεν έχει ξεκινήσει καμία εργασία.',
+        keepLink: 'Κρατήστε αυτόν τον σύνδεσμο για να επιστρέψετε στο αίτημά σας.'
+    },
+    tr: {
+        start: 'Başla', next: 'İleri', confirm: 'Taslağı onaylıyorum',
+        placeholder: 'Yanıtınızı buraya yazın...',
+        privacy: 'Kayıt yok. Taslak sunucumuzda özel bir alanda tutulur ve siz onaylamadan hiçbir şey ilerlemez.',
+        record: 'Yanıtı kaydet', stop: 'Kaydı durdur', sending: 'Gönderiliyor...',
+        answerFirst: 'Önce mevcut soruyu yanıtlayın.',
+        noMic: 'Mikrofona ulaşamıyoruz ya da tarayıcınız kayıt yapmıyor. Yanıtınızı yazın — sonuç aynı.',
+        recording: 'Kaydediliyor... bitince durdurun.',
+        voiceReceived: 'Kayıt ulaştı. Ekibimizden biri yazıya geçirecek ve düzeltmeniz için burada göreceksiniz. Yanıtınızı şimdi de yazabilirsiniz.',
+        voiceOff: 'Kayıt henüz kullanılamıyor. Yanıtınızı yazın — okuruz ve sonuç aynı.',
+        fileTooLarge: 'Belge 12 MB’den büyük. Yalnızca önemli sayfanın fotoğrafını çekin ya da göndermeden önce sıkıştırın.',
+        sendFailed: 'Gönderim başarısız. Yanıtınızı yazabilirsiniz — sonuç aynı.',
+        confirmed: 'Taslak onaylandı.',
+        receipt: 'Bize ulaşan bu.',
+        receiptStatus: 'Durum: incelemede. Henüz hiçbir iş başlamadı.',
+        keepLink: 'Talebinize geri dönmek için bu bağlantıyı saklayın.'
+    },
     en: {
         start: 'Start', next: 'Next', confirm: 'Confirm the draft',
         placeholder: 'Write your answer here...',

@@ -22,6 +22,7 @@ import { INTAKE_COPY_B } from './intake-copy-b.js';
 import { INTAKE_COPY_C } from './intake-copy-c.js';
 import { INTAKE_COPY_FILES } from './intake-copy-files.js';
 import { INTAKE_COPY_PAGE } from './intake-copy-page.js';
+import { INTAKE_COPY_D } from './intake-copy-d.js';
 
 export { INTAKE_COPY_PAGE };
 
@@ -29,12 +30,12 @@ export { INTAKE_COPY_PAGE };
 // INTAKE_REVIEW_PENDING are written but not yet read by a native speaker; the
 // owner asked for full coverage, and the honest place to record the remaining
 // risk is here rather than in a chat message that scrolls away.
-export const INTAKE_REVIEW_PENDING = ['ckb', 'ku', 'ga', 'mt'];
+export const INTAKE_REVIEW_PENDING = ['ckb', 'ku', 'ga', 'mt', 'el', 'tr'];
 
 export const INTAKE_FALLBACK_LOCALES = [];
 
 export const INTAKE_COPY_LOCALES = Object.assign(
-    {}, INTAKE_COPY_EXTRA, INTAKE_COPY_B, INTAKE_COPY_C);
+    {}, INTAKE_COPY_EXTRA, INTAKE_COPY_B, INTAKE_COPY_C, INTAKE_COPY_D);
 
 // The document strings live in their own table; fold them in so a caller never has
 // to know that one feature's copy is loaded differently from the rest.
