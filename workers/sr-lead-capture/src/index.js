@@ -3069,6 +3069,18 @@ const PRJ_MAGIC = {
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': [[0x50, 0x4b, 0x03, 0x04]]
 };
 
+// A download named only `ifile_abc` is a file the staff member cannot open later,
+// because the operating system decides by extension. The id stays; the extension
+// follows the stored type.
+const INTAKE_FILE_EXT = {
+    'application/pdf': 'pdf',
+    'image/png': 'png',
+    'image/jpeg': 'jpg',
+    'image/webp': 'webp',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx'
+};
+
 const PRJ_ISSUER_CLIENT = 'sr-otp';
 const PRJ_ISSUER_STAFF = 'cf-access';
 
@@ -5057,7 +5069,8 @@ export default {
                 status: 200,
                 headers: Object.assign({}, cors, {
                     'Content-Type': doc.media_type,
-                    'Content-Disposition': 'inline; filename="' + doc.file_id + '"',
+                    'Content-Disposition': 'inline; filename="' + doc.file_id + '.'
+                        + (INTAKE_FILE_EXT[doc.media_type] || 'bin') + '"',
                     'X-Content-Type-Options': 'nosniff',
                     'Cache-Control': 'no-store'
                 })
