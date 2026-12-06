@@ -583,6 +583,31 @@ async function main() {
         "SELECT COUNT(*) AS n FROM intake_answers WHERE draft_id = ? AND question_key = 'goal'").get(draftId);
     check('uploading audio does not fabricate an answer', Number(answerRows.n) === 0, String(answerRows.n));
 
+    // ---- The page speaks the client's language ----------------------------
+    // Every button and message used to be an Arabic literal in the page, so a Dutch
+    // client read a Dutch question above an Arabic button.
+    res = await worker.fetch(request('/api/intake/start', {
+        method: 'POST',
+        ...jsonBody({ language: 'nl' })
+    }), env, {});
+    body = await res.json();
+    const nlCopy = body.copy || {};
+    check('the page words arrive in the client language',
+        body.status === 'success' && nlCopy.next === 'Volgende' && nlCopy.start === 'Beginnen'
+        && nlCopy.placeholder.indexOf('Schrijf') === 0,
+        `${nlCopy.next} / ${nlCopy.start}`);
+    check('the messages a client can hit are translated too',
+        !!nlCopy.fileTooLarge && !!nlCopy.sendFailed && !!nlCopy.noMic && !!nlCopy.answerFirst,
+        JSON.stringify(Object.keys(nlCopy).filter(k => !nlCopy[k])));
+
+    res = await worker.fetch(request('/api/intake/start', {
+        method: 'POST',
+        ...jsonBody({ language: 'ar' })
+    }), env, {});
+    body = await res.json();
+    check('Arabic still gets Arabic words',
+        (body.copy || {}).next === 'التالي', String((body.copy || {}).next));
+
     // ---- Documents: held, inspected, and never mistaken for an answer ------
     async function document(question, contentType, bytes) {
         return worker.fetch(request('/api/intake/' + draftId + '/file?question=' + question, {

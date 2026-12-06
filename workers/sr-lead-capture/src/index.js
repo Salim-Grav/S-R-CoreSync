@@ -1,4 +1,5 @@
-import { INTAKE_COPY_LOCALES, INTAKE_COPY_KEYS, INTAKE_FALLBACK_LOCALES } from './intake-copy.js';
+import { INTAKE_COPY_LOCALES, INTAKE_COPY_KEYS, INTAKE_FALLBACK_LOCALES,
+    INTAKE_COPY_PAGE } from './intake-copy.js';
 /**
  * ==============================================================================
  * S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
@@ -1742,6 +1743,14 @@ Object.keys(INTAKE_COPY_LOCALES).forEach(function (locale) {
     INTAKE_COPY[locale] = INTAKE_COPY_LOCALES[locale];
 });
 
+// Arabic and English live in this file rather than in the locale tables, so the page
+// words are merged here too - otherwise those two languages alone would render a
+// button with no label.
+Object.keys(INTAKE_COPY).forEach(function (locale) {
+    const page = INTAKE_COPY_PAGE[locale];
+    if (page) Object.assign(INTAKE_COPY[locale], page);
+});
+
 // The first three questions are universal; the fourth is the one that actually
 // distinguishes the nine cards, so the visitor is never asked nine questions.
 const INTAKE_UNIVERSAL = ['goal', 'current', 'deadline'];
@@ -1898,7 +1907,13 @@ function intakePageCopy(copy) {
         title: copy.title, intro: copy.intro, done: copy.done,
         confirm: copy.confirm, clientLabel: copy.clientLabel,
         inferredLabel: copy.inferredLabel, voiceNote: copy.voiceNote,
-        fileLabel: copy.fileLabel, fileNote: copy.fileNote
+        fileLabel: copy.fileLabel, fileNote: copy.fileNote,
+        start: copy.start, next: copy.next, placeholder: copy.placeholder,
+        privacy: copy.privacy, record: copy.record, stop: copy.stop,
+        sending: copy.sending, answerFirst: copy.answerFirst, noMic: copy.noMic,
+        recording: copy.recording, voiceReceived: copy.voiceReceived,
+        voiceOff: copy.voiceOff, fileTooLarge: copy.fileTooLarge,
+        sendFailed: copy.sendFailed
     };
 }
 
@@ -2255,7 +2270,7 @@ const INTAKE_PAGE_HTML = `<!DOCTYPE html>
   <section id="start" class="hidden">
     <div class="row">
       <button id="startBtn" type="button">ابدأ</button>
-      <span class="muted">بلا تسجيل. تُحفظ المسودة في مساحة خاصة على خادمنا، ولا تُبنى عليها أي خطوة قبل أنت تؤكدها.</span>
+      <span class="muted" id="privacy">بلا تسجيل. تُحفظ المسودة في مساحة خاصة على خادمنا، ولا تُبنى عليها أي خطوة قبل أنت تؤكدها.</span>
     </div>
   </section>
 
@@ -2295,6 +2310,13 @@ var state = { draftId: null, question: null, copy: null, done: false };
 function byId(id) { return document.getElementById(id); }
 function show(id) { byId(id).classList.remove('hidden'); }
 function hide(id) { byId(id).classList.add('hidden'); }
+// Every message a client can read comes from the copy table; the Arabic here is
+// only the last resort for a locale that somehow lacks the key.
+function msg(key, fallback) {
+  var copy = (state && state.copy) || {};
+  return copy[key] || fallback;
+}
+
 function say(message, ok) {
   var box = byId('notice');
   box.textContent = message || '';
@@ -2333,12 +2355,29 @@ function render(data) {
   byId('counter').textContent = '\u2066' + data.answered + ' / ' + data.total + '\u2069';
   if (data.copy && data.copy.title) byId('title').textContent = data.copy.title;
   if (data.copy && data.copy.intro) byId('intro').textContent = data.copy.intro;
+  // The words around the question, in the client's language. Before this, a Dutch
+  // question sat under an Arabic button.
+  var c = data.copy || {};
+  if (c.start) byId('startBtn').textContent = c.start;
+  if (c.next) byId('sendBtn').textContent = c.next;
+  if (c.privacy) byId('privacy').textContent = c.privacy;
+  if (c.placeholder) byId('answer').setAttribute('placeholder', c.placeholder);
+  if (c.record) byId('voiceBtn').textContent = '\u{1F399} ' + c.record;
+  if (c.fileLabel) byId('fileBtn').textContent = '\u{1F4CE} ' + c.fileLabel;
+
+  // Direction follows the language, not the page's default: an Arabic template
+  // opened in Dutch must not keep the right-to-left layout.
+  var lang = String(data.language || 'ar');
+  var rtl = ['ar', 'ckb', 'he', 'fa', 'ur'].indexOf(lang) !== -1
+    || ['ar', 'ckb', 'he', 'fa', 'ur'].indexOf(lang.slice(0, 2)) !== -1;
+  document.documentElement.lang = lang;
+  document.documentElement.dir = rtl ? 'rtl' : 'ltr';
+
   var canRecord = data.voiceEnabled !== false;
   byId('voiceBtn').style.display = canRecord ? '' : 'none';
   byId('fileBtn').style.display = canRecord ? '' : 'none';
-  if (data.copy && data.copy.fileLabel) byId('fileBtn').textContent = '\u{1F4CE} ' + data.copy.fileLabel;
   if (!canRecord) {
-    byId('voiceNote').textContent = 'التسجيل الصوتي غير متاح بعد. اكتب إجابتك نصاً، وسنقرأها — والنتيجة نفسها.';
+    byId('voiceNote').textContent = msg('voiceOff', 'التسجيل الصوتي غير متاح بعد. اكتب إجابتك نصاً.');
   } else if (data.copy && data.copy.voiceNote) {
     byId('voiceNote').textContent = data.copy.voiceNote;
   }
@@ -2405,7 +2444,7 @@ async function start() {
 }
 async function send() {
   var value = byId('answer').value.trim();
-  if (!value) { say('اكتب إجابة أولاً.'); return; }
+  if (!value) { say(msg('answerFirst', 'اكتب إجابة أولاً.')); return; }
   byId('sendBtn').disabled = true;
   say('');
   try {
@@ -2450,16 +2489,16 @@ byId('voiceBtn').addEventListener('click', async function () {
     recorder.stop();
     return;
   }
-  if (!state.question) { say('أجب عن السؤال الحالي أولاً.'); return; }
+  if (!state.question) { say(msg('answerFirst', 'أجب عن السؤال الحالي أولاً.')); return; }
   if (!navigator.mediaDevices || !window.MediaRecorder) {
-    say('متصفحك لا يدعم التسجيل. اكتب إجابتك نصاً، وسنقرأها.');
+    say(msg('noMic', 'متصفحك لا يدعم التسجيل. اكتب إجابتك نصاً، وسنقرأها.'));
     return;
   }
   var stream;
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: true });
   } catch (err) {
-    say('لم نصل إلى الميكروفون. اكتب إجابتك نصاً، والنتيجة نفسها.');
+    say(msg('noMic', 'لم نصل إلى الميكروفون. اكتب إجابتك نصاً، والنتيجة نفسها.'));
     return;
   }
   var type = ['audio/webm', 'audio/ogg', 'audio/mp4'].filter(function (t) {
@@ -2467,7 +2506,7 @@ byId('voiceBtn').addEventListener('click', async function () {
   })[0];
   if (!type) {
     stream.getTracks().forEach(function (t) { t.stop(); });
-    say('صيغة التسجيل غير مدعومة هنا. اكتب إجابتك نصاً.');
+    say(msg('noMic', 'صيغة التسجيل غير مدعومة هنا. اكتب إجابتك نصاً.'));
     return;
   }
   chunks = [];
@@ -2476,7 +2515,7 @@ byId('voiceBtn').addEventListener('click', async function () {
   recorder.onstop = async function () {
     stream.getTracks().forEach(function (t) { t.stop(); });
     button.disabled = true;
-    button.textContent = 'جارٍ الإرسال...';
+    button.textContent = msg('sending', 'جارٍ الإرسال...');
     try {
       var blob = new Blob(chunks, { type: type });
       await api('/api/intake/' + state.draftId + '/voice?question=' + encodeURIComponent(state.question.key), {
@@ -2484,21 +2523,21 @@ byId('voiceBtn').addEventListener('click', async function () {
         headers: { 'Content-Type': type },
         body: blob
       });
-      say('وصل التسجيل. سيكتبه أحد أعضاء الفريق، وستراه هنا لتصححه. تستطيع أيضاً كتابة إجابتك الآن.');
+      say(msg('voiceReceived', 'وصل التسجيل. سيكتبه أحد أعضاء الفريق، وستراه هنا لتصححه.'));
     } catch (err) {
-      say('تعذر إرسال التسجيل: ' + (err && err.message ? err.message : '') + ' — اكتب إجابتك نصاً.');
+      say(msg('sendFailed', 'تعذر الإرسال. اكتب إجابتك نصاً.') + ' ' + (err && err.message ? err.message : ''));
     } finally {
       button.disabled = false;
-      button.textContent = '🎙 سجّل بصوتك';
+      button.textContent = '\u{1F399} ' + msg('record', 'سجّل بصوتك');
       recorder = null;
     }
   };
   recorder.start();
-  button.textContent = '⏹ أوقف التسجيل';
-  say('جارٍ التسجيل… أوقف عند الانتهاء.');
+  button.textContent = '\u{23F9} ' + msg('stop', 'أوقف التسجيل');
+  say(msg('recording', 'جارٍ التسجيل… أوقف عند الانتهاء.'));
 });
 byId('fileBtn').addEventListener('click', function () {
-  if (!state.question) { say('أجب عن السؤال الحالي أولاً.'); return; }
+  if (!state.question) { say(msg('answerFirst', 'أجب عن السؤال الحالي أولاً.')); return; }
   byId('fileInput').click();
 });
 byId('fileInput').addEventListener('change', async function (event) {
@@ -2508,7 +2547,7 @@ byId('fileInput').addEventListener('change', async function (event) {
   var button = byId('fileBtn');
   var label = button.textContent;
   if (file.size > 12 * 1024 * 1024) {
-    say('المستند أكبر من 12 ميغابايت. صوّر الصفحة المهمة وحدها، أو اضغط الملف قبل إرساله.');
+    say(msg('fileTooLarge', 'المستند أكبر من 12 ميغابايت. صوّر الصفحة المهمة وحدها، أو اضغط الملف قبل إرساله.'));
     return;
   }
   button.disabled = true;
@@ -2520,9 +2559,9 @@ byId('fileInput').addEventListener('change', async function (event) {
       headers: { 'Content-Type': file.type || 'application/octet-stream' },
       body: file
     });
-    say((note || 'وصل المستند. سيراه أحد أعضاء الفريق، ويبقى السؤال مفتوحاً حتى تكتب إجابتك بكلماتك.') + ' ' + file.name);
+    say((note || 'وصل المستند.') + ' ' + file.name);
   } catch (err) {
-    say('تعذر إرسال المستند: ' + (err && err.message ? err.message : '') + ' — تستطيع كتابة إجابتك نصاً.');
+    say(msg('sendFailed', 'تعذر الإرسال. اكتب إجابتك نصاً.') + ' ' + (err && err.message ? err.message : ''));
   } finally {
     button.disabled = false;
     button.textContent = label;
