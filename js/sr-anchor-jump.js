@@ -43,7 +43,14 @@
       : target;
     if (!section || !section.getBoundingClientRect) return false;
     var top = contentTop(section) + window.pageYOffset - headerHeight() - RESPIRE;
+    /* [2026-12-06 — البند 27ب] صفحات اللغات تحمل
+       html{scroll-behavior:smooth} فتُحوّل scrollTo إلى حركة. نُلزم
+       اللحظية هنا ونُعيد القيمة الأصلية، لأن القفزة يجب أن تكون قفزة. */
+    var root = document.documentElement;
+    var prev = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
     window.scrollTo(0, Math.max(top, 0));
+    root.style.scrollBehavior = prev;
     if (window.history && history.pushState) history.pushState(null, "", hash);
     return true;
   }
