@@ -2919,17 +2919,44 @@ async function loadVoices() {
       // browser's own cookie authorises it; no signed URL to leak.
       const audio = document.createElement('audio');
       audio.controls = true;
-      audio.preload = 'metadata';
-      audio.src = '/api/admin/intake/voice/' + encodeURIComponent(voice.voice_id);
+      audio.preload = 'auto';
+      const src = '/api/admin/intake/voice/' + encodeURIComponent(voice.voice_id);
+      audio.src = src;
       audio.style.cssText = 'width:100%;margin-top:8px';
-      // A player that shows 0:00 and does nothing is indistinguishable from a silent
-      // clip. Say which it is, and offer the same URL as a plain link: opening it
-      // directly is a different request path, and it is how we tell the two apart.
+
+      // A recording made by MediaRecorder has no duration in its header: the browser
+      // therefore shows 0:00 / 0:00 and, in some versions, never starts. Seeking far
+      // past the end forces it to scan the clip and learn its length; then we put the
+      // playhead back at the start.
+      audio.addEventListener('loadedmetadata', function () {
+        if (audio.duration === Infinity || isNaN(audio.duration)) {
+          audio.currentTime = 1e101;
+          const settle = function () {
+            audio.currentTime = 0;
+            audio.removeEventListener('timeupdate', settle);
+          };
+          audio.addEventListener('timeupdate', settle);
+        }
+      });
+
+      // When it does fail, say what came back rather than leaving a dead control.
       const warn = document.createElement('div');
       warn.className = 'meta';
       warn.style.cssText = 'color:#fca5a5;display:none;margin-top:6px';
-      warn.textContent = 'تعذر تحميل التسجيل في المشغّل. افتحه بالرابط أدناه للتحقق.';
-      audio.addEventListener('error', function () { warn.style.display = 'block'; });
+      audio.addEventListener('error', async function () {
+        warn.style.display = 'block';
+        warn.textContent = 'تعذر تحميل التسجيل في المشغّل.';
+        try {
+          const probe = await fetch(src, { headers: { 'Range': 'bytes=0-1' }, credentials: 'same-origin' });
+          const type = probe.headers.get('Content-Type') || 'بلا نوع';
+          const len = probe.headers.get('Content-Length') || '?';
+          warn.textContent = 'تعذر تحميل التسجيل في المشغّل — الرد: HTTP ' + probe.status
+            + ' · ' + type + ' · ' + len + ' بايت.';
+        } catch (err) {
+          warn.textContent = 'تعذر تحميل التسجيل: ' + (err && err.message ? err.message : 'خطأ شبكة');
+        }
+      });
+
       box.appendChild(audio);
       box.appendChild(warn);
 
