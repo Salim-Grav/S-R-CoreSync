@@ -419,7 +419,7 @@ export const INTAKE_COPY_PAGE = {
         keepLink: 'Salvestage see link, et oma taotluse juurde tagasi tulla.'
     },
     ckb: {
-        start: 'دەست پێبکە', next: 'دواتر', confirm: 'ڕەشنووسەکە دڵنیا دەکەمەوە',
+        start: 'دەست پێبکە', next: 'داهاتوو', confirm: 'ڕەشنووسەکە دڵنیا دەکەمەوە',
         placeholder: 'وەڵامەکەت لێرە بنووسە...',
         privacy: 'بێ تۆمارکردن. ڕەشنووسەکە لە شوێنێکی تایبەت لە سێرڤەرەکەماندا دەپارێزرێت، و هیچ هەنگاوێک ناوەستێت تا تۆ دڵنیای دەکەیتەوە.',
         record: 'وەڵامەکەت بە دەنگ تۆمار بکە', stop: 'تۆمارکردن بوەستێنە', sending: 'دەنێردرێت...',
@@ -435,7 +435,7 @@ export const INTAKE_COPY_PAGE = {
         keepLink: 'ئەم بەستەرە بپارێزە بۆ گەڕانەوە بۆ داواکارییەکەت.'
     },
     ku: {
-        start: 'Dest pê bike', next: 'Pêştir', confirm: 'Reşnivîsê piştrast dikim',
+        start: 'Dest pê bike', next: 'Pêşve', confirm: 'Reşnivîsê piştrast dikim',
         placeholder: 'Bersiva xwe li vir binivîse...',
         privacy: 'Bê tomarkirin. Reşnivîs di cîhek taybet de li ser servera me tê hilgirtin, û tiştek pêş nakeve heta tu wê piştrast bikî.',
         record: 'Bersiva xwe tomar bike', stop: 'Tomarkirinê rawestîne', sending: 'Tê şandin...',
@@ -462,7 +462,7 @@ export const INTAKE_COPY_PAGE = {
         voiceOff: 'Níl an taifeadadh ar fáil fós. Scríobh do fhreagra - léimid é, agus tá an toradh céanna ann.',
         fileTooLarge: 'Tá an doiciméad níos mó ná 12 MB. Grianghraf den leathanach tábhachtach amháin, nó comhbhrúigh an comhad sula seolann tú é.',
         sendFailed: 'Theip ar an seoladh. Scríobh do fhreagra - tá an toradh céanna ann.',
-        receipt: 'Seo an méid a shroich muid.',
+        receipt: 'Seo a tháinig chugainn.',
         receiptStatus: 'Stádas: á athbhreithniú. Níor cuireadh tús le haon obair fós.',
         keepLink: 'Coinnigh an nasc seo chun filleadh ar d’iarratas.'
     },

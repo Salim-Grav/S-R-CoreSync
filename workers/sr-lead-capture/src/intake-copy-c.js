@@ -120,7 +120,7 @@ export const INTAKE_COPY_C = {
         confirm: 'Deimhním go gcuireann an dréacht seo síos ar an méid atá uaim',
         confirmed: 'Dréacht deimhnithe. Ní thógfaimid tairiscint ar aon rud eile.',
         clientLabel: 'Do chuid focal',
-        inferredLabel: 'Ár sinsireacht — ceartaigh é',
+        inferredLabel: 'Ár dtátal — ceartaigh é',
         serviceLabel: 'Seirbhís mholta',
         voiceNote: 'Glactar le fuaim: coinnímid é agus scríobhann duine dár bhfoireann síos é, ansin léann tú agus ceartaíonn tú an téacs roimh dheimhniú. Ní sheoltar do thaifead chuig aon tseirbhís tras-scríofa sheachtrach.',
         notFound: 'Ní bhfuair mé an dréacht sin.'
@@ -155,7 +155,7 @@ export const INTAKE_COPY_C = {
         confirm: 'Nikkonferma li dan l-abbozz jiddeskrivi dak li rrid',
         confirmed: 'Abbozz ikkonfermat. Mhux se nibnu offerta fuq xi ħaġa oħra.',
         clientLabel: 'Kliemek',
-        inferredLabel: 'It-tagħrif tagħna — ikkoreġih',
+        inferredLabel: 'Dak li fhimna — ikkoreġih',
         serviceLabel: 'Servizz propost',
         voiceNote: 'Il-vuċi hija aċċettata: inżommuha u persuna mit-tim tagħna tiktebha bl-idejn, imbagħad taqra u tikkoreġi t-traskrizzjoni qabel ma tikkonferma. Ir-reġistrazzjoni tiegħek ma tintbagħat l-ebda servizz ta’ traskrizzjoni estern.',
         notFound: 'Ma sibtx dan l-abbozz.'
