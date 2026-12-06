@@ -583,6 +583,20 @@ async function main() {
         "SELECT COUNT(*) AS n FROM intake_answers WHERE draft_id = ? AND question_key = 'goal'").get(draftId);
     check('uploading audio does not fabricate an answer', Number(answerRows.n) === 0, String(answerRows.n));
 
+    // ---- The words before a draft exists --------------------------------
+    res = await worker.fetch(request('/api/intake/copy?language=nl', { origin: null }), env, {});
+    body = await res.json();
+    check('the page can read its own words before a draft exists',
+        res.status === 200 && body.copy && body.copy.start === 'Beginnen'
+        && body.copy.title && body.language === 'nl',
+        `got ${res.status} ${body.copy && body.copy.start}`);
+
+    res = await worker.fetch(request('/api/intake/copy?language=xx', { origin: null }), env, {});
+    body = await res.json();
+    check('an unknown language falls back to English and says so',
+        res.status === 200 && body.languageFallback === true && body.copy.start === 'Start',
+        `${body.languageFallback} ${body.copy && body.copy.start}`);
+
     // ---- The page speaks the client's language ----------------------------
     // Every button and message used to be an Arabic literal in the page, so a Dutch
     // client read a Dutch question above an Arabic button.

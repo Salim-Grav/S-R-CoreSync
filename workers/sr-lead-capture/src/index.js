@@ -1992,6 +1992,22 @@ async function handleIntakeRoute(request, env, ctx, path, cors) {
         }));
     }
 
+    // ---- The page's own words, before any draft exists -------------------
+    // Without this the first screen is Arabic until the first answer is sent, so a
+    // Dutch visitor sees an Arabic button before anything else.
+    if (path === '/api/intake/copy' && request.method === 'GET') {
+        const asked = cleanText(new URL(request.url).searchParams.get('language'), 12).toLowerCase();
+        const resolved = intakeCopy(asked || 'ar');
+        return prjJson({
+            status: 'success',
+            language: asked || 'ar',
+            languageFallback: resolved.fallback,
+            copy: Object.assign({}, intakePageCopy(resolved.copy), {
+                title: resolved.copy.title, intro: resolved.copy.intro
+            })
+        }, 200, cors);
+    }
+
     // ---- Everything else needs the draft cookie --------------------------
     const match = path.match(/^\/api\/intake\/(drf_[a-f0-9]{12})(\/answer|\/confirm|\/voice|\/file)?$/);
     if (!match) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
@@ -2567,6 +2583,32 @@ byId('fileInput').addEventListener('change', async function (event) {
     button.textContent = label;
   }
 });
+// ?lang decides the page's language and direction before anything is clicked,
+// then the same value is sent with the start request.
+var RTL_LANGS = ['ar', 'ckb', 'he', 'fa', 'ur'];
+var askedLang = (new URLSearchParams(location.search).get('lang')
+  || document.documentElement.lang || 'ar').toLowerCase();
+document.documentElement.lang = askedLang;
+document.documentElement.dir = (RTL_LANGS.indexOf(askedLang) !== -1
+  || RTL_LANGS.indexOf(askedLang.slice(0, 2)) !== -1) ? 'rtl' : 'ltr';
+
+async function loadPageCopy() {
+  try {
+    var data = await api('/api/intake/copy?language=' + encodeURIComponent(askedLang));
+    var c = (data && data.copy) || {};
+    state.copy = c;
+    if (c.title) byId('title').textContent = c.title;
+    if (c.intro) byId('intro').textContent = c.intro;
+    if (c.start) byId('startBtn').textContent = c.start;
+    if (c.privacy) byId('privacy').textContent = c.privacy;
+    if (c.placeholder) byId('answer').setAttribute('placeholder', c.placeholder);
+    if (c.next) byId('sendBtn').textContent = c.next;
+    if (c.record) byId('voiceBtn').textContent = '\u{1F399} ' + c.record;
+    if (c.fileLabel) byId('fileBtn').textContent = '\u{1F4CE} ' + c.fileLabel;
+  } catch (err) { /* the Arabic defaults are still readable */ }
+}
+
+loadPageCopy();
 show('start');
 </script>
 </body>
