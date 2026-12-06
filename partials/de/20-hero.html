@@ -1,76 +1,116 @@
 <section id="hero" class="section-hero-v1 hero-reference">
 <!-- SR:BEGIN hero -->
 <div class="hv2" id="hv2-hero">
-    <div class="concept-3-cockpit">
-        <div class="c3-cockpit-layout">
-            <!-- 1. Telemetry Panel -->
-            <div class="c3-sidebar-panel">
-                <h4 class="c3-panel-head">📊 Echtzeit-Telemetrie</h4>
-                <div class="c3-stat-row">
-                    <span>Reaktionszeit</span>
-                    <strong style="color:#10b981;">0.08s</strong>
+                    <!-- Responsive Video Hero Component (Autoplay, Muted, Playsinline, Loop, Object-Fit Cover) -->
+                    <div class="sr-hero-video-wrapper" aria-hidden="true">
+                        <video class="sr-hero-bg-video" autoplay muted playsinline loop preload="metadata" poster="../assets/about-founder-poster-640.webp">
+                            <source src="../assets/hero-founder-cinematic-ultra-opt.mp4" type="video/mp4">
+                        </video>
+                        <div class="sr-hero-video-overlay"></div>
+                    </div>
+                    <div class="concept-3-cockpit">
+                        <div class="c3-cockpit-layout">
+                            <!-- 1. Telemetry Panel -->
+                            <div class="c3-sidebar-panel">
+                                <h4 class="c3-panel-head">📊 Echtzeit-Telemetrie</h4>
+                                <div class="c3-stat-row">
+                                    <span>Reaktionszeit</span>
+                                    <strong style="color:#10b981;">0.08s</strong>
+                                </div>
+                                <div class="c3-stat-row">
+                                    <span>Cybersicherheit</span>
+                                    <strong style="color:var(--sr-gold-light,#f3dfba);">SOC2 / ISO</strong>
+                                </div>
+                                <div class="c3-stat-row">
+                                    <span>KI-Engine</span>
+                                    <strong style="color:#38bdf8;">Autonomous v2</strong>
+                                </div>
+                            </div>
+
+                            <!-- 2. Central Cockpit -->
+                            <div class="c3-center-stage">
+                                <div class="c3-core-orb" id="heroOrbCore" data-sr-call="openLogoLightbox"
+                                    data-sr-event="1" title="S&amp;R CoreSync Sovereign Intelligent Core">
+                                    <img src="../assets/sr-badge-official-192w.webp"
+                                        srcset="../assets/sr-badge-official-96w.webp 96w, ../assets/sr-badge-official-192w.webp 192w"
+                                        alt="S&amp;R CoreSync Sovereign Intelligent Core" width="100" height="100"
+                                        class="c3-orb-img" loading="eager" decoding="async">
+                                </div>
+
+                                <h1 class="c3-hero-h1">
+                                    Cockpit Integrierter Digitaler Systeme
+                                </h1>
+
+                                <p class="c3-hero-sub">
+                                    Interagieren Sie direkt mit dem intelligenten Kern, um Ihre Cloud-Plattform und Markenidentität mit absoluter Präzision zu starten.
+                                </p>
+
+                                <!-- AI Idea Bar -->
+                                <form class="hero-ai-idea-form lux-ai-search-bar" data-sr-call="submitHeroAiIdea"
+                                    data-sr-on="submit" data-sr-prevent="1">
+                                    <span class="lux-ai-sparkle">⚡</span>
+                                    <input type="text" id="heroAiIdeaInput" class="lux-ai-input"
+                                        placeholder="Geben Sie Ihre Projektziele ein, um die Softwarearchitektur zu initialisieren…" autocomplete="off"
+                                        aria-label="Project Idea AI Input">
+                                    <button type="button" class="lux-ai-mic-btn" data-sr-call="openVoicePlannerFromHero"
+                                        title="Sprechen Sie Ihre Projektidee interaktiv ein"
+                                        aria-label="Sprechen Sie Ihre Projektidee interaktiv ein">
+                                        <span class="hero-ai-mic-icon">🎙️</span>
+                                    </button>
+                                    <button type="submit" class="lux-ai-submit-btn" title="System Initialisieren ✦"
+                                        aria-label="System Initialisieren ✦">
+                                        <span>System Initialisieren ✦</span>
+                                    </button>
+                                </form>
+                                <!-- trust metrics: docked under the System-Setup bar (2026-11-27) -->
+                                <section id="trust-metrics" class="section-trust-metrics" aria-label="S&amp;R CoreSync in Zahlen">
+                                    <div class="hero-trust-metrics-strip hero-trust-compact" aria-label="Indikatoren für Leistung und europäische Akkreditierung">
+                                        <div class="trust-metric-item">
+                                            <span class="metric-val">99.9%</span>
+                                            <span class="metric-lbl">Cloud-Bereitschaft</span>
+                                        </div>
+                                        <div class="trust-metric-separator" aria-hidden="true"></div>
+                                        <div class="trust-metric-item">
+                                            <span class="metric-val">EU &amp; BTW</span>
+                                            <span class="metric-lbl">EU-Steuer-Compliance</span>
+                                        </div>
+                                        <div class="trust-metric-separator" aria-hidden="true"></div>
+                                        <div class="trust-metric-item">
+                                            <span class="metric-val">&lt; 30s</span>
+                                            <span class="metric-lbl">Sofortiger Start</span>
+                                        </div>
+                                        <div class="trust-metric-separator" aria-hidden="true"></div>
+                                        <div class="trust-metric-item">
+                                            <span class="metric-val">Amsterdam HQ</span>
+                                            <span class="metric-lbl">Hauptsitz Amsterdam</span>
+                                        </div>
+                                    </div>
+                                </section>
+                            </div>
+
+                            <!-- 3. Pillars Panel -->
+                            <div class="c3-sidebar-panel">
+                                <h4 class="c3-panel-head">⚡ Ausführungspfade</h4>
+                                <a href="#services" class="c1-chip">
+                                    <span>💳</span>
+                                    <span>FinTech- & Zahlungssysteme</span>
+                                </a>
+                                <a href="#services" class="c1-chip">
+                                    <span>🛒</span>
+                                    <span>Globale Handelsplattformen</span>
+                                </a>
+                                <a href="#services" class="c1-chip">
+                                    <span>📦</span>
+                                    <span>Intelligente Lieferketten</span>
+                                </a>
+                                <a href="#services" class="c1-chip">
+                                    <span>🏛️</span>
+                                    <span>CLGID-Innovationszentrum</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <div class="c3-stat-row">
-                    <span>Cybersicherheit</span>
-                    <strong style="color:var(--sr-gold-light,#f3dfba);">SOC2 / ISO</strong>
-                </div>
-                <div class="c3-stat-row">
-                    <span>KI-Engine</span>
-                    <strong style="color:#38bdf8;">Autonomous v2</strong>
-                </div>
-            </div>
-
-            <!-- 2. Central Cockpit -->
-            <div class="c3-center-stage">
-                <div class="c3-core-orb" id="heroOrbCore" data-sr-call="openLogoLightbox" data-sr-event="1" title="S&amp;R CoreSync Sovereign Intelligent Core">
-                    <img src="../assets/sr-badge-official-192w.webp"
-                                        srcset="../assets/sr-badge-official-96w.webp 96w, ../assets/sr-badge-official-192w.webp 192w" alt="S&amp;R CoreSync Sovereign Intelligent Core" width="100" height="100" class="c3-orb-img" loading="eager" decoding="async">
-                </div>
-
-                <h1 class="c3-hero-h1">
-                    Cockpit Integrierter Digitaler Systeme
-                </h1>
-
-                <p class="c3-hero-sub">
-                    Interagieren Sie direkt mit dem intelligenten Kern, um Ihre Cloud-Plattform und Markenidentität mit absoluter Präzision zu starten.
-                </p>
-
-                <!-- AI Idea Bar -->
-                <form class="hero-ai-idea-form lux-ai-search-bar" data-sr-call="submitHeroAiIdea" data-sr-on="submit" data-sr-prevent="1">
-                    <span class="lux-ai-sparkle">⚡</span>
-                    <input type="text" id="heroAiIdeaInput" class="lux-ai-input" placeholder="Geben Sie Ihre Projektziele ein, um die Softwarearchitektur zu initialisieren…" autocomplete="off" aria-label="Project Idea AI Input">
-                    <button type="button" class="lux-ai-mic-btn" data-sr-call="openVoicePlannerFromHero" title="Sprechen Sie Ihre Projektidee interaktiv ein" aria-label="Sprechen Sie Ihre Projektidee interaktiv ein">
-                        <span class="hero-ai-mic-icon">🎙️</span>
-                    </button>
-                    <button type="submit" class="lux-ai-submit-btn" title="System Initialisieren ✦" aria-label="System Initialisieren ✦">
-                        <span>System Initialisieren ✦</span>
-                    </button>
-                </form>
-            </div>
-
-            <!-- 3. Pillars Panel -->
-            <div class="c3-sidebar-panel">
-                <h4 class="c3-panel-head">⚡ Ausführungspfade</h4>
-                <a href="#services" class="c1-chip">
-                    <span>💳</span>
-                    <span>FinTech- & Zahlungssysteme</span>
-                </a>
-                <a href="#services" class="c1-chip">
-                    <span>🛒</span>
-                    <span>Globale Handelsplattformen</span>
-                </a>
-                <a href="#services" class="c1-chip">
-                    <span>📦</span>
-                    <span>Intelligente Lieferketten</span>
-                </a>
-                <a href="#services" class="c1-chip">
-                    <span>🏛️</span>
-                    <span>CLGID-Innovationszentrum</span>
-                </a>
-            </div>
-        </div>
-    </div>
-</div>
 <!-- SR:END hero -->
 
                 <!-- Interactive Dynamic Motion Canvas -->
@@ -82,7 +122,7 @@
                             <div class="hero-reference__copy">
                                 <div class="hero-top-meta-row d-flex flex-wrap align-items-center gap-3">
                                     <div class="hero-brand-presenter">
-                                        <span class="hero-brand-presenter__logo">S&amp;R CoreSync Intelligent Solutions - Connected Systems</span>
+                                        <span class="hero-brand-presenter__logo">S&amp;R CoreSync</span>
                                         <span class="hero-brand-presenter__tag">PRÄSENTIERT</span>
                                     </div>
                                     <p class="hero-availability hero-intro m-0">
@@ -169,7 +209,7 @@
                                         <div class="hero-emblem-frame">
                                             <picture class="hero-emblem-render-picture">
                                                 <source srcset="../assets/i18n/en/sr-emblem-gold-luxury.webp" type="image/webp">
-                                                <img src="../assets/i18n/en/sr-emblem-gold-luxury.jpg" alt="S&R CoreSync Intelligent Solutions - Connected Systems Official 3D Luxury Emblem" class="hero-emblem-render-img" width="580" height="580" loading="eager">
+                                                <img src="../assets/i18n/en/sr-emblem-gold-luxury.jpg" alt="S&R CoreSync Official 3D Luxury Emblem" class="hero-emblem-render-img" width="580" height="580" loading="eager">
                                             </picture>
                                             <div class="hero-emblem-glare" aria-hidden="true"></div>
                                         </div>
