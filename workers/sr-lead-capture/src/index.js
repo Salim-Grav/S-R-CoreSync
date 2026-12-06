@@ -2714,7 +2714,10 @@ const ADMIN_PANEL_HTML = `<!DOCTYPE html>
   </div>
 
   <div class="card" style="margin-top: 24px;">
-    <h2>إجابات صوتية تنتظر الكتابة</h2>
+    <h2>إجابات صوتية تنتظر الكتابة
+      <button class="btn" type="button" id="refreshQueues"
+        style="float:left;font-size:.8rem;padding:6px 12px">تحديث</button>
+    </h2>
     <div class="meta">
       التسجيل لا يُرسل إلى أي خدمة خارجية. استمع، واكتب ما سمعه العميل بكلماته،
       ثم يقرأه ويصححه قبل التأكيد. يُحذف التسجيل بعد 30 يوماً.
@@ -2901,6 +2904,10 @@ async function loadVoices() {
   const errorBox = document.getElementById('voice-error');
   const list = document.getElementById('voice-list');
   const empty = document.getElementById('voice-empty');
+  // Redraw, do not append: a second load used to double every card.
+  list.innerHTML = '';
+  empty.style.display = 'none';
+  errorBox.style.display = 'none';
   try {
     const data = await fetchJson('/api/admin/intake');
     loading.style.display = 'none';
@@ -2985,6 +2992,9 @@ async function loadDocuments() {
   const errorBox = document.getElementById('file-error');
   const list = document.getElementById('file-list');
   const empty = document.getElementById('file-empty');
+  list.innerHTML = '';
+  empty.style.display = 'none';
+  errorBox.style.display = 'none';
   try {
     const data = await fetchJson('/api/admin/intake');
     loading.style.display = 'none';
@@ -3061,12 +3071,37 @@ async function loadDocuments() {
   }
 }
 
+document.getElementById('refreshQueues').addEventListener('click', function () {
+  const button = document.getElementById('refreshQueues');
+  button.disabled = true;
+  button.textContent = 'جارٍ التحديث…';
+  refreshQueues();
+  setTimeout(function () {
+    button.disabled = false;
+    button.textContent = 'تحديث';
+  }, 900);
+});
+
 document.getElementById('createProjectBtn').addEventListener('click', createProject);
 document.getElementById('addMemberBtn').addEventListener('click', addMember);
 loadLeads();
 loadConsents();
-loadVoices();
-loadDocuments();
+function refreshQueues() {
+  loadVoices();
+  loadDocuments();
+}
+
+// A queue that only loads on page open looks empty right after someone records.
+// Refresh on a timer while the tab is visible, and never while it is in the
+// background where nobody is reading it.
+setInterval(function () {
+  if (document.visibilityState === 'visible') refreshQueues();
+}, 45000);
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState === 'visible') refreshQueues();
+});
+
+refreshQueues();
 </script>
 </body>
 </html>`;
