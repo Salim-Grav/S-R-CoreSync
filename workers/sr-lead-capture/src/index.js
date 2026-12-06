@@ -2589,8 +2589,11 @@ byId('fileInput').addEventListener('change', async function (event) {
 // ?lang decides the page's language and direction before anything is clicked,
 // then the same value is sent with the start request.
 var RTL_LANGS = ['ar', 'ckb', 'he', 'fa', 'ur'];
+// ?lang wins (a link can name a language), then the browser's own preference, then
+// Arabic. The page template's lang attribute is Arabic and must not be the source:
+// that is what made every link open in Arabic.
 var askedLang = (new URLSearchParams(location.search).get('lang')
-  || document.documentElement.lang || 'ar').toLowerCase();
+  || navigator.language || 'ar').toLowerCase();
 document.documentElement.lang = askedLang;
 document.documentElement.dir = (RTL_LANGS.indexOf(askedLang) !== -1
   || RTL_LANGS.indexOf(askedLang.slice(0, 2)) !== -1) ? 'rtl' : 'ltr';

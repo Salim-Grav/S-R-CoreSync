@@ -597,6 +597,12 @@ async function main() {
         res.status === 200 && body.languageFallback === true && body.copy.start === 'Start',
         `${body.languageFallback} ${body.copy && body.copy.start}`);
 
+    res = await worker.fetch(request('/api/intake/copy?language=nl-BE', { origin: null }), env, {});
+    body = await res.json();
+    check('a regional tag reaches its language, not English',
+        res.status === 200 && body.languageFallback === false && body.copy.next === 'Volgende',
+        `${body.language} ${body.languageFallback}`);
+
     // ---- The page speaks the client's language ----------------------------
     // Every button and message used to be an Arabic literal in the page, so a Dutch
     // client read a Dutch question above an Arabic button.
