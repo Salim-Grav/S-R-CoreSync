@@ -2369,7 +2369,10 @@ function render(data) {
   // Isolate the run: without it, bidi renders this as "4 / 0" and the progress
   // reads backwards on the only page that shows it.
   byId('counter').textContent = '\u2066' + data.answered + ' / ' + data.total + '\u2069';
-  if (data.copy && data.copy.title) byId('title').textContent = data.copy.title;
+  if (data.copy && data.copy.title) {
+    byId('title').textContent = data.copy.title;
+    document.title = data.copy.title + ' \u2014 S&R CoreSync';
+  }
   if (data.copy && data.copy.intro) byId('intro').textContent = data.copy.intro;
   // The words around the question, in the client's language. Before this, a Dutch
   // question sat under an Arabic button.
@@ -2597,7 +2600,10 @@ async function loadPageCopy() {
     var data = await api('/api/intake/copy?language=' + encodeURIComponent(askedLang));
     var c = (data && data.copy) || {};
     state.copy = c;
-    if (c.title) byId('title').textContent = c.title;
+    if (c.title) {
+      byId('title').textContent = c.title;
+      document.title = c.title + ' \u2014 S&R CoreSync';
+    }
     if (c.intro) byId('intro').textContent = c.intro;
     if (c.start) byId('startBtn').textContent = c.start;
     if (c.privacy) byId('privacy').textContent = c.privacy;
