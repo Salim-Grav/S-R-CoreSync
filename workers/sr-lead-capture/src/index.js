@@ -2919,10 +2919,28 @@ async function loadVoices() {
       // browser's own cookie authorises it; no signed URL to leak.
       const audio = document.createElement('audio');
       audio.controls = true;
-      audio.preload = 'none';
+      audio.preload = 'metadata';
       audio.src = '/api/admin/intake/voice/' + encodeURIComponent(voice.voice_id);
       audio.style.cssText = 'width:100%;margin-top:8px';
+      // A player that shows 0:00 and does nothing is indistinguishable from a silent
+      // clip. Say which it is, and offer the same URL as a plain link: opening it
+      // directly is a different request path, and it is how we tell the two apart.
+      const warn = document.createElement('div');
+      warn.className = 'meta';
+      warn.style.cssText = 'color:#fca5a5;display:none;margin-top:6px';
+      warn.textContent = 'تعذر تحميل التسجيل في المشغّل. افتحه بالرابط أدناه للتحقق.';
+      audio.addEventListener('error', function () { warn.style.display = 'block'; });
       box.appendChild(audio);
+      box.appendChild(warn);
+
+      const link = document.createElement('a');
+      link.className = 'btn';
+      link.style.cssText = 'display:inline-block;margin-top:8px;text-decoration:none';
+      link.href = '/api/admin/intake/voice/' + encodeURIComponent(voice.voice_id);
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = 'افتح التسجيل في تبويب';
+      box.appendChild(link);
 
       const area = document.createElement('textarea');
       area.rows = 3;
@@ -3131,9 +3149,20 @@ async function streamStored(request, env, key, mediaType, size, filename) {
         partial = true;
     }
 
-    const object = partial
-        ? await env.FILES.get(key, { range: { offset: offset, length: length } })
-        : await env.FILES.get(key);
+    let object = null;
+    try {
+        object = partial
+            ? await env.FILES.get(key, { range: { offset: offset, length: length } })
+            : await env.FILES.get(key);
+    } catch (error) {
+        // A range the store dislikes must not become an empty player: fall back to
+        // the whole object, and let the log carry the reason.
+        console.warn('stream-range-failed ' + JSON.stringify({
+            key: key, offset: offset, length: length, message: String(error && error.message || error)
+        }));
+        partial = false;
+        try { object = await env.FILES.get(key); } catch (retryError) { object = null; }
+    }
     if (!object) return null;
 
     const headers = {

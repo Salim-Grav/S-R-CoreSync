@@ -766,6 +766,22 @@ async function main() {
         && res.headers.get('X-Content-Type-Options') === 'nosniff',
         String(res.headers.get('Content-Disposition')));
 
+    // ---- The recording, as the player asks for it ------------------------
+    const storedVoiceId = env.__db.prepare('SELECT voice_id FROM intake_voice WHERE draft_id = ?')
+        .get(draftId).voice_id;
+    res = await worker.fetch(request('/api/admin/intake/voice/' + storedVoiceId, {
+        origin: null, headers: Object.assign({ 'Range': 'bytes=0-' }, staff)
+    }), env, {});
+    const clip = new Uint8Array(await res.arrayBuffer());
+    check('the recording streams as audio, not as an error page',
+        res.status === 206 && clip[0] === 0x1a && clip[1] === 0x45
+        && res.headers.get('Content-Type') === 'audio/webm',
+        `${res.status} ${clip[0].toString(16)}${clip[1].toString(16)} ${res.headers.get('Content-Type')}`);
+    check('the recording states its range and length',
+        (res.headers.get('Content-Range') || '').indexOf('bytes 0-') === 0
+        && Number(res.headers.get('Content-Length')) === clip.length,
+        `${res.headers.get('Content-Range')} ${res.headers.get('Content-Length')}`);
+
     // ---- The player asks for a slice, not the whole file ------------------
     res = await worker.fetch(request('/api/admin/intake/file/' + storedDoc.file_id, {
         origin: null, headers: Object.assign({ 'Range': 'bytes=0-3' }, staff)
