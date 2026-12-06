@@ -910,6 +910,33 @@ async function sendTelegramText(text, env) {
     }
 }
 
+// A confirmed draft used to go quiet: nobody knew it was ready unless they happened
+// to open the panel. This says so, and says nothing else - no answers, no names, no
+// documents. The reference is enough; the panel is Access-protected and is the only
+// place the content is read.
+async function notifyIntakeConfirmed(env, draftId) {
+    try {
+        const token = env && env.TELEGRAM_BOT_TOKEN;
+        const chatId = env && env.TELEGRAM_CHAT_ID;
+        if (!token || !chatId) return { ok: false, reason: 'telegram-not-configured' };
+        if (!/^drf_[a-f0-9]{12}$/.test(String(draftId))) return { ok: false, reason: 'bad-draft-id' };
+        const text = [
+            '\u{1F514} طلب جديد مؤكَّد — ' + draftId,
+            'افتح اللوحة: https://sr-lead-capture.sr-coresync.workers.dev/admin',
+            'لا يحتوي هذا التنبيه على أي محتوى.'
+        ].join('\n');
+        const res = await fetch('https://api.telegram.org/bot' + token + '/sendMessage', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ chat_id: chatId, text: text, disable_web_page_preview: true })
+        });
+        return { ok: res.ok, status: res.status };
+    } catch (err) {
+        // A notification must never be the reason a client's confirmation fails.
+        return { ok: false, reason: 'send-failed' };
+    }
+}
+
 async function sendTelegram(lead, env) {
     const token = env && env.TELEGRAM_BOT_TOKEN;
     const chatId = env && env.TELEGRAM_CHAT_ID;
@@ -1944,7 +1971,6 @@ function intakePublicDraft(draft, answers, copy, fallback, voiceEnabled) {
 }
 
 async function handleIntakeRoute(request, env, ctx, path, cors) {
-    void ctx;
     const isIntake = path === '/intake' || path.indexOf('/api/intake') === 0;
     if (!isIntake) return null;
 
@@ -2218,11 +2244,11 @@ async function handleIntakeRoute(request, env, ctx, path, cors) {
                 question: payload.question
             }, 409, cors);
         }
-        const saved = await prjDbRun(env,
+        const saved = await prjDbRunCount(env,
             "UPDATE intake_drafts SET status = 'confirmed', confirmed_at = ?, updated_at = ? "
             + 'WHERE draft_id = ? AND status = ?',
             [new Date().toISOString(), new Date().toISOString(), draftId, 'open']);
-        if (!saved) {
+        if (!saved.ok || saved.changes === 0) {
             // The guarded UPDATE matched nothing: the draft was already
             // confirmed, or it closed. A state conflict, not an outage.
             const current = await intakeLoad(env, draftId);
@@ -2233,6 +2259,10 @@ async function handleIntakeRoute(request, env, ctx, path, cors) {
         const finalPayload = intakePublicDraft(fresh, answers, copy, resolved.fallback, Boolean(env.FILES));
         finalPayload.done = true;
         finalPayload.message = copy.confirmed;
+        // Who is told waits on nothing: the client's confirmation is already stored.
+        const ping = notifyIntakeConfirmed(env, draftId);
+        if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(ping);
+        else await ping;
         return prjJson(finalPayload, 200, cors);
     }
 
@@ -3432,6 +3462,21 @@ async function prjDbAll(env, sql, params) {
     } catch (error) {
         console.error('[LeadWorker] d1 all failed:', error && error.message);
         return [];
+    }
+}
+
+async function prjDbRunCount(env, sql, params) {
+    try {
+        const statement = env.DB.prepare(sql);
+        const bound = params && params.length ? statement.bind.apply(statement, params) : statement;
+        const result = await bound.run();
+        const changes = result && result.meta && typeof result.meta.changes === 'number'
+            ? result.meta.changes
+            : (result && typeof result.changes === 'number' ? result.changes : 0);
+        return { ok: true, changes: changes };
+    } catch (error) {
+        console.error('[LeadWorker] d1 run failed:', error && error.message);
+        return { ok: false, changes: 0 };
     }
 }
 

@@ -69,8 +69,8 @@ class D1Adapter {
                 return { results: db.prepare(sql).all(...this.args) };
             },
             async run() {
-                db.prepare(sql).run(...this.args);
-                return { meta: { changes: 1 } };
+                const info = db.prepare(sql).run(...this.args);
+                return { meta: { changes: info && typeof info.changes === 'number' ? info.changes : 0 } };
             }
         };
     }
@@ -903,6 +903,58 @@ async function main() {
 
     res = await answer('catalog', 'تغيير بعد التأكيد.');
     check('a confirmed draft no longer accepts answers', res.status === 409, `got ${res.status}`);
+
+    // ---- The nudge to the team ----------------------------------------------
+    // A confirmed draft used to go quiet. The team must be told, and told nothing:
+    // the message may carry a reference and a way in, never an answer.
+    res = await worker.fetch(request('/api/intake/' + draftId + '/confirm', {
+        method: 'POST', headers: { 'Cookie': intakeCookie }
+    }), env, {});
+    check('a second confirm is refused, and sends no second nudge', res.status === 409, `got ${res.status}`);
+
+    res = await worker.fetch(request('/api/intake/start', {
+        method: 'POST', origin: null, ...jsonBody({ language: 'ar', serviceKey: 'cloud-software' })
+    }), env, {});
+    const nudgeDraft = (await res.json()).draftId;
+    const nudgeCookie = res.headers.get('Set-Cookie').split(';')[0];
+    const secret = 'سرّ العميل الذي يجب ألا يظهر في أي تنبيه.';
+    let asked = 'goal';
+    for (let guard = 0; asked && guard < 8; guard++) {
+        res = await worker.fetch(request('/api/intake/' + nudgeDraft + '/answer', {
+            method: 'POST', origin: null,
+            headers: { 'Cookie': nudgeCookie, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ questionKey: asked, value: guard === 0 ? secret : 'جواب رقم ' + guard })
+        }), env, {});
+        const step = await res.json();
+        asked = step && step.question ? step.question.key : null;
+    }
+    check('the draft for the nudge reached its end', !asked, String(asked));
+
+    const sent = [];
+    const beforeNudge = globalThis.fetch;
+    globalThis.fetch = async function (url, init) {
+        if (String(url).indexOf('api.telegram.org') !== -1) {
+            sent.push({ url: String(url), body: init && init.body ? String(init.body) : '' });
+            return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+        }
+        return beforeNudge(url, init);
+    };
+    const withTelegram = Object.assign({}, env, {
+        TELEGRAM_BOT_TOKEN: 'staging-token', TELEGRAM_CHAT_ID: '12345'
+    });
+    res = await worker.fetch(request('/api/intake/' + nudgeDraft + '/confirm', {
+        method: 'POST', headers: { 'Cookie': nudgeCookie }
+    }), withTelegram, {});
+    globalThis.fetch = beforeNudge;
+
+    check('confirming still succeeds when the team is told', res.status === 200, `got ${res.status}`);
+    check('the team is told exactly once', sent.length === 1, `sent ${sent.length}`);
+    const nudge = sent.length ? sent[0].body : '';
+    check('the nudge names the draft so it can be found', nudge.indexOf(nudgeDraft) !== -1, nudge.slice(0, 120));
+    check('the nudge says where to look', nudge.indexOf('/admin') !== -1, nudge.slice(0, 120));
+    check('the nudge carries no answer text',
+        nudge.indexOf('سرّ العميل') === -1 && nudge.indexOf('شهران') === -1
+        && nudge.indexOf('لا شيء مركزي') === -1, nudge.slice(0, 200));
 
     // ---- The receipt --------------------------------------------------------
     // Confirming used to wipe the screen down to one line, so the client lost the
