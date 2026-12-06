@@ -2305,6 +2305,7 @@ const INTAKE_PAGE_HTML = `<!DOCTYPE html>
       <input type="file" id="fileInput" class="hidden" accept=".pdf,.png,.jpg,.jpeg,.webp,.docx,.xlsx">
     </div>
     <div class="muted" id="voiceNote" style="margin-top:10px"></div>
+    <audio id="voicePreview" controls style="display:none;width:100%;margin-top:8px"></audio>
   </section>
 
   <section id="review" class="hidden">
@@ -2502,6 +2503,7 @@ byId('confirmBtn').addEventListener('click', confirmDraft);
 // microphone, no permission, or no recorder, the text box is still right there.
 var recorder = null;
 var chunks = [];
+var recTimer = null;
 byId('voiceBtn').addEventListener('click', async function () {
   var button = byId('voiceBtn');
   if (recorder && recorder.state === 'recording') {
@@ -2532,11 +2534,19 @@ byId('voiceBtn').addEventListener('click', async function () {
   recorder = new MediaRecorder(stream, { mimeType: type });
   recorder.ondataavailable = function (event) { if (event.data && event.data.size) chunks.push(event.data); };
   recorder.onstop = async function () {
+    clearInterval(recTimer);
     stream.getTracks().forEach(function (t) { t.stop(); });
     button.disabled = true;
     button.textContent = msg('sending', 'جارٍ الإرسال...');
     try {
       var blob = new Blob(chunks, { type: type });
+
+      // Play it back locally, before anything is sent: if the microphone was muted
+      // or the wrong input was chosen, this is where it shows, not at our end.
+      var preview = byId('voicePreview');
+      preview.src = URL.createObjectURL(blob);
+      preview.style.display = '';
+      preview.play().catch(function () { /* autoplay may be blocked; the control is there */ });
       await api('/api/intake/' + state.draftId + '/voice?question=' + encodeURIComponent(state.question.key), {
         method: 'POST',
         headers: { 'Content-Type': type },
@@ -2553,7 +2563,18 @@ byId('voiceBtn').addEventListener('click', async function () {
   };
   recorder.start();
   button.textContent = '\u{23F9} ' + msg('stop', 'أوقف التسجيل');
-  say(msg('recording', 'جارٍ التسجيل… أوقف عند الانتهاء.'));
+
+  // A number that moves is the only honest way to show that sound is being
+  // captured; without it a quiet room looks exactly like a broken microphone.
+  var startedAt = Date.now();
+  clearInterval(recTimer);
+  recTimer = setInterval(function () {
+    var seconds = Math.floor((Date.now() - startedAt) / 1000);
+    var two = function (n) { return (n < 10 ? '0' : '') + n; };
+    say(msg('recording', 'جارٍ التسجيل… أوقف عند الانتهاء.')
+      + '  ' + two(Math.floor(seconds / 60)) + ':' + two(seconds % 60));
+  }, 250);
+  say(msg('recording', 'جارٍ التسجيل… أوقف عند الانتهاء.') + '  00:00');
 });
 byId('fileBtn').addEventListener('click', function () {
   if (!state.question) { say(msg('answerFirst', 'أجب عن السؤال الحالي أولاً.')); return; }
