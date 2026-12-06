@@ -774,39 +774,33 @@ async function main() {
     }), env, {});
     const clip = new Uint8Array(await res.arrayBuffer());
     check('the recording streams as audio, not as an error page',
-        res.status === 206 && clip[0] === 0x1a && clip[1] === 0x45
+        res.status === 200 && clip[0] === 0x1a && clip[1] === 0x45
         && res.headers.get('Content-Type') === 'audio/webm',
         `${res.status} ${clip[0].toString(16)}${clip[1].toString(16)} ${res.headers.get('Content-Type')}`);
-    check('the recording states its range and length',
-        (res.headers.get('Content-Range') || '').indexOf('bytes 0-') === 0
-        && Number(res.headers.get('Content-Length')) === clip.length,
-        `${res.headers.get('Content-Range')} ${res.headers.get('Content-Length')}`);
+    check('the recording arrives whole, with its length stated',
+        Number(res.headers.get('Content-Length')) === clip.length && clip.length > 0,
+        `${res.headers.get('Content-Length')} / ${clip.length}`);
+    // The player asked for a slice and got the whole file: that is deliberate, and
+    // the header says so rather than promising ranges we do not serve.
+    check('the stream says it does not serve ranges',
+        res.headers.get('Accept-Ranges') === 'none', String(res.headers.get('Accept-Ranges')));
 
-    // ---- The player asks for a slice, not the whole file ------------------
+    // ---- A ranged request still gets the whole file, and says so ----------
     res = await worker.fetch(request('/api/admin/intake/file/' + storedDoc.file_id, {
         origin: null, headers: Object.assign({ 'Range': 'bytes=0-3' }, staff)
     }), env, {});
-    const slice = new Uint8Array(await res.arrayBuffer());
-    check('a ranged read answers 206 with exactly that slice',
-        res.status === 206 && slice.length === 4
-        && res.headers.get('Content-Range') === 'bytes 0-3/' + docSize
-        && res.headers.get('Content-Length') === '4',
-        `${res.status} ${slice.length} ${res.headers.get('Content-Range')}`);
-    check('the stream says it takes ranges at all',
-        res.headers.get('Accept-Ranges') === 'bytes', String(res.headers.get('Accept-Ranges')));
+    const whole = new Uint8Array(await res.arrayBuffer());
+    check('a ranged request is answered with the whole file, not a broken slice',
+        res.status === 200 && whole.length === Number(docSize)
+        && res.headers.get('Content-Length') === String(docSize),
+        `${res.status} ${whole.length}/${docSize}`);
 
     res = await worker.fetch(request('/api/admin/intake/file/' + storedDoc.file_id, { origin: null, headers: staff }), env, {});
     await res.arrayBuffer();
-    check('a full read states its length',
-        res.status === 200 && res.headers.get('Content-Length') === String(docSize),
-        `${res.status} ${res.headers.get('Content-Length')}`);
-
-    res = await worker.fetch(request('/api/admin/intake/file/' + storedDoc.file_id, {
-        origin: null, headers: Object.assign({ 'Range': 'bytes=999999-' }, staff)
-    }), env, {});
-    check('a range beyond the file is refused, not guessed',
-        res.status === 416 && res.headers.get('Content-Range') === 'bytes */' + docSize,
-        `${res.status} ${res.headers.get('Content-Range')}`);
+    check('a document states its length and offers no ranges',
+        res.status === 200 && res.headers.get('Content-Length') === String(docSize)
+        && res.headers.get('Accept-Ranges') === 'none',
+        `${res.status} ${res.headers.get('Content-Length')} ${res.headers.get('Accept-Ranges')}`);
 
     res = await worker.fetch(request('/api/admin/intake/file/' + storedDoc.file_id + '/review', {
         method: 'POST', origin: null,

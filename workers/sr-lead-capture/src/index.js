@@ -2947,7 +2947,7 @@ async function loadVoices() {
         warn.style.display = 'block';
         warn.textContent = 'تعذر تحميل التسجيل في المشغّل.';
         try {
-          const probe = await fetch(src, { headers: { 'Range': 'bytes=0-1' }, credentials: 'same-origin' });
+          const probe = await fetch(src, { credentials: 'same-origin' });
           const type = probe.headers.get('Content-Type') || 'بلا نوع';
           const len = probe.headers.get('Content-Length') || '?';
           warn.textContent = 'تعذر تحميل التسجيل في المشغّل — الرد: HTTP ' + probe.status
@@ -3147,64 +3147,29 @@ const INTAKE_FILE_EXT = {
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx'
 };
 
-// A browser asks for `Range: bytes=0-` before it will show a duration, seek, or
-// sometimes play at all. Answering that with the whole file and no length is why
-// the player in the review panel looked alive but did nothing.
+// One response shape for every stored file: the whole object, its true length, and
+// `Accept-Ranges: none` so the browser stops asking for slices.
+//
+// This was a Range implementation first, and it was wrong: a 206 for the player's
+// `bytes=0-` left a dead control while the very same URL played as a plain link.
+// Hand-rolling partial content bought nothing here - the files are minutes of audio
+// and a few pages of PDF - and cost a working player. Simplicity that works beats
+// correctness nobody can use.
 async function streamStored(request, env, key, mediaType, size, filename) {
-    const total = Number(size) || 0;
-    const header = String(request.headers.get('Range') || '');
-    const match = header.match(/^bytes=(\d*)-(\d*)$/);
-    let offset = 0;
-    let length = total;
-    let partial = false;
-
-    if (match && total > 0 && (match[1] || match[2])) {
-        if (match[1]) {
-            offset = Number(match[1]);
-            length = match[2] ? Math.min(Number(match[2]), total - 1) - offset + 1 : total - offset;
-        } else {
-            const suffix = Number(match[2]);
-            offset = Math.max(0, total - suffix);
-            length = total - offset;
-        }
-        if (offset < 0 || length <= 0 || offset >= total) {
-            return new Response(null, {
-                status: 416,
-                headers: { 'Content-Range': 'bytes */' + total, 'Accept-Ranges': 'bytes' }
-            });
-        }
-        partial = true;
-    }
-
-    let object = null;
-    try {
-        object = partial
-            ? await env.FILES.get(key, { range: { offset: offset, length: length } })
-            : await env.FILES.get(key);
-    } catch (error) {
-        // A range the store dislikes must not become an empty player: fall back to
-        // the whole object, and let the log carry the reason.
-        console.warn('stream-range-failed ' + JSON.stringify({
-            key: key, offset: offset, length: length, message: String(error && error.message || error)
-        }));
-        partial = false;
-        try { object = await env.FILES.get(key); } catch (retryError) { object = null; }
-    }
+    const object = await env.FILES.get(key);
     if (!object) return null;
 
     const headers = {
         'Content-Type': mediaType || 'application/octet-stream',
-        'Accept-Ranges': 'bytes',
+        'Accept-Ranges': 'none',
         'Cache-Control': 'no-store',
         'X-Content-Type-Options': 'nosniff',
         'Referrer-Policy': 'no-referrer'
     };
     if (filename) headers['Content-Disposition'] = 'inline; filename="' + filename + '"';
-    if (total > 0) headers['Content-Length'] = String(partial ? length : total);
-    if (partial) {
-        headers['Content-Range'] = 'bytes ' + offset + '-' + (offset + length - 1) + '/' + total;
-    }
-    return new Response(object.body, { status: partial ? 206 : 200, headers: headers });
+    const total = Number(size) || Number(object.size) || 0;
+    if (total > 0) headers['Content-Length'] = String(total);
+    return new Response(object.body, { status: 200, headers: headers });
 }
 
 const PRJ_ISSUER_CLIENT = 'sr-otp';
