@@ -2320,8 +2320,8 @@ const INTAKE_PAGE_HTML = `<!DOCTYPE html>
 
   <section id="finished" class="hidden">
     <div class="ok" id="finishedMsg"></div>
-    <div class="muted" id="receiptStatus" style="margin-top:8px"></div>
     <div class="q" id="receiptTitle" style="margin-top:20px"></div>
+    <div class="muted" id="receiptStatus" style="margin-top:10px"></div>
     <ul class="brief" id="receipt"></ul>
     <div class="muted" id="keepLink" style="margin-top:14px;word-break:break-all"></div>
   </section>
@@ -2514,7 +2514,7 @@ async function confirmDraft() {
   say('');
   try {
     var data = await api('/api/intake/' + state.draftId + '/confirm', { method: 'POST' });
-    if (data.message) say(data.message, true);
+    say('');
     renderReview(data);
     hide('review');
     show('finished');
