@@ -904,6 +904,39 @@ async function main() {
     res = await answer('catalog', 'تغيير بعد التأكيد.');
     check('a confirmed draft no longer accepts answers', res.status === 409, `got ${res.status}`);
 
+    // ---- The receipt --------------------------------------------------------
+    // Confirming used to wipe the screen down to one line, so the client lost the
+    // list they had just approved and had nothing to come back to. Reopening the
+    // link must return the answers and say where the request stands.
+    res = await worker.fetch(request('/api/intake/' + draftId, {
+        origin: null, headers: { 'Cookie': intakeCookie }
+    }), env, {});
+    body = await res.json();
+    const receiptLines = (body.brief && body.brief.lines) || [];
+    check('a confirmed draft still returns what the client sent',
+        res.status === 200 && body.brief.confirmed === true && receiptLines.length >= 3,
+        `${res.status} ${receiptLines.length} lines`);
+    check('every receipt line carries the client\'s own words or a labelled inference',
+        receiptLines.every(function (l) { return l.value && (l.source === 'client' || l.source === 'inferred'); }),
+        JSON.stringify(receiptLines.map(function (l) { return l.source; })));
+    ['receipt', 'receiptStatus', 'keepLink', 'confirmed'].forEach(function (key) {
+        check('the receipt speaks the client\'s language: ' + key,
+            typeof body.copy[key] === 'string' && body.copy[key].length > 0,
+            String(body.copy[key]));
+    });
+    check('the receipt does not promise work that has not started',
+        /لم يبدأ|No work has started|أي عمل/.test(body.copy.receiptStatus),
+        String(body.copy.receiptStatus));
+
+    // A Dutch client must not be handed the Arabic fallback for any of these.
+    const nlStart = await worker.fetch(request('/api/intake/start', {
+        method: 'POST', origin: null, ...jsonBody({ language: 'nl', serviceKey: 'cloud-software' })
+    }), env, {});
+    const nlBody = await nlStart.json();
+    check('the receipt is written in Dutch on a Dutch page',
+        nlBody.copy.receipt && !/[\u0600-\u06FF]/.test(nlBody.copy.receipt + nlBody.copy.receiptStatus + nlBody.copy.keepLink),
+        JSON.stringify(nlBody.copy.receipt));
+
 
     // ---- Voice: upload, validation, and the one property that must never slip --
     res = await worker.fetch(request('/api/admin/intake', { origin: null }), env, {});

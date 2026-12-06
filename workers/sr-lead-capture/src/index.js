@@ -1913,7 +1913,9 @@ function intakePageCopy(copy) {
         sending: copy.sending, answerFirst: copy.answerFirst, noMic: copy.noMic,
         recording: copy.recording, voiceReceived: copy.voiceReceived,
         voiceOff: copy.voiceOff, fileTooLarge: copy.fileTooLarge,
-        sendFailed: copy.sendFailed
+        sendFailed: copy.sendFailed, confirmed: copy.confirmed,
+        receipt: copy.receipt, receiptStatus: copy.receiptStatus,
+        keepLink: copy.keepLink
     };
 }
 
@@ -2318,6 +2320,10 @@ const INTAKE_PAGE_HTML = `<!DOCTYPE html>
 
   <section id="finished" class="hidden">
     <div class="ok" id="finishedMsg"></div>
+    <div class="muted" id="receiptStatus" style="margin-top:8px"></div>
+    <div class="q" id="receiptTitle" style="margin-top:20px"></div>
+    <ul class="brief" id="receipt"></ul>
+    <div class="muted" id="keepLink" style="margin-top:14px;word-break:break-all"></div>
   </section>
 </div>
 
@@ -2435,10 +2441,33 @@ function renderReview(data) {
   if (data.brief && data.brief.confirmed) {
     hide('review');
     show('finished');
-    byId('finishedMsg').textContent = (data.copy && data.copy.confirmed) || 'أُكّدت المسودة.';
+    renderReceipt(data);
     return;
   }
   byId('confirmBtn').textContent = (data.copy && data.copy.confirm) || 'أؤكد المسودة';
+}
+function renderReceipt(data) {
+  var copy = (data && data.copy) || {};
+  byId('finishedMsg').textContent = copy.confirmed || 'أُكّدت المسودة.';
+  byId('receiptStatus').textContent = copy.receiptStatus
+    || 'حالة الطلب: قيد المراجعة. لم يبدأ أي عمل بعد.';
+  byId('receiptTitle').textContent = copy.receipt || 'هذا ما وصلنا منك.';
+  byId('keepLink').textContent = (copy.keepLink || 'احتفظ بهذا الرابط لتعود إلى طلبك.')
+    + ' ' + location.href;
+  var list = byId('receipt');
+  list.innerHTML = '';
+  var lines = (data.brief && data.brief.lines) || [];
+  lines.forEach(function (line) {
+    var li = document.createElement('li');
+    var tag = line.source === 'inferred' ? 'inferred' : 'client';
+    var tagText = line.source === 'inferred'
+      ? (copy.inferredLabel || 'استنتاج')
+      : (copy.clientLabel || 'بكلماتك');
+    li.innerHTML = '<span class="k">' + esc(line.label) + '</span>'
+      + '<span class="v">' + esc(line.value) + '</span>'
+      + '<span class="tag ' + tag + '">' + esc(tagText) + '</span>';
+    list.appendChild(li);
+  });
 }
 async function start() {
   say('');
@@ -2489,7 +2518,7 @@ async function confirmDraft() {
     renderReview(data);
     hide('review');
     show('finished');
-    byId('finishedMsg').textContent = data.message || 'أُكّدت المسودة.';
+    renderReceipt(data);
   } catch (err) {
     say('تعذر التأكيد: ' + err.message);
   } finally {

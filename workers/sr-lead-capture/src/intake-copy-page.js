@@ -27,7 +27,10 @@ export const INTAKE_COPY_PAGE = {
         voiceReceived: 'Your recording arrived. A team member will write it down, and you will see it here to correct. You can also write your answer now.',
         voiceOff: 'Recording is not available yet. Write your answer instead - we read it, and the result is the same.',
         fileTooLarge: 'The document is larger than 12 MB. Photograph just the page that matters, or compress it before sending.',
-        sendFailed: 'Sending failed. You can write your answer instead - the result is the same.'
+        sendFailed: 'Sending failed. You can write your answer instead - the result is the same.',
+        receipt: 'This is what reached us.',
+        receiptStatus: 'Status: in review. No work has started yet.',
+        keepLink: 'Keep this link to come back to your request.'
     },
     ar: {
         start: 'ابدأ', next: 'التالي', confirm: 'أؤكد المسودة',
@@ -40,7 +43,10 @@ export const INTAKE_COPY_PAGE = {
         voiceReceived: 'وصل التسجيل. سيكتبه أحد أعضاء الفريق، وستراه هنا لتصححه. تستطيع أيضاً كتابة إجابتك الآن.',
         voiceOff: 'التسجيل الصوتي غير متاح بعد. اكتب إجابتك نصاً، وسنقرأها — والنتيجة نفسها.',
         fileTooLarge: 'المستند أكبر من 12 ميغابايت. صوّر الصفحة المهمة وحدها، أو اضغط الملف قبل إرساله.',
-        sendFailed: 'تعذر الإرسال. تستطيع كتابة إجابتك نصاً، والنتيجة نفسها.'
+        sendFailed: 'تعذر الإرسال. تستطيع كتابة إجابتك نصاً، والنتيجة نفسها.',
+        receipt: 'هذا ما وصلنا منك.',
+        receiptStatus: 'حالة الطلب: قيد المراجعة. لم يبدأ أي عمل بعد.',
+        keepLink: 'احتفظ بهذا الرابط لتعود إلى طلبك.'
     },
     de: {
         start: 'Starten', next: 'Weiter', confirm: 'Entwurf bestätigen',
@@ -53,7 +59,10 @@ export const INTAKE_COPY_PAGE = {
         voiceReceived: 'Ihre Aufnahme ist angekommen. Ein Teammitglied schreibt sie mit; Sie sehen den Text hier zum Korrigieren. Sie können Ihre Antwort auch jetzt schreiben.',
         voiceOff: 'Aufnahme ist noch nicht verfügbar. Schreiben Sie Ihre Antwort – wir lesen sie, das Ergebnis ist dasselbe.',
         fileTooLarge: 'Das Dokument ist größer als 12 MB. Fotografieren Sie nur die wichtige Seite oder verkleinern Sie die Datei vor dem Senden.',
-        sendFailed: 'Senden fehlgeschlagen. Schreiben Sie Ihre Antwort stattdessen – das Ergebnis ist dasselbe.'
+        sendFailed: 'Senden fehlgeschlagen. Schreiben Sie Ihre Antwort stattdessen – das Ergebnis ist dasselbe.',
+        receipt: 'Das ist bei uns angekommen.',
+        receiptStatus: 'Status: in Prüfung. Es wurde noch keine Arbeit begonnen.',
+        keepLink: 'Bewahren Sie diesen Link auf, um zu Ihrer Anfrage zurückzukehren.'
     },
     nl: {
         start: 'Beginnen', next: 'Volgende', confirm: 'Concept bevestigen',
@@ -66,7 +75,10 @@ export const INTAKE_COPY_PAGE = {
         voiceReceived: 'Uw opname is aangekomen. Een teamlid schrijft hem uit; u ziet de tekst hier om te corrigeren. U kunt uw antwoord ook nu schrijven.',
         voiceOff: 'Inspreken kan nog niet. Schrijf uw antwoord - wij lezen het, het resultaat is hetzelfde.',
         fileTooLarge: 'Het document is groter dan 12 MB. Fotografeer alleen de pagina die telt, of verklein het bestand voor u het verstuurt.',
-        sendFailed: 'Versturen is niet gelukt. Schrijf uw antwoord dan - het resultaat is hetzelfde.'
+        sendFailed: 'Versturen is niet gelukt. Schrijf uw antwoord dan - het resultaat is hetzelfde.',
+        receipt: 'Dit is bij ons aangekomen.',
+        receiptStatus: 'Status: in beoordeling. Er is nog geen werk begonnen.',
+        keepLink: 'Bewaar deze link om terug te keren naar uw aanvraag.'
     },
     fr: {
         start: 'Commencer', next: 'Suivant', confirm: 'Confirmer le brouillon',
@@ -79,7 +91,10 @@ export const INTAKE_COPY_PAGE = {
         voiceReceived: 'Votre enregistrement est arrivé. Un membre de l’équipe le retranscrit ; vous verrez le texte ici pour le corriger. Vous pouvez aussi écrire votre réponse maintenant.',
         voiceOff: 'L’enregistrement n’est pas encore disponible. Écrivez votre réponse : nous la lisons, le résultat est le même.',
         fileTooLarge: 'Le document dépasse 12 Mo. Photographiez seulement la page qui compte, ou compressez le fichier avant l’envoi.',
-        sendFailed: 'L’envoi a échoué. Écrivez votre réponse : le résultat est le même.'
+        sendFailed: 'L’envoi a échoué. Écrivez votre réponse : le résultat est le même.',
+        receipt: 'Voici ce qui nous est parvenu.',
+        receiptStatus: 'Statut : en cours d’examen. Aucun travail n’a encore commencé.',
+        keepLink: 'Conservez ce lien pour revenir à votre demande.'
     },
     es: {
         start: 'Empezar', next: 'Siguiente', confirm: 'Confirmar el borrador',
@@ -92,7 +107,10 @@ export const INTAKE_COPY_PAGE = {
         voiceReceived: 'Su grabación ha llegado. Un miembro del equipo la escribirá; verá el texto aquí para corregirlo. También puede escribir su respuesta ahora.',
         voiceOff: 'La grabación aún no está disponible. Escriba su respuesta: la leemos, y el resultado es el mismo.',
         fileTooLarge: 'El documento supera los 12 MB. Fotografíe solo la página que importa, o comprima el archivo antes de enviarlo.',
-        sendFailed: 'No se pudo enviar. Escriba su respuesta: el resultado es el mismo.'
+        sendFailed: 'No se pudo enviar. Escriba su respuesta: el resultado es el mismo.',
+        receipt: 'Esto es lo que nos ha llegado.',
+        receiptStatus: 'Estado: en revisión. Todavía no ha comenzado ningún trabajo.',
+        keepLink: 'Guarde este enlace para volver a su solicitud.'
     },
     it: {
         start: 'Iniziare', next: 'Avanti', confirm: 'Confermare la bozza',
@@ -105,7 +123,10 @@ export const INTAKE_COPY_PAGE = {
         voiceReceived: 'La registrazione è arrivata. Un membro del team la trascrive; vedrà il testo qui per correggerlo. Può anche scrivere la risposta ora.',
         voiceOff: 'La registrazione non è ancora disponibile. Scriva la risposta: la leggiamo, il risultato è lo stesso.',
         fileTooLarge: 'Il documento supera i 12 MB. Fotografi solo la pagina che conta, o comprima il file prima di inviarlo.',
-        sendFailed: 'Invio non riuscito. Scriva la risposta: il risultato è lo stesso.'
+        sendFailed: 'Invio non riuscito. Scriva la risposta: il risultato è lo stesso.',
+        receipt: 'Questo è ciò che ci è arrivato.',
+        receiptStatus: 'Stato: in revisione. Non è ancora iniziato alcun lavoro.',
+        keepLink: 'Conservi questo link per tornare alla sua richiesta.'
     },
     pt: {
         start: 'Começar', next: 'Seguinte', confirm: 'Confirmar o rascunho',
@@ -118,7 +139,10 @@ export const INTAKE_COPY_PAGE = {
         voiceReceived: 'A gravação chegou. Um membro da equipa vai escrevê-la; verá o texto aqui para corrigir. Também pode escrever a resposta agora.',
         voiceOff: 'A gravação ainda não está disponível. Escreva a resposta: nós lemos, e o resultado é o mesmo.',
         fileTooLarge: 'O documento tem mais de 12 MB. Fotografe apenas a página que importa, ou comprima o ficheiro antes de enviar.',
-        sendFailed: 'Não foi possível enviar. Escreva a resposta: o resultado é o mesmo.'
+        sendFailed: 'Não foi possível enviar. Escreva a resposta: o resultado é o mesmo.',
+        receipt: 'Isto é o que nos chegou.',
+        receiptStatus: 'Estado: em análise. Ainda não começou nenhum trabalho.',
+        keepLink: 'Guarde este link para voltar ao seu pedido.'
     },
     da: {
         start: 'Begynd', next: 'Næste', confirm: 'Bekræft kladden',
@@ -131,7 +155,10 @@ export const INTAKE_COPY_PAGE = {
         voiceReceived: 'Din optagelse er modtaget. Et teammedlem skriver den ned; du ser teksten her og kan rette den. Du kan også skrive dit svar nu.',
         voiceOff: 'Optagelse er ikke mulig endnu. Skriv dit svar - vi læser det, og resultatet er det samme.',
         fileTooLarge: 'Dokumentet er større end 12 MB. Fotografér kun den side, der betyder noget, eller komprimér filen før du sender.',
-        sendFailed: 'Afsendelsen mislykkedes. Skriv dit svar i stedet - resultatet er det samme.'
+        sendFailed: 'Afsendelsen mislykkedes. Skriv dit svar i stedet - resultatet er det samme.',
+        receipt: 'Dette er, hvad der er nået frem til os.',
+        receiptStatus: 'Status: under gennemgang. Der er endnu ikke begyndt noget arbejde.',
+        keepLink: 'Gem dette link for at vende tilbage til din forespørgsel.'
     },
     sv: {
         start: 'Börja', next: 'Nästa', confirm: 'Bekräfta utkastet',
@@ -144,7 +171,10 @@ export const INTAKE_COPY_PAGE = {
         voiceReceived: 'Din inspelning har kommit. En teammedlem skriver ner den; du ser texten här och kan rätta den. Du kan också skriva ditt svar nu.',
         voiceOff: 'Inspelning är inte tillgänglig än. Skriv ditt svar - vi läser det, och resultatet är detsamma.',
         fileTooLarge: 'Dokumentet är större än 12 MB. Fotografera bara sidan som spelar roll, eller komprimera filen innan du skickar.',
-        sendFailed: 'Det gick inte att skicka. Skriv ditt svar i stället - resultatet är detsamma.'
+        sendFailed: 'Det gick inte att skicka. Skriv ditt svar i stället - resultatet är detsamma.',
+        receipt: 'Det här är vad som har nått oss.',
+        receiptStatus: 'Status: under granskning. Inget arbete har börjat ännu.',
+        keepLink: 'Spara den här länken för att komma tillbaka till din förfrågan.'
     },
     no: {
         start: 'Begynn', next: 'Neste', confirm: 'Bekreft utkastet',
@@ -157,7 +187,10 @@ export const INTAKE_COPY_PAGE = {
         voiceReceived: 'Opptaket er mottatt. Et teammedlem skriver det ned; du ser teksten her og kan rette den. Du kan også skrive svaret nå.',
         voiceOff: 'Opptak er ikke tilgjengelig ennå. Skriv svaret - vi leser det, og resultatet er det samme.',
         fileTooLarge: 'Dokumentet er større enn 12 MB. Fotografer bare siden som betyr noe, eller komprimer filen før du sender.',
-        sendFailed: 'Sendingen mislyktes. Skriv svaret i stedet - resultatet er det samme.'
+        sendFailed: 'Sendingen mislyktes. Skriv svaret i stedet - resultatet er det samme.',
+        receipt: 'Dette er det som har nådd oss.',
+        receiptStatus: 'Status: til gjennomgang. Ingen arbeid er startet ennå.',
+        keepLink: 'Ta vare på denne lenken for å komme tilbake til forespørselen din.'
     },
     fi: {
         start: 'Aloita', next: 'Seuraava', confirm: 'Vahvista luonnos',
@@ -170,7 +203,10 @@ export const INTAKE_COPY_PAGE = {
         voiceReceived: 'Nauhoituksesi saapui. Tiimin jäsen kirjoittaa sen; näet tekstin täällä ja voit korjata sen. Voit myös kirjoittaa vastauksesi nyt.',
         voiceOff: 'Nauhoitus ei ole vielä käytettävissä. Kirjoita vastauksesi - me luemme sen, ja tulos on sama.',
         fileTooLarge: 'Asiakirja on yli 12 Mt. Kuvaa vain se sivu, jolla on merkitystä, tai pienenna tiedosto ennen lähetystä.',
-        sendFailed: 'Lähetys epäonnistui. Kirjoita vastauksesi sen sijaan - tulos on sama.'
+        sendFailed: 'Lähetys epäonnistui. Kirjoita vastauksesi sen sijaan - tulos on sama.',
+        receipt: 'Tämä on meille saapunut.',
+        receiptStatus: 'Tila: tarkistettavana. Työtä ei ole vielä aloitettu.',
+        keepLink: 'Tallenna tämä linkki, jos haluat palata pyyntöösi.'
     },
     pl: {
         start: 'Zacznij', next: 'Dalej', confirm: 'Potwierdź szkic',
@@ -183,7 +219,10 @@ export const INTAKE_COPY_PAGE = {
         voiceReceived: 'Nagranie dotarło. Członek zespołu je spisze; zobaczysz tekst tutaj i poprawisz. Możesz też napisać odpowiedź teraz.',
         voiceOff: 'Nagrywanie nie jest jeszcze dostępne. Napisz odpowiedź - czytamy ją, a wynik jest ten sam.',
         fileTooLarge: 'Dokument jest większy niż 12 MB. Sfotografuj tylko tę stronę, która ma znaczenie, albo zmniejsz plik przed wysłaniem.',
-        sendFailed: 'Wysyłka nie powiodła się. Napisz odpowiedź - wynik jest ten sam.'
+        sendFailed: 'Wysyłka nie powiodła się. Napisz odpowiedź - wynik jest ten sam.',
+        receipt: 'To jest to, co do nas dotarło.',
+        receiptStatus: 'Status: w przeglądzie. Żadna praca jeszcze się nie rozpoczęła.',
+        keepLink: 'Zachowaj ten link, aby wrócić do swojego zgłoszenia.'
     },
     cs: {
         start: 'Začít', next: 'Další', confirm: 'Potvrdit koncept',
@@ -196,7 +235,10 @@ export const INTAKE_COPY_PAGE = {
         voiceReceived: 'Nahrávka dorazila. Člen týmu ji přepíše; text uvidíte zde a opravíte. Odpověď můžete napsat i teď.',
         voiceOff: 'Nahrávání zatím není dostupné. Napište odpověď - čteme ji a výsledek je stejný.',
         fileTooLarge: 'Dokument je větší než 12 MB. Vyfoťte jen stránku, na které záleží, nebo soubor před odesláním zmenšete.',
-        sendFailed: 'Odeslání se nepovedlo. Napište odpověď - výsledek je stejný.'
+        sendFailed: 'Odeslání se nepovedlo. Napište odpověď - výsledek je stejný.',
+        receipt: 'Toto je to, co k nám dorazilo.',
+        receiptStatus: 'Stav: v kontrole. Žádná práce ještě nezačala.',
+        keepLink: 'Uložte si tento odkaz, abyste se mohli vrátit ke své žádosti.'
     },
     sk: {
         start: 'Začať', next: 'Ďalej', confirm: 'Potvrdiť koncept',
@@ -209,7 +251,10 @@ export const INTAKE_COPY_PAGE = {
         voiceReceived: 'Nahrávka dorazila. Člen tímu ju prepíše; text uvidíte tu a opravíte. Odpoveď môžete napísať aj teraz.',
         voiceOff: 'Nahrávanie zatiaľ nie je dostupné. Napíšte odpoveď - čítame ju a výsledok je rovnaký.',
         fileTooLarge: 'Dokument je väčší ako 12 MB. Odfoťte len stránku, na ktorej záleží, alebo súbor pred odoslaním zmenšite.',
-        sendFailed: 'Odoslanie zlyhalo. Napíšte odpoveď - výsledok je rovnaký.'
+        sendFailed: 'Odoslanie zlyhalo. Napíšte odpoveď - výsledok je rovnaký.',
+        receipt: 'Toto je to, čo k nám dorazilo.',
+        receiptStatus: 'Stav: v kontrole. Žiadna práca ešte nezačala.',
+        keepLink: 'Uložte si tento odkaz, aby ste sa mohli vrátiť k svojej žiadosti.'
     },
     hu: {
         start: 'Kezdés', next: 'Tovább', confirm: 'Vázlat megerősítése',
@@ -222,7 +267,10 @@ export const INTAKE_COPY_PAGE = {
         voiceReceived: 'A felvétel megérkezett. Egy csapattag leírja; a szöveget itt látja és javíthatja. A választ most is leírhatja.',
         voiceOff: 'A felvétel még nem elérhető. Írja le a választ - elolvassuk, az eredmény ugyanaz.',
         fileTooLarge: 'A dokumentum nagyobb 12 MB-nál. Csak a fontos oldalt fényképezze le, vagy tömörítse a fájlt küldés előtt.',
-        sendFailed: 'A küldés nem sikerült. Írja le a választ - az eredmény ugyanaz.'
+        sendFailed: 'A küldés nem sikerült. Írja le a választ - az eredmény ugyanaz.',
+        receipt: 'Ez az, ami megérkezett hozzánk.',
+        receiptStatus: 'Állapot: ellenőrzés alatt. Munka még nem kezdődött.',
+        keepLink: 'Őrizze meg ezt a hivatkozást, hogy visszatérhessen a kéréséhez.'
     },
     ro: {
         start: 'Începeți', next: 'Mai departe', confirm: 'Confirm schița',
@@ -235,7 +283,10 @@ export const INTAKE_COPY_PAGE = {
         voiceReceived: 'Înregistrarea a ajuns. Un membru al echipei o transcrie; veți vedea textul aici și îl veți corecta. Puteți scrie răspunsul și acum.',
         voiceOff: 'Înregistrarea nu este încă disponibilă. Scrieți răspunsul - îl citim, iar rezultatul este același.',
         fileTooLarge: 'Documentul depășește 12 MB. Fotografiați doar pagina care contează sau comprimați fișierul înainte de trimitere.',
-        sendFailed: 'Trimiterea nu a reușit. Scrieți răspunsul - rezultatul este același.'
+        sendFailed: 'Trimiterea nu a reușit. Scrieți răspunsul - rezultatul este același.',
+        receipt: 'Iată ce ne-a parvenit.',
+        receiptStatus: 'Stare: în verificare. Nu a început încă nicio lucrare.',
+        keepLink: 'Păstrați acest link pentru a reveni la solicitarea dumneavoastră.'
     },
     bg: {
         start: 'Започнете', next: 'Нататък', confirm: 'Потвърждавам черновата',
@@ -248,7 +299,10 @@ export const INTAKE_COPY_PAGE = {
         voiceReceived: 'Записът пристигна. Член на екипа ще го напише; ще видите текста тук и ще го поправите. Можете да напишете отговора и сега.',
         voiceOff: 'Записът още не е наличен. Напишете отговора - четем го, резултатът е същият.',
         fileTooLarge: 'Документът е по-голям от 12 MB. Снимайте само страницата, която има значение, или намалете файла преди изпращане.',
-        sendFailed: 'Изпращането не успя. Напишете отговора - резултатът е същият.'
+        sendFailed: 'Изпращането не успя. Напишете отговора - резултатът е същият.',
+        receipt: 'Това е, което стигна до нас.',
+        receiptStatus: 'Статус: в преглед. Все още не е започнала работа.',
+        keepLink: 'Запазете този линк, за да се върнете към заявката си.'
     },
     hr: {
         start: 'Počnite', next: 'Dalje', confirm: 'Potvrđujem nacrt',
@@ -261,7 +315,10 @@ export const INTAKE_COPY_PAGE = {
         voiceReceived: 'Snimka je stigla. Član tima će je prepisati; tekst ćete vidjeti ovdje i ispraviti. Odgovor možete napisati i sada.',
         voiceOff: 'Snimanje još nije dostupno. Napišite odgovor - čitamo ga, a rezultat je isti.',
         fileTooLarge: 'Dokument je veći od 12 MB. Fotografirajte samo stranicu koja je važna ili smanjite datoteku prije slanja.',
-        sendFailed: 'Slanje nije uspjelo. Napišite odgovor - rezultat je isti.'
+        sendFailed: 'Slanje nije uspjelo. Napišite odgovor - rezultat je isti.',
+        receipt: 'Ovo je ono što nam je stiglo.',
+        receiptStatus: 'Status: na pregledu. Rad još nije započeo.',
+        keepLink: 'Sačuvajte ovu poveznicu da se vratite svom zahtjevu.'
     },
     sl: {
         start: 'Začnite', next: 'Naprej', confirm: 'Potrjujem osnutek',
@@ -274,7 +331,10 @@ export const INTAKE_COPY_PAGE = {
         voiceReceived: 'Posnetek je prispel. Član ekipe ga bo prepisal; besedilo boste videli tukaj in ga popravili. Odgovor lahko napišete tudi zdaj.',
         voiceOff: 'Snemanje še ni na voljo. Napišite odgovor - beremo ga, rezultat je enak.',
         fileTooLarge: 'Dokument je večji od 12 MB. Fotografirajte samo stran, ki je pomembna, ali datoteko pred pošiljanjem pomanjšajte.',
-        sendFailed: 'Pošiljanje ni uspelo. Napišite odgovor - rezultat je enak.'
+        sendFailed: 'Pošiljanje ni uspelo. Napišite odgovor - rezultat je enak.',
+        receipt: 'To je tisto, kar je prišlo do nas.',
+        receiptStatus: 'Stanje: v pregledu. Delo se še ni začelo.',
+        keepLink: 'Shranite to povezavo, da se vrnete k svoji zahtevi.'
     },
     lt: {
         start: 'Pradėti', next: 'Toliau', confirm: 'Patvirtinti juodraštį',
@@ -287,7 +347,10 @@ export const INTAKE_COPY_PAGE = {
         voiceReceived: 'Įrašas gautas. Komandos narys jį perrašys; tekstą matysite čia ir galėsite pataisyti. Atsakymą galite parašyti ir dabar.',
         voiceOff: 'Įrašymas dar nepasiekiamas. Parašykite atsakymą - mes jį skaitome, rezultatas toks pat.',
         fileTooLarge: 'Dokumentas didesnis nei 12 MB. Nufotografuokite tik svarbų puslapį arba sumažinkite failą prieš siųsdami.',
-        sendFailed: 'Nepavyko išsiųsti. Parašykite atsakymą - rezultatas toks pat.'
+        sendFailed: 'Nepavyko išsiųsti. Parašykite atsakymą - rezultatas toks pat.',
+        receipt: 'Štai ką gavome.',
+        receiptStatus: 'Būsena: peržiūrima. Darbas dar nepradėtas.',
+        keepLink: 'Išsaugokite šią nuorodą, kad galėtumėte grįžti prie savo užklausos.'
     },
     lv: {
         start: 'Sākt', next: 'Tālāk', confirm: 'Apstiprināt melnrakstu',
@@ -300,7 +363,10 @@ export const INTAKE_COPY_PAGE = {
         voiceReceived: 'Ieraksts ir saņemts. Komandas loceklis to pierakstīs; tekstu redzēsiet šeit un varēsiet labot. Atbildi varat ierakstīt arī tagad.',
         voiceOff: 'Ierakstīšana vēl nav pieejama. Ierakstiet atbildi - mēs to lasām, rezultāts ir tāds pats.',
         fileTooLarge: 'Dokuments ir lielāks par 12 MB. Nofotografējiet tikai svarīgo lappusi vai samaziniet failu pirms sūtīšanas.',
-        sendFailed: 'Neizdevās nosūtīt. Ierakstiet atbildi - rezultāts ir tāds pats.'
+        sendFailed: 'Neizdevās nosūtīt. Ierakstiet atbildi - rezultāts ir tāds pats.',
+        receipt: 'Lūk, kas mums nonāca.',
+        receiptStatus: 'Statuss: pārskatīšanā. Darbs vēl nav sākts.',
+        keepLink: 'Saglabājiet šo saiti, lai atgrieztos pie sava pieprasījuma.'
     },
     et: {
         start: 'Alusta', next: 'Edasi', confirm: 'Kinnitan mustandi',
@@ -313,7 +379,10 @@ export const INTAKE_COPY_PAGE = {
         voiceReceived: 'Salvestis jõudis kohale. Meeskonnaliige kirjutab selle üles; näete teksti siin ja saate parandada. Võite vastuse ka kohe kirjutada.',
         voiceOff: 'Salvestamine pole veel saadaval. Kirjutage vastus - me loeme selle, tulemus on sama.',
         fileTooLarge: 'Dokument on suurem kui 12 MB. Pildistage ainult olulist lehekülge või vähendage faili enne saatmist.',
-        sendFailed: 'Saatmine ebaõnnestus. Kirjutage vastus - tulemus on sama.'
+        sendFailed: 'Saatmine ebaõnnestus. Kirjutage vastus - tulemus on sama.',
+        receipt: 'See on see, mis meieni jõudis.',
+        receiptStatus: 'Olek: ülevaatamisel. Tööd ei ole veel alustatud.',
+        keepLink: 'Salvestage see link, et oma taotluse juurde tagasi tulla.'
     },
     ckb: {
         start: 'دەست پێبکە', next: 'دواتر', confirm: 'ڕەشنووسەکە دڵنیا دەکەمەوە',
@@ -326,7 +395,10 @@ export const INTAKE_COPY_PAGE = {
         voiceReceived: 'تۆمارەکە گەیشت. ئەندامێکی تیم دەینووسێت؛ دەقەکە لێرە دەبینیت و ڕاستی دەکەیتەوە. دەتوانیت ئێستاش وەڵامەکەت بنووسیت.',
         voiceOff: 'تۆمارکردنی دەنگ هێشتا بەردەست نییە. وەڵامەکەت بنووسە - دەیخوێنینەوە، ئەنجامەکە هەمانە.',
         fileTooLarge: 'بەڵگەنامەکە لە 12 MB زیاترە. تەنها ئەو پەڕەیە وێنە بکە کە گرنگە، یان پێش ناردن فایلەکە بچووک بکەرەوە.',
-        sendFailed: 'ناردن سەرکەوتوو نەبوو. دەتوانیت وەڵامەکەت بنووسیت - ئەنجامەکە هەمانە.'
+        sendFailed: 'ناردن سەرکەوتوو نەبوو. دەتوانیت وەڵامەکەت بنووسیت - ئەنجامەکە هەمانە.',
+        receipt: 'ئەمە ئەوەیە کە گەیشتووەتە ئێمە.',
+        receiptStatus: 'دۆخ: لە پێداچوونەوەدایە. هێشتا هیچ کارێک دەست پێنەکراوە.',
+        keepLink: 'ئەم بەستەرە بپارێزە بۆ گەڕانەوە بۆ داواکارییەکەت.'
     },
     ku: {
         start: 'Dest pê bike', next: 'Pêştir', confirm: 'Reşnivîsê piştrast dikim',
@@ -339,7 +411,10 @@ export const INTAKE_COPY_PAGE = {
         voiceReceived: 'Tomar hat. Endamek tîmê wê binivîse; tu ê nivîsê li vir bibînî û rast bikî. Tu dikarî niha jî bersiva xwe binivîsî.',
         voiceOff: 'Tomarkirina dengan hîn ne berdest e. Bersiva xwe binivîse - em wê dixwînin, encam heman e.',
         fileTooLarge: 'Belge ji 12 MB mezintir e. Tenê rûpela girîng wêne bike, an berî şandinê dosyayê biçûk bike.',
-        sendFailed: 'Şandin serneket. Tu dikarî bersiva xwe binivîsî - encam heman e.'
+        sendFailed: 'Şandin serneket. Tu dikarî bersiva xwe binivîsî - encam heman e.',
+        receipt: 'Ev tişt e ku gihîştiye me.',
+        receiptStatus: 'Rewş: di venêrînê de. Hîn tu kar dest pê nekiriye.',
+        keepLink: 'Vê girêdanê biparêze da ku vegerî ser daxwaza xwe.'
     },
     ga: {
         start: 'Tosaigh', next: 'Ar aghaidh', confirm: 'Deimhnigh an dréacht',
@@ -352,7 +427,10 @@ export const INTAKE_COPY_PAGE = {
         voiceReceived: 'Tháinig do thaifeadadh. Scríobhfaidh ball foirne síos é; feicfidh tú an téacs anseo agus ceartóidh tú é. Is féidir leat do fhreagra a scríobh anois freisin.',
         voiceOff: 'Níl an taifeadadh ar fáil fós. Scríobh do fhreagra - léimid é, agus tá an toradh céanna ann.',
         fileTooLarge: 'Tá an doiciméad níos mó ná 12 MB. Grianghraf den leathanach tábhachtach amháin, nó comhbhrúigh an comhad sula seolann tú é.',
-        sendFailed: 'Theip ar an seoladh. Scríobh do fhreagra - tá an toradh céanna ann.'
+        sendFailed: 'Theip ar an seoladh. Scríobh do fhreagra - tá an toradh céanna ann.',
+        receipt: 'Seo an méid a shroich muid.',
+        receiptStatus: 'Stádas: á athbhreithniú. Níor cuireadh tús le haon obair fós.',
+        keepLink: 'Coinnigh an nasc seo chun filleadh ar d’iarratas.'
     },
     mt: {
         start: 'Ibda', next: 'Li jmiss', confirm: 'Nikkonferma l-abbozz',
@@ -365,6 +443,9 @@ export const INTAKE_COPY_PAGE = {
         voiceReceived: 'Ir-reġistrazzjoni waslet. Membru tat-tim se jiktibha; tara t-test hawn u tikkoreġih. Tista’ tikteb it-tweġiba issa wkoll.',
         voiceOff: 'Ir-reġistrazzjoni għadha mhix disponibbli. Ikteb it-tweġiba - naqrawha, u r-riżultat huwa l-istess.',
         fileTooLarge: 'Id-dokument huwa akbar minn 12 MB. Iġbed ritratt tal-paġna li timporta biss, jew ippakkja l-fajl qabel tibgħatu.',
-        sendFailed: 'It-tbagħtir ma rnexxiex. Ikteb it-tweġiba - ir-riżultat huwa l-istess.'
+        sendFailed: 'It-tbagħtir ma rnexxiex. Ikteb it-tweġiba - ir-riżultat huwa l-istess.',
+        receipt: 'Dan huwa dak li wasal għandna.',
+        receiptStatus: 'Status: qed jiġi rivedut. Għadha ma bdiet l-ebda ħidma.',
+        keepLink: 'Żomm dan il-link biex terġa’ lura għat-talba tiegħek.'
     }
 };
