@@ -3102,6 +3102,55 @@ const INTAKE_FILE_EXT = {
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx'
 };
 
+// A browser asks for `Range: bytes=0-` before it will show a duration, seek, or
+// sometimes play at all. Answering that with the whole file and no length is why
+// the player in the review panel looked alive but did nothing.
+async function streamStored(request, env, key, mediaType, size, filename) {
+    const total = Number(size) || 0;
+    const header = String(request.headers.get('Range') || '');
+    const match = header.match(/^bytes=(\d*)-(\d*)$/);
+    let offset = 0;
+    let length = total;
+    let partial = false;
+
+    if (match && total > 0 && (match[1] || match[2])) {
+        if (match[1]) {
+            offset = Number(match[1]);
+            length = match[2] ? Math.min(Number(match[2]), total - 1) - offset + 1 : total - offset;
+        } else {
+            const suffix = Number(match[2]);
+            offset = Math.max(0, total - suffix);
+            length = total - offset;
+        }
+        if (offset < 0 || length <= 0 || offset >= total) {
+            return new Response(null, {
+                status: 416,
+                headers: { 'Content-Range': 'bytes */' + total, 'Accept-Ranges': 'bytes' }
+            });
+        }
+        partial = true;
+    }
+
+    const object = partial
+        ? await env.FILES.get(key, { range: { offset: offset, length: length } })
+        : await env.FILES.get(key);
+    if (!object) return null;
+
+    const headers = {
+        'Content-Type': mediaType || 'application/octet-stream',
+        'Accept-Ranges': 'bytes',
+        'Cache-Control': 'no-store',
+        'X-Content-Type-Options': 'nosniff',
+        'Referrer-Policy': 'no-referrer'
+    };
+    if (filename) headers['Content-Disposition'] = 'inline; filename="' + filename + '"';
+    if (total > 0) headers['Content-Length'] = String(partial ? length : total);
+    if (partial) {
+        headers['Content-Range'] = 'bytes ' + offset + '-' + (offset + length - 1) + '/' + total;
+    }
+    return new Response(object.body, { status: partial ? 206 : 200, headers: headers });
+}
+
 const PRJ_ISSUER_CLIENT = 'sr-otp';
 const PRJ_ISSUER_STAFF = 'cf-access';
 
@@ -5082,20 +5131,12 @@ export default {
                 return jsonResponse({ status: 'error', error: 'method-not-allowed' }, 405, cors);
             }
 
-            const object = await env.FILES.get(doc.object_key);
-            if (!object) return jsonResponse({ status: 'error', error: 'not-found' }, 404, cors);
             // inline so a PDF or image opens in the tab; the name is ours, never the
             // client's filename, which can carry anything.
-            return new Response(object.body, {
-                status: 200,
-                headers: Object.assign({}, cors, {
-                    'Content-Type': doc.media_type,
-                    'Content-Disposition': 'inline; filename="' + doc.file_id + '.'
-                        + (INTAKE_FILE_EXT[doc.media_type] || 'bin') + '"',
-                    'X-Content-Type-Options': 'nosniff',
-                    'Cache-Control': 'no-store'
-                })
-            });
+            const streamed = await streamStored(request, env, doc.object_key, doc.media_type,
+                doc.byte_size, doc.file_id + '.' + (INTAKE_FILE_EXT[doc.media_type] || 'bin'));
+            if (!streamed) return jsonResponse({ status: 'error', error: 'not-found' }, 404, cors);
+            return streamed;
         }
 
         let voiceRoute = path.match(/^\/api\/admin\/intake\/voice\/(vce_[a-f0-9]{12})(\/transcript)?$/);
@@ -5107,7 +5148,7 @@ export default {
             if (!prjEnabled(env)) return jsonResponse({ status: 'error', error: 'projects-not-enabled' }, 503, cors);
             if (!env.FILES) return jsonResponse({ status: 'error', error: 'no-files-binding' }, 503, cors);
             const voice = await prjDbFirst(env,
-                'SELECT voice_id, draft_id, question_key, object_key, media_type, status '
+                'SELECT voice_id, draft_id, question_key, object_key, media_type, byte_size, status '
                 + 'FROM intake_voice WHERE voice_id = ? LIMIT 1', [voiceRoute[1]]);
             if (!voice) return jsonResponse({ status: 'error', error: 'not-found' }, 404, cors);
 
@@ -5135,18 +5176,10 @@ export default {
 
             // Stream the recording to staff only; Access protects this path.
             if (request.method === 'GET') {
-                const object = await env.FILES.get(voice.object_key);
-                if (!object) return jsonResponse({ status: 'error', error: 'not-found' }, 404, cors);
-                return new Response(object.body, {
-                    status: 200,
-                    headers: {
-                        'Content-Type': voice.media_type || 'application/octet-stream',
-                        'Cache-Control': 'no-store',
-                        'Content-Disposition': 'inline',
-                        'Referrer-Policy': 'no-referrer',
-                        'X-Content-Type-Options': 'nosniff'
-                    }
-                });
+                const streamed = await streamStored(request, env, voice.object_key,
+                    voice.media_type, voice.byte_size, null);
+                if (!streamed) return jsonResponse({ status: 'error', error: 'not-found' }, 404, cors);
+                return streamed;
             }
             return jsonResponse({ status: 'error', error: 'method-not-allowed' }, 405, cors);
         }

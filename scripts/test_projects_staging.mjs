@@ -102,9 +102,23 @@ class MemoryBucket {
         return { key: key, size: bytes.byteLength };
     }
 
-    async get(key) {
+    // R2 answers a ranged read with just that slice; the player depends on it, so
+    // the fake must not pretend the whole object is the slice.
+    async get(key, options) {
         const object = this.objects.get(key);
         if (!object) return null;
+        const range = options && options.range;
+        if (range && typeof range.offset === 'number') {
+            const start = Math.max(0, range.offset);
+            const end = typeof range.length === 'number'
+                ? Math.min(object.bytes.byteLength, start + range.length)
+                : object.bytes.byteLength;
+            return {
+                body: object.bytes.slice(start, end),
+                httpMetadata: { contentType: object.contentType },
+                size: end - start
+            };
+        }
         return {
             body: object.bytes,
             httpMetadata: { contentType: object.contentType },
@@ -751,6 +765,32 @@ async function main() {
         && (res.headers.get('Content-Disposition') || '').indexOf(storedDoc.file_id) !== -1
         && res.headers.get('X-Content-Type-Options') === 'nosniff',
         String(res.headers.get('Content-Disposition')));
+
+    // ---- The player asks for a slice, not the whole file ------------------
+    res = await worker.fetch(request('/api/admin/intake/file/' + storedDoc.file_id, {
+        origin: null, headers: Object.assign({ 'Range': 'bytes=0-3' }, staff)
+    }), env, {});
+    const slice = new Uint8Array(await res.arrayBuffer());
+    check('a ranged read answers 206 with exactly that slice',
+        res.status === 206 && slice.length === 4
+        && res.headers.get('Content-Range') === 'bytes 0-3/' + docSize
+        && res.headers.get('Content-Length') === '4',
+        `${res.status} ${slice.length} ${res.headers.get('Content-Range')}`);
+    check('the stream says it takes ranges at all',
+        res.headers.get('Accept-Ranges') === 'bytes', String(res.headers.get('Accept-Ranges')));
+
+    res = await worker.fetch(request('/api/admin/intake/file/' + storedDoc.file_id, { origin: null, headers: staff }), env, {});
+    await res.arrayBuffer();
+    check('a full read states its length',
+        res.status === 200 && res.headers.get('Content-Length') === String(docSize),
+        `${res.status} ${res.headers.get('Content-Length')}`);
+
+    res = await worker.fetch(request('/api/admin/intake/file/' + storedDoc.file_id, {
+        origin: null, headers: Object.assign({ 'Range': 'bytes=999999-' }, staff)
+    }), env, {});
+    check('a range beyond the file is refused, not guessed',
+        res.status === 416 && res.headers.get('Content-Range') === 'bytes */' + docSize,
+        `${res.status} ${res.headers.get('Content-Range')}`);
 
     res = await worker.fetch(request('/api/admin/intake/file/' + storedDoc.file_id + '/review', {
         method: 'POST', origin: null,
