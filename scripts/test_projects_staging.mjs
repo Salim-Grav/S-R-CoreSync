@@ -642,6 +642,64 @@ async function main() {
     check('Arabic still gets Arabic words',
         (body.copy || {}).next === 'التالي', String((body.copy || {}).next));
 
+    // ---- 11c. Optional semantic inference (item 21) -----------------------
+    // The binding is optional by design: without it the worker must behave
+    // exactly as before, and a failing model must never block an answer.
+    // Each draft gets its own client key: the start route is rate limited per
+    // ip|agent, and these probes must not eat the budget of the later tests.
+    async function freshDraft(env2, ip) {
+        const r = await worker.fetch(request('/api/intake/start', {
+            method: 'POST',
+            ip: ip || '198.51.100.91',
+            ...jsonBody({ language: 'de' })
+        }), env2, {});
+        const b = await r.json();
+        return { id: b.draftId, cookie: (r.headers.get('Set-Cookie') || '').split(';')[0] };
+    }
+    async function answerIn(env2, d, value) {
+        const r = await worker.fetch(request('/api/intake/' + d.id + '/answer', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Cookie': d.cookie },
+            body: JSON.stringify({ questionKey: 'goal', value: value })
+        }), env2, {});
+        return { status: r.status, body: await r.json() };
+    }
+    // German, and free of every keyword in the rules table.
+    const noKeywords = 'Ich möchte, dass mein Team jede Anfrage an einem Ort sieht.';
+
+    const plain = await answerIn(env, await freshDraft(env, '198.51.100.91'), noKeywords);
+    check('without the AI binding the service stays unknown',
+        plain.status === 200 && !plain.body.serviceKey, `${plain.status} ${plain.body.serviceKey}`);
+
+    const aiEnv = Object.assign({}, env, {
+        AI: {
+            async run(model, payload) {
+                // Item 0 is the client's words, the rest are the anchors in order:
+                // ecommerce comes first, so both share one direction.
+                return { data: payload.text.map((t, i) => (i === 0 || i === 1) ? [1, 0, 0] : [0, 1, 0]) };
+            }
+        }
+    });
+    const semantic = await answerIn(aiEnv, await freshDraft(aiEnv, '198.51.100.92'), noKeywords);
+    check('with the AI binding the same words do find a service',
+        semantic.body.serviceKey === 'ecommerce', String(semantic.body.serviceKey));
+
+    const weakEnv = Object.assign({}, env, {
+        // Query orthogonal to every anchor: a perfect non-match, not a match.
+        AI: { async run(model, payload) { return { data: payload.text.map((t, i) => i === 0 ? [1, 0, 0] : [0, 1, 0]) }; } }
+    });
+    const weak = await answerIn(weakEnv, await freshDraft(weakEnv, '198.51.100.93'), noKeywords);
+    check('a weak match is refused rather than guessed',
+        weak.status === 200 && !weak.body.serviceKey, String(weak.body.serviceKey));
+
+    const brokenEnv = Object.assign({}, env, {
+        AI: { async run() { throw new Error('model offline'); } }
+    });
+    const broken = await answerIn(brokenEnv, await freshDraft(brokenEnv, '198.51.100.94'), noKeywords);
+    check('a failing model leaves the answer saved and the draft open',
+        broken.status === 200 && broken.body.status === 'success' && !broken.body.serviceKey,
+        `${broken.status} ${broken.body.status}`);
+
     // ---- Documents: held, inspected, and never mistaken for an answer ------
     async function document(question, contentType, bytes) {
         return worker.fetch(request('/api/intake/' + draftId + '/file?question=' + question, {

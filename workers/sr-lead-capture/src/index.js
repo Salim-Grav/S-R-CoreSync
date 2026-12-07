@@ -1854,7 +1854,7 @@ function intakeQuestions(language, serviceKey) {
 }
 
 // A short, honest inference: pick the service from the words used, and say so.
-function intakeInferService(answers, declared) {
+async function intakeInferService(env, answers, declared) {
     if (declared && INTAKE_SERVICE_QUESTION[declared]) {
         return { serviceKey: declared, because: 'declared' };
     }
@@ -1877,7 +1877,65 @@ function intakeInferService(answers, declared) {
             }
         }
     }
+    // [2026-12-07 — البند 21] الكلمات المفتاحية عاجزة عن لغة لم تُكتب فيها، أو
+    // عن صياغة لا تحمل كلمتنا. هنا تُقاس الجملة بالمعنى — لكن فقط إن كان
+    // الربط موجوداً. غيابه يعني السلوك القديم حرفياً، بلا تنزيل ولا كلفة.
+    const semantic = await intakeInferServiceSemantic(env, haystack);
+    if (semantic) return semantic;
     return { serviceKey: null, because: 'unknown' };
+}
+
+// مرساة إنجليزية واحدة لكل خدمة: الجملة التي يقصدها الزبون، لا اسمها التجاري.
+// bge-m3 متعدد اللغات، فالمقارنة تعمل من الألمانية أو التركية إلى هذه الجمل.
+const INTAKE_SERVICE_ANCHORS = {
+    'ecommerce': 'An online store: products, shopping cart, checkout, payments and shipping.',
+    'finance-governance': 'Invoices, VAT and tax, bookkeeping, cash flow and financial reports.',
+    'automation-ai': 'Repetitive manual work that should run by itself, bots and AI workflows.',
+    'cloud-security': 'Security, backups, access review, penetration testing and protection.',
+    'identity': 'Accounts, login, single sign-on, two-factor and staff permissions.',
+    'mobile-web': 'A mobile app for iOS and Android, or a modern web application.',
+    'web-design': 'Brand identity, visual design, landing pages and a new website.',
+    'enterprise': 'ERP integration with an existing system such as SAP, and data moving between systems.',
+    'cloud-software': 'A portal, dashboard or CRM platform built as custom cloud software.'
+};
+// عتبة متحفظة: نفضّل «لا أعرف» على اقتراح خاطئ يربك الزبون.
+const INTAKE_SEMANTIC_FLOOR = 0.52;
+const INTAKE_SEMANTIC_MAX_CHARS = 700;
+
+function intakeCosine(a, b) {
+    if (!a || !b || a.length !== b.length) return 0;
+    let dot = 0, na = 0, nb = 0;
+    for (let i = 0; i < a.length; i++) {
+        dot += a[i] * b[i];
+        na += a[i] * a[i];
+        nb += b[i] * b[i];
+    }
+    if (!na || !nb) return 0;
+    return dot / Math.sqrt(na * nb);
+}
+
+async function intakeInferServiceSemantic(env, text) {
+    try {
+        if (!env || !env.AI || typeof env.AI.run !== 'function') return null;
+        const query = cleanText(text, INTAKE_SEMANTIC_MAX_CHARS);
+        if (!query) return null;
+        const keys = Object.keys(INTAKE_SERVICE_ANCHORS);
+        const out = await env.AI.run('@cf/baai/bge-m3', {
+            text: [query].concat(keys.map(function (k) { return INTAKE_SERVICE_ANCHORS[k]; }))
+        });
+        const vectors = out && Array.isArray(out.data) ? out.data : (Array.isArray(out) ? out : null);
+        if (!vectors || vectors.length < keys.length + 1) return null;
+        let best = null, bestScore = 0;
+        for (let i = 0; i < keys.length; i++) {
+            const score = intakeCosine(vectors[0], vectors[i + 1]);
+            if (score > bestScore) { bestScore = score; best = keys[i]; }
+        }
+        if (!best || bestScore < INTAKE_SEMANTIC_FLOOR) return null;
+        return { serviceKey: best, because: 'semantic', score: Number(bestScore.toFixed(3)) };
+    } catch (err) {
+        // فشل الاستدلال لا يوقف جواب الزبون أبداً.
+        return null;
+    }
 }
 
 async function intakeLoad(env, draftId) {
@@ -2216,7 +2274,7 @@ async function handleIntakeRoute(request, env, ctx, path, cors) {
         const answers = await intakeAnswers(env, draftId);
         // The inference is recomputed from the client's words and replaced, so a
         // stale guess never sits next to a corrected answer.
-        const inference = intakeInferService(
+        const inference = await intakeInferService(env,
             answers.filter(function (a) { return a.source === 'client'; }), draft.service_key);
         if (inference.serviceKey) {
             await intakeSaveAnswer(env, draftId, 'service', 'inferred', inference.serviceKey);
