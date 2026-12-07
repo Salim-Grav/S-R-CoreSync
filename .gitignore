@@ -104,3 +104,9 @@ node_modules
 /docs/*.md
 /docs/review/*.md
 !/docs/i18n-rollout.md
+
+# [2026-12-07 — البند 20/ج] مخططات وخطط مصوّرة داخلية (PDF/PNG/HTML). لا سكربت
+# في البوابة يقرأها؛ مولّدات الخطة تكتبها على الجهاز. تُبقى محلياً ولا تُنشر.
+/docs/*.pdf
+/docs/*.png
+/docs/*.html
