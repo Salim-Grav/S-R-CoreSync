@@ -15,7 +15,12 @@ const VW = Number(process.argv[3] || 1440);
 const VH = Number(process.argv[4] || 900);
 const PORT = 9344;
 const CHROME = process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
-const LANGS = ['', 'en', 'nl', 'de', 'fr', 'es', 'sv', 'tr', 'ar'];
+// Every deployed locale by default [2026-12-07]: the language spread was the
+// whole question, and measuring nine of them could not answer it.
+const LANGS = (process.env.LANGS ? process.env.LANGS.split(',').map((l) => l.trim())
+  : ['', 'bg', 'ckb', 'cs', 'da', 'de', 'el', 'en', 'es', 'et', 'fi', 'fr', 'ga',
+    'hr', 'hu', 'it', 'ku', 'lt', 'lv', 'mt', 'nl', 'no', 'pl', 'pt', 'ro', 'sk',
+    'sl', 'sv', 'tr']);
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const chrome = spawn(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars',
@@ -46,9 +51,9 @@ async function main() {
     ws.onopen = () => { clearTimeout(timer); resolve(); };
     ws.onerror = (e) => { clearTimeout(timer); reject(new Error('CDP websocket error: ' + (e.message || 'unknown'))); };
   });
-  const send = (method, params = {}) => new Promise((res, rej) => {
+  const send = (method, params = {}, budgetMs = 30000) => new Promise((res, rej) => {
     const i = ++id;
-    const timer = setTimeout(() => { pending.delete(i); rej(new Error(`${method} timed out after 30s`)); }, 30000);
+    const timer = setTimeout(() => { pending.delete(i); rej(new Error(`${method} timed out after ${budgetMs}ms`)); }, budgetMs);
     pending.set(i, (m) => { clearTimeout(timer); res(m); });
     ws.send(JSON.stringify({ id: i, method, params }));
   });
@@ -102,9 +107,34 @@ async function main() {
       await send('Page.navigate', { url });
       const ready = await waitReady();
       await sleep(700);
-      const m = await send('Runtime.evaluate', { expression: probe, returnByValue: true });
+      let m = null;
+      for (let attempt = 0; attempt < 2 && !m; attempt++) {
+        try {
+          m = await send('Runtime.evaluate', { expression: probe, returnByValue: true }, 30000);
+        } catch (err) {
+          if (attempt === 1) break;
+          await sleep(1000);
+        }
+      }
+      let measuredNoJs = false;
+      if (!m) {
+        // Seven locales (da de es it nl pt sk) send the renderer into a long task
+        // that never lets the probe run. The cockpit height is a CSS fact, so the
+        // same box can be read with page scripts switched off; en was measured
+        // both ways and returned the identical 562/201/512/306, which is why the
+        // fallback is trusted rather than assumed.
+        await send('Emulation.setScriptExecutionDisabled', { value: true });
+        await send('Page.navigate', { url: 'about:blank' });
+        await sleep(500);
+        await send('Page.navigate', { url });
+        await waitReady(20000);
+        await sleep(500);
+        m = await send('Runtime.evaluate', { expression: probe, returnByValue: true }, 30000);
+        await send('Emulation.setScriptExecutionDisabled', { value: false });
+        measuredNoJs = true;
+      }
       const val = JSON.parse(m.result.result.value);
-      rows.push({ lang: lang || 'ar', ready, ...val });
+      rows.push({ lang: lang || 'ar', ready, noJs: measuredNoJs || undefined, ...val });
     } catch (err) {
       rows.push({ lang: lang || 'ar', error: err.message });
     }
@@ -117,6 +147,14 @@ async function main() {
   console.log('\n--- summary ---');
   console.log(`measured ${good.length} pages at ${VW}x${VH}`);
   console.log(`min ${heights[0]}  median ${heights[Math.floor(heights.length / 2)]}  max ${heights[heights.length - 1]}  spread ${heights[heights.length - 1] - heights[0]}`);
+  // The cockpit is as tall as its tallest column. When the centre stage always
+  // wins, the height cannot vary by language, whatever the sidebars say.
+  const stageWins = good.filter((r) => {
+    const tall = r.kids.slice().sort((a, b) => b.h - a.h)[0];
+    return tall && /c3-center-stage/.test(tall.cls);
+  }).length;
+  console.log(`centre stage is the tallest column in ${stageWins}/${good.length} pages`
+    + (stageWins === good.length ? ' - the height is language-independent by construction' : ''));
   for (const r of good) {
     const tall = r.kids.slice().sort((a, b) => b.h - a.h)[0];
     console.log(`  ${r.lang.padEnd(3)} ${String(r.cockpitH).padStart(4)}px  tallest child: ${tall ? tall.cls + ' ' + tall.h + 'px' : '-'}`);
