@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS project_sessions (
     session_id    TEXT PRIMARY KEY,
     project_id    TEXT NOT NULL REFERENCES projects(project_id) ON DELETE CASCADE,
     title         TEXT NOT NULL,
-    provider      TEXT NOT NULL CHECK (provider IN ('zoom', 'teams', 'meet', 'phone', 'in-person')),
+    provider      TEXT NOT NULL CHECK (provider IN ('zoom', 'jitsi', 'teams', 'meet', 'phone', 'in-person')),
     join_url      TEXT,
     scheduled_at  TEXT NOT NULL,
     duration_min  INTEGER,

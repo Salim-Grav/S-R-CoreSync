@@ -1548,10 +1548,22 @@ async function main() {
         `${res.status} ${JSON.stringify(body.sessions && body.sessions[0])}`);
 
     // A refusal on a different session must not inherit the earlier grant.
+    // This session also proves a Jitsi link is a first-class provider, not a
+    // free-text guess: the CHECK constraint and the closed list must agree.
     res = await worker.fetch(request('/api/projects/prj_111111111111/sessions', {
-        method: 'POST', ...jsonBody(Object.assign({}, sessionBody, { title: 'جلسة ثانية' })), headers: staffAuth
+        method: 'POST',
+        ...jsonBody(Object.assign({}, sessionBody, {
+            title: 'جلسة ثانية', provider: 'jitsi', joinUrl: 'https://meet.jit.si/SR-Jan-2026-12-10'
+        })),
+        headers: staffAuth
     }), env, {});
-    const secondSessionId = (await res.json()).sessionId || '';
+    const secondCreated = await res.json();
+    const secondSessionId = secondCreated.sessionId || '';
+    check('a Jitsi room is accepted as a provider',
+        res.status === 201 && /^ses_/.test(secondSessionId)
+        && env.__db.prepare('SELECT provider FROM project_sessions WHERE session_id = ?')
+            .get(secondSessionId).provider === 'jitsi',
+        `${res.status} ${secondSessionId}`);
     await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${secondSessionId}/consent`, {
         method: 'POST', ...jsonBody({ granted: false }), headers: clientAuth
     }), env, {});

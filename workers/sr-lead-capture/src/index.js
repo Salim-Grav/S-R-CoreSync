@@ -3016,6 +3016,7 @@ const ADMIN_PANEL_HTML = `<!DOCTYPE html>
         <input id="sessTitle" placeholder="عنوان الجلسة">
         <select id="sessProvider">
           <option value="zoom">Zoom</option>
+          <option value="jitsi">Jitsi</option>
           <option value="teams">Teams</option>
           <option value="meet">Meet</option>
           <option value="phone">هاتف</option>
@@ -3655,7 +3656,7 @@ const PRJ_UPLOAD_TYPES = {
 // Recordings are a separate type map on purpose: an audio file is not a document
 // and must never land in the document queue that a staff member approves.
 const PRJ_MAX_AUDIO_BYTES = 8 * 1024 * 1024;
-const PRJ_SESSION_PROVIDERS = ['zoom', 'teams', 'meet', 'phone', 'in-person'];
+const PRJ_SESSION_PROVIDERS = ['zoom', 'jitsi', 'teams', 'meet', 'phone', 'in-person'];
 const PRJ_RECORDING_TYPES = {
     'audio/mpeg': 'mp3',
     'audio/mp3': 'mp3',
@@ -5314,13 +5315,17 @@ async function loadSessions(projectId) {
     sessionNotice('تعذر تحميل الجلسات: ' + describeError(err));
   }
 }
+function providerLabel(value) {
+  var map = { zoom: 'Zoom', jitsi: 'Jitsi', teams: 'Teams', meet: 'Google Meet', phone: 'هاتف', 'in-person': 'حضوري' };
+  return map[value] || String(value || '');
+}
 function sessionCard(s) {
   var consented = Number(s.consent_granted) === 1 && !s.consent_withdrawn;
   var card = document.createElement('div');
   card.style.cssText = 'border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:12px;margin-top:10px';
   var head = document.createElement('div');
   head.innerHTML = '<strong>' + escapeHtml(s.title) + '</strong>'
-    + ' <span class="muted" style="font-size:.75rem">' + escapeHtml(s.provider)
+    + ' <span class="muted" style="font-size:.75rem">' + escapeHtml(providerLabel(s.provider))
     + ' · ' + escapeHtml(String(s.scheduled_at || '').slice(0, 16).replace('T', ' ')) + '</span>';
   card.appendChild(head);
   var meta = document.createElement('div');
