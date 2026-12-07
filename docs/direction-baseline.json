@@ -1,0 +1,1059 @@
+{
+ "files": {
+  "demo-portal.css": {
+   "count": 17,
+   "selectors": {
+    "#contractOf2026FinModal,#contractOf2026Modal": [
+     "left"
+    ],
+    "#printableExecutiveBrief": [
+     "left"
+    ],
+    ".contract-ref-badge": [
+     "text-align"
+    ],
+    ".data-table": [
+     "text-align"
+    ],
+    ".ds-u121": [
+     "left"
+    ],
+    ".ds-u81": [
+     "text-align"
+    ],
+    ".ds-u84": [
+     "border-right"
+    ],
+    ".fin-opt-badge": [
+     "left"
+    ],
+    ".fin-recovery-val": [
+     "text-align"
+    ],
+    ".os-sidebar": [
+     "border-left"
+    ],
+    ".os-sidebar-btn": [
+     "text-align"
+    ],
+    ".portal-sidebar": [
+     "border-left"
+    ],
+    ".roi-cert-modal": [
+     "left"
+    ],
+    ".software-card-badge": [
+     "right"
+    ],
+    ".sovereign-hotline-widget": [
+     "right"
+    ],
+    ".sovereign-lang-search-box svg": [
+     "right"
+    ],
+    "html[dir=ltr] body": [
+     "text-align"
+    ]
+   }
+  },
+  "enterprise-suite.css": {
+   "count": 53,
+   "selectors": {
+    ".apple-dock-badge": [
+     "right"
+    ],
+    ".apple-dock-item::before": [
+     "left"
+    ],
+    ".apple-macos-dock-wrapper": [
+     "left"
+    ],
+    ".checkout-success-card": [
+     "text-align"
+    ],
+    ".dana-cur-label": [
+     "margin-left"
+    ],
+    ".es-ai-header-actions": [
+     "margin-left"
+    ],
+    ".es-compare-table td:first-child": [
+     "text-align"
+    ],
+    ".es-compare-table th:first-child": [
+     "text-align"
+    ],
+    ".es-feedback-dot": [
+     "right"
+    ],
+    ".es-invoices-table th": [
+     "text-align"
+    ],
+    ".es-lang-sync-toast": [
+     "left"
+    ],
+    ".es-milestone-approve-btn::before": [
+     "margin-left"
+    ],
+    ".es-quote-table th": [
+     "text-align"
+    ],
+    ".faq-executive-cta::before": [
+     "left"
+    ],
+    ".floating-follow__live-dot": [
+     "right"
+    ],
+    ".header-cur-option": [
+     "text-align"
+    ],
+    ".project-gallery-zoom-trigger": [
+     "right"
+    ],
+    ".roi-currency-label": [
+     "margin-left"
+    ],
+    ".roi-pdf-meta-box": [
+     "text-align"
+    ],
+    ".roi-pdf-methodology-note": [
+     "border-right"
+    ],
+    ".roi-pdf-table-td-val": [
+     "text-align"
+    ],
+    ".roi-pdf-th": [
+     "text-align"
+    ],
+    ".salim-lm-stat-card": [
+     "text-align"
+    ],
+    ".salim-table": [
+     "text-align"
+    ],
+    ".service-orbit-section .wg-tech-v2 .tech-content,.wg-tech-v2 .tech-content": [
+     "text-align"
+    ],
+    ".software-modal-container": [
+     "text-align"
+    ],
+    ".sr-a4-qr-indicator": [
+     "right"
+    ],
+    ".sr-a4-qr-text-meta": [
+     "text-align"
+    ],
+    ".sr-a4-watermark": [
+     "left"
+    ],
+    ".sr-accessibility-toast": [
+     "left"
+    ],
+    ".sr-booking-audio-pulse-dot": [
+     "right"
+    ],
+    ".sr-casestudy-close": [
+     "left"
+    ],
+    ".sr-hero-bg-video": [
+     "left"
+    ],
+    ".sr-license-close": [
+     "left"
+    ],
+    ".sr-roi-drag-bubble": [
+     "left"
+    ],
+    ".sr-roi-drag-bubble::after": [
+     "left"
+    ],
+    ".sw-dl-portal-link": [
+     "margin-right"
+    ],
+    ".sw-dl-specs-list": [
+     "padding-right"
+    ],
+    ".sw-modal-close-btn": [
+     "left"
+    ],
+    ".work-card-badge-gold": [
+     "left"
+    ],
+    ".work-project-nav-item": [
+     "text-align"
+    ],
+    "[dir=\"ltr\"]": [
+     "text-align"
+    ],
+    "[dir=\"ltr\"] .es-quote-table th": [
+     "text-align"
+    ],
+    "[dir=\"ltr\"] .salim-lm-stat-card,html[lang=\"en\"] .salim-lm-stat-card,html[lang=\"nl\"] .salim": [
+     "text-align"
+    ],
+    "[dir=\"ltr\"] .salim-table,html[lang=\"en\"] .salim-table,html[lang=\"nl\"] .salim-table": [
+     "text-align"
+    ],
+    "[dir=\"ltr\"] .section-title, [dir=\"ltr\"] .section-desc, [dir=\"ltr\"] .section-label, [dir=\"l": [
+     "text-align"
+    ],
+    "[dir=\"ltr\"] .software-modal-container,html[lang=\"en\"] .software-modal-container,html[lang=": [
+     "text-align"
+    ],
+    "[dir=\"ltr\"] .sr-a4-qr-text-meta": [
+     "text-align"
+    ],
+    "[dir=\"ltr\"] .sw-modal-close-btn,html[lang=\"en\"] .sw-modal-close-btn,html[lang=\"nl\"] .sw-mo": [
+     "right"
+    ],
+    "html[lang=\"ar\"] .cinematic-emblem-img": [
+     "left"
+    ],
+    "html[lang=\"ar\"] .trust-metric-item": [
+     "text-align"
+    ],
+    "html[lang=\"en\"] .cinematic-emblem-img,html[lang=\"nl\"] .cinematic-emblem-img": [
+     "right"
+    ],
+    "html[lang=\"en\"] .trust-metric-item,html[lang=\"nl\"] .trust-metric-item": [
+     "text-align"
+    ]
+   }
+  },
+  "enterprise-suite.min.css": {
+   "count": 52,
+   "selectors": {
+    ".apple-dock-badge": [
+     "right"
+    ],
+    ".apple-dock-item::before": [
+     "left"
+    ],
+    ".apple-macos-dock-wrapper": [
+     "left"
+    ],
+    ".checkout-success-card": [
+     "text-align"
+    ],
+    ".dana-cur-label": [
+     "margin-left"
+    ],
+    ".es-ai-header-actions": [
+     "margin-left"
+    ],
+    ".es-compare-table td:first-child": [
+     "text-align"
+    ],
+    ".es-compare-table th:first-child": [
+     "text-align"
+    ],
+    ".es-feedback-dot": [
+     "right"
+    ],
+    ".es-invoices-table th": [
+     "text-align"
+    ],
+    ".es-lang-sync-toast": [
+     "left"
+    ],
+    ".es-milestone-approve-btn::before": [
+     "margin-left"
+    ],
+    ".es-quote-table th": [
+     "text-align"
+    ],
+    ".faq-executive-cta::before": [
+     "left"
+    ],
+    ".floating-follow__live-dot": [
+     "right"
+    ],
+    ".header-cur-option": [
+     "text-align"
+    ],
+    ".project-gallery-zoom-trigger": [
+     "right"
+    ],
+    ".roi-currency-label": [
+     "margin-left"
+    ],
+    ".roi-pdf-meta-box": [
+     "text-align"
+    ],
+    ".roi-pdf-methodology-note": [
+     "border-right"
+    ],
+    ".roi-pdf-table-td-val": [
+     "text-align"
+    ],
+    ".roi-pdf-th": [
+     "text-align"
+    ],
+    ".salim-lm-stat-card": [
+     "text-align"
+    ],
+    ".salim-table": [
+     "text-align"
+    ],
+    ".service-orbit-section .wg-tech-v2 .tech-content,.wg-tech-v2 .tech-content": [
+     "text-align"
+    ],
+    ".software-modal-container": [
+     "text-align"
+    ],
+    ".sr-a4-qr-indicator": [
+     "right"
+    ],
+    ".sr-a4-qr-text-meta": [
+     "text-align"
+    ],
+    ".sr-a4-watermark": [
+     "left"
+    ],
+    ".sr-accessibility-toast": [
+     "left"
+    ],
+    ".sr-booking-audio-pulse-dot": [
+     "right"
+    ],
+    ".sr-casestudy-close": [
+     "left"
+    ],
+    ".sr-hero-bg-video": [
+     "left"
+    ],
+    ".sr-roi-drag-bubble": [
+     "left"
+    ],
+    ".sr-roi-drag-bubble::after": [
+     "left"
+    ],
+    ".sw-dl-portal-link": [
+     "margin-right"
+    ],
+    ".sw-dl-specs-list": [
+     "padding-right"
+    ],
+    ".sw-modal-close-btn": [
+     "left"
+    ],
+    ".work-card-badge-gold": [
+     "left"
+    ],
+    ".work-project-nav-item": [
+     "text-align"
+    ],
+    "[dir=\"ltr\"]": [
+     "text-align"
+    ],
+    "[dir=\"ltr\"] .es-quote-table th": [
+     "text-align"
+    ],
+    "[dir=\"ltr\"] .salim-lm-stat-card,html[lang=\"en\"] .salim-lm-stat-card,html[lang=\"nl\"] .salim": [
+     "text-align"
+    ],
+    "[dir=\"ltr\"] .salim-table,html[lang=\"en\"] .salim-table,html[lang=\"nl\"] .salim-table": [
+     "text-align"
+    ],
+    "[dir=\"ltr\"] .section-title, [dir=\"ltr\"] .section-desc, [dir=\"ltr\"] .section-label, [dir=\"l": [
+     "text-align"
+    ],
+    "[dir=\"ltr\"] .software-modal-container,html[lang=\"en\"] .software-modal-container,html[lang=": [
+     "text-align"
+    ],
+    "[dir=\"ltr\"] .sr-a4-qr-text-meta": [
+     "text-align"
+    ],
+    "[dir=\"ltr\"] .sw-modal-close-btn,html[lang=\"en\"] .sw-modal-close-btn,html[lang=\"nl\"] .sw-mo": [
+     "right"
+    ],
+    "html[lang=\"ar\"] .cinematic-emblem-img": [
+     "left"
+    ],
+    "html[lang=\"ar\"] .trust-metric-item": [
+     "text-align"
+    ],
+    "html[lang=\"en\"] .cinematic-emblem-img,html[lang=\"nl\"] .cinematic-emblem-img": [
+     "right"
+    ],
+    "html[lang=\"en\"] .trust-metric-item,html[lang=\"nl\"] .trust-metric-item": [
+     "text-align"
+    ]
+   }
+  },
+  "hero-declutter.css": {
+   "count": 3,
+   "selectors": {
+    ".apple-macos-dock-wrapper": [
+     "left",
+     "margin-left"
+    ],
+    ".c3-btn-subtag": [
+     "margin-right"
+    ],
+    ".nav-modern-badge": [
+     "margin-right"
+    ]
+   }
+  },
+  "inline-ckb.css": {
+   "count": 31,
+   "selectors": {
+    ".badge-zoom-hint": [
+     "right"
+    ],
+    ".cinema-media-controls": [
+     "left"
+    ],
+    ".container-executive-about": [
+     "padding-left"
+    ],
+    ".container-hero-luxury": [
+     "margin-left"
+    ],
+    ".cost-estimator-card::before": [
+     "right"
+    ],
+    ".dana-corner-br": [
+     "right"
+    ],
+    ".dana-corner-tl": [
+     "left"
+    ],
+    ".estimator-option.active::after": [
+     "left"
+    ],
+    ".founder-cinema-badge": [
+     "right"
+    ],
+    ".founder-tag-pill": [
+     "text-align"
+    ],
+    ".founders-lightbox-close": [
+     "left"
+    ],
+    ".founders-qr-close": [
+     "left"
+    ],
+    ".header-container-fluid,.tf-header .container,.tf-header .container-fluid": [
+     "padding-left"
+    ],
+    ".header-refined .container": [
+     "padding-left"
+    ],
+    ".hero-emblem-badge--bottom": [
+     "right"
+    ],
+    ".hero-emblem-badge--left": [
+     "left"
+    ],
+    ".hero-emblem-badge--top": [
+     "right"
+    ],
+    ".orbit-satellite": [
+     "left"
+    ],
+    ".project-modal__close": [
+     "right"
+    ],
+    ".project-modal__details": [
+     "text-align"
+    ],
+    ".project-modal__expand-btn": [
+     "left"
+    ],
+    ".project-quote-styled": [
+     "border-right"
+    ],
+    ".section-executive-stage .exec-stage-content": [
+     "text-align"
+    ],
+    ".section-executive-stage .exec-stage-focus-tag": [
+     "text-align"
+    ],
+    ".section-executive-stage .exec-visual-spotlight": [
+     "left"
+    ],
+    ".sr-advisor-card-btn": [
+     "text-align"
+    ],
+    ".sr-booking-modal-card,.sr-portal-modal-card": [
+     "text-align"
+    ],
+    ".sr-cinema-modal-card": [
+     "text-align"
+    ],
+    ".sr-logo-modal-card": [
+     "text-align"
+    ],
+    ".work-card-badge-gold": [
+     "left"
+    ],
+    ".work-project-nav-item": [
+     "text-align"
+    ]
+   }
+  },
+  "inline-core.css": {
+   "count": 33,
+   "selectors": {
+    ".badge-zoom-hint": [
+     "right"
+    ],
+    ".cinema-media-controls": [
+     "left"
+    ],
+    ".container-executive-about": [
+     "padding-left"
+    ],
+    ".container-hero-luxury": [
+     "margin-left"
+    ],
+    ".cost-estimator-card::before": [
+     "right"
+    ],
+    ".dana-corner-br": [
+     "right"
+    ],
+    ".dana-corner-tl": [
+     "left"
+    ],
+    ".estimator-option.active::after": [
+     "left"
+    ],
+    ".founder-cinema-badge": [
+     "right"
+    ],
+    ".founder-tag-pill": [
+     "text-align"
+    ],
+    ".founders-lightbox-close": [
+     "left"
+    ],
+    ".founders-qr-close": [
+     "left"
+    ],
+    ".header-container-fluid,.tf-header .container,.tf-header .container-fluid": [
+     "padding-left"
+    ],
+    ".header-refined .container": [
+     "padding-left"
+    ],
+    ".hero-emblem-badge--bottom": [
+     "right"
+    ],
+    ".hero-emblem-badge--left": [
+     "left"
+    ],
+    ".hero-emblem-badge--top": [
+     "right"
+    ],
+    ".orbit-satellite": [
+     "left"
+    ],
+    ".project-modal__close": [
+     "right"
+    ],
+    ".project-modal__details": [
+     "text-align"
+    ],
+    ".project-modal__expand-btn": [
+     "left"
+    ],
+    ".project-quote-styled": [
+     "border-right"
+    ],
+    ".section-executive-stage .exec-stage-content": [
+     "text-align"
+    ],
+    ".section-executive-stage .exec-stage-focus-tag": [
+     "text-align"
+    ],
+    ".section-executive-stage .exec-visual-spotlight": [
+     "left"
+    ],
+    ".sr-advisor-card-btn": [
+     "text-align"
+    ],
+    ".sr-booking-modal-card,.sr-portal-modal-card": [
+     "text-align"
+    ],
+    ".sr-casestudy-close": [
+     "left"
+    ],
+    ".sr-cinema-modal-card": [
+     "text-align"
+    ],
+    ".sr-logo-modal-card": [
+     "text-align"
+    ],
+    ".work-card-badge-gold": [
+     "left"
+    ],
+    ".work-project-nav-item": [
+     "text-align"
+    ],
+    "[dir=ltr] .sr-casestudy-close": [
+     "left"
+    ]
+   }
+  },
+  "inline-en.css": {
+   "count": 26,
+   "selectors": {
+    ".badge-zoom-hint": [
+     "right"
+    ],
+    ".container-executive-about": [
+     "padding-left"
+    ],
+    ".container-hero-luxury": [
+     "margin-left"
+    ],
+    ".dana-corner-br": [
+     "right"
+    ],
+    ".dana-corner-tl": [
+     "left"
+    ],
+    ".founders-lightbox-close": [
+     "right"
+    ],
+    ".founders-qr-close": [
+     "right"
+    ],
+    ".header-col-brand,.tf-header .header-inner .header-row-layout>.header-col-brand": [
+     "margin-right"
+    ],
+    ".header-container-fluid,.tf-header .container,.tf-header .container-fluid,.tf-header .head": [
+     "padding-left"
+    ],
+    ".header-refined .container": [
+     "padding-left"
+    ],
+    ".hero-emblem-badge--bottom": [
+     "right"
+    ],
+    ".hero-emblem-badge--left": [
+     "left"
+    ],
+    ".hero-emblem-badge--top": [
+     "right"
+    ],
+    ".orbit-satellite": [
+     "left"
+    ],
+    ".project-modal__close": [
+     "right"
+    ],
+    ".project-modal__details": [
+     "text-align"
+    ],
+    ".project-modal__expand-btn": [
+     "left"
+    ],
+    ".project-quote-styled": [
+     "border-right"
+    ],
+    ".section-executive-stage .exec-stage-content": [
+     "text-align"
+    ],
+    ".section-executive-stage .exec-visual-spotlight": [
+     "left"
+    ],
+    ".showcase-nav-next": [
+     "right"
+    ],
+    ".showcase-nav-prev": [
+     "left"
+    ],
+    ".sr-booking-modal-card,.sr-portal-modal-card": [
+     "text-align"
+    ],
+    ".sr-logo-modal-card": [
+     "text-align"
+    ],
+    ".work-card-badge-gold": [
+     "left"
+    ],
+    ".work-project-nav-item": [
+     "text-align"
+    ]
+   }
+  },
+  "inline-ltr.css": {
+   "count": 26,
+   "selectors": {
+    ".badge-zoom-hint": [
+     "right"
+    ],
+    ".container-executive-about": [
+     "padding-left"
+    ],
+    ".container-hero-luxury": [
+     "margin-left"
+    ],
+    ".dana-corner-br": [
+     "right"
+    ],
+    ".dana-corner-tl": [
+     "left"
+    ],
+    ".founders-lightbox-close": [
+     "right"
+    ],
+    ".founders-qr-close": [
+     "right"
+    ],
+    ".header-col-brand,.tf-header .header-inner .header-row-layout>.header-col-brand": [
+     "margin-right"
+    ],
+    ".header-container-fluid,.tf-header .container,.tf-header .container-fluid,.tf-header .head": [
+     "padding-left"
+    ],
+    ".header-refined .container": [
+     "padding-left"
+    ],
+    ".hero-emblem-badge--bottom": [
+     "right"
+    ],
+    ".hero-emblem-badge--left": [
+     "left"
+    ],
+    ".hero-emblem-badge--top": [
+     "right"
+    ],
+    ".orbit-satellite": [
+     "left"
+    ],
+    ".project-modal__close": [
+     "right"
+    ],
+    ".project-modal__details": [
+     "text-align"
+    ],
+    ".project-modal__expand-btn": [
+     "left"
+    ],
+    ".project-quote-styled": [
+     "border-right"
+    ],
+    ".section-executive-stage .exec-stage-content": [
+     "text-align"
+    ],
+    ".section-executive-stage .exec-visual-spotlight": [
+     "left"
+    ],
+    ".showcase-nav-next": [
+     "right"
+    ],
+    ".showcase-nav-prev": [
+     "left"
+    ],
+    ".sr-booking-modal-card,.sr-portal-modal-card": [
+     "text-align"
+    ],
+    ".sr-logo-modal-card": [
+     "text-align"
+    ],
+    ".work-card-badge-gold": [
+     "left"
+    ],
+    ".work-project-nav-item": [
+     "text-align"
+    ]
+   }
+  },
+  "inline-nl.css": {
+   "count": 26,
+   "selectors": {
+    ".badge-zoom-hint": [
+     "right"
+    ],
+    ".container-executive-about": [
+     "padding-left"
+    ],
+    ".container-hero-luxury": [
+     "margin-left"
+    ],
+    ".dana-corner-br": [
+     "right"
+    ],
+    ".dana-corner-tl": [
+     "left"
+    ],
+    ".founders-lightbox-close": [
+     "right"
+    ],
+    ".founders-qr-close": [
+     "right"
+    ],
+    ".header-col-brand,.tf-header .header-inner .header-row-layout>.header-col-brand": [
+     "margin-right"
+    ],
+    ".header-container-fluid,.tf-header .container,.tf-header .container-fluid,.tf-header .head": [
+     "padding-left"
+    ],
+    ".header-refined .container": [
+     "padding-left"
+    ],
+    ".hero-emblem-badge--bottom": [
+     "right"
+    ],
+    ".hero-emblem-badge--left": [
+     "left"
+    ],
+    ".hero-emblem-badge--top": [
+     "right"
+    ],
+    ".orbit-satellite": [
+     "left"
+    ],
+    ".project-modal__close": [
+     "right"
+    ],
+    ".project-modal__details": [
+     "text-align"
+    ],
+    ".project-modal__expand-btn": [
+     "left"
+    ],
+    ".project-quote-styled": [
+     "border-right"
+    ],
+    ".section-executive-stage .exec-stage-content": [
+     "text-align"
+    ],
+    ".section-executive-stage .exec-visual-spotlight": [
+     "left"
+    ],
+    ".showcase-nav-next": [
+     "right"
+    ],
+    ".showcase-nav-prev": [
+     "left"
+    ],
+    ".sr-booking-modal-card,.sr-portal-modal-card": [
+     "text-align"
+    ],
+    ".sr-logo-modal-card": [
+     "text-align"
+    ],
+    ".work-card-badge-gold": [
+     "left"
+    ],
+    ".work-project-nav-item": [
+     "text-align"
+    ]
+   }
+  },
+  "services-enhancements.css": {
+   "count": 4,
+   "selectors": {
+    ".dana-signature-card::before": [
+     "left"
+    ],
+    ".dana-signature-card:hover::before": [
+     "left"
+    ],
+    ".sr-service-modal-close": [
+     "left"
+    ],
+    ".sr-service-modal-list": [
+     "padding-right"
+    ]
+   }
+  },
+  "sovereign-mission-suite.css": {
+   "count": 6,
+   "selectors": {
+    ".case-bridge-banner": [
+     "text-align"
+    ],
+    ".data-table td.mono": [
+     "text-align"
+    ],
+    ".data-table th, .data-table td": [
+     "text-align"
+    ],
+    ".form-field input[type=\"number\"], .form-field input[type=\"password\"]": [
+     "text-align"
+    ],
+    ".mono": [
+     "text-align"
+    ],
+    ".select-item": [
+     "text-align"
+    ]
+   }
+  },
+  "sr-agent-widget.css": {
+   "count": 3,
+   "selectors": {
+    ".sr-agent-window": [
+     "text-align"
+    ],
+    ".sr-msg-agent": [
+     "border-bottom-left-radius"
+    ],
+    ".sr-msg-user": [
+     "border-bottom-right-radius"
+    ]
+   }
+  },
+  "sr-estimator.css": {
+   "count": 1,
+   "selectors": {
+    ".cost-estimator-card::before": [
+     "right"
+    ]
+   }
+  },
+  "sr-footer.css": {
+   "count": 1,
+   "selectors": {
+    ".sr-footer-watermark-container::before": [
+     "left"
+    ]
+   }
+  },
+  "sr-header-support.css": {
+   "count": 2,
+   "selectors": {
+    ".header-support-menu": [
+     "text-align"
+    ],
+    "html[dir=\"ltr\"] .header-support-menu": [
+     "text-align"
+    ]
+   }
+  },
+  "sr-inline-block-a.css": {
+   "count": 1,
+   "selectors": {
+    ".sr-blueprint-audio-status-dot": [
+     "right"
+    ]
+   }
+  },
+  "sr-privacy-banner.css": {
+   "count": 6,
+   "selectors": {
+    ".sr-privacy-banner": [
+     "text-align"
+    ],
+    ".sr-privacy-modal-card": [
+     "text-align"
+    ],
+    ".sr-privacy-pref-group": [
+     "padding-left"
+    ],
+    ".sr-privacy-slider:before": [
+     "left"
+    ],
+    "html[dir=\"ltr\"] .sr-privacy-banner": [
+     "text-align"
+    ],
+    "html[dir=\"ltr\"] .sr-privacy-modal-card": [
+     "text-align"
+    ]
+   }
+  },
+  "sr-quick-dock.css": {
+   "count": 3,
+   "selectors": {
+    ".sr-dock-lang-flag": [
+     "right"
+    ],
+    ".sr-dock-tooltip": [
+     "left"
+    ],
+    ".sr-dock-tooltip::after": [
+     "left"
+    ]
+   }
+  },
+  "sr-software-apps.css": {
+   "count": 6,
+   "selectors": {
+    ".sr-hw-keygen-box": [
+     "text-align"
+    ],
+    ".sr-partner-advisor-card": [
+     "text-align"
+    ],
+    ".sr-partner-advisor-card.selected::after": [
+     "left"
+    ],
+    ".sr-partner-license-opt": [
+     "text-align"
+    ],
+    ".sr-partner-modal-overlay": [
+     "text-align"
+    ],
+    ".sr-partner-recap-table": [
+     "text-align"
+    ]
+   }
+  },
+  "sr-tier-matrix.css": {
+   "count": 4,
+   "selectors": {
+    ".sr-tier-cat-icon": [
+     "margin-left"
+    ],
+    ".sr-tier-matrix-section::before": [
+     "left"
+    ],
+    ".sr-tier-ribbon-badge": [
+     "left"
+    ],
+    ".sr-tier-th-col": [
+     "border-right"
+    ]
+   }
+  },
+  "sr-trust-ribbon.css": {
+   "count": 1,
+   "selectors": {
+    ".sr-trust-ribbon-section::before": [
+     "left"
+    ]
+   }
+  },
+  "sr-unified-design-system.css": {
+   "count": 9,
+   "selectors": {
+    ".ai-prompt-box input[type=\"text\"]": [
+     "text-align"
+    ],
+    ".hero-title-dots": [
+     "padding-right"
+    ],
+    ".sr-ai-estimate-card": [
+     "text-align"
+    ],
+    ".sr-ai-modal-content": [
+     "text-align"
+    ],
+    ".sr-master-drawer": [
+     "border-left",
+     "right"
+    ],
+    ".sr-peek-kpi-badge": [
+     "right"
+    ],
+    ".sr-studio-peek-card": [
+     "text-align"
+    ],
+    ".sr-voice-dictate-btn": [
+     "right"
+    ],
+    "html[dir=\"ltr\"]": [
+     "text-align"
+    ]
+   }
+  }
+ },
+ "note": "physical rules without an rtl mirror, per file"
+}
