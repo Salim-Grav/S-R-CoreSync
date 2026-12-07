@@ -342,4 +342,21 @@ workers/
 
 ---
 
+## 9. فحص كائنات R2 يدوياً — تحذير `--remote`
+
+في Wrangler 4.152 تعمل أوامر `r2 object get|put|delete` افتراضياً على **محاكاة
+محلية** (`.wrangler/state`)، لا على الحاوية الحقيقية. أي فحص بلا `--remote`
+يردّ «The specified key does not exist» لكائن موجود وسليم — حدث ذلك فعلاً
+[2026-12-07] فبدا التخزين معطوباً وهو سليم.
+
+```sh
+node node_modules\wrangler\bin\wrangler.js r2 object get \
+  "sr-coresync-project-files/<object_key>" --file out.bin --remote
+```
+
+`r2 object list` غير موجود في هذه النسخة. لتعداد الكائنات اقرأ المفاتيح من D1
+(`project_files.object_key` أو `intake_files.object_key`) ثم افحصها بالمفتاح.
+
+---
+
 **التاريخ:** الجمعة، 04 ديسمبر 2026 — تحديث تثبيت الأساس (احتواء التسريب + لوحة العامل)
