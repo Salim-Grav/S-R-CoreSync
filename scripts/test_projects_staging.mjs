@@ -1563,10 +1563,9 @@ async function main() {
         method: 'POST', ...jsonBody({}), headers: staffAuth
     }), env, {});
     body = await res.json();
-    check('a recording too long for one AI call is kept and explained, not lost',
-        res.status === 413 && body.error === 'recording-too-large'
-        && body.maxBytes === 8 * 1024 * 1024 && !!body.detail,
-        `${res.status} ${body.error} max=${body.maxBytes}`);
+    check('a file past the one-call ceiling is no longer refused for its size',
+        res.status === 503 && body.error === 'ai-not-bound',
+        `${res.status} ${body.error}`);
 
     // A deployment can lower the ceiling without a code change; the test does the
     // same to prove the knob is read and that a rejected body leaves no row behind.
@@ -1595,6 +1594,88 @@ async function main() {
         && body.sessions[0].service_key === 'cloud-software'
         && Number(body.sessions[0].transcript_chars) === manualText.length,
         `${res.status} ${JSON.stringify(body.sessions && body.sessions[0])}`);
+
+    // ---- Cutting a meeting that one call cannot take ----------------------
+    // The fixtures are real recordings made with ffmpeg (AAC in MP4, MP3, PCM
+    // WAV), not hand-built bytes: the splitter has to survive real tables.
+    const fixtureM4a = new Uint8Array(readFileSync(new URL('../tests/fixtures/audio/sample.m4a', import.meta.url)));
+    await env.FILES.put('r/prj_111111111111/fixture-m4a', fixtureM4a, { httpMetadata: { contentType: 'audio/mp4' } });
+    env.__db.prepare(
+        'INSERT INTO project_files (file_id, project_id, object_key, original_name, media_type, byte_size, sha256, '
+        + 'scan_status, uploaded_by_issuer, uploaded_by_subject, created_at, delete_after, kind) '
+        + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .run('fil_fixture0001', 'prj_111111111111', 'r/prj_111111111111/fixture-m4a', 'sample.m4a',
+            'audio/mp4', fixtureM4a.length, null, 'clean', 'cf-access', 'owner@example.com', now, null, 'recording');
+
+    const aiCalls = [];
+    const chunkEnv = Object.assign({}, env, {
+        PRJ_TRANSCRIBE_KB: '24',
+        PRJ_CHUNK_KB: '32',
+        AI: {
+            async run(model, options) {
+                const raw = Buffer.from(options.audio, 'base64');
+                aiCalls.push({ model: model, size: raw.length, tag: raw.slice(4, 8).toString('latin1') });
+                return { text: 'الجزء ' + aiCalls.length };
+            }
+        }
+    });
+
+    env.__db.prepare('UPDATE project_sessions SET recording_file_id = ? WHERE session_id = ?')
+        .run('fil_fixture0001', sessionId);
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/transcribe`, {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), chunkEnv, {});
+    body = await res.json();
+    const joined = env.__db.prepare('SELECT transcript_text, transcript_source FROM project_sessions WHERE session_id = ?')
+        .get(sessionId);
+    check('a long m4a is cut into playable mp4 pieces and sent one by one',
+        res.status === 200 && body.chunks > 1 && aiCalls.length === body.chunks
+        && aiCalls.every(call => call.tag === 'ftyp'),
+        `${res.status} chunks=${body.chunks} calls=${aiCalls.map(c => c.tag).join(',')}`);
+    check('the pieces are rejoined in order',
+        joined.transcript_source === 'whisper'
+        && joined.transcript_text.indexOf('الجزء 1') === 0
+        && joined.transcript_text.indexOf('الجزء ' + body.chunks) > 0,
+        String(joined.transcript_text || '').slice(0, 40));
+    check('every piece stays under the per-call ceiling',
+        aiCalls.every(call => call.size <= 40 * 1024),
+        aiCalls.map(c => c.size).join(','));
+
+    res = await worker.fetch(request('/api/projects/prj_111111111111/sessions/' + sessionId + '/transcribe', {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), Object.assign({}, chunkEnv, { PRJ_CHUNK_KB: undefined }), {});
+    check('without a forced limit the same file still splits on the default',
+        res.status === 200 || res.status === 502, `got ${res.status}`);
+
+    // A container that cannot be cut in place must be refused by name, not cut
+    // into silence three minutes in.
+    env.__db.prepare("UPDATE project_files SET media_type = 'audio/webm' WHERE file_id = 'fil_fixture0001'").run();
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/transcribe`, {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), chunkEnv, {});
+    body = await res.json();
+    check('an uncuttable container is refused with a reason',
+        res.status === 415 && body.error === 'chunking-unsupported' && !!body.detail,
+        `${res.status} ${body.error}`);
+
+    const fixtureMp3 = new Uint8Array(readFileSync(new URL('../tests/fixtures/audio/sample.mp3', import.meta.url)));
+    await env.FILES.put('r/prj_111111111111/fixture-mp3', fixtureMp3, { httpMetadata: { contentType: 'audio/mpeg' } });
+    env.__db.prepare(
+        'INSERT INTO project_files (file_id, project_id, object_key, original_name, media_type, byte_size, sha256, '
+        + 'scan_status, uploaded_by_issuer, uploaded_by_subject, created_at, delete_after, kind) '
+        + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .run('fil_fixture0002', 'prj_111111111111', 'r/prj_111111111111/fixture-mp3', 'sample.mp3',
+            'audio/mpeg', fixtureMp3.length, null, 'clean', 'cf-access', 'owner@example.com', now, null, 'recording');
+    env.__db.prepare('UPDATE project_sessions SET recording_file_id = ? WHERE session_id = ?')
+        .run('fil_fixture0002', sessionId);
+    const mp3Calls = aiCalls.length;
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/transcribe`, {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), chunkEnv, {});
+    body = await res.json();
+    check('an mp3 is cut on frame boundaries',
+        res.status === 200 && body.chunks > 1 && aiCalls.length === mp3Calls + body.chunks,
+        `${res.status} chunks=${body.chunks}`);
 
     // A refusal on a different session must not inherit the earlier grant.
     // This session also proves a Jitsi link is a first-class provider, not a

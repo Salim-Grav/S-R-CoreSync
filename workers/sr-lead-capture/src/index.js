@@ -1,5 +1,6 @@
 import { INTAKE_COPY_LOCALES, INTAKE_COPY_KEYS, INTAKE_FALLBACK_LOCALES,
     INTAKE_COPY_PAGE } from './intake-copy.js';
+import { planAudioChunks } from './audio-split.js';
 /**
  * ==============================================================================
  * S&R CoreSync Intelligent Solutions - Connected Systems - Sovereign Platform
@@ -3033,7 +3034,7 @@ const ADMIN_PANEL_HTML = `<!DOCTYPE html>
         <input id="recSession" placeholder="ses_…">
         <input id="recFile" type="file" accept="audio/*">
         <button class="btn" id="uploadRecordingBtn" type="button">رفع التسجيل</button>
-        <div class="meta">mp3 · m4a · wav · ogg · webm — حتى 100 ميغابايت (نحو ساعتين بجودة 32kbps). التفريغ الآلي حتى 8 ميغابايت للطلب الواحد.</div>
+        <div class="meta">mp3 · m4a · wav — حتى 100 ميغابايت. التسجيلات الطويلة تُقسَّم آلياً عند التفريغ. webm وogg يُقبلان للتخزين والاستماع ولا يُقسَّمان.</div>
       </div>
     </div>
     <div id="sessResult" class="meta"></div>
@@ -3231,11 +3232,12 @@ async function uploadRecording() {
 }
 
 async function transcribeSession(projectId, sessionId, out) {
-  out.textContent = 'جارٍ التفريغ…';
+  out.textContent = 'جارٍ التفريغ… التسجيلات الطويلة تُقسَّم إلى أجزاء، فقد يستغرق دقائق.';
   try {
     const data = await postJson('/api/projects/' + encodeURIComponent(projectId) + '/sessions/'
       + encodeURIComponent(sessionId) + '/transcribe', {});
-    out.textContent = 'تم التفريغ: ' + data.chars + ' حرفاً.';
+    out.textContent = 'تم التفريغ: ' + data.chars + ' حرفاً'
+      + (data.chunks > 1 ? ' في ' + data.chunks + ' أجزاء.' : '.');
     loadSessions();
   } catch (err) {
     out.textContent = 'تعذر التفريغ: ' + describeError(err);
@@ -3661,6 +3663,9 @@ const PRJ_MAX_RECORDING_BYTES = 100 * 1024 * 1024;
 // machine transcribed in a single call; the transcript route says so plainly
 // instead of failing silently after the upload succeeded.
 const PRJ_MAX_TRANSCRIBE_BYTES = 8 * 1024 * 1024;
+// What goes into one transcription call when the file must be cut. Six megabytes
+// leaves room under the model's ceiling for the base64 envelope.
+const PRJ_CHUNK_BYTES = 6 * 1024 * 1024;
 const PRJ_SESSION_PROVIDERS = ['zoom', 'jitsi', 'teams', 'meet', 'phone', 'in-person'];
 const PRJ_RECORDING_TYPES = {
     'audio/mpeg': 'mp3',
@@ -3678,6 +3683,21 @@ function prjRecordingLimit(env) {
     // A deployment (or a test) may lower the ceiling without touching code.
     const mb = Number(env && env.PRJ_MAX_RECORDING_MB);
     return (isFinite(mb) && mb > 0 && mb <= 500) ? Math.round(mb * 1024 * 1024) : PRJ_MAX_RECORDING_BYTES;
+}
+
+function prjTranscribeLimit(env) {
+    const kb = Number(env && env.PRJ_TRANSCRIBE_KB);
+    return (isFinite(kb) && kb > 0) ? Math.round(kb * 1024) : PRJ_MAX_TRANSCRIBE_BYTES;
+}
+
+function prjChunkLimit(env) {
+    const kb = Number(env && env.PRJ_CHUNK_KB);
+    return (isFinite(kb) && kb > 0) ? Math.round(kb * 1024) : PRJ_CHUNK_BYTES;
+}
+
+async function prjWhisper(env, bytes) {
+    const result = await env.AI.run('@cf/openai/whisper', { audio: prjBytesToBase64(bytes) });
+    return (result && result.text ? String(result.text) : '').trim();
 }
 
 function prjEnabled(env) {
@@ -4613,30 +4633,49 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
             'SELECT file_id, object_key, media_type, byte_size, kind FROM project_files WHERE file_id = ? LIMIT 1',
             [session.recording_file_id]);
         if (!file || file.kind !== 'recording') return prjJson({ status: 'error', error: 'no-recording' }, 409, cors);
-        if (Number(file.byte_size) > PRJ_MAX_TRANSCRIBE_BYTES) {
-            // The file is stored and playable; only the one-shot machine transcript
-            // cannot swallow it. Say what to do next instead of leaving a dead end.
-            return prjJson({
-                status: 'error',
-                error: 'recording-too-large',
-                maxBytes: PRJ_MAX_TRANSCRIBE_BYTES,
-                byteSize: Number(file.byte_size),
-                detail: 'التسجيل محفوظ ويمكن الاستماع إليه، لكنه أطول من أن يُفرَّغ آلياً في طلب واحد. '
-                    + 'اقسمه إلى أجزاء أو الصق النص يدوياً في المحرّر.'
-            }, 413, cors);
-        }
         // The size verdict comes before the binding checks: a file that no one-shot
         // call can take is the caller's problem whatever the deployment has bound.
         if (!env.AI) return prjJson({ status: 'error', error: 'ai-not-bound' }, 503, cors);
         if (!env.FILES) return prjJson({ status: 'error', error: 'no-files-binding' }, 503, cors);
-        const object = await env.FILES.get(file.object_key);
-        if (!object) return prjJson({ status: 'error', error: 'recording-missing' }, 404, cors);
-        const bytes = new Uint8Array(await object.arrayBuffer());
+
+        const readRange = async function (offset, length) {
+            const part = await env.FILES.get(file.object_key, { range: { offset: offset, length: length } });
+            if (!part) throw new Error('range-read-failed');
+            return new Uint8Array(await part.arrayBuffer());
+        };
+
         let text = '';
+        let usedChunks = 1;
         try {
-            const result = await env.AI.run('@cf/openai/whisper', { audio: prjBytesToBase64(bytes) });
-            text = (result && result.text ? String(result.text) : '').trim();
+            if (Number(file.byte_size) <= prjTranscribeLimit(env)) {
+                const whole = await env.FILES.get(file.object_key);
+                if (!whole) return prjJson({ status: 'error', error: 'recording-missing' }, 404, cors);
+                text = await prjWhisper(env, new Uint8Array(await whole.arrayBuffer()));
+            } else {
+                // One call cannot take an hour, so the file is cut without touching
+                // its audio: same codec, fresh container per piece.
+                const plan = await planAudioChunks({
+                    read: readRange,
+                    size: Number(file.byte_size),
+                    mediaType: file.media_type,
+                    limit: prjChunkLimit(env)
+                });
+                usedChunks = plan.chunks.length;
+                const parts = [];
+                for (let i = 0; i < plan.chunks.length; i++) {
+                    const part = await prjWhisper(env, plan.chunks[i]);
+                    if (part) parts.push(part);
+                }
+                text = parts.join('\n\n');
+            }
         } catch (error) {
+            const code = error && error.code;
+            if (code === 'chunking-unsupported') {
+                return prjJson({ status: 'error', error: code, detail: error.detail }, 415, cors);
+            }
+            if (code === 'audio-unparsed') {
+                return prjJson({ status: 'error', error: code, detail: error.detail }, 422, cors);
+            }
             return prjJson({
                 status: 'error',
                 error: 'transcription-failed',
@@ -4649,7 +4688,7 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
             'UPDATE project_sessions SET transcript_text = ?, transcript_source = ?, transcript_by_issuer = ?, '
             + 'transcript_by_subject = ?, transcript_at = ?, updated_at = ? WHERE session_id = ?',
             [text, 'whisper', principal.issuer, principal.subject, now, now, route.sessionId]);
-        return prjJson({ status: 'success', chars: text.length, source: 'whisper' }, 200, cors);
+        return prjJson({ status: 'success', chars: text.length, source: 'whisper', chunks: usedChunks }, 200, cors);
     }
 
     // ---- Staff transcript: paste what Gemini/a person produced -------------- 
