@@ -2101,7 +2101,7 @@ async function handleIntakeRoute(request, env, ctx, path, cors) {
     }
 
     // ---- Everything else needs the draft cookie --------------------------
-    const match = path.match(/^\/api\/intake\/(drf_[a-f0-9]{12})(\/answer|\/confirm|\/voice|\/file)?$/);
+    const match = path.match(/^\/api\/intake\/(drf_[a-f0-9]{12})(\/answer\/stream|\/answer|\/confirm|\/voice|\/file)?$/);
     if (!match) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
     const draftId = match[1];
     const action = match[2] || '';
@@ -2260,28 +2260,32 @@ async function handleIntakeRoute(request, env, ctx, path, cors) {
         }, 202, cors);
     }
 
-    if (action === '/answer' && request.method === 'POST') {
-        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
-        if (draft.status !== 'open') return prjJson({ status: 'error', error: 'draft-closed' }, 409, cors);
+    // One body of work behind two doors: a JSON reply, and the same reply
+    // streamed so the page can show that the model call is still running. The
+    // answer is stored by an upsert, so a stream that dies mid-way is safe to
+    // repeat: the second write replaces the first instead of duplicating it.
+    async function applyAnswer(onStage) {
+        if (prjCrossOrigin(request)) return { status: 403, error: 'cross-origin' };
+        if (draft.status !== 'open') return { status: 409, error: 'draft-closed' };
         const body = await prjReadJson(request, 4096);
-        if (body.error) return prjJson({ status: 'error', error: body.error }, 400, cors);
+        if (body.error) return { status: 400, error: body.error };
         const questionKey = cleanText(body.payload.questionKey, 40);
         const value = cleanText(body.payload.value, INTAKE_MAX_ANSWER);
         const allowed = intakeQuestions(draft.language, draft.service_key)
             .map(function (q) { return q.key; });
-        if (allowed.indexOf(questionKey) === -1) {
-            return prjJson({ status: 'error', error: 'unknown-question' }, 422, cors);
-        }
-        if (!value) return prjJson({ status: 'error', error: 'empty-answer' }, 422, cors);
+        if (allowed.indexOf(questionKey) === -1) return { status: 422, error: 'unknown-question' };
+        if (!value) return { status: 422, error: 'empty-answer' };
 
         const saved = await intakeSaveAnswer(env, draftId, questionKey, 'client', value);
-        if (!saved) return prjJson({ status: 'error', error: 'answer-store-failed' }, 503, cors);
+        if (!saved) return { status: 503, error: 'answer-store-failed' };
+        if (onStage) onStage('saved', null);
 
         const answers = await intakeAnswers(env, draftId);
         // The inference is recomputed from the client's words and replaced, so a
         // stale guess never sits next to a corrected answer.
         const inference = await intakeInferService(env,
             answers.filter(function (a) { return a.source === 'client'; }), draft.service_key);
+        if (onStage) onStage('matched', inference);
         if (inference.serviceKey) {
             await intakeSaveAnswer(env, draftId, 'service', 'inferred', inference.serviceKey);
             await prjDbRun(env, 'UPDATE intake_drafts SET service_key = ?, updated_at = ? WHERE draft_id = ?',
@@ -2294,7 +2298,55 @@ async function handleIntakeRoute(request, env, ctx, path, cors) {
         const all = await intakeAnswers(env, draftId);
         const payload = intakePublicDraft(fresh, all, copy, resolved.fallback, Boolean(env.FILES));
         payload.done = !payload.question;
-        return prjJson(payload, 200, cors);
+        return { status: 200, payload: payload };
+    }
+
+    if (action === '/answer' && request.method === 'POST') {
+        const out = await applyAnswer(null);
+        if (out.error) return prjJson({ status: 'error', error: out.error }, out.status, cors);
+        return prjJson(out.payload, 200, cors);
+    }
+
+    // Server-sent events over the same route. EventSource cannot POST, so the
+    // page reads this stream from fetch directly; the stages are real, not a
+    // timer - the first one lands after the row is written, the second after the
+    // model answers.
+    if (action === '/answer/stream' && request.method === 'POST') {
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        const encoder = new TextEncoder();
+        const stream = new ReadableStream({
+            start: async function (controller) {
+                const emit = function (event, data) {
+                    try {
+                        controller.enqueue(encoder.encode(
+                            'event: ' + event + '\ndata: ' + JSON.stringify(data) + '\n\n'));
+                    } catch (e) { /* the reader is gone */ }
+                };
+                try {
+                    const out = await applyAnswer(function (stage, detail) {
+                        emit('stage', {
+                            stage: stage,
+                            serviceKey: (detail && detail.serviceKey) || null
+                        });
+                    });
+                    if (out.error) emit('error', { error: out.error, status: out.status });
+                    else emit('result', out.payload);
+                } catch (err) {
+                    emit('error', { error: 'stream-failed' });
+                } finally {
+                    emit('end', { done: true });
+                    try { controller.close(); } catch (e) { /* already closed */ }
+                }
+            }
+        });
+        return new Response(stream, {
+            status: 200,
+            headers: Object.assign({}, cors, {
+                'Content-Type': 'text/event-stream; charset=utf-8',
+                'Cache-Control': 'no-store',
+                'X-Accel-Buffering': 'no'
+            })
+        });
     }
 
     if (action === '/confirm' && request.method === 'POST') {
@@ -2356,6 +2408,8 @@ const INTAKE_PAGE_HTML = `<!DOCTYPE html>
   button{background:linear-gradient(135deg,#fce0ad,#d4af37);color:#06150f;border:0;border-radius:10px;padding:10px 20px;font-weight:700;cursor:pointer;font:inherit}
   button.secondary{background:rgba(255,255,255,.06);color:#e2e8f0;border:1px solid rgba(255,255,255,.14)}
   button:disabled{opacity:.55;cursor:not-allowed}
+  button.busy::after{content:"";display:inline-block;width:.62em;height:.62em;margin-left:.55em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:srspin .7s linear infinite;vertical-align:-.05em}
+  @keyframes srspin{to{transform:rotate(360deg)}}
   .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
   .notice{background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.3);color:#fca5a5;padding:10px 12px;border-radius:10px;font-size:.85rem;margin:12px 0}
   .ok{background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.3);color:#6ee7b7;padding:10px 12px;border-radius:10px;font-size:.85rem;margin:12px 0}
@@ -2585,21 +2639,73 @@ async function start() {
     byId('startBtn').disabled = false;
   }
 }
+// The answer travels over a request that keeps talking: the server confirms the
+// save, then says whether the model found a service, then sends the same payload
+// the plain route would. EventSource cannot POST, so the stream is read straight
+// from fetch. Any failure returns null and the plain route takes over - the save
+// is an upsert, so repeating it cannot duplicate an answer. NL keeps newlines out
+// of the page template, where a literal escape would become a real line break.
+var NL = String.fromCharCode(10);
+async function sendStreamed(value) {
+  var res;
+  try {
+    res = await fetch('/api/intake/' + state.draftId + '/answer/stream', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'text/event-stream' },
+      body: JSON.stringify({ questionKey: state.question.key, value: value }),
+      credentials: 'same-origin'
+    });
+  } catch (err) {
+    return null;
+  }
+  if (!res.ok || !res.body) return null;
+  if ((res.headers.get('Content-Type') || '').indexOf('text/event-stream') !== 0) return null;
+  var reader = res.body.getReader();
+  var decoder = new TextDecoder();
+  var buffer = '';
+  var result = null;
+  while (true) {
+    var chunk = await reader.read();
+    if (chunk.done) break;
+    buffer += decoder.decode(chunk.value, { stream: true });
+    var blocks = buffer.split(NL + NL);
+    buffer = blocks.pop();
+    for (var i = 0; i < blocks.length; i++) {
+      var event = 'message';
+      var payload = '';
+      var lines = blocks[i].split(NL);
+      for (var j = 0; j < lines.length; j++) {
+        if (lines[j].indexOf('event:') === 0) event = lines[j].slice(6).trim();
+        else if (lines[j].indexOf('data:') === 0) payload += lines[j].slice(5).trim();
+      }
+      if (!payload) continue;
+      var parsed = JSON.parse(payload);
+      if (event === 'result') result = parsed;
+      else if (event === 'error') return null;
+    }
+  }
+  return result;
+}
 async function send() {
   var value = byId('answer').value.trim();
   if (!value) { say(msg('answerFirst', 'اكتب إجابة أولاً.')); return; }
   byId('sendBtn').disabled = true;
+  byId('sendBtn').classList.add('busy');
   say('');
   try {
-    var data = await api('/api/intake/' + state.draftId + '/answer', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ questionKey: state.question.key, value: value })
-    });
+    var data = await sendStreamed(value);
+    if (!data) {
+      data = await api('/api/intake/' + state.draftId + '/answer', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ questionKey: state.question.key, value: value })
+      });
+    }
     render(data);
   } catch (err) {
     say('تعذر الحفظ: ' + err.message);
   } finally {
+    byId('sendBtn').classList.remove('busy');
     byId('sendBtn').disabled = false;
   }
 }

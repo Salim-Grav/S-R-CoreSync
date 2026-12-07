@@ -718,6 +718,52 @@ async function main() {
         broken.status === 200 && broken.body.status === 'success' && !broken.body.serviceKey,
         `${broken.status} ${broken.body.status}`);
 
+    // ---- 11d. The same answer, streamed (item 22) -------------------------
+    // The stream must be a transport, not a second implementation: same save,
+    // same inference, same payload - only the timing of the reply differs.
+    async function streamAnswer(env2, d, value, opts) {
+        const o = opts || {};
+        const headers = { 'Content-Type': 'application/json' };
+        if (o.cookie !== false) headers['Cookie'] = d.cookie;
+        const r = await worker.fetch(request('/api/intake/' + d.id + '/answer/stream', {
+            method: 'POST',
+            origin: o.origin,
+            headers: headers,
+            body: JSON.stringify({ questionKey: 'goal', value: value })
+        }), env2, {});
+        return { status: r.status, type: r.headers.get('Content-Type') || '', body: await r.text() };
+    }
+
+    const streamDraft = await freshDraft(env, '198.51.100.96');
+    const sse = await streamAnswer(env, streamDraft, noKeywords);
+    check('the streamed answer is served as an event stream',
+        sse.status === 200 && sse.type.indexOf('text/event-stream') === 0,
+        `${sse.status} ${sse.type}`);
+    check('the stream reports the save before the model speaks',
+        sse.body.indexOf('event: stage') !== -1
+        && sse.body.indexOf('"stage":"saved"') !== -1,
+        sse.body.slice(0, 90));
+    check('the stream ends with the payload the plain route returns',
+        sse.body.indexOf('event: result') !== -1
+        && sse.body.indexOf('event: end') !== -1
+        && sse.body.indexOf('"question"') !== -1,
+        String(sse.body.length));
+
+    const noCookie = await streamAnswer(env, streamDraft, noKeywords, { cookie: false });
+    check('a stream without the draft cookie is 404, like the plain route',
+        noCookie.status === 404, `got ${noCookie.status}`);
+
+    const crossOrigin = await streamAnswer(env, streamDraft, noKeywords,
+        { origin: 'https://evil.example' });
+    check('a stream from another origin is refused before any event',
+        crossOrigin.status === 403 && crossOrigin.body.indexOf('event:') === -1,
+        `got ${crossOrigin.status}`);
+
+    const streamAi = await streamAnswer(aiEnv, await freshDraft(aiEnv, '198.51.100.97'), noKeywords);
+    check('the streamed stage carries the service the model found',
+        streamAi.body.indexOf('"serviceKey":"ecommerce"') !== -1,
+        String(streamAi.body.length));
+
     // ---- Documents: held, inspected, and never mistaken for an answer ------
     async function document(question, contentType, bytes) {
         return worker.fetch(request('/api/intake/' + draftId + '/file?question=' + question, {
