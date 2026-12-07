@@ -1898,8 +1898,11 @@ const INTAKE_SERVICE_ANCHORS = {
     'enterprise': 'ERP integration with an existing system such as SAP, and data moving between systems.',
     'cloud-software': 'A portal, dashboard or CRM platform built as custom cloud software.'
 };
-// عتبة متحفظة: نفضّل «لا أعرف» على اقتراح خاطئ يربك الزبون.
-const INTAKE_SEMANTIC_FLOOR = 0.52;
+// عتبة مقيسة لا مقدَّرة [2026-12-07]. على نماذج ألمانية حقيقية: متجر 0.657
+// (فارق 0.136)، أمن 0.586 (فارق 0.066)، محاسبة 0.645 (فارق 0.167). والفارق
+// هو الإشارة لا الرقم: جملة بلغتين متقاربتين تُرفض حتى لو تجاوزت العتبة.
+const INTAKE_SEMANTIC_FLOOR = 0.45;
+const INTAKE_SEMANTIC_MARGIN = 0.05;
 const INTAKE_SEMANTIC_MAX_CHARS = 700;
 
 function intakeCosine(a, b) {
@@ -1925,12 +1928,15 @@ async function intakeInferServiceSemantic(env, text) {
         });
         const vectors = out && Array.isArray(out.data) ? out.data : (Array.isArray(out) ? out : null);
         if (!vectors || vectors.length < keys.length + 1) return null;
-        let best = null, bestScore = 0;
+        let best = null, bestScore = 0, second = 0;
         for (let i = 0; i < keys.length; i++) {
             const score = intakeCosine(vectors[0], vectors[i + 1]);
-            if (score > bestScore) { bestScore = score; best = keys[i]; }
+            if (score > bestScore) { second = bestScore; bestScore = score; best = keys[i]; }
+            else if (score > second) { second = score; }
         }
         if (!best || bestScore < INTAKE_SEMANTIC_FLOOR) return null;
+        // خدمتان متقاربتان تعنيان أن الجملة لا تحسم شيئاً: لا نقترح.
+        if (bestScore - second < INTAKE_SEMANTIC_MARGIN) return null;
         return { serviceKey: best, because: 'semantic', score: Number(bestScore.toFixed(3)) };
     } catch (err) {
         // فشل الاستدلال لا يوقف جواب الزبون أبداً.

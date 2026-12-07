@@ -692,6 +692,24 @@ async function main() {
     check('a weak match is refused rather than guessed',
         weak.status === 200 && !weak.body.serviceKey, String(weak.body.serviceKey));
 
+    const tieEnv = Object.assign({}, env, {
+        AI: {
+            async run(model, payload) {
+                // Two anchors almost on top of the query: the margin rule must
+                // refuse, because a coin flip in front of the client is worse
+                // than saying we do not know yet.
+                if (payload.text.length < 2) return { data: [] };
+                const data = payload.text.map((t, i) => (i === 0) ? [1, 0, 0] : [0, 1, 0]);
+                data[1] = [1, 0, 0];
+                data[2] = [0.999, 0.0447, 0];
+                return { data: data };
+            }
+        }
+    });
+    const tie = await answerIn(tieEnv, await freshDraft(tieEnv, '198.51.100.95'), noKeywords);
+    check('two near-equal services are refused, not coin-flipped',
+        tie.status === 200 && !tie.body.serviceKey, String(tie.body.serviceKey));
+
     const brokenEnv = Object.assign({}, env, {
         AI: { async run() { throw new Error('model offline'); } }
     });
