@@ -26,10 +26,26 @@ const SKIP = new Set(['.git', '_site', 'workers', 'scripts', 'dist', 'node_modul
     '__pycache__', '.github', '.agents', '.vscode', 'api', 'config']);
 
 function walk(dir, acc = []) {
-    for (const entry of readdirSync(dir)) {
-        if (SKIP.has(entry) || entry.startsWith('_')) continue;
+    let entries;
+    try {
+        entries = readdirSync(dir);
+    } catch (err) {
+        // A stale cache owned by another Windows account (EPERM on .pytest_cache)
+        // used to kill the whole guard. Report and keep scanning the rest.
+        console.log(`  ! unreadable directory skipped: ${relative(ROOT, dir) || '.'} (${err.code})`);
+        return acc;
+    }
+    for (const entry of entries) {
+        // Dot-directories are tooling and caches (.git, .venv, .pytest_cache); none
+        // of them holds a published page, and .venv alone carries 14 unrelated .html.
+        if (SKIP.has(entry) || entry.startsWith('_') || entry.startsWith('.')) continue;
         const full = join(dir, entry);
-        const st = statSync(full);
+        let st;
+        try {
+            st = statSync(full);
+        } catch (err) {
+            continue;
+        }
         if (st.isDirectory()) walk(full, acc);
         else if (entry.endsWith('.html')) acc.push(full);
     }
