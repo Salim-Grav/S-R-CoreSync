@@ -317,6 +317,21 @@ async function main() {
         { headers: { 'Cookie': '__Host-sr_session=' + token } }), env, {});
     check('another project id returns 404, not its contents', res.status === 404, `got ${res.status}`);
 
+    // The live portal answered not-found to prj_demo0000000001 because the route
+    // pattern demanded twelve hex characters. Seeded ids are not hex, so this
+    // stays as a regression: the same id shape must reach the project.
+    insertProject.run('prj_demo0000000001', null, 'cloud-software', 'review', now, now, retention);
+    insertMember.run('mem_demo0000000001', 'prj_demo0000000001', 'sr-otp', email, 'client',
+        'cf-access', 'owner@example.com', now);
+    res = await worker.fetch(request('/api/projects/prj_demo0000000001',
+        { headers: { 'Cookie': '__Host-sr_session=' + token } }), env, {});
+    body = await res.json();
+    check('a seeded id that is not pure hex still opens its project',
+        res.status === 200 && body.project && body.project.project_id === 'prj_demo0000000001',
+        `${res.status} ${JSON.stringify(body.error || body.project && body.project.project_id)}`);
+    env.__db.prepare('DELETE FROM project_memberships WHERE membership_id = ?').run('mem_demo0000000001');
+    env.__db.prepare('DELETE FROM projects WHERE project_id = ?').run('prj_demo0000000001');
+
     res = await worker.fetch(request('/api/projects/prj_111111111111',
         { headers: { 'Cookie': '__Host-sr_session=' + token } }), env, {});
     body = await res.json();

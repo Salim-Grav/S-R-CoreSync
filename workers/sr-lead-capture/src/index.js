@@ -3821,14 +3821,20 @@ async function prjRevokeSession(env, principal) {
         [new Date().toISOString(), principal.sessionHash]);
 }
 
+// These patterns guard the shape of the URL, not access: every id is bound as a
+// SQL parameter and the membership check runs after the match. They used to
+// demand twelve hex characters, which is what prjRandomHex(6) produces - but a
+// seeded or migrated row (prj_demo0000000001) does not, so the route never
+// matched and the portal answered "not-found" to the only project the account
+// had. Bounded lowercase alphanumerics accept both without accepting a slash.
 async function prjIntrospect(path) {
-    let match = path.match(/^\/api\/projects\/(prj_[a-f0-9]{12})(\/files|\/members|\/access-log)?$/);
+    let match = path.match(/^\/api\/projects\/(prj_[a-z0-9]{4,40})(\/files|\/members|\/access-log)?$/);
     if (match) {
         return { kind: match[2] ? match[2].slice(1) : 'project', projectId: match[1] };
     }
-    match = path.match(/^\/api\/projects\/(prj_[a-f0-9]{12})\/members\/(mem_[a-f0-9]{12})$/);
+    match = path.match(/^\/api\/projects\/(prj_[a-z0-9]{4,40})\/members\/(mem_[a-z0-9]{4,40})$/);
     if (match) return { kind: 'member', projectId: match[1], membershipId: match[2] };
-    match = path.match(/^\/api\/files\/(fil_[a-f0-9]{12})(\/approve|\/link)?$/);
+    match = path.match(/^\/api\/files\/(fil_[a-z0-9]{4,40})(\/approve|\/link)?$/);
     if (match) {
         const kind = match[2] === '/approve' ? 'approve' : (match[2] === '/link' ? 'link' : 'file');
         return { kind: kind, fileId: match[1] };
