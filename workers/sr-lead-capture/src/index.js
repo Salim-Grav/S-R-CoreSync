@@ -3003,6 +3003,45 @@ const ADMIN_PANEL_HTML = `<!DOCTYPE html>
     <div id="opResult" class="meta"></div>
   </div>
 
+  <div class="card" style="margin-top: 24px;">
+    <h2>الجلسات والتسجيلات</h2>
+    <div class="meta">
+      الجلسة موعد ورابط وإقرار. لا يُقبل رفع تسجيل بلا إقرار العميل بالتسجيل والتفريغ.
+      التفريغ الآلي حتى 8 ميغابايت؛ ما زاد يُكتب نصه يدوياً (أو تفريغ Gemini).
+    </div>
+    <div class="op-grid">
+      <div>
+        <div class="meta">إنشاء جلسة</div>
+        <input id="sessProject" placeholder="prj_…">
+        <input id="sessTitle" placeholder="عنوان الجلسة">
+        <select id="sessProvider">
+          <option value="zoom">Zoom</option>
+          <option value="teams">Teams</option>
+          <option value="meet">Meet</option>
+          <option value="phone">هاتف</option>
+          <option value="in-person">حضوري</option>
+        </select>
+        <input id="sessUrl" placeholder="https://… (اختياري)">
+        <input id="sessWhen" type="datetime-local">
+        <input id="sessDuration" type="number" min="0" max="600" placeholder="المدة بالدقائق">
+        <button class="btn" id="createSessionBtn" type="button">إنشاء جلسة</button>
+      </div>
+      <div>
+        <div class="meta">رفع تسجيل صوتي إلى جلسة</div>
+        <input id="recProject" placeholder="prj_…">
+        <input id="recSession" placeholder="ses_…">
+        <input id="recFile" type="file" accept="audio/*">
+        <button class="btn" id="uploadRecordingBtn" type="button">رفع التسجيل</button>
+        <div class="meta">mp3 · m4a · wav · ogg · webm — حتى 8 ميغابايت.</div>
+      </div>
+    </div>
+    <div id="sessResult" class="meta"></div>
+    <div id="sessions-error" class="error" style="display:none"></div>
+    <div id="sessions-loading" class="loading">جاري التحميل...</div>
+    <div id="sessions-list"></div>
+    <div id="sessions-empty" class="empty" style="display:none">لا جلسات بعد.</div>
+  </div>
+
   <div class="meta">
     تُقرأ البيانات من مساحة KV الخاصة وتُحذف بعد 30 يوماً. لا تُسجَّل عناوين IP أو بصمات المتصفح،
     وسجل الموافقة يحمل الغرض وإصدار السياسة والقرار فقط.
@@ -3125,6 +3164,188 @@ async function addMember() {
     out.textContent = 'أُضيف العضو إلى ' + projectId + '.';
   } catch (err) {
     out.textContent = 'تعذر الإضافة: ' + describeError(err);
+  }
+}
+
+async function putJson(path, payload) {
+  const res = await fetch(path, {
+    method: 'PUT',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  let data = null;
+  try { data = await res.json(); } catch (err) { data = null; }
+  if (!res.ok) throw new Error((data && (data.detail || data.error || data.message)) || ('HTTP ' + res.status));
+  return data;
+}
+
+async function createSession() {
+  const out = document.getElementById('sessResult');
+  out.textContent = '';
+  const when = document.getElementById('sessWhen').value;
+  try {
+    const data = await postJson('/api/projects/'
+      + encodeURIComponent(document.getElementById('sessProject').value.trim()) + '/sessions', {
+      title: document.getElementById('sessTitle').value.trim(),
+      provider: document.getElementById('sessProvider').value,
+      joinUrl: document.getElementById('sessUrl').value.trim() || undefined,
+      scheduledAt: when ? new Date(when).toISOString() : undefined,
+      durationMin: document.getElementById('sessDuration').value || undefined
+    });
+    out.textContent = 'أُنشئت الجلسة: ' + data.sessionId + ' — يقرأ العميل إقرار التسجيل من بوابته قبل الرفع.';
+    loadSessions();
+  } catch (err) {
+    out.textContent = 'تعذر الإنشاء: ' + describeError(err);
+  }
+}
+
+async function uploadRecording() {
+  const out = document.getElementById('sessResult');
+  out.textContent = '';
+  const projectId = document.getElementById('recProject').value.trim();
+  const sessionId = document.getElementById('recSession').value.trim();
+  const input = document.getElementById('recFile');
+  if (!projectId || !sessionId) { out.textContent = 'أدخل معرّف المشروع ومعرّف الجلسة.'; return; }
+  if (!input.files || !input.files.length) { out.textContent = 'اختر ملفاً صوتياً.'; return; }
+  const file = input.files[0];
+  if (file.size > 8 * 1024 * 1024) { out.textContent = 'الحد 8 ميغابايت. اضغط الصوت أو تفَرّغه نصياً.'; return; }
+  try {
+    const res = await fetch('/api/projects/' + encodeURIComponent(projectId) + '/sessions/'
+      + encodeURIComponent(sessionId) + '/recording', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': file.type || 'audio/mpeg', 'X-File-Name': encodeURIComponent(file.name) },
+      body: file
+    });
+    let data = null;
+    try { data = await res.json(); } catch (err) { data = null; }
+    if (!res.ok) throw new Error((data && (data.detail || data.error)) || ('HTTP ' + res.status));
+    out.textContent = 'رُفع التسجيل (' + Math.round(file.size / 1024) + ' كيلوبايت). شغّل التفريغ من القائمة.';
+    input.value = '';
+    loadSessions();
+  } catch (err) {
+    out.textContent = 'تعذر الرفع: ' + describeError(err);
+  }
+}
+
+async function transcribeSession(projectId, sessionId, out) {
+  out.textContent = 'جارٍ التفريغ…';
+  try {
+    const data = await postJson('/api/projects/' + encodeURIComponent(projectId) + '/sessions/'
+      + encodeURIComponent(sessionId) + '/transcribe', {});
+    out.textContent = 'تم التفريغ: ' + data.chars + ' حرفاً.';
+    loadSessions();
+  } catch (err) {
+    out.textContent = 'تعذر التفريغ: ' + describeError(err);
+  }
+}
+
+async function saveTranscript(projectId, sessionId, text, out) {
+  if ((text || '').trim().length < 20) { out.textContent = 'النص قصير جداً.'; return; }
+  try {
+    const data = await putJson('/api/projects/' + encodeURIComponent(projectId) + '/sessions/'
+      + encodeURIComponent(sessionId) + '/transcript', { text: text });
+    out.textContent = 'حُفظ النص (' + data.chars + ' حرفاً).';
+    loadSessions();
+  } catch (err) {
+    out.textContent = 'تعذر الحفظ: ' + describeError(err);
+  }
+}
+
+function sessionRow(s) {
+  const row = document.createElement('div');
+  row.style.cssText = 'border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px;margin-top:12px';
+  const head = document.createElement('div');
+  head.innerHTML = '<strong>' + escapeHtml(s.title) + '</strong>'
+    + ' <span class="meta">' + escapeHtml(s.project_id) + ' · ' + escapeHtml(s.provider)
+    + ' · ' + escapeHtml(String(s.scheduled_at || '').slice(0, 16).replace('T', ' ')) + '</span>';
+  row.appendChild(head);
+  const consented = Number(s.consent_granted) === 1 && !s.consent_withdrawn;
+  const meta = document.createElement('div');
+  meta.className = 'meta';
+  meta.textContent = 'الإقرار: ' + (consented ? 'نعم' : 'لا')
+    + ' · التسجيل: ' + (s.recording_file_id ? 'موجود' : 'لا')
+    + ' · النص: ' + (Number(s.transcript_chars) > 0 ? Number(s.transcript_chars) + ' حرفاً' : 'لا يوجد');
+  row.appendChild(meta);
+
+  const out = document.createElement('span');
+  out.className = 'meta';
+  out.style.marginInlineStart = '10px';
+  const actions = document.createElement('div');
+  actions.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px';
+  if (s.recording_file_id) {
+    const listen = document.createElement('a');
+    listen.className = 'btn';
+    listen.href = '/api/projects/' + encodeURIComponent(s.project_id) + '/sessions/'
+      + encodeURIComponent(s.session_id) + '/audio';
+    listen.target = '_blank';
+    listen.rel = 'noopener noreferrer';
+    listen.style.textDecoration = 'none';
+    listen.textContent = '▶ استمع';
+    actions.appendChild(listen);
+    const run = document.createElement('button');
+    run.type = 'button';
+    run.className = 'btn';
+    run.textContent = 'فرّغ آلياً';
+    run.addEventListener('click', function () { transcribeSession(s.project_id, s.session_id, out); });
+    actions.appendChild(run);
+  }
+  const edit = document.createElement('button');
+  edit.type = 'button';
+  edit.className = 'btn';
+  edit.textContent = 'النص';
+  actions.appendChild(edit);
+  actions.appendChild(out);
+  row.appendChild(actions);
+
+  const area = document.createElement('textarea');
+  area.rows = 4;
+  area.placeholder = 'الصق النص أو حرّره هنا ثم احفظ.';
+  area.style.cssText = 'width:100%;margin-top:8px;display:none';
+  row.appendChild(area);
+  const save = document.createElement('button');
+  save.type = 'button';
+  save.className = 'btn';
+  save.textContent = 'حفظ النص';
+  save.style.cssText = 'margin-top:6px;display:none';
+  save.addEventListener('click', function () { saveTranscript(s.project_id, s.session_id, area.value, out); });
+  row.appendChild(save);
+  edit.addEventListener('click', async function () {
+    if (area.style.display === 'none') {
+      area.style.display = 'block';
+      save.style.display = 'inline-block';
+      try {
+        const data = await fetchJson('/api/projects/' + encodeURIComponent(s.project_id)
+          + '/sessions/' + encodeURIComponent(s.session_id));
+        area.value = (data.session && data.session.transcript_text) || '';
+      } catch (err) { out.textContent = 'تعذر جلب النص: ' + describeError(err); }
+    } else {
+      area.style.display = 'none';
+      save.style.display = 'none';
+    }
+  });
+  return row;
+}
+
+async function loadSessions() {
+  const loading = document.getElementById('sessions-loading');
+  const errorBox = document.getElementById('sessions-error');
+  const list = document.getElementById('sessions-list');
+  const empty = document.getElementById('sessions-empty');
+  list.innerHTML = '';
+  empty.style.display = 'none';
+  errorBox.style.display = 'none';
+  try {
+    const data = await fetchJson('/api/admin/sessions');
+    loading.style.display = 'none';
+    const rows = data.sessions || [];
+    if (!rows.length) { empty.style.display = 'block'; return; }
+    rows.forEach(function (s) { list.appendChild(sessionRow(s)); });
+  } catch (err) {
+    loading.style.display = 'none';
+    errorBox.style.display = 'block';
+    errorBox.textContent = 'تعذر تحميل الجلسات: ' + describeError(err);
   }
 }
 
@@ -3313,11 +3534,15 @@ document.getElementById('refreshQueues').addEventListener('click', function () {
 
 document.getElementById('createProjectBtn').addEventListener('click', createProject);
 document.getElementById('addMemberBtn').addEventListener('click', addMember);
+document.getElementById('createSessionBtn').addEventListener('click', createSession);
+document.getElementById('uploadRecordingBtn').addEventListener('click', uploadRecording);
 loadLeads();
 loadConsents();
+loadSessions();
 function refreshQueues() {
   loadVoices();
   loadDocuments();
+  loadSessions();
 }
 
 // A queue that only loads on page open looks empty right after someone records.
@@ -3424,6 +3649,23 @@ const PRJ_UPLOAD_TYPES = {
     'text/plain': 'txt',
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx'
+};
+
+// ---- Sessions: a meeting, its consent, its recording, its transcript --------
+// Recordings are a separate type map on purpose: an audio file is not a document
+// and must never land in the document queue that a staff member approves.
+const PRJ_MAX_AUDIO_BYTES = 8 * 1024 * 1024;
+const PRJ_SESSION_PROVIDERS = ['zoom', 'teams', 'meet', 'phone', 'in-person'];
+const PRJ_RECORDING_TYPES = {
+    'audio/mpeg': 'mp3',
+    'audio/mp3': 'mp3',
+    'audio/mp4': 'm4a',
+    'audio/x-m4a': 'm4a',
+    'audio/aac': 'aac',
+    'audio/wav': 'wav',
+    'audio/x-wav': 'wav',
+    'audio/ogg': 'ogg',
+    'audio/webm': 'webm'
 };
 
 function prjEnabled(env) {
@@ -3612,6 +3854,57 @@ function prjInspectUpload(bytes, mediaType) {
     return { ok: true };
 }
 
+function prjStartsWithAt(bytes, offset, signature) {
+    if (!bytes || bytes.length < offset + signature.length) return false;
+    for (let i = 0; i < signature.length; i++) {
+        if (bytes[offset + i] !== signature[i]) return false;
+    }
+    return true;
+}
+
+// A recording is checked by container signature only. This is not a virus scan and
+// is not presented as one; it stops a renamed document from being treated as audio
+// and keeps the transcript route from handing a PDF to the speech model.
+function prjInspectRecording(bytes, mediaType) {
+    if (!bytes || bytes.length < 16) {
+        return { ok: false, reason: 'recording-too-small', detail: 'التسجيل أقصر من أن يكون ملفاً صوتياً صالحاً.' };
+    }
+    let ok = false;
+    if (mediaType === 'audio/mpeg' || mediaType === 'audio/mp3') {
+        ok = prjStartsWith(bytes, [0x49, 0x44, 0x33])
+            || (bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0);
+    } else if (mediaType === 'audio/mp4' || mediaType === 'audio/x-m4a') {
+        ok = prjStartsWithAt(bytes, 4, [0x66, 0x74, 0x79, 0x70]);
+    } else if (mediaType === 'audio/aac') {
+        ok = bytes[0] === 0xff && (bytes[1] & 0xf0) === 0xf0;
+    } else if (mediaType === 'audio/wav' || mediaType === 'audio/x-wav') {
+        ok = prjStartsWith(bytes, [0x52, 0x49, 0x46, 0x46])
+            && prjStartsWithAt(bytes, 8, [0x57, 0x41, 0x56, 0x45]);
+    } else if (mediaType === 'audio/ogg') {
+        ok = prjStartsWith(bytes, [0x4f, 0x67, 0x67, 0x53]);
+    } else if (mediaType === 'audio/webm') {
+        ok = prjStartsWith(bytes, [0x1a, 0x45, 0xdf, 0xa3]);
+    }
+    if (!ok) {
+        return {
+            ok: false,
+            reason: 'content-mismatch',
+            detail: 'محتوى الملف لا يطابق صيغة صوت معروفة. صدّره mp3 أو m4a أو wav أو ogg.'
+        };
+    }
+    return { ok: true };
+}
+
+// btoa cannot take a multi-megabyte spread; chunk it or the stack dies.
+function prjBytesToBase64(bytes) {
+    let binary = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+}
+
 async function prjDbFirst(env, sql, params) {
     try {
         const statement = env.DB.prepare(sql);
@@ -3742,6 +4035,12 @@ async function prjMembership(env, projectId, principal) {
         [projectId, principal.issuer, principal.subject]);
 }
 
+async function prjSession(env, projectId, sessionId) {
+    return prjDbFirst(env,
+        'SELECT * FROM project_sessions WHERE session_id = ? AND project_id = ? LIMIT 1',
+        [sessionId, projectId]);
+}
+
 async function prjLog(env, projectId, principal, action, fileId) {
     if (!env || !env.DB) return;
     await prjDbRun(env,
@@ -3828,7 +4127,19 @@ async function prjRevokeSession(env, principal) {
 // matched and the portal answered "not-found" to the only project the account
 // had. Bounded lowercase alphanumerics accept both without accepting a slash.
 async function prjIntrospect(path) {
-    let match = path.match(/^\/api\/projects\/(prj_[a-z0-9]{4,40})(\/files|\/members|\/access-log)?$/);
+    if (path === '/api/admin/sessions') return { kind: 'admin-sessions' };
+    let match = path.match(/^\/api\/projects\/(prj_[a-z0-9]{4,40})\/sessions$/);
+    if (match) return { kind: 'sessions', projectId: match[1] };
+    match = path.match(/^\/api\/projects\/(prj_[a-z0-9]{4,40})\/sessions\/(ses_[a-z0-9]{4,40})(\/consent|\/recording|\/transcribe|\/transcript|\/audio)?$/);
+    if (match) {
+        const suffix = match[3] ? match[3].slice(1) : '';
+        return {
+            kind: suffix ? 'session-' + suffix : 'session',
+            projectId: match[1],
+            sessionId: match[2]
+        };
+    }
+    match = path.match(/^\/api\/projects\/(prj_[a-z0-9]{4,40})(\/files|\/members|\/access-log)?$/);
     if (match) {
         return { kind: match[2] ? match[2].slice(1) : 'project', projectId: match[1] };
     }
@@ -3845,6 +4156,7 @@ async function prjIntrospect(path) {
 
 async function handleProjectsRoute(request, env, ctx, path, cors) {
     const isProjectsPath = path === '/portal'
+        || path === '/api/admin/sessions'
         || path.indexOf('/dl/') === 0
         || path.indexOf('/auth/') === 0
         || path.indexOf('/api/projects') === 0
@@ -4092,6 +4404,266 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
             files: files,
             consents: consents
         }, 200, cors);
+    }
+
+    // ---- Sessions: a meeting, its consent, its recording, its transcript ---
+    if (route.kind === 'sessions' && request.method === 'GET') {
+        const membership = await prjMembership(env, route.projectId, principal);
+        if (!membership) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        const rows = await prjDbAll(env,
+            "SELECT s.session_id, s.title, s.provider, s.join_url, s.scheduled_at, s.duration_min, "
+            + "s.status, s.consent_id, s.recording_file_id, s.transcript_source, s.transcript_at, "
+            + "CASE WHEN s.transcript_text IS NULL OR s.transcript_text = '' THEN 0 "
+            + "ELSE LENGTH(s.transcript_text) END AS transcript_chars, "
+            + "c.granted AS consent_granted, c.withdrawn_at AS consent_withdrawn "
+            + "FROM project_sessions s LEFT JOIN project_consents c ON c.consent_id = s.consent_id "
+            + "WHERE s.project_id = ? ORDER BY s.scheduled_at DESC LIMIT 50", [route.projectId]);
+        return prjJson({ status: 'success', role: membership.role, sessions: rows }, 200, cors);
+    }
+
+    if (route.kind === 'sessions' && request.method === 'POST') {
+        const membership = await prjMembership(env, route.projectId, principal);
+        if (!prjIsStaff(membership)) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        const body = await prjReadJson(request, 4096);
+        if (body.error) return prjJson({ status: 'error', error: body.error }, 400, cors);
+        const title = cleanText(body.payload.title, 120);
+        if (!title) return prjJson({ status: 'error', error: 'title-required' }, 422, cors);
+        const provider = cleanText(body.payload.provider, 20) || 'zoom';
+        if (PRJ_SESSION_PROVIDERS.indexOf(provider) === -1) {
+            return prjJson({ status: 'error', error: 'unknown-provider' }, 422, cors);
+        }
+        const scheduledAt = cleanText(body.payload.scheduledAt, 40);
+        if (!scheduledAt || isNaN(Date.parse(scheduledAt))) {
+            return prjJson({ status: 'error', error: 'invalid-date' }, 422, cors);
+        }
+        const joinUrl = cleanText(body.payload.joinUrl, 500);
+        if (joinUrl && !/^https?:\/\//i.test(joinUrl)) {
+            return prjJson({ status: 'error', error: 'invalid-url' }, 422, cors);
+        }
+        let durationMin = Number(body.payload.durationMin);
+        if (!isFinite(durationMin) || durationMin < 0 || durationMin > 600) durationMin = null;
+        const now = new Date().toISOString();
+        const sessionId = 'ses_' + prjRandomHex(6);
+        const created = await prjDbRun(env,
+            'INSERT INTO project_sessions (session_id, project_id, title, provider, join_url, scheduled_at, '
+            + 'duration_min, status, created_by_issuer, created_by_subject, created_at, updated_at) '
+            + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            [sessionId, route.projectId, title, provider, joinUrl || null, scheduledAt,
+                durationMin, 'scheduled', principal.issuer, principal.subject, now, now]);
+        if (!created) return prjJson({ status: 'error', error: 'session-store-failed' }, 503, cors);
+        await prjLog(env, route.projectId, principal, 'assign', null);
+        return prjJson({ status: 'success', sessionId: sessionId }, 201, cors);
+    }
+
+    if (route.kind === 'session' && request.method === 'GET') {
+        const membership = await prjMembership(env, route.projectId, principal);
+        if (!membership) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        const session = await prjSession(env, route.projectId, route.sessionId);
+        if (!session) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        if (!prjIsStaff(membership)) delete session.transcript_text;
+        return prjJson({ status: 'success', role: membership.role, session: session }, 200, cors);
+    }
+
+    // ---- Consent to record, given by the member who will be recorded -------
+    if (route.kind === 'session-consent' && request.method === 'POST') {
+        const membership = await prjMembership(env, route.projectId, principal);
+        if (!membership) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        const session = await prjSession(env, route.projectId, route.sessionId);
+        if (!session) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        const body = await prjReadJson(request, 2048);
+        if (body.error) return prjJson({ status: 'error', error: body.error }, 400, cors);
+        const granted = body.payload.granted === true ? 1 : (body.payload.granted === false ? 0 : null);
+        if (granted === null) return prjJson({ status: 'error', error: 'granted-required' }, 422, cors);
+        const consentId = 'con_' + prjRandomHex(6);
+        const now = new Date().toISOString();
+        const stored = await prjDbRun(env,
+            'INSERT INTO project_consents (consent_id, project_id, purpose, granted, policy_version, '
+            + 'processor_label, consented_by_issuer, consented_by_subject, captured_at) '
+            + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            [consentId, route.projectId, 'ai-transcription', granted, CONSENT_POLICY_VERSION,
+                granted ? 'cloudflare-workers-ai' : null, principal.issuer, principal.subject, now]);
+        if (!stored) return prjJson({ status: 'error', error: 'consent-store-failed' }, 503, cors);
+        await prjDbRun(env,
+            'UPDATE project_sessions SET consent_id = ?, updated_at = ? WHERE session_id = ?',
+            [consentId, now, route.sessionId]);
+        await prjLog(env, route.projectId, principal, 'consent', null);
+        return prjJson({ status: 'success', consentId: consentId, granted: !!granted }, 201, cors);
+    }
+
+    // ---- Attach a recording (staff). No recording without consent. --------
+    if (route.kind === 'session-recording' && request.method === 'POST') {
+        const membership = await prjMembership(env, route.projectId, principal);
+        if (!prjIsStaff(membership)) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        if (!env.FILES) return prjJson({ status: 'error', error: 'no-files-binding' }, 503, cors);
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        const session = await prjSession(env, route.projectId, route.sessionId);
+        if (!session) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        const consent = session.consent_id
+            ? await prjDbFirst(env,
+                'SELECT consent_id, granted, withdrawn_at FROM project_consents '
+                + 'WHERE consent_id = ? AND project_id = ? LIMIT 1', [session.consent_id, route.projectId])
+            : null;
+        // The consent must belong to this session. A consent given earlier for a
+        // different meeting is not permission to record this one, and a refusal
+        // must block the upload even when an older grant exists.
+        if (!consent || Number(consent.granted) !== 1 || consent.withdrawn_at) {
+            return prjJson({ status: 'error', error: 'consent-required' }, 409, cors);
+        }
+
+        const mediaType = String(request.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
+        if (!PRJ_RECORDING_TYPES[mediaType]) {
+            return prjJson({ status: 'error', error: 'unsupported-media-type' }, 415, cors);
+        }
+        const declared = Number(request.headers.get('Content-Length') || '0');
+        if (declared > PRJ_MAX_AUDIO_BYTES) {
+            return prjJson({ status: 'error', error: 'payload-too-large', maxBytes: PRJ_MAX_AUDIO_BYTES }, 413, cors);
+        }
+        let buffer;
+        try {
+            buffer = await request.arrayBuffer();
+        } catch (error) {
+            return prjJson({ status: 'error', error: 'unable-to-read-body' }, 400, cors);
+        }
+        if (!buffer || buffer.byteLength === 0 || buffer.byteLength > PRJ_MAX_AUDIO_BYTES) {
+            return prjJson({ status: 'error', error: 'invalid-or-oversized-payload', maxBytes: PRJ_MAX_AUDIO_BYTES }, 413, cors);
+        }
+        const bytes = new Uint8Array(buffer);
+        const inspection = prjInspectRecording(bytes, mediaType);
+        if (!inspection.ok) {
+            return prjJson({ status: 'error', error: inspection.reason, detail: inspection.detail }, 422, cors);
+        }
+
+        let originalName = '';
+        try {
+            originalName = cleanText(decodeURIComponent(request.headers.get('X-File-Name') || ''), 120);
+        } catch (error) {
+            originalName = '';
+        }
+        originalName = originalName.replace(/[\\/:*?"<>|]/g, '_').trim() || ('recording.' + PRJ_RECORDING_TYPES[mediaType]);
+
+        const fileId = 'fil_' + prjRandomHex(6);
+        const objectKey = 'r/' + route.projectId + '/' + prjRandomHex(16);
+        const now = new Date();
+        const deleteAfter = new Date(now.getTime() + 90 * 86400 * 1000).toISOString();
+        try {
+            await env.FILES.put(objectKey, buffer, { httpMetadata: { contentType: mediaType } });
+        } catch (error) {
+            return prjJson({ status: 'error', error: 'file-store-failed' }, 503, cors);
+        }
+        const stored = await prjDbRun(env,
+            'INSERT INTO project_files (file_id, project_id, object_key, original_name, media_type, byte_size, '
+            + 'sha256, scan_status, uploaded_by_issuer, uploaded_by_subject, created_at, delete_after, kind) '
+            + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            [fileId, route.projectId, objectKey, originalName, mediaType, buffer.byteLength,
+                await prjSha256Hex(buffer), 'clean', principal.issuer, principal.subject,
+                now.toISOString(), deleteAfter, 'recording']);
+        if (!stored) {
+            try { await env.FILES.delete(objectKey); } catch (error) { /* best effort */ }
+            return prjJson({ status: 'error', error: 'file-record-failed' }, 503, cors);
+        }
+        await prjDbRun(env,
+            'UPDATE project_sessions SET recording_file_id = ?, consent_id = ?, updated_at = ? WHERE session_id = ?',
+            [fileId, consent.consent_id, now.toISOString(), route.sessionId]);
+        await prjLog(env, route.projectId, principal, 'upload', fileId);
+        return prjJson({ status: 'success', fileId: fileId, byteSize: buffer.byteLength }, 201, cors);
+    }
+
+    // ---- Machine transcript (Whisper on Workers AI). Best effort, guarded. --
+    if (route.kind === 'session-transcribe' && request.method === 'POST') {
+        const membership = await prjMembership(env, route.projectId, principal);
+        if (!prjIsStaff(membership)) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        if (!env.AI) return prjJson({ status: 'error', error: 'ai-not-bound' }, 503, cors);
+        if (!env.FILES) return prjJson({ status: 'error', error: 'no-files-binding' }, 503, cors);
+        const session = await prjSession(env, route.projectId, route.sessionId);
+        if (!session) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        if (!session.recording_file_id) return prjJson({ status: 'error', error: 'no-recording' }, 409, cors);
+        const file = await prjDbFirst(env,
+            'SELECT file_id, object_key, media_type, byte_size, kind FROM project_files WHERE file_id = ? LIMIT 1',
+            [session.recording_file_id]);
+        if (!file || file.kind !== 'recording') return prjJson({ status: 'error', error: 'no-recording' }, 409, cors);
+        if (Number(file.byte_size) > PRJ_MAX_AUDIO_BYTES) {
+            return prjJson({ status: 'error', error: 'recording-too-large', maxBytes: PRJ_MAX_AUDIO_BYTES }, 413, cors);
+        }
+        const object = await env.FILES.get(file.object_key);
+        if (!object) return prjJson({ status: 'error', error: 'recording-missing' }, 404, cors);
+        const bytes = new Uint8Array(await object.arrayBuffer());
+        let text = '';
+        try {
+            const result = await env.AI.run('@cf/openai/whisper', { audio: prjBytesToBase64(bytes) });
+            text = (result && result.text ? String(result.text) : '').trim();
+        } catch (error) {
+            return prjJson({
+                status: 'error',
+                error: 'transcription-failed',
+                detail: 'تعذر التفريغ الآلي. اكتب النص يدوياً أو أعد المحاولة بتسجيل أقصر.'
+            }, 502, cors);
+        }
+        if (!text) return prjJson({ status: 'error', error: 'empty-transcript' }, 502, cors);
+        const now = new Date().toISOString();
+        await prjDbRun(env,
+            'UPDATE project_sessions SET transcript_text = ?, transcript_source = ?, transcript_by_issuer = ?, '
+            + 'transcript_by_subject = ?, transcript_at = ?, updated_at = ? WHERE session_id = ?',
+            [text, 'whisper', principal.issuer, principal.subject, now, now, route.sessionId]);
+        return prjJson({ status: 'success', chars: text.length, source: 'whisper' }, 200, cors);
+    }
+
+    // ---- Staff transcript: paste what Gemini/a person produced -------------- 
+    if (route.kind === 'session-transcript' && request.method === 'PUT') {
+        const membership = await prjMembership(env, route.projectId, principal);
+        if (!prjIsStaff(membership)) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        const session = await prjSession(env, route.projectId, route.sessionId);
+        if (!session) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        const body = await prjReadJson(request, 240000);
+        if (body.error) return prjJson({ status: 'error', error: body.error }, 400, cors);
+        const text = String(body.payload.text || '').trim();
+        if (text.length < 20) return prjJson({ status: 'error', error: 'transcript-too-short' }, 422, cors);
+        const now = new Date().toISOString();
+        await prjDbRun(env,
+            'UPDATE project_sessions SET transcript_text = ?, transcript_source = ?, transcript_by_issuer = ?, '
+            + 'transcript_by_subject = ?, transcript_at = ?, updated_at = ? WHERE session_id = ?',
+            [text.slice(0, 200000), 'staff', principal.issuer, principal.subject, now, now, route.sessionId]);
+        return prjJson({ status: 'success', chars: text.length, source: 'staff' }, 200, cors);
+    }
+
+    if (route.kind === 'session-audio' && request.method === 'GET') {
+        const membership = await prjMembership(env, route.projectId, principal);
+        if (!prjIsStaff(membership)) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        const session = await prjSession(env, route.projectId, route.sessionId);
+        if (!session || !session.recording_file_id) return prjJson({ status: 'error', error: 'no-recording' }, 404, cors);
+        const file = await prjDbFirst(env,
+            'SELECT file_id, object_key, media_type, original_name FROM project_files WHERE file_id = ? LIMIT 1',
+            [session.recording_file_id]);
+        if (!file) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        const object = await env.FILES.get(file.object_key);
+        if (!object) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        return new Response(object.body, {
+            status: 200,
+            headers: {
+                'Content-Type': file.media_type || 'application/octet-stream',
+                'Cache-Control': 'no-store',
+                'X-Content-Type-Options': 'nosniff',
+                'Content-Disposition': "inline; filename*=UTF-8''" + encodeURIComponent(file.original_name || 'recording')
+            }
+        });
+    }
+
+    // ---- Staff queue: sessions waiting for a transcript -------------------
+    if (route.kind === 'admin-sessions' && request.method === 'GET') {
+        if (!principal.staff) return prjJson({ status: 'error', error: 'forbidden' }, 403, cors);
+        const rows = await prjDbAll(env,
+            "SELECT s.session_id, s.project_id, s.title, s.provider, s.scheduled_at, s.status, "
+            + "s.recording_file_id, s.transcript_source, s.transcript_at, "
+            + "CASE WHEN s.transcript_text IS NULL OR s.transcript_text = '' THEN 0 "
+            + "ELSE LENGTH(s.transcript_text) END AS transcript_chars, "
+            + "c.granted AS consent_granted, c.withdrawn_at AS consent_withdrawn, p.service_key "
+            + "FROM project_sessions s JOIN projects p ON p.project_id = s.project_id "
+            + "LEFT JOIN project_consents c ON c.consent_id = s.consent_id "
+            + "ORDER BY s.scheduled_at DESC LIMIT 50");
+        return prjJson({ status: 'success', sessions: rows }, 200, cors);
     }
 
     // ---- List members (owner/staff only) ----------------------------------
@@ -4543,6 +5115,16 @@ const PRJ_PORTAL_HTML = `<!DOCTYPE html>
       </div>
       <div class="muted" id="projectMeta" style="margin-top:6px"></div>
 
+      <div id="sessionsPanel" style="margin-top:20px;border-top:1px solid rgba(255,255,255,.08);padding-top:16px">
+        <div class="row" style="justify-content:space-between;align-items:baseline">
+          <h3 style="margin:0;font-size:1rem">الجلسات</h3>
+          <span class="muted" style="font-size:.72rem">الموعد والرابط والإقرار بالتسجيل</span>
+        </div>
+        <div id="sessionsList" style="margin-top:10px"></div>
+        <div id="sessionsEmpty" class="muted hidden">لا جلسات بعد. ينشئها فريق S&amp;R.</div>
+        <div id="sessionsNotice" class="muted" style="font-size:.75rem;min-height:1.2em"></div>
+      </div>
+
       <div class="row" style="margin:18px 0 8px">
         <input id="fileInput" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.docx,.xlsx">
         <button id="uploadBtn" type="button">رفع ملف</button>
@@ -4703,6 +5285,7 @@ async function openProject(projectId) {
     byId('projectTitle').textContent = data.project.service_key;
     byId('projectMeta').textContent = 'الحالة: ' + data.project.status + ' — رقم المشروع: ' + data.project.project_id;
     renderFiles(data.files || []);
+    loadSessions(data.project.project_id);
     if (state.role === 'owner' || state.role === 'staff') {
       show('membersPanel');
       loadMembers(data.project.project_id);
@@ -4711,6 +5294,83 @@ async function openProject(projectId) {
     }
   } catch (err) {
     notice('تعذر فتح المشروع: ' + describeError(err));
+  }
+}
+function sessionNotice(text, ok) {
+  var box = byId('sessionsNotice');
+  box.textContent = text || '';
+  box.style.color = ok ? '#6ee7b7' : '#fda4af';
+}
+async function loadSessions(projectId) {
+  var box = byId('sessionsList');
+  box.innerHTML = '';
+  try {
+    var data = await api('/api/projects/' + projectId + '/sessions');
+    var list = data.sessions || [];
+    if (!list.length) { show('sessionsEmpty'); return; }
+    hide('sessionsEmpty');
+    list.forEach(function (s) { box.appendChild(sessionCard(s)); });
+  } catch (err) {
+    sessionNotice('تعذر تحميل الجلسات: ' + describeError(err));
+  }
+}
+function sessionCard(s) {
+  var consented = Number(s.consent_granted) === 1 && !s.consent_withdrawn;
+  var card = document.createElement('div');
+  card.style.cssText = 'border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:12px;margin-top:10px';
+  var head = document.createElement('div');
+  head.innerHTML = '<strong>' + escapeHtml(s.title) + '</strong>'
+    + ' <span class="muted" style="font-size:.75rem">' + escapeHtml(s.provider)
+    + ' · ' + escapeHtml(String(s.scheduled_at || '').slice(0, 16).replace('T', ' ')) + '</span>';
+  card.appendChild(head);
+  var meta = document.createElement('div');
+  meta.className = 'muted';
+  meta.style.cssText = 'font-size:.75rem;margin-top:4px';
+  meta.textContent = 'الحالة: ' + (s.status === 'scheduled' ? 'مجدولة' : (s.status === 'held' ? 'انعقدت' : 'ملغاة'))
+    + ' · التسجيل: ' + (consented ? 'مُقرّ به' : 'غير مُقرّ')
+    + (s.recording_file_id ? ' · يوجد تسجيل' : '')
+    + (Number(s.transcript_chars) > 0 ? ' · النص جاهز' : '');
+  card.appendChild(meta);
+  var row = document.createElement('div');
+  row.className = 'row';
+  row.style.cssText = 'margin-top:8px;gap:8px;flex-wrap:wrap';
+  if (s.join_url) {
+    var link = document.createElement('a');
+    link.href = s.join_url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = 'انضم إلى الجلسة';
+    link.style.cssText = 'padding:8px 12px;border-radius:8px;background:rgba(255,255,255,.08);color:#e6edf3;text-decoration:none;font-size:.8rem';
+    row.appendChild(link);
+  }
+  if (!consented) {
+    var yes = document.createElement('button');
+    yes.type = 'button';
+    yes.textContent = 'أقرّ بتسجيل الجلسة وتفريغها';
+    yes.addEventListener('click', function () { consentSession(s.session_id, true); });
+    row.appendChild(yes);
+    var no = document.createElement('button');
+    no.type = 'button';
+    no.className = 'secondary';
+    no.textContent = 'أرفض';
+    no.addEventListener('click', function () { consentSession(s.session_id, false); });
+    row.appendChild(no);
+  }
+  card.appendChild(row);
+  return card;
+}
+async function consentSession(sessionId, granted) {
+  sessionNotice('');
+  try {
+    await api('/api/projects/' + state.current.project_id + '/sessions/' + sessionId + '/consent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ granted: granted })
+    });
+    sessionNotice(granted ? 'سُجّل إقرارك بالتسجيل.' : 'سُجّل رفضك للتسجيل.', granted);
+    loadSessions(state.current.project_id);
+  } catch (err) {
+    sessionNotice('تعذر تسجيل الإقرار: ' + describeError(err));
   }
 }
 function memberNotice(text, ok) {

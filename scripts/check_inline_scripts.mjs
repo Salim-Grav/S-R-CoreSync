@@ -99,9 +99,60 @@ for (const file of files) {
     }
 }
 
+// ---------------------------------------------------------------------------
+// The portal and admin pages are served from JavaScript template literals, so a
+// syntax error in them is invisible to the HTML walk above: no .html file exists
+// to read. A broken page script would only surface in a browser, on the client's
+// screen, which is the same failure the HTML check was written to prevent.
+//
+// Only a tag that sits alone on its own line counts as a page script. A guard
+// string such as '<script' inside a media-type check would otherwise fabricate a
+// giant fake block that swallows every real block after it.
+const workerPages = [];
+try {
+    for (const worker of readdirSync(join(ROOT, 'workers'))) {
+        const srcDir = join(ROOT, 'workers', worker, 'src');
+        let entries;
+        try {
+            entries = readdirSync(srcDir);
+        } catch (err) {
+            continue;
+        }
+        for (const entry of entries) {
+            if (entry.endsWith('.js')) workerPages.push(join(srcDir, entry));
+        }
+    }
+} catch (err) {
+    console.log(`  ! workers directory skipped (${err.code})`);
+}
+
+let pageBlocks = 0;
+for (const file of workerPages) {
+    const text = readFileSync(file, 'utf8');
+    const re = /^<script\b([^>]*)>[ \t]*\r?\n([\s\S]*?)^<\/script>[ \t]*$/gm;
+    let m;
+    let index = 0;
+    while ((m = re.exec(text)) !== null) {
+        const body = m[2] || '';
+        if (!body.trim()) continue;
+        const line = text.slice(0, m.index).split('\n').length;
+        const rel = relative(ROOT, file).replace(/\\/g, '/');
+        blocks++;
+        pageBlocks++;
+        try {
+            new vm.Script(body, { filename: `${rel}#page${index + 1}` });
+        } catch (err) {
+            failures++;
+            console.log(`  X ${rel}  line ${line}  ->  ${err.message}`);
+        }
+        index++;
+    }
+}
+
 console.log('-'.repeat(72));
 console.log(`Inline script blocks parsed: ${blocks}`);
 console.log(`JSON-LD blocks validated  : ${jsonBlocks}`);
+console.log(`Worker page scripts parsed: ${pageBlocks} in ${workerPages.length} file(s)`);
 if (failures) {
     console.log(`FAILED - ${failures} block(s) contain a syntax error.`);
     console.log('='.repeat(72));

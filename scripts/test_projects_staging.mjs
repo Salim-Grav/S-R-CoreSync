@@ -227,7 +227,7 @@ async function main() {
     const tables = env.__db.prepare(
         "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").all().map(row => row.name);
     for (const expected of ['projects', 'project_memberships', 'project_files', 'project_consents',
-        'project_access_events', 'principals', 'login_codes', 'sessions', 'leads']) {
+        'project_access_events', 'principals', 'login_codes', 'sessions', 'leads', 'project_sessions']) {
         check(`migration created ${expected}`, tables.includes(expected), tables.join(','));
     }
 
@@ -1369,6 +1369,201 @@ async function main() {
     body = await res.json();
     check('the service key is accepted at start and kept on the draft',
         res.status === 201 && body.serviceKey === 'ecommerce', `${res.status} ${body.serviceKey}`);
+
+    // ---- 11b. Sessions: meeting, consent, recording, transcript -----------
+    // The client owns no session here: a session is a staff promise that S&R will
+    // record and analyse a meeting, so only staff may create one. The client's
+    // only write is the consent that makes the recording lawful.
+    const clientAuth = { 'Cookie': '__Host-sr_session=' + token };
+    const staffAuth = { 'Cf-Access-Jwt-Assertion': staffToken };
+    const sessionBody = {
+        title: 'مقابلة متطلبات Jan Transport',
+        provider: 'zoom',
+        joinUrl: 'https://zoom.us/j/123456789',
+        scheduledAt: '2026-12-10T09:00:00.000Z',
+        durationMin: 45
+    };
+
+    res = await worker.fetch(request('/api/projects/prj_111111111111/sessions', {
+        method: 'POST', ...jsonBody(sessionBody), headers: clientAuth
+    }), env, {});
+    check('a client cannot create a session', res.status === 404, `got ${res.status}`);
+
+    res = await worker.fetch(request('/api/projects/prj_111111111111/sessions', {
+        method: 'POST', ...jsonBody(Object.assign({}, sessionBody, { provider: 'skype' })), headers: staffAuth
+    }), env, {});
+    check('an unknown provider is refused', res.status === 422, `got ${res.status}`);
+
+    res = await worker.fetch(request('/api/projects/prj_111111111111/sessions', {
+        method: 'POST', ...jsonBody(Object.assign({}, sessionBody, { joinUrl: 'javascript:alert(1)' })), headers: staffAuth
+    }), env, {});
+    check('a non-http join link is refused', res.status === 422, `got ${res.status}`);
+
+    res = await worker.fetch(request('/api/projects/prj_111111111111/sessions', {
+        method: 'POST', ...jsonBody(Object.assign({}, sessionBody, { scheduledAt: 'not-a-date' })), headers: staffAuth
+    }), env, {});
+    check('an unparsable schedule is refused', res.status === 422, `got ${res.status}`);
+
+    res = await worker.fetch(request('/api/projects/prj_111111111111/sessions', {
+        method: 'POST', ...jsonBody(sessionBody), headers: staffAuth
+    }), env, {});
+    body = await res.json();
+    const sessionId = body.sessionId || '';
+    check('staff create a session', res.status === 201 && /^ses_[a-f0-9]{12}$/.test(sessionId),
+        `${res.status} ${sessionId}`);
+
+    res = await worker.fetch(request('/api/projects/prj_111111111111/sessions', { headers: clientAuth }), env, {});
+    body = await res.json();
+    check('the client sees the session and no consent yet',
+        res.status === 200 && body.sessions.length === 1
+        && body.sessions[0].session_id === sessionId
+        && !Number(body.sessions[0].consent_granted),
+        `${res.status} ${JSON.stringify(body.sessions && body.sessions[0] && body.sessions[0].consent_granted)}`);
+
+    // A recording before consent must fail on the rule, not on the bytes: the
+    // body here is a valid container so the 409 cannot be a coincidence.
+    const audioBytes = new Uint8Array(64);
+    audioBytes.set([0x00, 0x00, 0x00, 0x20, 0x66, 0x74, 0x79, 0x70, 0x4d, 0x34, 0x41, 0x20], 0);
+    for (let i = 12; i < audioBytes.length; i++) audioBytes[i] = i % 251;
+
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/recording`, {
+        method: 'POST', headers: Object.assign({ 'Content-Type': 'audio/mp4' }, staffAuth), body: audioBytes
+    }), env, {});
+    body = await res.json();
+    check('no recording is accepted before consent', res.status === 409 && body.error === 'consent-required',
+        `${res.status} ${body.error}`);
+
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/recording`, {
+        method: 'POST', headers: Object.assign({ 'Content-Type': 'audio/mp4' }, clientAuth), body: audioBytes
+    }), env, {});
+    check('a client cannot upload a recording', res.status === 404, `got ${res.status}`);
+
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/consent`, {
+        method: 'POST', ...jsonBody({ granted: true }), headers: clientAuth
+    }), env, {});
+    body = await res.json();
+    const consentRow = env.__db.prepare(
+        'SELECT purpose, granted, policy_version, processor_label, consented_by_subject FROM project_consents '
+        + "WHERE purpose = 'ai-transcription' ORDER BY captured_at DESC LIMIT 1").get();
+    check('the client consent is stored as evidence',
+        res.status === 201 && body.granted === true && consentRow
+        && consentRow.granted === 1 && consentRow.policy_version === '2026-12-04'
+        && consentRow.processor_label === 'cloudflare-workers-ai'
+        && consentRow.consented_by_subject === email,
+        `${res.status} ${JSON.stringify(consentRow)}`);
+
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/recording`, {
+        method: 'POST', headers: Object.assign({ 'Content-Type': 'application/pdf' }, staffAuth), body: audioBytes
+    }), env, {});
+    check('a document masquerading as audio is refused by type', res.status === 415, `got ${res.status}`);
+
+    const pdfBytes = new Uint8Array(64);
+    pdfBytes.set([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x37], 0);
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/recording`, {
+        method: 'POST', headers: Object.assign({ 'Content-Type': 'audio/mp4' }, staffAuth), body: pdfBytes
+    }), env, {});
+    body = await res.json();
+    check('a renamed PDF is refused by signature', res.status === 422 && body.error === 'content-mismatch',
+        `${res.status} ${body.error}`);
+
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/recording`, {
+        method: 'POST',
+        headers: Object.assign({ 'Content-Type': 'audio/mp4', 'X-File-Name': encodeURIComponent('jan-intake.m4a') }, staffAuth),
+        body: audioBytes
+    }), env, {});
+    body = await res.json();
+    const recordingFile = env.__db.prepare(
+        "SELECT file_id, kind, scan_status, byte_size, object_key, delete_after FROM project_files WHERE file_id = ?")
+        .get(body.fileId);
+    const retentionDays = recordingFile
+        ? Math.round((Date.parse(recordingFile.delete_after) - Date.now()) / 86400000) : -1;
+    check('the recording is stored as a recording, clean and dated',
+        res.status === 201 && recordingFile
+        && recordingFile.kind === 'recording' && recordingFile.scan_status === 'clean'
+        && Number(recordingFile.byte_size) === audioBytes.byteLength
+        && recordingFile.object_key.indexOf('r/prj_111111111111/') === 0
+        && retentionDays >= 89 && retentionDays <= 90,
+        `${res.status} ${JSON.stringify(recordingFile)} days=${retentionDays}`);
+    check('the recording never enters the document approval queue',
+        !env.__db.prepare("SELECT 1 FROM project_files WHERE kind = 'recording' AND scan_status != 'clean'").get());
+
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/transcribe`, {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), env, {});
+    body = await res.json();
+    check('transcription without an AI binding says so plainly',
+        res.status === 503 && body.error === 'ai-not-bound', `${res.status} ${body.error}`);
+
+    const manualText = 'العميل يريد ربط المستودع بنظام ERP، وإدارة أسطول، وتطبيق سائقين. الميزانية غير محددة بعد.';
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/transcript`, {
+        method: 'PUT', ...jsonBody({ text: manualText }), headers: staffAuth
+    }), env, {});
+    body = await res.json();
+    const transcriptRow = env.__db.prepare(
+        'SELECT transcript_source, transcript_text FROM project_sessions WHERE session_id = ?').get(sessionId);
+    check('a staff transcript is saved and attributed',
+        res.status === 200 && body.source === 'staff'
+        && transcriptRow && transcriptRow.transcript_source === 'staff'
+        && transcriptRow.transcript_text === manualText,
+        `${res.status} ${transcriptRow && transcriptRow.transcript_source}`);
+
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/transcript`, {
+        method: 'PUT', ...jsonBody({ text: 'قصير' }), headers: staffAuth
+    }), env, {});
+    check('a two-word transcript is refused', res.status === 422, `got ${res.status}`);
+
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}`, { headers: clientAuth }), env, {});
+    body = await res.json();
+    check('the client cannot read the transcript text',
+        res.status === 200 && body.session && body.session.transcript_text === undefined,
+        `${res.status} ${body.session && typeof body.session.transcript_text}`);
+
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}`, { headers: staffAuth }), env, {});
+    body = await res.json();
+    check('staff read the transcript text',
+        res.status === 200 && body.session.transcript_text === manualText,
+        `${res.status} ${body.session && String(body.session.transcript_text).slice(0, 20)}`);
+
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/audio`, { headers: clientAuth }), env, {});
+    check('the client cannot fetch the raw audio', res.status === 404, `got ${res.status}`);
+
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/audio`, { headers: staffAuth }), env, {});
+    const streamedAudio = new Uint8Array(await res.arrayBuffer());
+    check('staff stream the recording back byte for byte',
+        res.status === 200 && streamedAudio.length === audioBytes.byteLength
+        && res.headers.get('Content-Type') === 'audio/mp4'
+        && res.headers.get('Cache-Control') === 'no-store',
+        `${res.status} ${streamedAudio.length}/${audioBytes.byteLength} ${res.headers.get('Content-Type')}`);
+
+    res = await worker.fetch(request('/api/admin/sessions', { headers: clientAuth }), env, {});
+    check('the session queue is staff-only', res.status === 403, `got ${res.status}`);
+
+    res = await worker.fetch(request('/api/admin/sessions', { headers: staffAuth }), env, {});
+    body = await res.json();
+    check('the session queue shows the session with its project',
+        res.status === 200 && body.sessions.length === 1
+        && body.sessions[0].session_id === sessionId
+        && body.sessions[0].service_key === 'cloud-software'
+        && Number(body.sessions[0].transcript_chars) === manualText.length,
+        `${res.status} ${JSON.stringify(body.sessions && body.sessions[0])}`);
+
+    // A refusal on a different session must not inherit the earlier grant.
+    res = await worker.fetch(request('/api/projects/prj_111111111111/sessions', {
+        method: 'POST', ...jsonBody(Object.assign({}, sessionBody, { title: 'جلسة ثانية' })), headers: staffAuth
+    }), env, {});
+    const secondSessionId = (await res.json()).sessionId || '';
+    await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${secondSessionId}/consent`, {
+        method: 'POST', ...jsonBody({ granted: false }), headers: clientAuth
+    }), env, {});
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${secondSessionId}/recording`, {
+        method: 'POST', headers: Object.assign({ 'Content-Type': 'audio/mp4' }, staffAuth), body: audioBytes
+    }), env, {});
+    check('a refusal blocks that session even when an older grant exists',
+        res.status === 409, `got ${res.status}`);
+
+    // Another project's id must not open this project's sessions.
+    res = await worker.fetch(request('/api/projects/prj_222222222222/sessions', { headers: clientAuth }), env, {});
+    check('sessions of a foreign project stay hidden', res.status === 404, `got ${res.status}`);
 
     // 12. Logout ------------------------------------------------------------
     res = await worker.fetch(request('/auth/logout', {
