@@ -1614,7 +1614,7 @@ async function main() {
         AI: {
             async run(model, options) {
                 const raw = Buffer.from(options.audio, 'base64');
-                aiCalls.push({ model: model, size: raw.length, tag: raw.slice(4, 8).toString('latin1') });
+                aiCalls.push({ model: model, size: raw.length, tag: raw.slice(4, 8).toString('latin1'), head: Array.from(raw.slice(0, 8)) });
                 return { text: 'الجزء ' + aiCalls.length };
             }
         }
@@ -1647,9 +1647,10 @@ async function main() {
     check('without a forced limit the same file still splits on the default',
         res.status === 200 || res.status === 502, `got ${res.status}`);
 
-    // A container that cannot be cut in place must be refused by name, not cut
-    // into silence three minutes in.
-    env.__db.prepare("UPDATE project_files SET media_type = 'audio/webm' WHERE file_id = 'fil_fixture0001'").run();
+    // A container the splitter cannot cut must be refused by name, not cut into
+    // silence three minutes in. webm used to be in this list; it is cut now, so
+    // ogg stands in as the remaining uncuttable container.
+    env.__db.prepare("UPDATE project_files SET media_type = 'audio/ogg' WHERE file_id = 'fil_fixture0001'").run();
     res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/transcribe`, {
         method: 'POST', ...jsonBody({}), headers: staffAuth
     }), chunkEnv, {});
@@ -1676,6 +1677,188 @@ async function main() {
     check('an mp3 is cut on frame boundaries',
         res.status === 200 && body.chunks > 1 && aiCalls.length === mp3Calls + body.chunks,
         `${res.status} chunks=${body.chunks}`);
+
+    // A Jitsi interview is recorded as webm by the browser. Split at cluster
+    // boundaries so the transcript covers the whole meeting.
+    const fixtureWebm = new Uint8Array(readFileSync(new URL('../tests/fixtures/audio/sample.webm', import.meta.url)));
+    await env.FILES.put('r/prj_111111111111/fixture-webm', fixtureWebm, { httpMetadata: { contentType: 'audio/webm' } });
+    env.__db.prepare(
+        'INSERT INTO project_files (file_id, project_id, object_key, original_name, media_type, byte_size, sha256, '
+        + 'scan_status, uploaded_by_issuer, uploaded_by_subject, created_at, delete_after, kind) '
+        + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .run('fil_fixture0003', 'prj_111111111111', 'r/prj_111111111111/fixture-webm', 'sample.webm',
+            'audio/webm', fixtureWebm.length, null, 'clean', 'cf-access', 'owner@example.com', now, null, 'recording');
+    env.__db.prepare('UPDATE project_sessions SET recording_file_id = ? WHERE session_id = ?')
+        .run('fil_fixture0003', sessionId);
+    const webmCalls = aiCalls.length;
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/transcribe`, {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), chunkEnv, {});
+    body = await res.json();
+    check('a webm recording is cut into playable webm pieces',
+        res.status === 200 && body.chunks > 1 && aiCalls.length === webmCalls + body.chunks
+        && aiCalls.slice(webmCalls).every(call => call.head[0] === 0x1a && call.head[1] === 0x45),
+        `${res.status} chunks=${body.chunks} calls=${aiCalls.length - webmCalls}`);
+
+    // ---- Wave B: a transcript becomes a priced draft ----------------------
+    // The model reads; the price book prices. These checks hold the worker to
+    // that split: invented codes are refused, invented figures are ignored, and
+    // nothing is approved without a human review step.
+    const analyzed = [];
+    const analysisEnv = (payload) => Object.assign({}, env, {
+        AI: {
+            async run(model, options) {
+                analyzed.push({ model: model, prompt: String((options.messages || []).map(m => m.content).join('\n')) });
+                return { response: typeof payload === 'function' ? payload() : payload };
+            }
+        }
+    });
+
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze`, {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), env, {});
+    body = await res.json();
+    check('a session without a real transcript is not analysed',
+        res.status === 422 && body.error === 'transcript-missing',
+        `${res.status} ${body.error}`);
+
+    const transcriptAr = 'العميل: نريد موقعاً تعليمياً حديثاً يعرض الدورات ويسجل الطلاب. '
+        + 'نحتاج أيضاً متجراً لبيع الدورات المسجلة مع دفع iDEAL. '
+        + 'الميزانية محدودة والموعد قبل سبتمبر. نحتاج دعماً شهرياً بعد الإطلاق. '.repeat(3);
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/transcript`, {
+        method: 'PUT', ...jsonBody({ text: transcriptAr }), headers: staffAuth
+    }), env, {});
+    check('the transcript is stored for analysis', res.status === 200, `got ${res.status}`);
+
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze`, {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), env, {});
+    body = await res.json();
+    check('analysis without an AI binding says so',
+        res.status === 503 && body.error === 'ai-not-bound', `${res.status} ${body.error}`);
+
+    let proformaId = '';
+    const goodPayload = JSON.stringify({
+        summary: 'منصة تعليمية: موقع، متجر دورات، ودعم شهري.',
+        requirements: [
+            { quote: 'نريد موقعاً تعليمياً حديثاً', need: 'موقع تعليمي', serviceKey: 'web-design',
+                code: 'website', qty: 1, note: '', amountCents: 1 },
+            { quote: 'نحتاج دعماً شهرياً بعد الإطلاق', need: 'دعم شهري', serviceKey: 'cloud-software',
+                code: 'core_care_business', qty: 2, note: 'سنتان', amountCents: 1 },
+            { quote: 'الموعد قبل سبتمبر', need: 'تطبيق جوال أصلي', serviceKey: 'mobile-web',
+                code: null, qty: 1, note: '' }
+        ],
+        gaps: ['تطبيق جوال أصلي']
+    });
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze`, {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), analysisEnv(goodPayload), {});
+    body = await res.json();
+    proformaId = body.draftId || '';
+    check('the rubric is fed from the price book, not from the model',
+        analyzed.length === 1 && /website/.test(analyzed[0].prompt) && /ecommerce/.test(analyzed[0].prompt)
+        && /EUR/.test(analyzed[0].prompt),
+        analyzed.length ? String(analyzed[0].prompt.length) : 'no call');
+    check('an analysis becomes a draft priced from the book, BTW included',
+        res.status === 201 && /^pfd_/.test(proformaId)
+        && body.subtotalCents === 167800 && body.vatCents === 35238 && body.totalCents === 203038
+        && body.lines.length === 2,
+        `${res.status} ${body.error || ''} sub=${body.subtotalCents} vat=${body.vatCents} total=${body.totalCents}`);
+    check('the figures the model wrote are ignored',
+        body.lines.every(line => line.amountCents === (line.code === 'website' ? 98000 : 34900)),
+        JSON.stringify(body.lines.map(l => [l.code, l.amountCents, l.qty])));
+    check('a need with no catalog code stays a gap, not a line',
+        body.requirements.length === 3 && body.requirements[2].code === null
+        && body.gaps.indexOf('تطبيق جوال أصلي') >= 0 && body.needsPricing === false,
+        JSON.stringify(body.gaps));
+
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze`, {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), analysisEnv(JSON.stringify({
+        summary: 'x', requirements: [{ quote: 'q', need: 'n', serviceKey: 'web-design', code: 'website_pro_max', qty: 1 }]
+    })), {});
+    body = await res.json();
+    check('a code the book does not know is refused',
+        res.status === 422 && body.error === 'unknown-price-code', `${res.status} ${body.error}`);
+
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze`, {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), analysisEnv(JSON.stringify({
+        summary: 'x', requirements: [{ quote: 'q', need: 'n', serviceKey: 'identity', code: 'bundle_launch', qty: 1 }]
+    })), {});
+    body = await res.json();
+    check('a bundle price is not invoiced beside its parts',
+        res.status === 422 && body.error === 'unknown-price-code', `${res.status} ${body.error}`);
+
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze`, {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), analysisEnv('هذه إجابة نصية لا JSON.'), {});
+    body = await res.json();
+    check('an answer that is not JSON is refused',
+        res.status === 422 && body.error === 'analysis-unparsed', `${res.status} ${body.error}`);
+
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze`, {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), analysisEnv(JSON.stringify({ summary: 'x' })), {});
+    body = await res.json();
+    check('an answer with no requirements is refused',
+        res.status === 422 && body.error === 'schema', `${res.status} ${body.error}`);
+
+    // The client must not see the draft before it is approved.
+    res = await worker.fetch(request('/api/projects/prj_111111111111/proformas', {
+        headers: clientAuth
+    }), env, {});
+    check('drafts are staff-only', res.status === 404, `got ${res.status}`);
+
+    res = await worker.fetch(request('/api/projects/prj_111111111111/proformas', {
+        headers: staffAuth
+    }), env, {});
+    body = await res.json();
+    check('the project lists its draft with its totals',
+        res.status === 200 && body.drafts.length === 1
+        && body.drafts[0].status === 'draft' && body.drafts[0].total_cents === 203038,
+        `${res.status} ${JSON.stringify(body.drafts && body.drafts[0])}`);
+
+    res = await worker.fetch(request(`/api/proformas/${proformaId}/approve`, {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), env, {});
+    body = await res.json();
+    check('a draft nobody reviewed cannot be approved',
+        res.status === 409 && body.error === 'invalid-transition', `${res.status} ${body.error}`);
+
+    res = await worker.fetch(request(`/api/proformas/${proformaId}/review`, {
+        method: 'POST', ...jsonBody({}), headers: clientAuth
+    }), env, {});
+    check('a client cannot review a draft', res.status === 404, `got ${res.status}`);
+
+    res = await worker.fetch(request(`/api/proformas/${proformaId}/review`, {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), env, {});
+    check('staff mark the draft reviewed', res.status === 200, `got ${res.status}`);
+
+    res = await worker.fetch(request(`/api/proformas/${proformaId}/approve`, {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), env, {});
+    body = await res.json();
+    check('an approved draft keeps its status and approver',
+        res.status === 200 && body.draftStatus === 'approved'
+        && env.__db.prepare('SELECT status, approved_by FROM proforma_drafts WHERE draft_id = ?')
+            .get(proformaId).status === 'approved',
+        `${res.status} ${body.draftStatus}`);
+
+    res = await worker.fetch(request(`/api/proformas/${proformaId}/approve`, {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), env, {});
+    check('approving twice is a conflict, not a second approval',
+        res.status === 409, `got ${res.status}`);
+
+    res = await worker.fetch(request(`/api/proformas/${proformaId}`, { headers: staffAuth }), env, {});
+    body = await res.json();
+    check('the draft can be read back with its lines and quotes',
+        res.status === 200 && body.draft.lines.length === 2
+        && body.draft.requirements.requirements.length === 3
+        && body.draft.totalCents === 203038,
+        `${res.status} ${JSON.stringify(body.draft && body.draft.lines && body.draft.lines.length)}`);
 
     // A refusal on a different session must not inherit the earlier grant.
     // This session also proves a Jitsi link is a first-class provider, not a

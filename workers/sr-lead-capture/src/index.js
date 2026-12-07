@@ -3008,7 +3008,7 @@ const ADMIN_PANEL_HTML = `<!DOCTYPE html>
     <h2>الجلسات والتسجيلات</h2>
     <div class="meta">
       الجلسة موعد ورابط وإقرار. لا يُقبل رفع تسجيل بلا إقرار العميل بالتسجيل والتفريغ.
-      التفريغ الآلي حتى 8 ميغابايت؛ ما زاد يُكتب نصه يدوياً (أو تفريغ Gemini).
+      التفريغ الآلي حتى 8 ميغابايت في الطلب الواحد، وما زاد يُقسّم آلياً ويُرسل على دفعات.
     </div>
     <div class="op-grid">
       <div>
@@ -3034,7 +3034,7 @@ const ADMIN_PANEL_HTML = `<!DOCTYPE html>
         <input id="recSession" placeholder="ses_…">
         <input id="recFile" type="file" accept="audio/*">
         <button class="btn" id="uploadRecordingBtn" type="button">رفع التسجيل</button>
-        <div class="meta">mp3 · m4a · wav — حتى 100 ميغابايت. التسجيلات الطويلة تُقسَّم آلياً عند التفريغ. webm وogg يُقبلان للتخزين والاستماع ولا يُقسَّمان.</div>
+        <div class="meta">mp3 · m4a · wav · webm (جميعها تُقسَّم آلياً عند التفريغ) · ogg يُقبل للتخزين والاستماع ولا يُقسَّم — حتى 100 ميغابايت.</div>
       </div>
     </div>
     <div id="sessResult" class="meta"></div>
@@ -3042,6 +3042,30 @@ const ADMIN_PANEL_HTML = `<!DOCTYPE html>
     <div id="sessions-loading" class="loading">جاري التحميل...</div>
     <div id="sessions-list"></div>
     <div id="sessions-empty" class="empty" style="display:none">لا جلسات بعد.</div>
+  </div>
+
+  <div class="card" style="margin-top: 24px;">
+    <h2>التحليل ومسودة الفاتورة</h2>
+    <div class="meta">
+      التحليل يقرأ نص الجلسة ويختار بنوداً من قائمة الأسعار المنشورة فقط، ثم يحسب BTW 21% في الخادم.
+      المسودة مبدئية وغير ضريبية، ولا تُرسل إلى العميل من هنا.
+    </div>
+    <div class="op-grid">
+      <div>
+        <div class="meta">جلسة ← مسودة</div>
+        <input id="anaProject" placeholder="prj_…">
+        <input id="anaSession" placeholder="ses_…">
+        <button class="btn" id="analyzeBtn" type="button">حلّل وأصدر مسودة</button>
+        <div class="meta">يحتاج نصاً لا يقل عن 200 حرف في الجلسة.</div>
+      </div>
+      <div>
+        <div class="meta">مسودات المشروع</div>
+        <input id="draftProject" placeholder="prj_…">
+        <button class="btn" id="loadDraftsBtn" type="button">اعرض المسودات</button>
+      </div>
+    </div>
+    <div id="draftResult" class="meta"></div>
+    <div id="draftsList"></div>
   </div>
 
   <div class="meta">
@@ -3535,6 +3559,112 @@ document.getElementById('refreshQueues').addEventListener('click', function () {
   }, 900);
 });
 
+function euroFromCents(cents) {
+  const value = Number(cents) || 0;
+  return '€' + (value / 100).toFixed(2);
+}
+
+function draftStatusLabel(status) {
+  if (status === 'reviewed') return 'مراجَعة';
+  if (status === 'approved') return 'معتمدة';
+  if (status === 'superseded') return 'مستبدلة';
+  return 'مسودة';
+}
+
+async function analyzeSession() {
+  const out = document.getElementById('draftResult');
+  const list = document.getElementById('draftsList');
+  out.textContent = '';
+  const projectId = document.getElementById('anaProject').value.trim();
+  const sessionId = document.getElementById('anaSession').value.trim();
+  if (!projectId || !sessionId) { out.textContent = 'أدخل معرّف المشروع ومعرّف الجلسة.'; return; }
+  out.textContent = 'جارٍ التحليل… قد يستغرق نصف دقيقة.';
+  try {
+    const data = await postJson('/api/projects/' + encodeURIComponent(projectId) + '/sessions/'
+      + encodeURIComponent(sessionId) + '/analyze', {});
+    out.textContent = (data.summary || '') + ' — المجموع ' + euroFromCents(data.subtotalCents)
+      + ' + BTW ' + euroFromCents(data.vatCents) + ' = ' + euroFromCents(data.totalCents)
+      + ' (مبدئية — غير ضريبية).';
+    if (data.needsPricing) out.textContent += ' بعض البنود تحتاج تسعيراً بشرياً.';
+    if (Array.isArray(data.gaps) && data.gaps.length) {
+      out.textContent += ' فجوات: ' + data.gaps.join(' · ');
+    }
+    const box = document.createElement('div');
+    box.className = 'meta';
+    box.style.marginTop = '8px';
+    (data.lines || []).forEach(function (line) {
+      const row = document.createElement('div');
+      row.textContent = line.labelAr + ' × ' + line.qty + ' — ' + euroFromCents(line.lineTotalCents);
+      box.appendChild(row);
+    });
+    list.textContent = '';
+    list.appendChild(box);
+    loadDrafts(projectId);
+  } catch (err) {
+    out.textContent = 'تعذر التحليل: ' + describeError(err);
+  }
+}
+
+async function loadDrafts(projectId) {
+  const list = document.getElementById('draftsList');
+  if (!projectId) { list.textContent = 'أدخل معرّف المشروع.'; return; }
+  try {
+    const res = await fetch('/api/projects/' + encodeURIComponent(projectId) + '/proformas', {
+      credentials: 'same-origin'
+    });
+    const data = await res.json().catch(function () { return null; });
+    if (!res.ok) throw new Error((data && (data.detail || data.error)) || ('HTTP ' + res.status));
+    list.textContent = '';
+    if (!data.drafts.length) { list.textContent = 'لا مسودات لهذا المشروع.'; return; }
+    data.drafts.forEach(function (draft) {
+      const row = document.createElement('div');
+      row.className = 'meta';
+      row.style.cssText = 'border:1px solid #2a2f3a;border-radius:8px;padding:8px;margin-top:8px';
+      const title = document.createElement('div');
+      title.textContent = draft.draft_id + ' — ' + draftStatusLabel(draft.status) + ' — '
+        + euroFromCents(draft.total_cents) + ' — ' + (draft.created_at || '').slice(0, 10);
+      row.appendChild(title);
+      if (draft.status === 'draft') {
+        const review = document.createElement('button');
+        review.type = 'button';
+        review.className = 'btn';
+        review.style.marginTop = '6px';
+        review.textContent = 'اعتمد كمراجَع';
+        review.addEventListener('click', function () { transitionDraft(draft.draft_id, 'review', projectId, review); });
+        row.appendChild(review);
+      }
+      if (draft.status === 'reviewed') {
+        const approve = document.createElement('button');
+        approve.type = 'button';
+        approve.className = 'btn';
+        approve.style.marginTop = '6px';
+        approve.textContent = 'اعتماد نهائي';
+        approve.addEventListener('click', function () { transitionDraft(draft.draft_id, 'approve', projectId, approve); });
+        row.appendChild(approve);
+      }
+      list.appendChild(row);
+    });
+  } catch (err) {
+    list.textContent = 'تعذر تحميل المسودات: ' + describeError(err);
+  }
+}
+
+async function transitionDraft(draftId, action, projectId, button) {
+  button.disabled = true;
+  try {
+    await postJson('/api/proformas/' + encodeURIComponent(draftId) + '/' + action, {});
+    loadDrafts(projectId);
+  } catch (err) {
+    button.disabled = false;
+    button.textContent = 'تعذر: ' + describeError(err);
+  }
+}
+
+document.getElementById('analyzeBtn').addEventListener('click', analyzeSession);
+document.getElementById('loadDraftsBtn').addEventListener('click', function () {
+  loadDrafts(document.getElementById('draftProject').value.trim());
+});
+
 document.getElementById('createProjectBtn').addEventListener('click', createProject);
 document.getElementById('addMemberBtn').addEventListener('click', addMember);
 document.getElementById('createSessionBtn').addEventListener('click', createSession);
@@ -3698,6 +3828,221 @@ function prjChunkLimit(env) {
 async function prjWhisper(env, bytes) {
     const result = await env.AI.run('@cf/openai/whisper', { audio: prjBytesToBase64(bytes) });
     return (result && result.text ? String(result.text) : '').trim();
+}
+
+// ---------------------------------------------------------------------------
+// A transcript is not an invoice. These helpers turn one into a draft: the model
+// reads a rubric, every figure it returns is checked against the price book, and
+// arithmetic happens here, not in the model.
+const PRJ_AI_MODEL_DEFAULT = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
+const PRJ_PRICE_SERVICE_KEYS = ['cloud-software', 'mobile-web', 'enterprise', 'automation-ai',
+    'finance-governance', 'cloud-security', 'identity', 'web-design', 'ecommerce'];
+const PRJ_ANALYZE_CHARS = 24000;
+
+function prjAiModel(env) {
+    const configured = String((env && env.PRJ_AI_MODEL) || '').trim();
+    return configured || PRJ_AI_MODEL_DEFAULT;
+}
+
+async function prjPriceBook(env) {
+    return prjDbAll(env,
+        'SELECT code, service_key, kind, label_ar, label_en, unit, amount_cents, vat_rate_bp, needs_price '
+        + 'FROM price_items WHERE active = 1 ORDER BY sort_order, code', []);
+}
+
+// The rubric is written down, not implied: quote the client's words, name the
+// need, attach a service area, then either a catalog code or a gap. A model left
+// to choose its own shape returns prose, and prose cannot be validated.
+function prjAnalyzePrompt(transcript, context) {
+    const catalog = context.catalog.map(function (item) {
+        return '- ' + item.code + ' | ' + item.label_ar + ' | ' + item.unit
+            + ' | ' + (item.amount_cents / 100).toFixed(2) + ' EUR';
+    }).join('\n');
+    return [
+        'أنت محلل متطلبات في شركة S&R CoreSync. اقرأ نص مقابلة العميل واستخرج المتطلبات.',
+        'أعد JSON فقط، بلا شرح ولا علامات تنسيق، بهذا الشكل:',
+        '{"summary":"ملخص عربي من 2-4 أسطر","requirements":[{"quote":"جملة من النص حرفياً","need":"المتطلب بصياغة عربية","serviceKey":"أحد المفاتيح المسموحة","code":"كود من قائمة الأسعار أو null","qty":1,"note":""}],"gaps":["ما طلبه العميل وليس في القائمة"]}',
+        'المفاتيح المسموحة: ' + PRJ_PRICE_SERVICE_KEYS.join(', ') + '.',
+        'قواعد صارمة:',
+        '1) لا تخترع كوداً. إن لم يوجد بند مطابق في القائمة فاجعل code = null واذكر الطلب في gaps.',
+        '2) qty عدد صحيح بين 1 و 20.',
+        '3) quote جملة موجودة حرفياً في النص، لا تتجاوز 300 حرف.',
+        '4) لا تضع أي رقم سعر في الإجابة؛ الأسعار تُقرأ من القائمة.',
+        '5) المتطلبات المتكررة تُدمج في متطلب واحد بكمية أكبر.',
+        'قائمة الأسعار (code | الاسم | الوحدة | السعر):',
+        catalog,
+        context.projectServiceKey ? 'تصنيف المشروع الحالي: ' + context.projectServiceKey : '',
+        '--- نص المقابلة ---',
+        transcript
+    ].filter(Boolean).join('\n');
+}
+
+function prjJsonFromModel(text) {
+    const raw = String(text || '').trim();
+    if (!raw) return null;
+    const start = raw.indexOf('{');
+    const end = raw.lastIndexOf('}');
+    if (start < 0 || end <= start) return null;
+    try {
+        const parsed = JSON.parse(raw.slice(start, end + 1));
+        return parsed && typeof parsed === 'object' ? parsed : null;
+    } catch (error) {
+        return null;
+    }
+}
+
+function prjClampText(value, max) {
+    return cleanText(value, max);
+}
+
+// Every number in a draft is computed here from the book. The model contributes
+// requirements and codes; it never contributes a figure that reaches the client.
+function prjBuildDraft(analysis, catalog) {
+    const byCode = new Map();
+    for (const item of catalog) byCode.set(item.code, item);
+    const requirements = analysis && Array.isArray(analysis.requirements) ? analysis.requirements : null;
+    if (!requirements) return { error: 'schema', detail: 'الإجابة بلا قائمة متطلبات.' };
+    if (requirements.length > 60) return { error: 'schema', detail: 'عدد المتطلبات أكبر من الحد.' };
+
+    const kept = [];
+    const lines = new Map();
+    for (const raw of requirements) {
+        if (!raw || typeof raw !== 'object') return { error: 'schema', detail: 'متطلب بلا شكل صحيح.' };
+        const need = prjClampText(raw.need, 300);
+        if (!need) return { error: 'schema', detail: 'متطلب بلا وصف.' };
+        const serviceKey = prjClampText(raw.serviceKey, 40);
+        if (PRJ_PRICE_SERVICE_KEYS.indexOf(serviceKey) === -1) {
+            return { error: 'schema', detail: 'تصنيف خدمة غير معروف: ' + (serviceKey || '(فارغ)') };
+        }
+        const code = raw.code === null || raw.code === undefined || raw.code === ''
+            ? null : prjClampText(raw.code, 60);
+        let qty = Number(raw.qty);
+        if (!isFinite(qty)) qty = 1;
+        qty = Math.round(qty);
+        if (qty < 1) qty = 1;
+        if (qty > 20) qty = 20;
+        const item = code ? byCode.get(code) : null;
+        if (code && !item) {
+            return { error: 'unknown-price-code', detail: 'كود غير موجود في قائمة الأسعار: ' + code };
+        }
+        if (item && item.kind !== 'package') {
+            return { error: 'unknown-price-code', detail: 'الكود ' + code + ' سعر تركيبي لا يُضاف كبند.' };
+        }
+        kept.push({
+            quote: prjClampText(raw.quote, 400),
+            need: need,
+            serviceKey: serviceKey,
+            code: code,
+            qty: qty,
+            note: prjClampText(raw.note, 300)
+        });
+        if (item) {
+            const current = lines.get(code) || { item: item, qty: 0 };
+            current.qty += qty;
+            lines.set(code, current);
+        }
+    }
+
+    const priced = Array.from(lines.values()).map(function (entry) {
+        const amount = Number(entry.item.amount_cents) || 0;
+        return {
+            code: entry.item.code,
+            labelAr: entry.item.label_ar,
+            labelEn: entry.item.label_en,
+            unit: entry.item.unit,
+            qty: entry.qty,
+            amountCents: amount,
+            vatRateBp: Number(entry.item.vat_rate_bp) || 0,
+            lineTotalCents: amount * entry.qty,
+            needsPrice: Number(entry.item.needs_price) === 1
+        };
+    });
+    priced.sort(function (a, b) { return a.code < b.code ? -1 : (a.code > b.code ? 1 : 0); });
+
+    let subtotal = 0;
+    let vat = 0;
+    const rates = new Set();
+    for (const line of priced) {
+        subtotal += line.lineTotalCents;
+        vat += Math.round(line.lineTotalCents * line.vatRateBp / 10000);
+        rates.add(line.vatRateBp);
+    }
+    const gaps = Array.isArray(analysis.gaps)
+        ? analysis.gaps.map(function (g) { return prjClampText(g, 300); }).filter(Boolean).slice(0, 30)
+        : [];
+
+    return {
+        summary: prjClampText(analysis.summary, 1200),
+        requirements: kept,
+        gaps: gaps,
+        lines: priced,
+        subtotalCents: subtotal,
+        vatCents: vat,
+        totalCents: subtotal + vat,
+        vatRateBp: rates.size === 1 ? Array.from(rates)[0] : 2100,
+        needsPricing: priced.length === 0 || priced.some(function (l) { return l.needsPrice; })
+    };
+}
+
+async function prjAnalyzeTranscript(env, transcript, context) {
+    const model = prjAiModel(env);
+    const prompt = prjAnalyzePrompt(transcript, context);
+    const result = await env.AI.run(model, {
+        messages: [
+            { role: 'system', content: 'تجيب بـJSON صالح فقط، دون أي نص إضافي.' },
+            { role: 'user', content: prompt }
+        ],
+        max_tokens: 2048,
+        temperature: 0.2
+    });
+    const text = (result && (result.response || result.text
+        || (result.choices && result.choices[0] && result.choices[0].message && result.choices[0].message.content))) || '';
+    return { model: model, text: String(text || '') };
+}
+
+// One door for both transitions so the allowed edges are written once:
+// draft → reviewed → approved. Approving straight from draft is refused; a draft
+// that nobody checked is not an approved proforma.
+async function prjProformaTransition(env, request, route, principal, cors, target) {
+    if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+    const draft = await prjDbFirst(env,
+        'SELECT draft_id, project_id, session_id, status FROM proforma_drafts WHERE draft_id = ? LIMIT 1',
+        [route.draftId]);
+    if (!draft) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+    const membership = await prjMembership(env, draft.project_id, principal);
+    if (!prjIsStaff(membership)) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+    if (target === 'reviewed' && draft.status !== 'draft') {
+        return prjJson({
+            status: 'error', error: 'invalid-transition',
+            detail: 'المسودة ليست في حالة تسمح بالمراجعة (الحالة: ' + draft.status + ').'
+        }, 409, cors);
+    }
+    if (target === 'approved' && draft.status !== 'reviewed') {
+        return prjJson({
+            status: 'error', error: 'invalid-transition',
+            detail: 'لا يُعتمد إلا مسودة راجعها إنسان أولاً (الحالة: ' + draft.status + ').'
+        }, 409, cors);
+    }
+    const now = new Date().toISOString();
+    const who = principal.issuer + ':' + principal.subject;
+    const sql = target === 'reviewed'
+        ? 'UPDATE proforma_drafts SET status = ?, reviewed_at = ?, reviewed_by = ?, updated_at = ? '
+            + "WHERE draft_id = ? AND status = 'draft'"
+        : 'UPDATE proforma_drafts SET status = ?, approved_at = ?, approved_by = ?, updated_at = ? '
+            + "WHERE draft_id = ? AND status = 'reviewed'";
+    const done = await prjDbRunCount(env, sql, [target, now, who, now, draft.draft_id]);
+    if (!done || !done.ok) return prjJson({ status: 'error', error: 'transition-failed' }, 503, cors);
+    if (!done.changes) {
+        return prjJson({ status: 'error', error: 'invalid-transition' }, 409, cors);
+    }
+    if (target === 'approved' && draft.session_id) {
+        await prjDbRun(env,
+            "UPDATE proforma_drafts SET status = 'superseded', updated_at = ? "
+            + "WHERE session_id = ? AND draft_id <> ? AND status = 'approved'",
+            [now, draft.session_id, draft.draft_id]);
+    }
+    await prjLog(env, draft.project_id, principal, 'view', null);
+    return prjJson({ status: 'success', draftId: draft.draft_id, draftStatus: target }, 200, cors);
 }
 
 function prjEnabled(env) {
@@ -4162,7 +4507,7 @@ async function prjIntrospect(path) {
     if (path === '/api/admin/sessions') return { kind: 'admin-sessions' };
     let match = path.match(/^\/api\/projects\/(prj_[a-z0-9]{4,40})\/sessions$/);
     if (match) return { kind: 'sessions', projectId: match[1] };
-    match = path.match(/^\/api\/projects\/(prj_[a-z0-9]{4,40})\/sessions\/(ses_[a-z0-9]{4,40})(\/consent|\/recording|\/transcribe|\/transcript|\/audio)?$/);
+    match = path.match(/^\/api\/projects\/(prj_[a-z0-9]{4,40})\/sessions\/(ses_[a-z0-9]{4,40})(\/consent|\/recording|\/transcribe|\/transcript|\/audio|\/analyze)?$/);
     if (match) {
         const suffix = match[3] ? match[3].slice(1) : '';
         return {
@@ -4170,6 +4515,13 @@ async function prjIntrospect(path) {
             projectId: match[1],
             sessionId: match[2]
         };
+    }
+    match = path.match(/^\/api\/projects\/(prj_[a-z0-9]{4,40})\/proformas$/);
+    if (match) return { kind: 'proformas', projectId: match[1] };
+    match = path.match(/^\/api\/proformas\/(pfd_[a-z0-9]{4,40})(\/review|\/approve)?$/);
+    if (match) {
+        const action = match[2] ? match[2].slice(1) : '';
+        return { kind: action ? 'proforma-' + action : 'proforma', draftId: match[1] };
     }
     match = path.match(/^\/api\/projects\/(prj_[a-z0-9]{4,40})(\/files|\/members|\/access-log)?$/);
     if (match) {
@@ -4192,6 +4544,7 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
         || path.indexOf('/dl/') === 0
         || path.indexOf('/auth/') === 0
         || path.indexOf('/api/projects') === 0
+        || path.indexOf('/api/proformas/') === 0
         || path.indexOf('/api/files/') === 0;
     if (!isProjectsPath) return null;
 
@@ -4708,6 +5061,131 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
             + 'transcript_by_subject = ?, transcript_at = ?, updated_at = ? WHERE session_id = ?',
             [text.slice(0, 200000), 'staff', principal.issuer, principal.subject, now, now, route.sessionId]);
         return prjJson({ status: 'success', chars: text.length, source: 'staff' }, 200, cors);
+    }
+
+    // ---- Turn the transcript into a priced draft ---------------------------
+    // The model reads; the price book prices. Anything off-schema or off-book is
+    // refused here, before a number reaches a draft.
+    if (route.kind === 'session-analyze' && request.method === 'POST') {
+        const membership = await prjMembership(env, route.projectId, principal);
+        if (!prjIsStaff(membership)) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        const session = await prjSession(env, route.projectId, route.sessionId);
+        if (!session) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        const transcript = String(session.transcript_text || '').trim();
+        if (transcript.length < 200) {
+            return prjJson({
+                status: 'error', error: 'transcript-missing',
+                detail: 'لا نص كافٍ في الجلسة. فرّغ التسجيل أولاً أو الصق النص، ثم أعد التحليل.'
+            }, 422, cors);
+        }
+        if (!env.AI) return prjJson({ status: 'error', error: 'ai-not-bound' }, 503, cors);
+        const catalog = await prjPriceBook(env);
+        if (!catalog.length) return prjJson({ status: 'error', error: 'pricebook-empty' }, 503, cors);
+        const project = await prjDbFirst(env,
+            'SELECT project_id, service_key FROM projects WHERE project_id = ? LIMIT 1', [route.projectId]);
+        if (!project) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+
+        let run;
+        try {
+            run = await prjAnalyzeTranscript(env, transcript.slice(0, PRJ_ANALYZE_CHARS), {
+                catalog: catalog, projectServiceKey: project.service_key
+            });
+        } catch (error) {
+            console.error('[LeadWorker] analyze failed:', error && error.message);
+            return prjJson({
+                status: 'error', error: 'analysis-failed',
+                detail: 'تعذر تحليل النص. أعد المحاولة أو اكتب البنود يدوياً.'
+            }, 502, cors);
+        }
+        const analysis = prjJsonFromModel(run.text);
+        if (!analysis) {
+            return prjJson({
+                status: 'error', error: 'analysis-unparsed',
+                detail: 'الإجابة لم تكن JSON صالحاً. أعد المحاولة.'
+            }, 422, cors);
+        }
+        const built = prjBuildDraft(analysis, catalog);
+        if (built.error) {
+            return prjJson({ status: 'error', error: built.error, detail: built.detail }, 422, cors);
+        }
+
+        const now = new Date().toISOString();
+        const draftId = 'pfd_' + prjRandomHex(6);
+        const stored = await prjDbRun(env,
+            'INSERT INTO proforma_drafts (draft_id, project_id, session_id, status, currency, vat_rate_bp, '
+            + 'subtotal_cents, vat_cents, total_cents, model, summary_ar, requirements_json, items_json, '
+            + 'source_chars, created_by_issuer, created_by_subject, created_at, updated_at) '
+            + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            [draftId, route.projectId, route.sessionId, 'draft', 'EUR', built.vatRateBp,
+                built.subtotalCents, built.vatCents, built.totalCents, run.model, built.summary,
+                JSON.stringify({ requirements: built.requirements, gaps: built.gaps }),
+                JSON.stringify(built.lines), transcript.length,
+                principal.issuer, principal.subject, now, now]);
+        if (!stored) return prjJson({ status: 'error', error: 'draft-store-failed' }, 503, cors);
+        await prjLog(env, route.projectId, principal, 'view', null);
+
+        return prjJson({
+            status: 'success',
+            draftId: draftId,
+            draftStatus: 'draft',
+            currency: 'EUR',
+            vatRateBp: built.vatRateBp,
+            subtotalCents: built.subtotalCents,
+            vatCents: built.vatCents,
+            totalCents: built.totalCents,
+            currencyNote: 'مبدئية — غير ضريبية',
+            needsPricing: built.needsPricing,
+            lines: built.lines,
+            requirements: built.requirements,
+            gaps: built.gaps,
+            summary: built.summary,
+            model: run.model
+        }, 201, cors);
+    }
+
+    // ---- Proforma drafts: list, read, approve ------------------------------
+    if (route.kind === 'proformas' && request.method === 'GET') {
+        const membership = await prjMembership(env, route.projectId, principal);
+        // A draft is internal until the owner approves and sends it; the client
+        // must not watch the numbers move while they are still being decided.
+        if (!prjIsStaff(membership)) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        const rows = await prjDbAll(env,
+            'SELECT draft_id, session_id, status, currency, subtotal_cents, vat_cents, total_cents, '
+            + 'summary_ar, approved_at, created_at FROM proforma_drafts '
+            + 'WHERE project_id = ? ORDER BY created_at DESC LIMIT 50', [route.projectId]);
+        return prjJson({ status: 'success', role: membership.role, drafts: rows }, 200, cors);
+    }
+
+    if (route.kind === 'proforma' && request.method === 'GET') {
+        const draft = await prjDbFirst(env,
+            'SELECT * FROM proforma_drafts WHERE draft_id = ? LIMIT 1', [route.draftId]);
+        if (!draft) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        const membership = await prjMembership(env, draft.project_id, principal);
+        if (!prjIsStaff(membership)) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        return prjJson({
+            status: 'success',
+            draft: {
+                draftId: draft.draft_id, projectId: draft.project_id, sessionId: draft.session_id,
+                status: draft.status, currency: draft.currency, vatRateBp: draft.vat_rate_bp,
+                subtotalCents: draft.subtotal_cents, vatCents: draft.vat_cents, totalCents: draft.total_cents,
+                summary: draft.summary_ar, model: draft.model,
+                requirements: JSON.parse(draft.requirements_json || '{}'),
+                lines: JSON.parse(draft.items_json || '[]'),
+                createdAt: draft.created_at, approvedAt: draft.approved_at
+            }
+        }, 200, cors);
+    }
+
+    // Review and approve are separate on purpose: the person who checks the lines
+    // and the person who signs them off can be two people, and the row records
+    // which happened.
+    if (route.kind === 'proforma-review' && request.method === 'POST') {
+        return await prjProformaTransition(env, request, route, principal, cors, 'reviewed');
+    }
+
+    if (route.kind === 'proforma-approve' && request.method === 'POST') {
+        return await prjProformaTransition(env, request, route, principal, cors, 'approved');
     }
 
     if (route.kind === 'session-audio' && request.method === 'GET') {

@@ -435,6 +435,225 @@ async function wavChunks(read, size, limit, fail) {
     return { format: 'wav', chunks };
 }
 
+// ---------------------------------------------------------------------------
+// WebM / Matroska. A Cluster is the smallest independently decodable group, so a
+// piece is the file header plus every element that precedes the clusters (Info,
+// Tracks) plus a run of whole clusters. Cutting inside a cluster yields silence
+// and a broken timeline, which is why the refusal below exists.
+const WEBM_EBML = 0x1a45dfa3;
+const WEBM_SEGMENT = 0x18538067;
+const WEBM_INFO = 0x1549a966;
+const WEBM_TRACKS = 0x1654ae6b;
+const WEBM_CLUSTER = 0x1f43b675;
+
+function webmId(bytes, at) {
+    const first = bytes[at];
+    if (!first) return null;
+    let length = 1;
+    while (length <= 4 && !(first & (0x80 >> (length - 1)))) length++;
+    if (length > 4 || at + length > bytes.length) return null;
+    let value = 0;
+    for (let i = 0; i < length; i++) value = value * 256 + bytes[at + i];
+    return { value: value, length: length };
+}
+
+function webmSize(bytes, at) {
+    const first = bytes[at];
+    if (!first) return null;
+    let length = 1;
+    let mask = 0x80;
+    while (length <= 8 && !(first & mask)) { mask >>= 1; length++; }
+    if (length > 8 || at + length > bytes.length) return null;
+    let value = first & (mask - 1);
+    let allOnes = value === (mask - 1);
+    for (let i = 1; i < length; i++) {
+        value = value * 256 + bytes[at + i];
+        if (bytes[at + i] !== 0xff) allOnes = false;
+    }
+    return { value: value, length: length, unknown: allOnes };
+}
+
+// An 8-byte variable-length integer: the widest form, so any size fits.
+function webmVint(value) {
+    const out = new Uint8Array(8);
+    let rest = value;
+    for (let i = 7; i >= 1; i--) {
+        out[i] = rest % 256;
+        rest = Math.floor(rest / 256);
+    }
+    out[0] = 0x01;
+    return out;
+}
+
+function webmCursor(read, end) {
+    let base = -1;
+    let buffer = new Uint8Array(0);
+    const window = 256 * 1024;
+    return async function bytes(at, length) {
+        if (base < 0 || at < base || at + length > base + buffer.length) {
+            const span = Math.min(Math.max(length, window), Math.max(0, end - at));
+            buffer = await read(at, span);
+            base = at;
+        }
+        const offset = at - base;
+        return buffer.slice(offset, offset + length);
+    };
+}
+
+function webmInfoDuration(infoBytes) {
+    const id = webmId(infoBytes, 0);
+    const size = id ? webmSize(infoBytes, id.length) : null;
+    if (!id || !size || size.unknown) return NaN;
+    const bodyStart = id.length + size.length;
+    const bodyEnd = Math.min(infoBytes.length, bodyStart + size.value);
+    let at = bodyStart;
+    while (at < bodyEnd) {
+        const childId = webmId(infoBytes, at);
+        const childSize = childId ? webmSize(infoBytes, at + childId.length) : null;
+        if (!childId || !childSize || childSize.unknown) break;
+        const total = childId.length + childSize.length + childSize.value;
+        if (childId.value === 0x4489 && (childSize.value === 4 || childSize.value === 8)) {
+            const view = new DataView(infoBytes.buffer, infoBytes.byteOffset + at + childId.length + childSize.length, childSize.value);
+            return childSize.value === 4 ? view.getFloat32(0) : view.getFloat64(0);
+        }
+        at += total;
+    }
+    return NaN;
+}
+
+// Info carries the duration of the whole file. Copied into every piece it would
+// claim twenty minutes of content in a five-minute chunk, so the Duration element
+// is dropped and each piece reports what it actually holds.
+function webmInfoWithDuration(infoBytes, ticks) {
+    const id = webmId(infoBytes, 0);
+    const size = id ? webmSize(infoBytes, id.length) : null;
+    if (!id || !size || size.unknown) return infoBytes;
+    const bodyStart = id.length + size.length;
+    const bodyEnd = bodyStart + size.value;
+    const kept = [];
+    let at = bodyStart;
+    while (at < bodyEnd) {
+        const childId = webmId(infoBytes, at);
+        const childSize = childId ? webmSize(infoBytes, at + childId.length) : null;
+        if (!childId || !childSize || childSize.unknown) break;
+        const total = childId.length + childSize.length + childSize.value;
+        if (childId.value !== 0x4489) kept.push(infoBytes.slice(at, at + total));
+        at += total;
+    }
+    if (isFinite(ticks) && ticks > 0) {
+        const value = new Uint8Array(8);
+        new DataView(value.buffer).setFloat64(0, ticks);
+        kept.push(join([new Uint8Array([0x44, 0x89]), webmVint(8), value]));
+    }
+    const body = join(kept);
+    return join([infoBytes.slice(0, id.length), webmVint(body.length), body]);
+}
+
+// A cluster opens with its Timestamp; without it a piece cannot say where it
+// starts, and the player would guess.
+async function webmClusterTime(bytesAt, at, length) {
+    const slice = await bytesAt(at, Math.min(length, 32));
+    let cursor = 0;
+    while (cursor < slice.length) {
+        const id = webmId(slice, cursor);
+        const size = id ? webmSize(slice, cursor + id.length) : null;
+        if (!id || !size || size.unknown) return null;
+        const total = id.length + size.length + size.value;
+        if (id.value === 0xe7) {
+            let value = 0;
+            for (let i = 0; i < size.value; i++) value = value * 256 + slice[cursor + id.length + size.length + i];
+            return value;
+        }
+        cursor += total;
+    }
+    return null;
+}
+
+async function webmChunks(read, size, limit, fail) {
+    const headBytes = await read(0, Math.min(size, 64 * 1024));
+    const ebmlId = webmId(headBytes, 0);
+    const ebmlSize = ebmlId ? webmSize(headBytes, ebmlId.length) : null;
+    if (!ebmlId || ebmlId.value !== WEBM_EBML || !ebmlSize) {
+        fail('audio-unparsed', 'ملف webm بلا ترويسة EBML مفهومة.');
+        return null;
+    }
+    const ebmlTotal = ebmlId.length + ebmlSize.length + ebmlSize.value;
+    const ebmlHeader = headBytes.slice(0, ebmlTotal);
+
+    const segId = webmId(headBytes, ebmlTotal);
+    const segSize = segId ? webmSize(headBytes, ebmlTotal + segId.length) : null;
+    if (!segId || segId.value !== WEBM_SEGMENT || !segSize) {
+        fail('audio-unparsed', 'ملف webm بلا Segment مفهوم.');
+        return null;
+    }
+    const segmentStart = ebmlTotal + segId.length + segSize.length;
+    const segmentEnd = segSize.unknown ? size : Math.min(size, segmentStart + segSize.value);
+    const bytesAt = webmCursor(read, size);
+
+    const preamble = [];
+    const chunks = [];
+    let infoRaw = null;
+    let clusterBytes = [];
+    let clusterTotal = 0;
+    let firstTime = null;
+    let lastTime = null;
+    let totalTicks = NaN;
+
+    const emit = function (endTime) {
+        if (!clusterBytes.length) return;
+        const head = preamble.map(function (part) {
+            if (infoRaw && part === infoRaw) {
+                return webmInfoWithDuration(infoRaw, firstTime !== null && endTime !== null ? endTime - firstTime : NaN);
+            }
+            return part;
+        });
+        const body = join(head.concat(clusterBytes));
+        chunks.push(join([ebmlHeader, new Uint8Array([0x18, 0x53, 0x80, 0x67]), webmVint(body.length), body]));
+        clusterBytes = [];
+        clusterTotal = 0;
+        firstTime = null;
+        lastTime = null;
+    };
+
+    let at = segmentStart;
+    while (at < segmentEnd) {
+        const header = await bytesAt(at, 12);
+        if (!header || header.length < 2) break;
+        const id = webmId(header, 0);
+        const sizeField = id ? webmSize(header, id.length) : null;
+        if (!id || !sizeField) break;
+        if (sizeField.unknown) {
+            fail('audio-unparsed',
+                'تسجيل webm هذا يكتب مقاطع غير محددة الحجم (شائع في تسجيل المتصفح). '
+                + 'أعد حفظه بـffmpeg أو سجّل mp3/m4a — القص الأعمى يُنتج صمتاً.');
+            return null;
+        }
+        const total = id.length + sizeField.length + sizeField.value;
+        if (id.value === WEBM_INFO) {
+            infoRaw = await bytesAt(at, total);
+            totalTicks = webmInfoDuration(infoRaw);
+            preamble.push(infoRaw);
+        } else if (id.value === WEBM_TRACKS) {
+            preamble.push(await bytesAt(at, total));
+        } else if (id.value === WEBM_CLUSTER) {
+            const start = at + id.length + sizeField.length;
+            const time = await webmClusterTime(bytesAt, start, sizeField.value);
+            if (clusterBytes.length && clusterTotal + total > limit) emit(time);
+            clusterBytes.push(await bytesAt(at, total));
+            clusterTotal += total;
+            if (firstTime === null) firstTime = time;
+            if (time !== null) lastTime = time;
+        }
+        at += total;
+    }
+    emit(Number.isFinite(totalTicks) ? totalTicks : null);
+    if (!chunks.length) {
+        fail('audio-unparsed', 'لم يُعثر على مقاطع (clusters) في ملف webm.');
+        return null;
+    }
+    return { format: 'webm', chunks: chunks };
+}
+
 /**
  * @param {{read: (offset: number, length: number) => Promise<Uint8Array>,
  *          size: number, mediaType: string, limit: number}} input
@@ -457,7 +676,10 @@ export async function planAudioChunks(input) {
     if (mediaType === 'audio/wav' || mediaType === 'audio/x-wav') {
         return await wavChunks(read, size, safeLimit, fail);
     }
+    if (mediaType === 'audio/webm') {
+        return await webmChunks(read, size, safeLimit, fail);
+    }
     fail('chunking-unsupported',
-        'هذه الصيغة لا تُقسَّم آلياً (webm/ogg/aac). حوّل التسجيل إلى mp3 أو wav أو m4a، أو الصق النص يدوياً.');
+        'هذه الصيغة لا تُقسَّم آلياً (ogg/aac). حوّل التسجيل إلى mp3 أو wav أو m4a أو webm، أو الصق النص يدوياً.');
     return null;
 }
