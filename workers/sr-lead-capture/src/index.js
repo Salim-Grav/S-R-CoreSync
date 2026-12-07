@@ -3033,7 +3033,7 @@ const ADMIN_PANEL_HTML = `<!DOCTYPE html>
         <input id="recSession" placeholder="ses_…">
         <input id="recFile" type="file" accept="audio/*">
         <button class="btn" id="uploadRecordingBtn" type="button">رفع التسجيل</button>
-        <div class="meta">mp3 · m4a · wav · ogg · webm — حتى 8 ميغابايت.</div>
+        <div class="meta">mp3 · m4a · wav · ogg · webm — حتى 100 ميغابايت (نحو ساعتين بجودة 32kbps). التفريغ الآلي حتى 8 ميغابايت للطلب الواحد.</div>
       </div>
     </div>
     <div id="sessResult" class="meta"></div>
@@ -3210,7 +3210,7 @@ async function uploadRecording() {
   if (!projectId || !sessionId) { out.textContent = 'أدخل معرّف المشروع ومعرّف الجلسة.'; return; }
   if (!input.files || !input.files.length) { out.textContent = 'اختر ملفاً صوتياً.'; return; }
   const file = input.files[0];
-  if (file.size > 8 * 1024 * 1024) { out.textContent = 'الحد 8 ميغابايت. اضغط الصوت أو تفَرّغه نصياً.'; return; }
+  if (file.size > 100 * 1024 * 1024) { out.textContent = 'الحد 100 ميغابايت. اقسم التسجيل إلى أجزاء.'; return; }
   try {
     const res = await fetch('/api/projects/' + encodeURIComponent(projectId) + '/sessions/'
       + encodeURIComponent(sessionId) + '/recording', {
@@ -3655,7 +3655,12 @@ const PRJ_UPLOAD_TYPES = {
 // ---- Sessions: a meeting, its consent, its recording, its transcript --------
 // Recordings are a separate type map on purpose: an audio file is not a document
 // and must never land in the document queue that a staff member approves.
-const PRJ_MAX_AUDIO_BYTES = 8 * 1024 * 1024;
+const PRJ_MAX_RECORDING_BYTES = 100 * 1024 * 1024;
+// Whisper's ceiling is far below the upload ceiling. Keeping the two numbers
+// apart is what lets an hour-long meeting be stored even when it cannot be
+// machine transcribed in a single call; the transcript route says so plainly
+// instead of failing silently after the upload succeeded.
+const PRJ_MAX_TRANSCRIBE_BYTES = 8 * 1024 * 1024;
 const PRJ_SESSION_PROVIDERS = ['zoom', 'jitsi', 'teams', 'meet', 'phone', 'in-person'];
 const PRJ_RECORDING_TYPES = {
     'audio/mpeg': 'mp3',
@@ -3668,6 +3673,12 @@ const PRJ_RECORDING_TYPES = {
     'audio/ogg': 'ogg',
     'audio/webm': 'webm'
 };
+
+function prjRecordingLimit(env) {
+    // A deployment (or a test) may lower the ceiling without touching code.
+    const mb = Number(env && env.PRJ_MAX_RECORDING_MB);
+    return (isFinite(mb) && mb > 0 && mb <= 500) ? Math.round(mb * 1024 * 1024) : PRJ_MAX_RECORDING_BYTES;
+}
 
 function prjEnabled(env) {
     return String((env && env.PROJECTS_ENABLED) || '') === '1';
@@ -4517,23 +4528,13 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
         if (!PRJ_RECORDING_TYPES[mediaType]) {
             return prjJson({ status: 'error', error: 'unsupported-media-type' }, 415, cors);
         }
+        const limit = prjRecordingLimit(env);
         const declared = Number(request.headers.get('Content-Length') || '0');
-        if (declared > PRJ_MAX_AUDIO_BYTES) {
-            return prjJson({ status: 'error', error: 'payload-too-large', maxBytes: PRJ_MAX_AUDIO_BYTES }, 413, cors);
+        if (declared > limit) {
+            return prjJson({ status: 'error', error: 'payload-too-large', maxBytes: limit }, 413, cors);
         }
-        let buffer;
-        try {
-            buffer = await request.arrayBuffer();
-        } catch (error) {
-            return prjJson({ status: 'error', error: 'unable-to-read-body' }, 400, cors);
-        }
-        if (!buffer || buffer.byteLength === 0 || buffer.byteLength > PRJ_MAX_AUDIO_BYTES) {
-            return prjJson({ status: 'error', error: 'invalid-or-oversized-payload', maxBytes: PRJ_MAX_AUDIO_BYTES }, 413, cors);
-        }
-        const bytes = new Uint8Array(buffer);
-        const inspection = prjInspectRecording(bytes, mediaType);
-        if (!inspection.ok) {
-            return prjJson({ status: 'error', error: inspection.reason, detail: inspection.detail }, 422, cors);
+        if (!request.body) {
+            return prjJson({ status: 'error', error: 'empty-body' }, 400, cors);
         }
 
         let originalName = '';
@@ -4548,17 +4549,46 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
         const objectKey = 'r/' + route.projectId + '/' + prjRandomHex(16);
         const now = new Date();
         const deleteAfter = new Date(now.getTime() + 90 * 86400 * 1000).toISOString();
+
+        // The body is streamed straight to storage. Buffering it to inspect the
+        // signature would cap a one-hour meeting at what fits in a Worker's heap
+        // (about half a gigabyte of nothing: 128 MB, shared with everything else).
+        let storedObject;
         try {
-            await env.FILES.put(objectKey, buffer, { httpMetadata: { contentType: mediaType } });
+            storedObject = await env.FILES.put(objectKey, request.body, { httpMetadata: { contentType: mediaType } });
         } catch (error) {
             return prjJson({ status: 'error', error: 'file-store-failed' }, 503, cors);
         }
+        const size = Number(storedObject && storedObject.size) || declared;
+        if (!size) {
+            try { await env.FILES.delete(objectKey); } catch (error) { /* best effort */ }
+            return prjJson({ status: 'error', error: 'empty-body' }, 400, cors);
+        }
+        if (size > limit) {
+            try { await env.FILES.delete(objectKey); } catch (error) { /* best effort */ }
+            return prjJson({ status: 'error', error: 'payload-too-large', maxBytes: limit }, 413, cors);
+        }
+
+        // Read back only the first bytes: the container signature is all the guard
+        // needs, and it is now checking what actually landed in storage.
+        const headObject = await env.FILES.get(objectKey, { range: { offset: 0, length: 64 } });
+        if (!headObject) {
+            try { await env.FILES.delete(objectKey); } catch (error) { /* best effort */ }
+            return prjJson({ status: 'error', error: 'file-store-failed' }, 503, cors);
+        }
+        const headBytes = new Uint8Array(await headObject.arrayBuffer());
+        const inspection = prjInspectRecording(headBytes, mediaType);
+        if (!inspection.ok) {
+            try { await env.FILES.delete(objectKey); } catch (error) { /* best effort */ }
+            return prjJson({ status: 'error', error: inspection.reason, detail: inspection.detail }, 422, cors);
+        }
+
         const stored = await prjDbRun(env,
             'INSERT INTO project_files (file_id, project_id, object_key, original_name, media_type, byte_size, '
             + 'sha256, scan_status, uploaded_by_issuer, uploaded_by_subject, created_at, delete_after, kind) '
             + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-            [fileId, route.projectId, objectKey, originalName, mediaType, buffer.byteLength,
-                await prjSha256Hex(buffer), 'clean', principal.issuer, principal.subject,
+            [fileId, route.projectId, objectKey, originalName, mediaType, size,
+                null, 'clean', principal.issuer, principal.subject,
                 now.toISOString(), deleteAfter, 'recording']);
         if (!stored) {
             try { await env.FILES.delete(objectKey); } catch (error) { /* best effort */ }
@@ -4568,7 +4598,7 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
             'UPDATE project_sessions SET recording_file_id = ?, consent_id = ?, updated_at = ? WHERE session_id = ?',
             [fileId, consent.consent_id, now.toISOString(), route.sessionId]);
         await prjLog(env, route.projectId, principal, 'upload', fileId);
-        return prjJson({ status: 'success', fileId: fileId, byteSize: buffer.byteLength }, 201, cors);
+        return prjJson({ status: 'success', fileId: fileId, byteSize: size }, 201, cors);
     }
 
     // ---- Machine transcript (Whisper on Workers AI). Best effort, guarded. --
@@ -4576,8 +4606,6 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
         const membership = await prjMembership(env, route.projectId, principal);
         if (!prjIsStaff(membership)) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
         if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
-        if (!env.AI) return prjJson({ status: 'error', error: 'ai-not-bound' }, 503, cors);
-        if (!env.FILES) return prjJson({ status: 'error', error: 'no-files-binding' }, 503, cors);
         const session = await prjSession(env, route.projectId, route.sessionId);
         if (!session) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
         if (!session.recording_file_id) return prjJson({ status: 'error', error: 'no-recording' }, 409, cors);
@@ -4585,9 +4613,22 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
             'SELECT file_id, object_key, media_type, byte_size, kind FROM project_files WHERE file_id = ? LIMIT 1',
             [session.recording_file_id]);
         if (!file || file.kind !== 'recording') return prjJson({ status: 'error', error: 'no-recording' }, 409, cors);
-        if (Number(file.byte_size) > PRJ_MAX_AUDIO_BYTES) {
-            return prjJson({ status: 'error', error: 'recording-too-large', maxBytes: PRJ_MAX_AUDIO_BYTES }, 413, cors);
+        if (Number(file.byte_size) > PRJ_MAX_TRANSCRIBE_BYTES) {
+            // The file is stored and playable; only the one-shot machine transcript
+            // cannot swallow it. Say what to do next instead of leaving a dead end.
+            return prjJson({
+                status: 'error',
+                error: 'recording-too-large',
+                maxBytes: PRJ_MAX_TRANSCRIBE_BYTES,
+                byteSize: Number(file.byte_size),
+                detail: 'التسجيل محفوظ ويمكن الاستماع إليه، لكنه أطول من أن يُفرَّغ آلياً في طلب واحد. '
+                    + 'اقسمه إلى أجزاء أو الصق النص يدوياً في المحرّر.'
+            }, 413, cors);
         }
+        // The size verdict comes before the binding checks: a file that no one-shot
+        // call can take is the caller's problem whatever the deployment has bound.
+        if (!env.AI) return prjJson({ status: 'error', error: 'ai-not-bound' }, 503, cors);
+        if (!env.FILES) return prjJson({ status: 'error', error: 'no-files-binding' }, 503, cors);
         const object = await env.FILES.get(file.object_key);
         if (!object) return prjJson({ status: 'error', error: 'recording-missing' }, 404, cors);
         const bytes = new Uint8Array(await object.arrayBuffer());

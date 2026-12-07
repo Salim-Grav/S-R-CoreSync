@@ -92,6 +92,10 @@ class MemoryBucket {
             bytes = new Uint8Array(value.slice(0));
         } else if (ArrayBuffer.isView(value)) {
             bytes = new Uint8Array(value.buffer.slice(value.byteOffset, value.byteOffset + value.byteLength));
+        } else if (value && typeof value.getReader === 'function') {
+            // The worker streams a recording into storage instead of buffering it;
+            // the fake has to consume the stream or every upload looks empty.
+            bytes = new Uint8Array(await new Response(value).arrayBuffer());
         } else {
             bytes = new Uint8Array(0);
         }
@@ -108,21 +112,21 @@ class MemoryBucket {
         const object = this.objects.get(key);
         if (!object) return null;
         const range = options && options.range;
+        let body = object.bytes;
         if (range && typeof range.offset === 'number') {
             const start = Math.max(0, range.offset);
             const end = typeof range.length === 'number'
                 ? Math.min(object.bytes.byteLength, start + range.length)
                 : object.bytes.byteLength;
-            return {
-                body: object.bytes.slice(start, end),
-                httpMetadata: { contentType: object.contentType },
-                size: end - start
-            };
+            body = object.bytes.slice(start, end);
         }
+        // R2 hands back an object with arrayBuffer(); the signature guard reads the
+        // first bytes that way, so the fake must expose the same surface.
         return {
-            body: object.bytes,
+            body: body,
             httpMetadata: { contentType: object.contentType },
-            size: object.bytes.byteLength
+            size: body.byteLength,
+            async arrayBuffer() { return body.slice(0).buffer; }
         };
     }
 
@@ -1534,6 +1538,51 @@ async function main() {
         && res.headers.get('Content-Type') === 'audio/mp4'
         && res.headers.get('Cache-Control') === 'no-store',
         `${res.status} ${streamedAudio.length}/${audioBytes.byteLength} ${res.headers.get('Content-Type')}`);
+
+    // An hour-long meeting must upload as it comes out of the recorder. The body is
+    // streamed to storage, so a 12 MB file proves the ceiling moved past the old
+    // 8 MB that buffering the whole body in the Worker's heap had imposed.
+    const bigAudio = new Uint8Array(12 * 1024 * 1024);
+    bigAudio.set([0x00, 0x00, 0x00, 0x20, 0x66, 0x74, 0x79, 0x70, 0x4d, 0x34, 0x41, 0x20], 0);
+    for (let i = 12; i < 4096; i++) bigAudio[i] = i % 251;
+
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/recording`, {
+        method: 'POST',
+        headers: Object.assign({ 'Content-Type': 'audio/mp4', 'X-File-Name': encodeURIComponent('jan-60min.m4a') }, staffAuth),
+        body: bigAudio
+    }), env, {});
+    body = await res.json();
+    const bigRow = env.__db.prepare('SELECT object_key, byte_size, kind FROM project_files WHERE file_id = ?')
+        .get(body.fileId);
+    check('a 12 MB recording is stored whole, streamed not buffered',
+        res.status === 201 && bigRow && Number(bigRow.byte_size) === bigAudio.byteLength
+        && env.__bucket_has(bigRow.object_key),
+        `${res.status} ${bigRow && bigRow.byte_size}`);
+
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/transcribe`, {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), env, {});
+    body = await res.json();
+    check('a recording too long for one AI call is kept and explained, not lost',
+        res.status === 413 && body.error === 'recording-too-large'
+        && body.maxBytes === 8 * 1024 * 1024 && !!body.detail,
+        `${res.status} ${body.error} max=${body.maxBytes}`);
+
+    // A deployment can lower the ceiling without a code change; the test does the
+    // same to prove the knob is read and that a rejected body leaves no row behind.
+    const tightEnv = Object.assign({}, env, { PRJ_MAX_RECORDING_MB: '1' });
+    const tightAudio = new Uint8Array(1536 * 1024);
+    tightAudio.set([0x00, 0x00, 0x00, 0x20, 0x66, 0x74, 0x79, 0x70, 0x4d, 0x34, 0x41, 0x20], 0);
+    const filesBefore = env.__db.prepare('SELECT COUNT(*) AS n FROM project_files').get().n;
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/recording`, {
+        method: 'POST', headers: Object.assign({ 'Content-Type': 'audio/mp4' }, staffAuth), body: tightAudio
+    }), tightEnv, {});
+    body = await res.json();
+    const filesAfter = env.__db.prepare('SELECT COUNT(*) AS n FROM project_files').get().n;
+    check('a configured ceiling rejects an oversized body and writes no row',
+        res.status === 413 && body.error === 'payload-too-large'
+        && body.maxBytes === 1048576 && filesAfter === filesBefore,
+        `${res.status} ${body.error} ${body.maxBytes} ${filesBefore}->${filesAfter}`);
 
     res = await worker.fetch(request('/api/admin/sessions', { headers: clientAuth }), env, {});
     check('the session queue is staff-only', res.status === 403, `got ${res.status}`);
