@@ -2978,15 +2978,17 @@ const ADMIN_PANEL_HTML = `<!DOCTYPE html>
         <div class="meta">إنشاء مشروع من طلب وارد (Access)</div>
         <input id="newLeadId" placeholder="LEAD-SR-… (اختياري)">
         <select id="newService">
-          <option value="cloud-software">cloud-software</option>
-          <option value="mobile-web">mobile-web</option>
-          <option value="enterprise">enterprise</option>
-          <option value="automation-ai">automation-ai</option>
-          <option value="finance-governance">finance-governance</option>
-          <option value="cloud-security">cloud-security</option>
-          <option value="identity">identity</option>
-          <option value="web-design">web-design</option>
-          <option value="ecommerce">ecommerce</option>
+          <!-- The value is the key the server stores; the label is the name the site
+               already publishes for that service, not a second naming. -->
+          <option value="cloud-software">البرمجيات السحابية المخصصة</option>
+          <option value="mobile-web">تطبيقات الجوال والويب</option>
+          <option value="enterprise">حلول أنظمة المؤسسات والربط المالي</option>
+          <option value="automation-ai">أتمتة العمليات والذكاء الاصطناعي</option>
+          <option value="finance-governance">استشارات مالية وحوكمة رقمية</option>
+          <option value="cloud-security">البنية السحابية والأمن السيبراني</option>
+          <option value="identity">الهوية البصرية</option>
+          <option value="web-design">تصميم المواقع وتحسينها</option>
+          <option value="ecommerce">متجر إلكتروني</option>
         </select>
         <button class="btn" id="createProjectBtn" type="button">إنشاء مشروع</button>
       </div>
@@ -2995,8 +2997,8 @@ const ADMIN_PANEL_HTML = `<!DOCTYPE html>
         <input id="memberProject" placeholder="prj_…">
         <input id="memberEmail" type="email" placeholder="client@example.com">
         <select id="memberRole">
-          <option value="client">client</option>
-          <option value="staff">staff</option>
+          <option value="client">عميل</option>
+          <option value="staff">فريق S&amp;R</option>
         </select>
         <button class="btn" id="addMemberBtn" type="button">إضافة عضو</button>
       </div>
