@@ -2977,8 +2977,8 @@ const ADMIN_PANEL_HTML = `<!DOCTYPE html>
       الملف محفوظ بصيغته الأصلية واسمه عندنا رقم عشوائي لا اسم الملف. افتحه، ثم
       اعتمده أو ارفضه — الرفض يحذف النسخة. يُحذف كل مستند بعد 90 يوماً على أي حال.
       الفحص بنيوي أولاً (بصمة الصيغة، ماكرو، JavaScript داخل PDF)، ثم بصمة SHA-256 عند
-      VirusTotal — والاعتماد لا يمرّ إلا بنتيجة نظيفة. لا يُرفع الملف إلى أي جهة خارجية إن
-      كانت بصمته معروفة هناك. وإن لم يُضبط مفتاح الفحص، بقي الفحص بنيوياً فقط ونقولها.
+      VirusTotal — والاعتماد لا يمرّ إلا بنتيجة نظيفة. الملف الذي سبق أن رآه المزوّد لا يُرفع،
+      والبصمة المجهولة تُرفع للفحص. وإن لم يُضبط مفتاح الفحص، بقي الفحص بنيوياً فقط ونقولها.
     </div>
     <div id="file-error" class="error" style="display:none"></div>
     <div id="file-loading" class="loading">جاري التحميل...</div>
@@ -4495,8 +4495,9 @@ function prjVtVerdict(stats) {
     return { verdict: 'clean', engines: engines };
 }
 
-// Not async: a promise is truthy, and `if (!prjVtUploadAllowed(env))` would
-// then never be true — the exact shape of a guard that silently does nothing.
+// Off unless the owner turns it on: uploading a client's file to a third party is
+// a disclosure decision, not a technical one. With it off, an unknown hash is
+// quarantined and a person decides; with it on, the sample is submitted.
 function prjVtUploadAllowed(env) {
     return String((env && env.VIRUSTOTAL_UPLOAD) || '') === '1';
 }
@@ -7070,6 +7071,7 @@ export default {
                     ? (String(env.TURNSTILE_ENFORCE || '') === '1' ? 'enforcing' : 'soft') : 'off',
                 eventsPublic: String((env && env.EVENTS_PUBLIC) || '') === '1',
                 virusScan: prjVtConfigured(env) ? 'on' : 'off',
+                virusScanUpload: prjVtUploadAllowed(env) ? 'on' : 'off',
                 // 'on' means the secrets exist, nothing more. Validity is a
                 // different question - ask /notify/check, or /health?deep=1.
                 telegram: (env && env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) ? 'on' : 'off',

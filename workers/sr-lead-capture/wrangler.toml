@@ -52,6 +52,15 @@ EVENTS_PUBLIC = "1"
 # ---------------------------------------------------------------------------
 PROJECTS_ENABLED = "1"
 
+# VirusTotal: the analysis runs here, not in a browser tab.
+# The API key is the VIRUSTOTAL_API_KEY secret (never in this file).
+# Upload of an unknown hash is ON at the owner's explicit decision [2026-12-08]:
+# a file the provider has never seen is submitted for analysis. privacy.html
+# states this in the same words, including that the provider may share a
+# submitted sample with security researchers. Set to "0" to go back to
+# hash-only, where an unknown file waits for a human instead.
+VIRUSTOTAL_UPLOAD = "1"
+
 # Private bucket, no public URL: every byte leaves through the worker on a one-time
 # link. The binding name must stay FILES - the worker guards on env.FILES, and a
 # different name would read as "storage missing" and close every file route.
