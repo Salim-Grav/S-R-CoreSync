@@ -1614,7 +1614,12 @@ async function main() {
         AI: {
             async run(model, options) {
                 const raw = Buffer.from(options.audio, 'base64');
-                aiCalls.push({ model: model, size: raw.length, tag: raw.slice(4, 8).toString('latin1'), head: Array.from(raw.slice(0, 8)) });
+                aiCalls.push({
+                    model: model, size: raw.length,
+                    tag: raw.slice(4, 8).toString('latin1'),
+                    head: Array.from(raw.slice(0, 8)),
+                    head4k: raw.slice(0, 4096).toString('latin1')
+                });
                 return { text: 'الجزء ' + aiCalls.length };
             }
         }
@@ -1699,6 +1704,96 @@ async function main() {
         res.status === 200 && body.chunks > 1 && aiCalls.length === webmCalls + body.chunks
         && aiCalls.slice(webmCalls).every(call => call.head[0] === 0x1a && call.head[1] === 0x45),
         `${res.status} chunks=${body.chunks} calls=${aiCalls.length - webmCalls}`);
+
+    // ---- Wave C: a video interview loses its picture, not its voice ---------
+    // Zoom and Jitsi hand over a file whose picture is most of the bytes. The
+    // model takes audio, so the splitter keeps the sound track and drops the rest.
+    const uploadVideo = async (type, name, bytes) => worker.fetch(request(
+        `/api/projects/prj_111111111111/sessions/${sessionId}/recording`,
+        { method: 'POST', headers: Object.assign({ 'Content-Type': type, 'X-File-Name': encodeURIComponent(name) }, staffAuth), body: bytes }
+    ), env, {});
+
+    const fixtureVideoMp4 = new Uint8Array(readFileSync(new URL('../tests/fixtures/audio/sample-video.mp4', import.meta.url)));
+    res = await uploadVideo('video/mp4', 'zoom-interview.mp4', fixtureVideoMp4);
+    const uploadStatus = res.status;
+    body = await res.json();
+    const uploadedVideo = body.fileId
+        ? env.__db.prepare("SELECT original_name, media_type FROM project_files WHERE file_id = ?").get(body.fileId)
+        : null;
+    check('a video recording is accepted and keeps its real name',
+        uploadStatus === 201 && !!uploadedVideo && uploadedVideo.media_type === 'video/mp4'
+        && uploadedVideo.original_name === 'zoom-interview.mp4',
+        `${uploadStatus} ${body.error || ''} ${JSON.stringify(uploadedVideo)}`);
+
+    const fixtureVideoWebm = new Uint8Array(readFileSync(new URL('../tests/fixtures/audio/sample-video.webm', import.meta.url)));
+    res = await uploadVideo('video/webm', 'jitsi-interview.webm', fixtureVideoWebm);
+    check('a webm video is accepted too', res.status === 201, `got ${res.status}`);
+
+    const addRecording = (fileId, key, name, type, bytes) => {
+        env.__db.prepare(
+            'INSERT INTO project_files (file_id, project_id, object_key, original_name, media_type, byte_size, sha256, '
+            + 'scan_status, uploaded_by_issuer, uploaded_by_subject, created_at, delete_after, kind) '
+            + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+            .run(fileId, 'prj_111111111111', key, name, type, bytes.length, null, 'clean',
+                'cf-access', 'owner@example.com', now, null, 'recording');
+        env.__db.prepare('UPDATE project_sessions SET recording_file_id = ? WHERE session_id = ?')
+            .run(fileId, sessionId);
+    };
+    await env.FILES.put('r/prj_111111111111/fixture-video-mp4', fixtureVideoMp4,
+        { httpMetadata: { contentType: 'video/mp4' } });
+
+    // The file is far below the one-shot ceiling, yet it must still be cut: only
+    // the splitter knows how to take the picture off without re-encoding sound.
+    const videoEnv = Object.assign({}, chunkEnv, { PRJ_TRANSCRIBE_KB: '4096', PRJ_CHUNK_KB: '120' });
+    addRecording('fil_fixture0004', 'r/prj_111111111111/fixture-video-mp4', 'zoom.mp4',
+        'video/mp4', fixtureVideoMp4);
+    const videoCalls = aiCalls.length;
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/transcribe`, {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), videoEnv, {});
+    body = await res.json();
+    const videoPieces = aiCalls.slice(videoCalls);
+    check('a video under the size ceiling is still cut, not sent whole',
+        res.status === 200 && body.chunks > 1 && videoPieces.length === body.chunks
+        && videoPieces.every(call => call.tag === 'ftyp'),
+        `${res.status} chunks=${body.chunks} ${body.error || ''}`);
+    check('every mp4 piece carries the audio track and no video track',
+        videoPieces.length > 0
+        && videoPieces.every(call => /soun/.test(call.head4k) && !/vide/.test(call.head4k)),
+        videoPieces.map(call => `${call.size}:${/soun/.test(call.head4k)}/${/vide/.test(call.head4k)}`).join(','));
+    check('the picture is most of the bytes, so the pieces are a fraction of the file',
+        videoPieces.reduce((sum, call) => sum + call.size, 0) < fixtureVideoMp4.length * 0.6,
+        `${videoPieces.reduce((sum, call) => sum + call.size, 0)} / ${fixtureVideoMp4.length}`);
+
+    await env.FILES.put('r/prj_111111111111/fixture-video-webm', fixtureVideoWebm,
+        { httpMetadata: { contentType: 'video/webm' } });
+    addRecording('fil_fixture0005', 'r/prj_111111111111/fixture-video-webm', 'jitsi.webm',
+        'video/webm', fixtureVideoWebm);
+    const webmVideoCalls = aiCalls.length;
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/transcribe`, {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), videoEnv, {});
+    body = await res.json();
+    const webmVideoPieces = aiCalls.slice(webmVideoCalls);
+    check('a video webm keeps the opus track and drops the vp8 track',
+        res.status === 200 && webmVideoPieces.length === body.chunks && webmVideoPieces.length > 0
+        && webmVideoPieces.every(call => /A_OPUS/.test(call.head4k) && !/V_VP8/.test(call.head4k)),
+        `${res.status} ${webmVideoPieces.map(c => `${c.size}:${/A_OPUS/.test(c.head4k)}/${/V_VP8/.test(c.head4k)}`).join(',')}`);
+
+    // A screen-share recording can have a picture and no microphone at all.
+    const fixtureSilent = new Uint8Array(readFileSync(new URL('../tests/fixtures/audio/sample-silent.mp4', import.meta.url)));
+    await env.FILES.put('r/prj_111111111111/fixture-silent', fixtureSilent,
+        { httpMetadata: { contentType: 'video/mp4' } });
+    addRecording('fil_fixture0006', 'r/prj_111111111111/fixture-silent', 'screen.mp4',
+        'video/mp4', fixtureSilent);
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/transcribe`, {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), videoEnv, {});
+    body = await res.json();
+    check('a video with no sound is refused by name, with what to do instead',
+        res.status === 422 && body.error === 'audio-unparsed'
+        && /مساراً صوتياً/.test(String(body.detail || '')),
+        `${res.status} ${body.error} ${String(body.detail || '').slice(0, 40)}`);
 
     // ---- Wave B: a transcript becomes a priced draft ----------------------
     // The model reads; the price book prices. These checks hold the worker to

@@ -3034,7 +3034,7 @@ const ADMIN_PANEL_HTML = `<!DOCTYPE html>
         <input id="recSession" placeholder="ses_…">
         <input id="recFile" type="file" accept="audio/*">
         <button class="btn" id="uploadRecordingBtn" type="button">رفع التسجيل</button>
-        <div class="meta">mp3 · m4a · wav · webm (جميعها تُقسَّم آلياً عند التفريغ) · ogg يُقبل للتخزين والاستماع ولا يُقسَّم — حتى 100 ميغابايت.</div>
+        <div class="meta">mp3 · m4a · wav · webm · mp4 (جميعها تُقسَّم آلياً عند التفريغ) · تسجيلات الفيديو (Zoom/Jitsi) تُقبل ويُستخرج صوتها وحده قبل التفريغ · ogg يُقبل للتخزين والاستماع ولا يُقسَّم — حتى 100 ميغابايت.</div>
       </div>
     </div>
     <div id="sessResult" class="meta"></div>
@@ -3867,7 +3867,11 @@ const PRJ_RECORDING_TYPES = {
     'audio/wav': 'wav',
     'audio/x-wav': 'wav',
     'audio/ogg': 'ogg',
-    'audio/webm': 'webm'
+    'audio/webm': 'webm',
+    // A Zoom or Jitsi recording is a picture plus a voice. Both are accepted and
+    // the picture is dropped before transcription, never sent to the model.
+    'video/mp4': 'mp4',
+    'video/webm': 'webm'
 };
 
 function prjRecordingLimit(env) {
@@ -4403,7 +4407,7 @@ function prjStartsWithAt(bytes, offset, signature) {
 // and keeps the transcript route from handing a PDF to the speech model.
 function prjInspectRecording(bytes, mediaType) {
     if (!bytes || bytes.length < 16) {
-        return { ok: false, reason: 'recording-too-small', detail: 'التسجيل أقصر من أن يكون ملفاً صوتياً صالحاً.' };
+        return { ok: false, reason: 'recording-too-small', detail: 'التسجيل أقصر من أن يكون ملفاً صالحاً.' };
     }
     let ok = false;
     if (mediaType === 'audio/mpeg' || mediaType === 'audio/mp3') {
@@ -4411,6 +4415,12 @@ function prjInspectRecording(bytes, mediaType) {
             || (bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0);
     } else if (mediaType === 'audio/mp4' || mediaType === 'audio/x-m4a') {
         ok = prjStartsWithAt(bytes, 4, [0x66, 0x74, 0x79, 0x70]);
+    } else if (mediaType === 'video/mp4') {
+        // Same container as m4a; the difference is the picture, which the splitter
+        // removes later. The signature only answers "is this really an mp4".
+        ok = prjStartsWithAt(bytes, 4, [0x66, 0x74, 0x79, 0x70]);
+    } else if (mediaType === 'video/webm') {
+        ok = prjStartsWith(bytes, [0x1a, 0x45, 0xdf, 0xa3]);
     } else if (mediaType === 'audio/aac') {
         ok = bytes[0] === 0xff && (bytes[1] & 0xf0) === 0xf0;
     } else if (mediaType === 'audio/wav' || mediaType === 'audio/x-wav') {
@@ -4425,7 +4435,7 @@ function prjInspectRecording(bytes, mediaType) {
         return {
             ok: false,
             reason: 'content-mismatch',
-            detail: 'محتوى الملف لا يطابق صيغة صوت معروفة. صدّره mp3 أو m4a أو wav أو ogg.'
+            detail: 'محتوى الملف لا يطابق صيغة معروفة. صدّره mp3 أو m4a أو wav أو webm أو mp4.'
         };
     }
     return { ok: true };
@@ -5158,8 +5168,12 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
 
         let text = '';
         let usedChunks = 1;
+        // A video file always goes through the splitter, even a small one: the
+        // picture has to be removed, and only the splitter knows how to do that
+        // without re-encoding the sound.
+        const isVideo = String(file.media_type || '').indexOf('video/') === 0;
         try {
-            if (Number(file.byte_size) <= prjTranscribeLimit(env)) {
+            if (!isVideo && Number(file.byte_size) <= prjTranscribeLimit(env)) {
                 const whole = await env.FILES.get(file.object_key);
                 if (!whole) return prjJson({ status: 'error', error: 'recording-missing' }, 404, cors);
                 text = await prjWhisper(env, new Uint8Array(await whole.arrayBuffer()));

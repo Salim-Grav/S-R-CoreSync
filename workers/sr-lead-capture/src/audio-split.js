@@ -19,13 +19,17 @@
  *   m4a / mp4  samples located through stbl (stsz, stsc, stco) and re-wrapped in
  *              a fresh, small moov. The audio bytes are copied verbatim, so the
  *              pieces stay AAC — nothing is re-encoded and nothing is lost.
+ *   video/mp4  the same walk, but the track chosen is the one declared soun, so a
+ *              Zoom file loses its picture without touching its sound.
  *   mp3        cut on frame boundaries found by their sync word, so every piece
  *              starts on a real frame instead of mid-frame noise.
  *   wav        PCM cut on block alignment with a patched RIFF header per piece.
+ *   webm       cut at Cluster boundaries, and when the file carries a picture the
+ *              video track and its blocks are dropped, not carried along.
  *
- * webm and ogg are refused on purpose: their containers index pages and clusters,
- * and a byte cut yields silence, not a shorter recording. Saying so is better
- * than returning three minutes of nothing.
+ * ogg and bare aac are refused on purpose: their containers index pages, and a
+ * byte cut yields silence, not a shorter recording. Saying so is better than
+ * returning three minutes of nothing.
  */
 
 const MAX_CHUNKS = 60;
@@ -115,12 +119,39 @@ export function findBox(bytes, start, end, type) {
     return null;
 }
 
-function parseSampleTable(moov) {
-    // The search starts after the container's own header, otherwise the first box
-    // found is the container itself and the walk jumps past every child.
-    const head = readU32(moov, 0) === 1 ? 16 : 8;
-    const trak = findBox(moov, head, moov.length, 'trak');
-    if (!trak) return null;
+// Every track of a movie is a trak box, and an audio track is the one whose
+// handler says soun. In a Zoom recording the picture comes first, so "the first
+// trak" is the wrong answer the moment the file has a video stream.
+function listBoxes(bytes, start, end, type) {
+    const out = [];
+    let at = start;
+    while (at + 8 <= end) {
+        let size = readU32(bytes, at);
+        let head = 8;
+        if (size === 1) {
+            if (at + 16 > end) break;
+            size = readU64(bytes, at + 8);
+            head = 16;
+        } else if (size === 0) {
+            size = end - at;
+        }
+        if (size < head || at + size > end) break;
+        if (tagOf(bytes, at + 4) === type) out.push({ start: at, body: at + head, end: at + size });
+        at += size;
+    }
+    return out;
+}
+
+function handlerOf(bytes, trak) {
+    const mdia = findBox(bytes, trak.body, trak.end, 'mdia');
+    if (!mdia) return '';
+    const hdlr = findBox(bytes, mdia.body, mdia.end, 'hdlr');
+    // hdlr: version+flags (4), pre_defined (4), handler_type (4)
+    if (!hdlr || hdlr.body + 12 > hdlr.end) return '';
+    return tagOf(bytes, hdlr.body + 8);
+}
+
+function parseTrakTable(moov, trak) {
     const mdia = findBox(moov, trak.body, trak.end, 'mdia');
     if (!mdia) return null;
     const mdhd = findBox(moov, mdia.body, mdia.end, 'mdhd');
@@ -149,8 +180,21 @@ function parseSampleTable(moov) {
         for (let i = 0; i < sampleCount; i++) sizes[i] = readU32(moov, stsz.body + 12 + i * 4);
     }
 
+    // stts is a run-length table. Reading only its first entry gives the wrong
+    // duration whenever the sample rate changes, so the whole table is expanded
+    // and each piece reports the time it actually holds.
     const sttsCount = readU32(moov, stts.body + 4);
-    const sampleDelta = sttsCount ? readU32(moov, stts.body + 12) : 1024;
+    const deltas = new Uint32Array(sampleCount);
+    let filled = 0;
+    let lastDelta = 1024;
+    for (let i = 0; i < sttsCount && filled < sampleCount; i++) {
+        const at = stts.body + 8 + i * 8;
+        const count = readU32(moov, at);
+        const delta = readU32(moov, at + 4);
+        if (delta) lastDelta = delta;
+        for (let k = 0; k < count && filled < sampleCount; k++) deltas[filled++] = delta;
+    }
+    while (filled < sampleCount) deltas[filled++] = lastDelta;
 
     const stscCount = readU32(moov, stsc.body + 4);
     const stscRows = [];
@@ -172,7 +216,7 @@ function parseSampleTable(moov) {
     // makes the pieces playable without any re-encoding.
     return {
         timescale,
-        sampleDelta,
+        deltas,
         sizes,
         stscRows,
         chunkOffsets,
@@ -200,9 +244,31 @@ function sampleOffsets(table) {
     return out;
 }
 
-function buildMoov(table, chunkSizes, payloadOffset) {
-    const sampleCount = chunkSizes.length;
-    const duration = sampleCount * table.sampleDelta;
+// A piece's sample timing goes back into stts as runs. When every sample lasts
+// the same, this collapses to the single entry a recorder would have written.
+function sttsFor(deltas) {
+    const runs = [];
+    let duration = 0;
+    for (let i = 0; i < deltas.length; i++) {
+        duration += deltas[i];
+        const last = runs[runs.length - 1];
+        if (last && last.delta === deltas[i]) last.count++;
+        else runs.push({ count: 1, delta: deltas[i] });
+    }
+    if (runs.length > 2048) {
+        // A table that changes on every sample is not worth copying.
+        const average = Math.max(1, Math.round(duration / Math.max(1, deltas.length)));
+        return { box: fullBox('stts', 0, 0, [u32(1), u32(deltas.length), u32(average)]), duration: duration };
+    }
+    const parts = [u32(runs.length)];
+    for (const run of runs) parts.push(u32(run.count), u32(run.delta));
+    return { box: fullBox('stts', 0, 0, parts), duration: duration };
+}
+
+function buildMoov(table, piece, payloadOffset) {
+    const sampleCount = piece.sizes.length;
+    const timing = sttsFor(piece.deltas);
+    const duration = timing.duration;
     const movieTimescale = 1000;
     const movieDuration = table.timescale
         ? Math.round(duration * movieTimescale / table.timescale)
@@ -233,24 +299,25 @@ function buildMoov(table, chunkSizes, payloadOffset) {
     const dref = fullBox('dref', 0, 0, [u32(1), fullBox('url ', 0, 1, [])]);
     const dinf = box('dinf', [dref]);
 
-    const stts = fullBox('stts', 0, 0, [u32(1), u32(sampleCount), u32(table.sampleDelta)]);
     const stsc = fullBox('stsc', 0, 0, [u32(1), u32(1), u32(sampleCount), u32(1)]);
     const sizesBytes = new Uint8Array(sampleCount * 4);
-    for (let i = 0; i < sampleCount; i++) sizesBytes.set(u32(chunkSizes[i]), i * 4);
+    for (let i = 0; i < sampleCount; i++) sizesBytes.set(u32(piece.sizes[i]), i * 4);
     const stsz = fullBox('stsz', 0, 0, [u32(0), u32(sampleCount), sizesBytes]);
     const stco = fullBox('stco', 0, 0, [u32(1), u32(payloadOffset)]);
 
-    const minf = box('minf', [smhd, dinf, box('stbl', [table.stsdBytes, stts, stsc, stsz, stco])]);
+    const minf = box('minf', [smhd, dinf, box('stbl', [table.stsdBytes, timing.box, stsc, stsz, stco])]);
     const mdia = box('mdia', [mdhd, hdlr, minf]);
     return box('moov', [mvhd, box('trak', [tkhd, mdia])]);
 }
 
-async function mp4Chunks(read, size, limit, fail) {
+async function mp4Chunks(read, size, limit, fail, options) {
+    const audioOnly = !!(options && options.audioOnly);
     // Top-level boxes are found by their size fields, so a moov at the end of the
     // file (what most recorders write) costs three small reads, not a full load.
     let at = 0;
     let ftyp = null;
     let moovRange = null;
+    let fragmented = false;
     while (at + 8 <= size) {
         const head = await read(at, 16);
         if (!head || head.length < 8) break;
@@ -266,27 +333,51 @@ async function mp4Chunks(read, size, limit, fail) {
         const type = tagOf(head, 4);
         if (type === 'ftyp') ftyp = await read(at, boxSize);
         if (type === 'moov') moovRange = { offset: at, size: boxSize };
+        if (type === 'moof') fragmented = true;
         at += boxSize;
     }
+    if (fragmented) {
+        // A fragmented file keeps its samples in moof/mdat pairs and leaves stbl
+        // empty; the sample table we need is simply not there.
+        fail('audio-unparsed',
+            'هذا الملف mp4 مقسّم إلى أجزاء (fragmented)، وفهرسه لا يحمل جدول عينات. '
+            + 'أعد حفظه بـffmpeg مرة واحدة (ffmpeg -i in.mp4 -c copy out.mp4) ثم ارفعه، أو استخرج الصوت إلى mp3.');
+        return null;
+    }
     if (!ftyp || !moovRange) {
-        fail('audio-unparsed', 'تعذر قراءة بنية ملف m4a (لا يوجد moov). أعد تسجيله أو حوّله إلى mp3.');
+        fail('audio-unparsed', 'تعذر قراءة بنية ملف mp4 (لا يوجد moov). أعد تسجيله أو حوّله إلى mp3.');
         return null;
     }
     if (moovRange.size > MAX_MOOV_BYTES) {
-        fail('audio-unparsed', 'فهرس ملف m4a أكبر من أن يُقرأ في الذاكرة.');
+        fail('audio-unparsed', 'فهرس الملف أكبر من أن يُقرأ في الذاكرة.');
         return null;
     }
 
     const moov = await read(moovRange.offset, moovRange.size);
-    const table = parseSampleTable(moov);
+    const moovHead = readU32(moov, 0) === 1 ? 16 : 8;
+    const traks = listBoxes(moov, moovHead, moov.length, 'trak');
+    let chosen = null;
+    for (const trak of traks) {
+        if (handlerOf(moov, trak) === 'soun') { chosen = trak; break; }
+    }
+    if (!chosen && !audioOnly && traks.length) chosen = traks[0];
+    if (!chosen) {
+        fail('audio-unparsed', audioOnly
+            ? 'هذا الفيديو لا يحمل مساراً صوتياً (لا يوجد track بصوت)، فلا شيء يُفرَّغ. '
+                + 'إن كان الصوت مسجلاً على جهاز آخر فارفع ملف الصوت نفسه.'
+            : 'الملف لا يحمل مساراً صوتياً، فلا شيء يُفرَّغ.');
+        return null;
+    }
+
+    const table = parseTrakTable(moov, chosen);
     if (!table || !table.sizes.length) {
-        fail('audio-unparsed', 'فهرس عينات m4a غير مفهوم. حوّل التسجيل إلى mp3 أو wav.');
+        fail('audio-unparsed', 'فهرس عينات الصوت غير مفهوم. حوّل التسجيل إلى mp3 أو wav.');
         return null;
     }
 
     const samples = sampleOffsets(table);
     if (samples.length !== table.sizes.length) {
-        fail('audio-unparsed', 'جدول عينات m4a غير مكتمل.');
+        fail('audio-unparsed', 'جدول عينات الصوت غير مكتمل.');
         return null;
     }
 
@@ -301,9 +392,13 @@ async function mp4Chunks(read, size, limit, fail) {
         }
         const group = samples.slice(start, end);
         const payload = await readRuns(read, group);
-        const probe = buildMoov(table, group.map(s => s.size), 0);
+        const piece = {
+            sizes: group.map(function (s) { return s.size; }),
+            deltas: table.deltas.slice(start, end)
+        };
+        const probe = buildMoov(table, piece, 0);
         const payloadOffset = ftyp.length + probe.length + 8;
-        const moovBytes = buildMoov(table, group.map(s => s.size), payloadOffset);
+        const moovBytes = buildMoov(table, piece, payloadOffset);
         chunks.push(join([ftyp, moovBytes, box('mdat', [payload])]));
         start = end;
         if (chunks.length > MAX_CHUNKS) break;
@@ -569,7 +664,109 @@ async function webmClusterTime(bytesAt, at, length) {
     return null;
 }
 
-async function webmChunks(read, size, limit, fail) {
+// ---- Dropping a picture from a webm --------------------------------------
+// A webm interview has a video track that dwarfs the audio and means nothing to
+// Whisper. Keeping whole clusters would ship the picture anyway, so the blocks of
+// the non-audio tracks are skipped and each cluster is rebuilt without them.
+const WEBM_TRACK_ENTRY = 0xae;
+const WEBM_TRACK_NUMBER = 0xd7;
+const WEBM_TRACK_TYPE = 0x83;
+const WEBM_SIMPLE_BLOCK = 0xa3;
+const WEBM_BLOCK_GROUP = 0xa0;
+const WEBM_BLOCK = 0xa1;
+const WEBM_POSITION = 0xa7;
+const WEBM_PREV_SIZE = 0xab;
+const WEBM_TRACK_TYPE_AUDIO = 2;
+
+function webmChildren(bytes, start, end) {
+    const out = [];
+    let at = start;
+    while (at < end) {
+        const id = webmId(bytes, at);
+        if (!id) break;
+        const size = webmSize(bytes, at + id.length);
+        // An unknown size inside a container that must be walked ends the walk;
+        // the caller treats an empty result as "cannot parse".
+        if (!size || size.unknown) break;
+        const total = id.length + size.length + size.value;
+        if (at + total > end) break;
+        out.push({ id: id.value, start: at, body: at + id.length + size.length, end: at + total });
+        at += total;
+    }
+    return out;
+}
+
+function webmUint(bytes, at, end) {
+    let value = 0;
+    for (let i = at; i < end; i++) value = value * 256 + bytes[i];
+    return value;
+}
+
+// The track a block belongs to is its first byte as a variable-length integer.
+function webmBlockTrack(bytes, at) {
+    const value = webmSize(bytes, at);
+    return value ? value.value : null;
+}
+
+function webmAudioTrackEntry(tracksBytes) {
+    const id = webmId(tracksBytes, 0);
+    const size = id ? webmSize(tracksBytes, id.length) : null;
+    if (!id || id.value !== WEBM_TRACKS || !size || size.unknown) return null;
+    const bodyStart = id.length + size.length;
+    const bodyEnd = Math.min(tracksBytes.length, bodyStart + size.value);
+    for (const entry of webmChildren(tracksBytes, bodyStart, bodyEnd)) {
+        if (entry.id !== WEBM_TRACK_ENTRY) continue;
+        let number = null;
+        let type = null;
+        for (const child of webmChildren(tracksBytes, entry.body, entry.end)) {
+            if (child.id === WEBM_TRACK_NUMBER) number = webmUint(tracksBytes, child.body, child.end);
+            if (child.id === WEBM_TRACK_TYPE) type = webmUint(tracksBytes, child.body, child.end);
+        }
+        if (type === WEBM_TRACK_TYPE_AUDIO && number) return { number: number, entry: entry };
+    }
+    return null;
+}
+
+// Tracks keeps only the audio entry. Track numbers need not be contiguous, so a
+// file whose audio was number 2 stays valid with only number 2 in it.
+function webmTracksAudioOnly(tracksBytes, entry) {
+    const id = webmId(tracksBytes, 0);
+    if (!id) return null;
+    const body = tracksBytes.slice(entry.start, entry.end);
+    return join([tracksBytes.slice(0, id.length), webmVint(body.length), body]);
+}
+
+function webmClusterAudioOnly(clusterBytes, trackNumber) {
+    const id = webmId(clusterBytes, 0);
+    const size = id ? webmSize(clusterBytes, id.length) : null;
+    if (!id || !size || size.unknown) return null;
+    const bodyStart = id.length + size.length;
+    const bodyEnd = Math.min(clusterBytes.length, bodyStart + size.value);
+    const kept = [];
+    for (const child of webmChildren(clusterBytes, bodyStart, bodyEnd)) {
+        if (child.id === WEBM_SIMPLE_BLOCK) {
+            if (webmBlockTrack(clusterBytes, child.body) === trackNumber) {
+                kept.push(clusterBytes.slice(child.start, child.end));
+            }
+        } else if (child.id === WEBM_BLOCK_GROUP) {
+            const block = webmChildren(clusterBytes, child.body, child.end)
+                .filter(function (inner) { return inner.id === WEBM_BLOCK; })[0];
+            if (block && webmBlockTrack(clusterBytes, block.body) === trackNumber) {
+                kept.push(clusterBytes.slice(child.start, child.end));
+            }
+        } else if (child.id === WEBM_POSITION || child.id === WEBM_PREV_SIZE) {
+            // Both point at offsets in the original file, which no longer exist.
+        } else {
+            kept.push(clusterBytes.slice(child.start, child.end));
+        }
+    }
+    if (!kept.length) return null;
+    const bodyBytes = join(kept);
+    return join([clusterBytes.slice(0, id.length), webmVint(bodyBytes.length), bodyBytes]);
+}
+
+async function webmChunks(read, size, limit, fail, options) {
+    const audioOnly = !!(options && options.audioOnly);
     const headBytes = await read(0, Math.min(size, 64 * 1024));
     const ebmlId = webmId(headBytes, 0);
     const ebmlSize = ebmlId ? webmSize(headBytes, ebmlId.length) : null;
@@ -593,6 +790,7 @@ async function webmChunks(read, size, limit, fail) {
     const preamble = [];
     const chunks = [];
     let infoRaw = null;
+    let audioTrack = null;
     let clusterBytes = [];
     let clusterTotal = 0;
     let firstTime = null;
@@ -634,13 +832,37 @@ async function webmChunks(read, size, limit, fail) {
             totalTicks = webmInfoDuration(infoRaw);
             preamble.push(infoRaw);
         } else if (id.value === WEBM_TRACKS) {
-            preamble.push(await bytesAt(at, total));
+            const tracksRaw = await bytesAt(at, total);
+            if (audioOnly) {
+                const audio = webmAudioTrackEntry(tracksRaw);
+                if (!audio) {
+                    fail('audio-unparsed',
+                        'هذا الفيديو لا يحمل مساراً صوتياً في ترويسته (Tracks)، فلا شيء يُفرَّغ. '
+                        + 'إن كان الصوت مسجلاً على جهاز آخر فارفع ملف الصوت نفسه.');
+                    return null;
+                }
+                audioTrack = audio.number;
+                preamble.push(webmTracksAudioOnly(tracksRaw, audio.entry));
+            } else {
+                preamble.push(tracksRaw);
+            }
         } else if (id.value === WEBM_CLUSTER) {
             const start = at + id.length + sizeField.length;
             const time = await webmClusterTime(bytesAt, start, sizeField.value);
-            if (clusterBytes.length && clusterTotal + total > limit) emit(time);
-            clusterBytes.push(await bytesAt(at, total));
-            clusterTotal += total;
+            let raw = await bytesAt(at, total);
+            if (audioOnly) {
+                if (!audioTrack) {
+                    fail('audio-unparsed', 'ترويسة Tracks لم تُقرأ قبل المقاطع في ملف webm هذا.');
+                    return null;
+                }
+                raw = webmClusterAudioOnly(raw, audioTrack);
+                // A cluster that holds only picture is dropped whole, so the piece
+                // never carries a video block it cannot describe.
+                if (!raw) { at += total; continue; }
+            }
+            if (clusterBytes.length && clusterTotal + raw.length > limit) emit(time);
+            clusterBytes.push(raw);
+            clusterTotal += raw.length;
             if (firstTime === null) firstTime = time;
             if (time !== null) lastTime = time;
         }
@@ -667,8 +889,8 @@ export async function planAudioChunks(input) {
         throw error;
     };
     const safeLimit = Math.max(32 * 1024, limit);
-    if (mediaType === 'audio/mp4' || mediaType === 'audio/x-m4a') {
-        return await mp4Chunks(read, size, safeLimit, fail);
+    if (mediaType === 'audio/mp4' || mediaType === 'audio/x-m4a' || mediaType === 'video/mp4') {
+        return await mp4Chunks(read, size, safeLimit, fail, { audioOnly: mediaType === 'video/mp4' });
     }
     if (mediaType === 'audio/mpeg' || mediaType === 'audio/mp3') {
         return await mp3Chunks(read, size, safeLimit, fail);
@@ -676,10 +898,10 @@ export async function planAudioChunks(input) {
     if (mediaType === 'audio/wav' || mediaType === 'audio/x-wav') {
         return await wavChunks(read, size, safeLimit, fail);
     }
-    if (mediaType === 'audio/webm') {
-        return await webmChunks(read, size, safeLimit, fail);
+    if (mediaType === 'audio/webm' || mediaType === 'video/webm') {
+        return await webmChunks(read, size, safeLimit, fail, { audioOnly: mediaType === 'video/webm' });
     }
     fail('chunking-unsupported',
-        'هذه الصيغة لا تُقسَّم آلياً (ogg/aac). حوّل التسجيل إلى mp3 أو wav أو m4a أو webm، أو الصق النص يدوياً.');
+        'هذه الصيغة لا تُقسَّم آلياً (ogg/aac/quicktime). حوّل التسجيل إلى mp3 أو wav أو m4a أو webm أو mp4، أو الصق النص يدوياً.');
     return null;
 }
