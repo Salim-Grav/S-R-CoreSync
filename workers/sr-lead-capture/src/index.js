@@ -3731,11 +3731,83 @@ async function loadDrafts(projectId) {
         approve.addEventListener('click', function () { transitionDraft(draft.draft_id, 'approve', projectId, approve); });
         row.appendChild(approve);
       }
+      if (draft.status === 'approved') {
+        const send = document.createElement('button');
+        send.type = 'button';
+        send.className = 'btn';
+        send.style.marginTop = '6px';
+        send.textContent = 'أرسل للعميل';
+        send.addEventListener('click', function () { shareDraft(draft.draft_id, projectId, row, send); });
+        row.appendChild(send);
+      }
       list.appendChild(row);
     });
   } catch (err) {
     list.textContent = 'تعذر تحميل المسودات: ' + describeError(err);
   }
+}
+
+// The link goes to WhatsApp, not into an attachment: the client opens the quote
+// on a phone, and a correction does not leave stale copies behind.
+function whatsappHref(url, validUntil) {
+  const text = 'عرض السعر من S&R CoreSync'
+    + (validUntil ? ' (صالح حتى ' + validUntil + ')' : '') + ': ' + url;
+  return 'https://wa.me/?text=' + encodeURIComponent(text);
+}
+
+async function shareDraft(draftId, projectId, row, button) {
+  button.disabled = true;
+  try {
+    const data = await postJson('/api/proformas/' + encodeURIComponent(draftId) + '/share', {});
+    const url = location.origin + data.url;
+    const validUntil = data.expiresAt ? data.expiresAt.slice(0, 10) : '';
+    const box = document.createElement('div');
+    box.style.cssText = 'margin-top:10px;padding:10px;border:1px solid #2a2f3a;border-radius:8px';
+    const link = document.createElement('a');
+    link.href = url;
+    link.textContent = url;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.style.cssText = 'display:block;word-break:break-all;color:#9ecbff;font-size:.8rem';
+    const actions = document.createElement('div');
+    actions.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin-top:8px';
+    const wa = document.createElement('a');
+    wa.className = 'btn';
+    wa.href = whatsappHref(url, validUntil);
+    wa.target = '_blank';
+    wa.rel = 'noopener';
+    wa.textContent = 'واتساب';
+    wa.style.textDecoration = 'none';
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.className = 'btn';
+    copy.textContent = 'نسخ الرابط';
+    copy.addEventListener('click', async function () {
+      try { await navigator.clipboard.writeText(url); copy.textContent = 'نُسخ'; }
+      catch (error) { copy.textContent = 'تعذر النسخ'; }
+    });
+    const revoke = document.createElement('button');
+    revoke.type = 'button';
+    revoke.className = 'btn';
+    revoke.textContent = 'إبطال الروابط';
+    revoke.addEventListener('click', async function () {
+      try {
+        await fetch(adminApi('/api/proformas/' + encodeURIComponent(draftId) + '/share'),
+          { method: 'DELETE', credentials: 'same-origin' });
+        revoke.textContent = 'أُبطلت';
+      } catch (error) { revoke.textContent = 'تعذر الإبطال'; }
+    });
+    actions.appendChild(wa);
+    actions.appendChild(copy);
+    actions.appendChild(revoke);
+    box.appendChild(link);
+    box.appendChild(actions);
+    row.appendChild(box);
+    button.textContent = 'رابط جديد';
+  } catch (err) {
+    button.textContent = 'تعذر: ' + describeError(err);
+  }
+  button.disabled = false;
 }
 
 async function transitionDraft(draftId, action, projectId, button) {
@@ -4711,6 +4783,177 @@ function prjHtml(html, status) {
     });
 }
 
+// ---- The proposal page: the one screen a client is meant to read ------------
+// It renders one frozen approved draft and nothing else. No project list, no
+// other client, no navigation back into the panel: a link that leaks shows a
+// quote, not a system.
+const PRJ_SHARE_TTL_DAYS = 14;
+
+function prjEsc(value) {
+    return String(value === null || value === undefined ? '' : value)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+// Dutch money for a Dutch client, in an Arabic page: the digits stay Latin and
+// the separators stay what the client sees on an invoice.
+function prjMoney(cents) {
+    const fixed = ((Number(cents) || 0) / 100).toFixed(2);
+    const parts = fixed.split('.');
+    return '€ ' + parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + parts[1];
+}
+
+function prjShareShell(title, inner) {
+    return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
+        + '<meta name="viewport" content="width=device-width, initial-scale=1">'
+        + '<meta name="robots" content="noindex,nofollow,noarchive">'
+        + '<meta name="referrer" content="no-referrer">'
+        + '<title>' + prjEsc(title) + '</title><style>'
+        + '*{box-sizing:border-box}'
+        + "body{margin:0;font-family:'Segoe UI',Tahoma,sans-serif;background:#06150f;color:#e2e8f0;line-height:1.75}"
+        + '.wrap{max-width:820px;margin:0 auto;padding:26px 18px 70px}'
+        + 'header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;'
+        + 'border-bottom:1px solid rgba(212,175,55,.28);padding-bottom:14px;margin-bottom:22px;flex-wrap:wrap}'
+        + 'h1{font-size:1.15rem;color:#d4af37;margin:0;letter-spacing:.2px}'
+        + '.ref{font-size:.75rem;color:#94a3b8;font-variant-numeric:tabular-nums}'
+        + '.card{background:rgba(255,255,255,.035);border:1px solid rgba(212,175,55,.18);'
+        + 'border-radius:16px;padding:20px;margin-bottom:16px}'
+        + '.card h2{font-size:.95rem;margin:0 0 10px;color:#fff}'
+        + '.lead{font-size:.9rem;color:#cbd5e1;margin:0}'
+        + 'table{width:100%;border-collapse:collapse;font-size:.85rem}'
+        + 'th,td{text-align:right;padding:9px 6px;border-bottom:1px solid rgba(255,255,255,.07)}'
+        + 'th{color:#94a3b8;font-size:.72rem;font-weight:600}'
+        + 'td.num{font-variant-numeric:tabular-nums;white-space:nowrap}'
+        + '.totals{margin-top:14px;display:grid;gap:6px}'
+        + '.totals div{display:flex;justify-content:space-between;font-size:.88rem;color:#cbd5e1}'
+        + '.totals .grand{border-top:1px solid rgba(212,175,55,.35);margin-top:6px;padding-top:10px;'
+        + 'font-size:1.05rem;color:#fff;font-weight:700}'
+        + '.gaps{margin:8px 0 0;padding-inline-start:18px;color:#fbbf24;font-size:.85rem}'
+        + '.note{font-size:.78rem;color:#94a3b8}'
+        + '.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}'
+        + 'a.btn,button.btn{display:inline-block;border:0;border-radius:10px;padding:11px 18px;'
+        + 'font-weight:700;font-size:.88rem;cursor:pointer;text-decoration:none}'
+        + 'a.wa{background:#25d366;color:#062b16}'
+        + 'a.mail{background:rgba(255,255,255,.06);color:#e2e8f0;border:1px solid rgba(255,255,255,.16)}'
+        + 'button.print{background:rgba(212,175,55,.16);color:#f3dfba}'
+        + '.stamp{display:inline-block;font-size:.72rem;padding:3px 10px;border-radius:20px;'
+        + 'background:rgba(52,211,153,.15);color:#34d399}'
+        + 'footer{margin-top:26px;font-size:.75rem;color:#64748b;text-align:center}'
+        + '@media print{body{background:#fff;color:#111}.card{border-color:#ddd;background:#fff}'
+        + 'header{border-color:#ddd}h1,.totals .grand{color:#111}.lead,.totals div,th{color:#333}'
+        + '.cta,footer .noprint,button.print{display:none}'
+        + 'a.btn{display:none}.wrap{padding:0}}'
+        + '</style></head><body><div class="wrap">' + inner + '</div></body></html>';
+}
+
+function prjProposalError(status, title, message) {
+    const inner = '<header><h1>S&amp;R CoreSync</h1><span class="ref">عرض سعر</span></header>'
+        + '<div class="card"><h2>' + prjEsc(title) + '</h2><p class="lead">' + prjEsc(message) + '</p>'
+        + '<p class="note" style="margin-top:14px">للحصول على عرض محدّث: '
+        + '<a href="https://wa.me/31618111116" style="color:#f3dfba">واتساب</a> · '
+        + '<a href="mailto:info@sr-coresync.com" style="color:#f3dfba">info@sr-coresync.com</a></p></div>';
+    const response = prjHtml(prjShareShell('عرض سعر — الرابط غير متاح', inner), status);
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+    return response;
+}
+
+async function prjProposalPage(env, token) {
+    if (!env || !env.DB) return prjProposalError(503, 'الخدمة غير متاحة الآن', 'حاول بعد قليل.');
+    const hash = await prjSha256Hex(token);
+    const share = await prjDbFirst(env,
+        'SELECT share_id, draft_id, project_id, expires_at, revoked_at FROM proforma_shares '
+        + 'WHERE token_hash = ? LIMIT 1', [hash]);
+    if (!share) {
+        return prjProposalError(404, 'الرابط غير صحيح', 'هذا الرابط لا يطابق أي عرض سعر عندنا.');
+    }
+    if (share.revoked_at) {
+        return prjProposalError(410, 'أُبطل هذا الرابط',
+            'أوقفنا هذا الرابط. اطلب رابطاً جديداً وسيصلك خلال دقائق.');
+    }
+    if (String(share.expires_at) < new Date().toISOString()) {
+        return prjProposalError(410, 'انتهت صلاحية الرابط',
+            'الروابط صالحة ' + PRJ_SHARE_TTL_DAYS + ' يوماً. اطلب رابطاً جديداً وسيصلك.');
+    }
+
+    const draft = await prjDbFirst(env,
+        'SELECT draft_id, project_id, status, currency, vat_rate_bp, subtotal_cents, vat_cents, '
+        + 'total_cents, summary_ar, requirements_json, items_json, approved_at FROM proforma_drafts '
+        + 'WHERE draft_id = ? LIMIT 1', [share.draft_id]);
+    if (!draft) return prjProposalError(404, 'العرض غير موجود', 'لم نجد هذا العرض.');
+    if (draft.status === 'superseded') {
+        return prjProposalError(410, 'صدر عرض أحدث',
+            'هذا العرض استُبدل بغيره بعد تعديل. اطلب النسخة الحالية.');
+    }
+    if (draft.status !== 'approved') {
+        return prjProposalError(404, 'العرض غير جاهز', 'هذا العرض لم يُعتمد بعد.');
+    }
+
+    let lines = [];
+    let meta = {};
+    try { lines = JSON.parse(draft.items_json || '[]'); } catch (error) { lines = []; }
+    try { meta = JSON.parse(draft.requirements_json || '{}'); } catch (error) { meta = {}; }
+    const gaps = Array.isArray(meta.gaps) ? meta.gaps : [];
+
+    await prjDbRun(env,
+        'UPDATE proforma_shares SET views = views + 1, last_view_at = ? WHERE share_id = ?',
+        [new Date().toISOString(), share.share_id]);
+    await prjLog(env, draft.project_id, {
+        issuer: 'share-link', subject: 'tok_' + hash.slice(0, 12)
+    }, 'view', null);
+
+    const rows = lines.map(function (line) {
+        const label = line.labelAr || line.labelEn || line.code || '';
+        return '<tr><td>' + prjEsc(label)
+            + (line.note ? '<div class="note">' + prjEsc(line.note) + '</div>' : '')
+            + '</td><td class="num">' + prjEsc(line.qty) + '</td>'
+            + '<td class="num">' + prjMoney(line.amountCents) + '</td>'
+            + '<td class="num">' + prjMoney(line.lineTotalCents) + '</td></tr>';
+    }).join('');
+
+    const vatLabel = draft.vat_rate_bp
+        ? 'ضريبة القيمة المضافة (' + (Number(draft.vat_rate_bp) / 100).toFixed(0) + '%)'
+        : 'ضريبة القيمة المضافة';
+    const ref = String(draft.draft_id).replace(/^pfd_/, '').slice(0, 8).toUpperCase();
+    const waText = encodeURIComponent('مرحباً S&R CoreSync، بخصوص عرض السعر ' + ref + ' أودّ مناقشته.');
+    const mailHref = 'mailto:info@sr-coresync.com?subject=' + encodeURIComponent('عرض السعر ' + ref);
+
+    const inner = '<header><h1>S&amp;R CoreSync</h1>'
+        + '<span class="ref">عرض سعر · مرجع ' + prjEsc(ref) + '</span></header>'
+        + '<div class="card"><span class="stamp">عرض مبدئي معتمد</span>'
+        + (draft.summary_ar ? '<p class="lead" style="margin-top:12px">' + prjEsc(draft.summary_ar) + '</p>' : '')
+        + '</div>'
+        + '<div class="card"><h2>البنود</h2>'
+        + '<table><thead><tr><th>البند</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead>'
+        + '<tbody>' + (rows || '<tr><td colspan="4" class="note">لا بنود مسعّرة في هذا العرض.</td></tr>')
+        + '</tbody></table>'
+        + '<div class="totals">'
+        + '<div><span>المجموع قبل الضريبة</span><span class="num">' + prjMoney(draft.subtotal_cents) + '</span></div>'
+        + '<div><span>' + prjEsc(vatLabel) + '</span><span class="num">' + prjMoney(draft.vat_cents) + '</span></div>'
+        + '<div class="grand"><span>الإجمالي</span><span class="num">' + prjMoney(draft.total_cents) + '</span></div>'
+        + '</div>'
+        + (gaps.length
+            ? '<h2 style="margin-top:18px">غير مشمول ويحتاج اتفاقاً</h2><ul class="gaps">'
+                + gaps.slice(0, 20).map(function (gap) { return '<li>' + prjEsc(gap) + '</li>'; }).join('')
+                + '</ul>'
+            : '')
+        + '<p class="note" style="margin-top:16px">الأسعار باليورو. هذا عرض مبدئي بُني من مقابلة، '
+        + 'ويصبح ملزماً بعد تأكيد كتابي من الطرفين.</p></div>'
+        + '<div class="card noprint"><h2>هل نبدأ؟</h2>'
+        + '<div class="cta">'
+        + '<a class="btn wa" href="https://wa.me/31618111116?text=' + waText + '" rel="noopener noreferrer">'
+        + 'ناقشها على واتساب</a>'
+        + '<a class="btn mail" href="' + mailHref + '">أرسل بريداً</a>'
+        + '<button type="button" class="btn print" onclick="window.print()">طباعة / PDF</button>'
+        + '</div></div>'
+        + '<footer>S&amp;R CoreSync Solutions · KvK (هولندا) · info@sr-coresync.com'
+        + '<div class="noprint" style="margin-top:6px">هذه الصفحة خاصة بصاحب الرابط ولا تظهر في محركات البحث.</div>'
+        + '</footer>';
+
+    const response = prjHtml(prjShareShell('عرض سعر — S&R CoreSync', inner), 200);
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+    return response;
+}
+
 function prjStartsWith(bytes, signature) {
     if (!bytes || bytes.length < signature.length) return false;
     for (let i = 0; i < signature.length; i++) {
@@ -5108,7 +5351,7 @@ async function prjIntrospect(path) {
     }
     match = path.match(/^\/api\/projects\/(prj_[a-z0-9]{4,40})\/proformas$/);
     if (match) return { kind: 'proformas', projectId: match[1] };
-    match = path.match(/^\/api\/proformas\/(pfd_[a-z0-9]{4,40})(\/review|\/approve)?$/);
+    match = path.match(/^\/api\/proformas\/(pfd_[a-z0-9]{4,40})(\/review|\/approve|\/share)?$/);
     if (match) {
         const action = match[2] ? match[2].slice(1) : '';
         return { kind: action ? 'proforma-' + action : 'proforma', draftId: match[1] };
@@ -5140,6 +5383,7 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
         path = '/api/proformas' + path.slice('/api/admin/proformas'.length);
     }
     const isProjectsPath = path === '/portal'
+        || path.indexOf('/p/') === 0
         || path === '/api/admin/sessions'
         || path.indexOf('/dl/') === 0
         || path.indexOf('/auth/') === 0
@@ -5207,6 +5451,16 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
         if (request.method !== 'GET') return prjJson({ status: 'error', error: 'method-not-allowed' }, 405, cors);
         if (!prjEnabled(env)) return prjHtml(PRJ_DISABLED_HTML, 503);
         return prjHtml(PRJ_PORTAL_HTML, 200);
+    }
+
+    // A proposal link. Public by necessity — the client has no account yet at the
+    // moment a quote is sent — and therefore: unguessable token, expiry, revoke,
+    // noindex, no cache, and a page that only ever shows one frozen draft.
+    const shareMatch = path.match(/^\/p\/([a-f0-9]{64})$/);
+    if (shareMatch) {
+        if (request.method !== 'GET') return prjJson({ status: 'error', error: 'method-not-allowed' }, 405, cors);
+        if (!prjEnabled(env)) return prjHtml(PRJ_DISABLED_HTML, 503);
+        return await prjProposalPage(env, shareMatch[1]);
     }
 
     if (!prjEnabled(env)) {
@@ -6001,6 +6255,55 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
 
     if (route.kind === 'proforma-approve' && request.method === 'POST') {
         return await prjProformaTransition(env, request, route, principal, cors, 'approved');
+    }
+
+    // ---- Share an approved draft as a link --------------------------------
+    // The link is the deliverable, not a PDF: a quote that is corrected an hour
+    // later must not live on in six downloaded copies. Every share is its own
+    // token, revocable, expiring, and the page renders the frozen draft.
+    if (route.kind === 'proforma-share') {
+        const draft = await prjDbFirst(env,
+            'SELECT draft_id, project_id, status FROM proforma_drafts WHERE draft_id = ? LIMIT 1',
+            [route.draftId]);
+        if (!draft) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        const membership = await prjMembership(env, draft.project_id, principal);
+        if (!prjIsStaff(membership)) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+
+        if (request.method === 'DELETE') {
+            await prjDbRun(env,
+                'UPDATE proforma_shares SET revoked_at = ? WHERE draft_id = ? AND revoked_at IS NULL',
+                [new Date().toISOString(), draft.draft_id]);
+            // The share rows are the audit trail here. project_access_events has a
+            // CHECK on its action vocabulary and none of its words mean "shared a
+            // quote"; widening it would be a table rebuild for a label.
+            return prjJson({ status: 'success', revoked: true }, 200, cors);
+        }
+        if (request.method !== 'POST') {
+            return prjJson({ status: 'error', error: 'method-not-allowed' }, 405, cors);
+        }
+        // Sending a draft the owner has not signed off is how a quote becomes a
+        // promise at the wrong price.
+        if (draft.status !== 'approved') {
+            return prjJson({ status: 'error', error: 'draft-not-approved' }, 409, cors);
+        }
+
+        const token = prjRandomHex(32);
+        const hash = await prjSha256Hex(token);
+        const now = new Date();
+        const expires = new Date(now.getTime() + PRJ_SHARE_TTL_DAYS * 86400000);
+        const stored = await prjDbRun(env,
+            'INSERT INTO proforma_shares (share_id, draft_id, project_id, token_hash, created_at, '
+            + 'expires_at, created_by_issuer, created_by_subject) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+            ['shr_' + prjRandomHex(6), draft.draft_id, draft.project_id, hash, now.toISOString(),
+                expires.toISOString(), principal.issuer, principal.subject]);
+        if (!stored) return prjJson({ status: 'error', error: 'share-store-failed' }, 503, cors);
+
+        return prjJson({
+            status: 'success',
+            url: '/p/' + token,
+            expiresAt: expires.toISOString()
+        }, 201, cors);
     }
 
     if (route.kind === 'session-audio' && request.method === 'GET') {

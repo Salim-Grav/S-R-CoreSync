@@ -2239,6 +2239,70 @@ async function main() {
         && body.draft.totalCents === 203038,
         `${res.status} ${JSON.stringify(body.draft && body.draft.lines && body.draft.lines.length)}`);
 
+    // ---- A proposal leaves as a link, and only when approved --------------
+    res = await worker.fetch(request(`/api/proformas/${proformaId}/share`, {
+        method: 'POST', ...jsonBody({}), headers: { 'Cookie': '__Host-sr_session=' + token }
+    }), env, {});
+    check('a client cannot mint a share link', res.status === 404, `got ${res.status}`);
+
+    env.__db.prepare("UPDATE proforma_drafts SET status = 'draft' WHERE draft_id = ?").run(proformaId);
+    res = await worker.fetch(request(`/api/proformas/${proformaId}/share`, {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), env, {});
+    body = await res.json();
+    check('a draft that is not approved cannot be sent',
+        res.status === 409 && body.error === 'draft-not-approved', `${res.status} ${body.error}`);
+    env.__db.prepare("UPDATE proforma_drafts SET status = 'approved' WHERE draft_id = ?").run(proformaId);
+
+    res = await worker.fetch(request(`/api/proformas/${proformaId}/share`, {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), env, {});
+    body = await res.json();
+    const shareUrl = body.url || '';
+    check('an approved draft yields a share link',
+        res.status === 201 && /^\/p\/[a-f0-9]{64}$/.test(shareUrl),
+        `${res.status} ${String(shareUrl).slice(0, 10)}`);
+
+    const shareRow = env.__db.prepare(
+        'SELECT token_hash, expires_at FROM proforma_shares WHERE draft_id = ? ORDER BY created_at DESC LIMIT 1')
+        .get(proformaId);
+    check('the link itself is never stored, only its hash',
+        shareRow && /^[a-f0-9]{64}$/.test(shareRow.token_hash)
+        && shareRow.token_hash !== shareUrl.slice(3),
+        shareRow && shareRow.token_hash);
+
+    res = await worker.fetch(request(shareUrl), env, {});
+    const sharePage = await res.text();
+    check('a stranger with the link sees the quote and its total',
+        res.status === 200 && sharePage.indexOf('2.030,38') >= 0
+        && sharePage.indexOf('noindex') >= 0,
+        `${res.status} total=${sharePage.indexOf('2.030,38') >= 0}`);
+    check('the page offers WhatsApp and no way back into the panel',
+        sharePage.indexOf('wa.me') >= 0 && sharePage.indexOf('/api/projects') === -1);
+
+    res = await worker.fetch(request('/p/' + 'a'.repeat(64)), env, {});
+    check('a token nobody minted is a 404, not a page', res.status === 404, `got ${res.status}`);
+
+    res = await worker.fetch(request(`/api/proformas/${proformaId}/share`, {
+        method: 'DELETE', headers: staffAuth
+    }), env, {});
+    check('a share link can be revoked', res.status === 200, `got ${res.status}`);
+    res = await worker.fetch(request(shareUrl), env, {});
+    check('a revoked link stops working', res.status === 410, `got ${res.status}`);
+
+    res = await worker.fetch(request(`/api/proformas/${proformaId}/share`, {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), env, {});
+    body = await res.json();
+    const staleUrl = body.url || '';
+    env.__db.prepare('UPDATE proforma_shares SET expires_at = ? WHERE token_hash = ?')
+        .run('2000-01-01T00:00:00.000Z', await (async () => {
+            const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(staleUrl.slice(3)));
+            return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+        })());
+    res = await worker.fetch(request(staleUrl), env, {});
+    check('an expired link expires', res.status === 410, `got ${res.status}`);
+
     // Workers AI chat models answer with an object in `response` and the text in
     // choices[0].message.content. String(object) is "[object Object]", which
     // parsed as nothing - so the string mock passed while production would fail.
