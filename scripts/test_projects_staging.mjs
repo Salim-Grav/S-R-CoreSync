@@ -2793,7 +2793,34 @@ async function main() {
     res = await worker.fetch(request(`/api/admin/projects/${aliasProjectId}/sessions`, {
         headers: staffAuth
     }), env, {});
+    // The one screen the owner asked for: file in, report out. It must be behind
+    // Access like the console, and it must be a page, not a JSON error.
+    res = await worker.fetch(request('/admin/drop'), env, {});
+    check('the drop page is not reachable without Access',
+        res.status === 401, `got ${res.status}`);
+
+    res = await worker.fetch(request('/admin/drop', { headers: staffAuth }), env, {});
+    const dropHtml = await res.text();
+    check('the drop page serves one screen for a file and a report',
+        res.status === 200 && dropHtml.indexOf('ارفع الملف') !== -1
+        && dropHtml.indexOf('/document') !== -1 && dropHtml.indexOf('/analyze') !== -1,
+        `${res.status} ${dropHtml.length}`);
+
+    res = await worker.fetch(request('/admin/drop', { headers: staffAuth }), env, {});
+    const dropHeaders = res.headers;
+    check('the drop page forbids framing and caching',
+        dropHeaders.get('X-Frame-Options') === 'DENY'
+        && dropHeaders.get('Cache-Control') === 'no-store'
+        && String(dropHeaders.get('Content-Security-Policy')).indexOf("frame-ancestors 'none'") !== -1,
+        String(dropHeaders.get('Content-Security-Policy')).slice(0, 60));
+
+    // Hand `res` and `body` back to the check that was reading the session list
+    // before this block ran, so the page checks leave no trace.
+    res = await worker.fetch(request(`/api/admin/projects/${aliasProjectId}/sessions`, {
+        headers: staffAuth
+    }), env, {});
     body = await res.json();
+
     check('the alias reaches the new project sessions',
         res.status === 200 && Array.isArray(body.sessions) && body.sessions.length === 0,
         `${res.status}`);

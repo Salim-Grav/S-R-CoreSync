@@ -2887,6 +2887,239 @@ show('start');
 </body>
 </html>`;
 
+const PRJ_DROP_HTML = `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>S&R CoreSync — ارفع الملف، واستلم التقرير</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #06150f; color: #e2e8f0; margin: 0; padding: 24px; }
+  .container { max-width: 900px; margin: 0 auto; }
+  header { border-bottom: 1px solid rgba(212,175,55,0.3); padding-bottom: 16px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  h1 { color: #d4af37; font-size: 1.3rem; margin: 0; }
+  .card { background: rgba(255,255,255,0.03); border: 1px solid rgba(212,175,55,0.2); border-radius: 16px; padding: 20px; margin-bottom: 20px; }
+  .card h2 { font-size: 1rem; color: #fff; margin: 0 0 14px; }
+  .drop { border: 2px dashed rgba(212,175,55,0.45); border-radius: 14px; padding: 34px 18px; text-align: center; cursor: pointer; transition: background .15s, border-color .15s; }
+  .drop:hover, .drop.over { background: rgba(212,175,55,0.08); border-color: #d4af37; }
+  .drop strong { display: block; font-size: 1rem; margin-bottom: 6px; }
+  .drop span { color: #94a3b8; font-size: 0.82rem; }
+  .row { display: flex; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+  .row > * { flex: 1 1 220px; }
+  input[type=text], select { background: rgba(0,0,0,0.35); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.14); border-radius: 10px; padding: 11px 12px; font-size: 0.9rem; font-family: inherit; width: 100%; }
+  .btn { background: linear-gradient(135deg, #fce0ad, #d4af37); color: #06150f; border: none; padding: 12px 18px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.95rem; font-family: inherit; }
+  .btn[disabled] { opacity: .55; cursor: progress; }
+  .link { color: #d4af37; text-decoration: none; font-size: 0.85rem; }
+  .steps { margin-top: 14px; font-size: 0.85rem; color: #94a3b8; line-height: 1.9; min-height: 1px; }
+  .steps b { color: #fce0ad; font-weight: 600; }
+  .err { color: #f87171; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th, td { text-align: right; padding: 9px 6px; border-bottom: 1px solid rgba(255,255,255,0.07); vertical-align: top; }
+  th { color: #94a3b8; font-weight: 600; font-size: 0.72rem; }
+  .totals { margin-top: 14px; font-size: 0.95rem; line-height: 2; }
+  .totals div { display: flex; justify-content: space-between; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 4px; margin-top: 4px; }
+  .totals div.big { font-size: 1.15rem; color: #fce0ad; font-weight: 700; }
+  ul { margin: 6px 0 0; padding-inline-start: 20px; line-height: 1.9; font-size: 0.88rem; }
+  .muted { color: #94a3b8; font-size: 0.82rem; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>ارفع الملف، واستلم التقرير</h1>
+    <a class="link" href="/admin">لوحة المراجعة ←</a>
+  </header>
+
+  <div class="card">
+    <h2>١. الملف</h2>
+    <div class="drop" id="drop">
+      <strong>أفلت ملف العميل هنا</strong>
+      <span id="pickLabel">أو اضغط للاختيار — Word (.docx) · PDF · نص · صورة من الجوال</span>
+    </div>
+    <input type="file" id="file" class="hidden"
+      accept=".docx,.pdf,.txt,.md,.csv,.json,application/pdf,text/plain,image/*,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+
+    <div class="row">
+      <input type="text" id="client" placeholder="اسم العميل — مثال: Yan Transport">
+      <select id="service">
+        <option value="cloud-software">البرمجيات السحابية المخصصة</option>
+        <option value="mobile-web">تطبيقات الجوال والويب</option>
+        <option value="enterprise">حلول أنظمة المؤسسات والربط المالي</option>
+        <option value="automation-ai">أتمتة العمليات والذكاء الاصطناعي</option>
+        <option value="finance-governance">استشارات مالية وحوكمة رقمية</option>
+        <option value="cloud-security">البنية السحابية والأمن السيبراني</option>
+        <option value="identity">الهوية البصرية</option>
+        <option value="web-design">تصميم المواقع وتحسينها</option>
+        <option value="ecommerce">متجر إلكتروني</option>
+      </select>
+    </div>
+    <div class="row">
+      <button class="btn" id="go" type="button">حلّل وأعطني التقرير</button>
+    </div>
+    <div class="steps" id="steps"></div>
+  </div>
+
+  <div class="card hidden" id="result">
+    <h2>٢. التقرير والتكلفة</h2>
+    <div id="summary" style="line-height:1.9;font-size:0.92rem"></div>
+    <h2 style="margin-top:20px">البنود والسعر</h2>
+    <table>
+      <thead><tr><th>البند</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead>
+      <tbody id="lines"></tbody>
+    </table>
+    <div class="totals" id="totals"></div>
+    <h2 style="margin-top:22px">ما طلبه العميل ولم يُسعّر</h2>
+    <ul id="gaps"></ul>
+    <h2 style="margin-top:22px">المتطلبات كما وردت في الملف</h2>
+    <ul id="reqs"></ul>
+    <p class="muted" id="foot"></p>
+  </div>
+</div>
+<script>
+(function () {
+  var drop = document.getElementById('drop');
+  var input = document.getElementById('file');
+  var go = document.getElementById('go');
+  var steps = document.getElementById('steps');
+  var result = document.getElementById('result');
+
+  function say(text) { steps.innerHTML = text; }
+  function esc(value) {
+    return String(value === null || value === undefined ? '' : value)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function money(cents) {
+    return '€ ' + (Number(cents || 0) / 100).toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function pick() { input.click(); }
+  drop.addEventListener('click', pick);
+  drop.addEventListener('dragover', function (e) { e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', function () { drop.classList.remove('over'); });
+  drop.addEventListener('drop', function (e) {
+    e.preventDefault(); drop.classList.remove('over');
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+      input.files = e.dataTransfer.files;
+      showPicked();
+    }
+  });
+  input.addEventListener('change', showPicked);
+  function showPicked() {
+    if (!input.files || !input.files.length) return;
+    var f = input.files[0];
+    document.getElementById('pickLabel').innerHTML = '<b style="color:#fce0ad">' + esc(f.name) + '</b> — '
+      + Math.round(f.size / 1024) + ' كيلوبايت';
+    if (!document.getElementById('client').value) {
+      var base = f.name;
+      var dot = base.lastIndexOf('.');
+      if (dot > 0) base = base.slice(0, dot);
+      document.getElementById('client').value = base.replace(/[_-]+/g, ' ').slice(0, 60);
+    }
+  }
+
+  function post(url, body) {
+    return fetch(url, {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (data) {
+        if (!res.ok) {
+          var detail = (data && (data.detail || data.error)) || ('HTTP ' + res.status);
+          throw new Error(detail);
+        }
+        return data;
+      });
+    });
+  }
+
+  async function run() {
+    if (!input.files || !input.files.length) { say('<span class="err">اختر الملف أولاً.</span>'); return; }
+    var file = input.files[0];
+    var client = (document.getElementById('client').value || '').trim() || file.name;
+    var service = document.getElementById('service').value;
+    if (file.size > 8 * 1024 * 1024) { say('<span class="err">الحد الأقصى 8 ميغابايت.</span>'); return; }
+    go.disabled = true;
+    result.classList.add('hidden');
+    var started = Date.now();
+    try {
+      say('<b>١/٣</b> إنشاء المشروع…');
+      var project = await post('/api/admin/projects', { serviceKey: service });
+      say('<b>١/٣</b> إنشاء المشروع… <span style="color:#34d399">تم</span><br><b>٢/٣</b> قراءة الملف…');
+      var session = await post('/api/admin/projects/' + encodeURIComponent(project.projectId) + '/sessions', {
+        title: client, provider: 'in-person', scheduledAt: new Date().toISOString()
+      });
+      var up = await fetch('/api/admin/projects/' + encodeURIComponent(project.projectId)
+        + '/sessions/' + encodeURIComponent(session.sessionId) + '/document', {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': file.type || 'application/octet-stream', 'X-File-Name': encodeURIComponent(file.name) },
+        body: file
+      });
+      var upData = await up.json().catch(function () { return null; });
+      if (!up.ok) throw new Error((upData && (upData.detail || upData.error)) || ('HTTP ' + up.status));
+      say('<b>١/٣</b> إنشاء المشروع… <span style="color:#34d399">تم</span><br><b>٢/٣</b> قراءة الملف… <span style="color:#34d399">'
+        + upData.chars + ' حرفاً</span><br><b>٣/٣</b> التحليل والتسعير… قد يستغرق دقيقة.');
+      var analysis = await post('/api/admin/projects/' + encodeURIComponent(project.projectId)
+        + '/sessions/' + encodeURIComponent(session.sessionId) + '/analyze', {});
+      var seconds = Math.round((Date.now() - started) / 1000);
+      say('<b>تم</b> — التقرير جاهز في ' + seconds + ' ثانية، والمسودة محفوظة في لوحة المراجعة.');
+
+      document.getElementById('summary').textContent = analysis.summary || '—';
+      var tbody = document.getElementById('lines');
+      tbody.innerHTML = '';
+      (analysis.lines || []).forEach(function (line) {
+        var tr = document.createElement('tr');
+        tr.innerHTML = '<td>' + esc(line.labelAr || line.labelEn || line.code) + '</td>'
+          + '<td>' + esc(line.qty) + (line.unit ? ' <span class="muted">' + esc(line.unit) + '</span>' : '') + '</td>'
+          + '<td>' + (line.needsPrice ? '<span class="muted">بحاجة لتسعير</span>' : money(line.amountCents)) + '</td>'
+          + '<td>' + (line.needsPrice ? '—' : money(line.lineTotalCents)) + '</td>';
+        tbody.appendChild(tr);
+      });
+      if (!(analysis.lines || []).length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="muted">لا بنود مسعّرة — راجع المتطلبات أدناه.</td></tr>';
+      }
+      document.getElementById('totals').innerHTML =
+        '<div><span>المجموع قبل الضريبة</span><span>' + money(analysis.subtotalCents) + '</span></div>'
+        + '<div><span>ضريبة القيمة المضافة (' + (analysis.vatRateBp / 100).toFixed(0) + '%)</span><span>'
+        + money(analysis.vatCents) + '</span></div>'
+        + '<div class="big"><span>الإجمالي</span><span>' + money(analysis.totalCents) + '</span></div>';
+
+      var gaps = document.getElementById('gaps');
+      gaps.innerHTML = '';
+      var gapList = (analysis.gaps || []).concat(analysis.warnings || []);
+      gapList.forEach(function (gap) {
+        var li = document.createElement('li'); li.textContent = gap; gaps.appendChild(li);
+      });
+      if (!gapList.length) gaps.innerHTML = '<li class="muted">لا شيء غير مغطى.</li>';
+
+      var reqs = document.getElementById('reqs');
+      reqs.innerHTML = '';
+      (analysis.requirements || []).forEach(function (req) {
+        var li = document.createElement('li');
+        li.innerHTML = esc(req.need) + (req.quote ? ' <span class="muted">«' + esc(req.quote) + '»</span>' : '');
+        reqs.appendChild(li);
+      });
+
+      document.getElementById('foot').textContent = 'مسودة ' + analysis.draftId + ' · '
+        + (analysis.analyzedChars || 0) + ' حرفاً حُلّلت من ' + (analysis.sourceChars || 0)
+        + ' · النموذج ' + (analysis.model || '');
+      result.classList.remove('hidden');
+      result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (error) {
+      say('<span class="err">توقف: ' + esc(error.message) + '</span>');
+    }
+    go.disabled = false;
+  }
+
+  go.addEventListener('click', run);
+})();
+</script>
+</body>
+</html>`;
+
+
 const ADMIN_PANEL_HTML = `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -8177,6 +8410,29 @@ export default {
         // and the Access cookie lives on the worker domain anyway. Serving the
         // console here makes every request same-origin, keeps the shell private,
         // and removes the public hint that an admin surface exists.
+        // One screen for the owner: drop the file the client sent, get the
+        // report and the cost. The multi-step project console still exists for
+        // everything else; this is the short road.
+        if (request.method === 'GET' && (path === '/admin/drop' || path === '/admin/drop/')) {
+            const dropAccess = await verifyAdminAccess(request, env);
+            if (!dropAccess.ok) {
+                return jsonResponse({ status: 'error', error: dropAccess.reason }, dropAccess.status || 401, cors);
+            }
+            return new Response(PRJ_DROP_HTML, {
+                status: 200,
+                headers: {
+                    'Content-Type': 'text/html; charset=utf-8',
+                    'Cache-Control': 'no-store',
+                    'X-Content-Type-Options': 'nosniff',
+                    'X-Frame-Options': 'DENY',
+                    'Referrer-Policy': 'no-referrer',
+                    'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; "
+                        + "style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; "
+                        + "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+                }
+            });
+        }
+
         if (request.method === 'GET' && (path === '/admin' || path === '/admin/')) {
             const access = await verifyAdminAccess(request, env);
             if (!access.ok) {
