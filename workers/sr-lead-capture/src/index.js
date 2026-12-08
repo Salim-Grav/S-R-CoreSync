@@ -3014,7 +3014,7 @@ const PRJ_DROP_HTML = `<!DOCTYPE html>
   var WA = '31618111116';
   var picked = [];
   var state = { projectId: null, sessionId: null, draftId: null, master: [], excluded: {}, summary: '',
-    uploaded: {}, hasText: false };
+    uploaded: {}, hasText: false, locked: false };
 
   var drop = document.getElementById('drop');
   var input = document.getElementById('file');
@@ -3127,6 +3127,11 @@ const PRJ_DROP_HTML = `<!DOCTYPE html>
       box2.type = 'checkbox';
       box2.checked = !state.excluded[item.need];
       box2.addEventListener('change', function () {
+        if (state.locked) {
+          box2.checked = !box2.checked;
+          say('الخطة معتمدة — أعد التحليل لتصدر نسخة جديدة قابلة للتعديل.');
+          return;
+        }
         if (box2.checked) delete state.excluded[item.need];
         else state.excluded[item.need] = true;
         savePlan();
@@ -3277,6 +3282,7 @@ const PRJ_DROP_HTML = `<!DOCTYPE html>
       el('shareBox').classList.remove('hidden');
       el('waBtn').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent('خطة ' + (el('client').value || '') + ': ' + link);
       el('steps').innerHTML = '<span class="ok">اعتُمدت الخطة. الرابط صالح 14 يوماً ويمكن إلغاؤه.</span>';
+      state.locked = true;
     } catch (error) {
       say('<span class="err">تعذر الاعتماد: ' + esc(error.message) + '</span>');
     }
