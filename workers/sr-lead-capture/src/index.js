@@ -2965,10 +2965,6 @@ const PRJ_DROP_HTML = `<!DOCTYPE html>
     <div class="row">
       <button class="btn" id="go" type="button">حلّل واعطني الخطة</button>
     </div>
-    <label class="muted" style="display:flex;gap:8px;align-items:center;margin-top:10px">
-      <input type="checkbox" id="freshOnly" style="accent-color:#d4af37;width:16px;height:16px">
-      ابدأ خطة جديدة من هذه الملفات فقط (لا تنقل نقاط خطة سابقة)
-    </label>
     <div class="steps" id="steps"></div>
     <div class="muted" style="margin-top:10px">الصوت والفيديو: من لوحة المراجعة داخل الجلسة «فرّغ آلياً» — التسجيل يحتاج إقرار العميل أولاً.</div>
   </div>
@@ -3179,7 +3175,11 @@ const PRJ_DROP_HTML = `<!DOCTYPE html>
     (data.lines || []).forEach(function (line) {
       var tr = document.createElement('tr');
       tr.innerHTML = '<td>' + esc(line.labelAr || line.labelEn || line.code)
-          + (line.estimated ? ' <span class="muted">(تقديري)</span>' : '') + '</td>'
+          + (line.estimated ? ' <span class="muted">(تقديري)</span>' : '')
+          + (line.marketLowCents && line.marketHighCents
+            ? '<div class="muted" style="font-size:12px;margin-top:3px">السوق: '
+              + money(line.marketLowCents) + ' – ' + money(line.marketHighCents) + '</div>'
+            : '') + '</td>'
         + '<td>' + esc(line.qty) + (line.unit ? ' <span class="muted">' + esc(line.unit) + '</span>' : '') + '</td>'
         + '<td>' + (line.needsPrice ? '<span class="muted">بحاجة لتسعير</span>' : money(line.amountCents)) + '</td>'
         + '<td>' + (line.needsPrice ? '—' : money(line.lineTotalCents)) + '</td>';
@@ -3188,11 +3188,22 @@ const PRJ_DROP_HTML = `<!DOCTYPE html>
     if (!(data.lines || []).length) {
       tbody.innerHTML = '<tr><td colspan="4" class="muted">لا بنود مسعّرة بعد — راجع النقاط أدناه.</td></tr>';
     }
+    var market = data.market;
+    var bandLine = '';
+    if (market && market.lineCount) {
+      bandLine = '<div class="muted" style="margin-top:8px">نطاق السوق لهذه البنود: '
+        + money(market.lowCents) + ' – ' + money(market.highCents)
+        + ' · سعرنا تحت وسيط السوق في ' + market.belowMedian + ' من ' + market.lineCount + ' بنداً'
+        + (market.savingCents
+          ? ' · أقل من سقف السوق بـ ' + money(market.savingCents)
+          : '') + '</div>';
+    }
     el('totals').innerHTML =
       '<div><span>المجموع قبل الضريبة</span><span>' + money(data.subtotalCents) + '</span></div>'
       + '<div><span>ضريبة القيمة المضافة (' + (data.vatRateBp / 100).toFixed(0) + '%)</span><span>'
       + money(data.vatCents) + '</span></div>'
-      + '<div class="big"><span>الإجمالي</span><span>' + money(data.totalCents) + '</span></div>';
+      + '<div class="big"><span>الإجمالي</span><span>' + money(data.totalCents) + '</span></div>'
+      + bandLine;
     var gaps = el('gaps');
     gaps.innerHTML = '';
     var list = (data.gaps || []).concat(data.warnings || []);
@@ -3270,14 +3281,14 @@ const PRJ_DROP_HTML = `<!DOCTYPE html>
       }
       say('<b>٣/٤</b> قراءة الملفات… <span class="ok">تم</span><br><b>٤/٤</b> التحليل على كل الخدمات… قد يستغرق دقيقة.');
       var analysis = await post('/api/admin/projects/' + encodeURIComponent(state.projectId)
-        + '/sessions/' + encodeURIComponent(state.sessionId) + '/analyze'
-        + (el('freshOnly').checked ? '?fresh=1' : ''), {});
+        + '/sessions/' + encodeURIComponent(state.sessionId) + '/analyze', {});
       state.draftId = analysis.draftId;
       renderPlan(analysis, true);
       picked = [];
       paintFiles();
       var seconds = Math.round((Date.now() - started) / 1000);
       say('<span class="ok">الخطة جاهزة</span> في ' + seconds + ' ثانية'
+        + (analysis.cached ? ' — نفس الملف ونفس الأسعار، فهذه خطتك السابقة كما هي' : '')
         + (analysis.carried ? ' — أُضيفت ' + analysis.carried + ' نقطة من ملف سابق' : '')
         + '. أزل ما لا تريده ثم اعتمدها.');
       el('resultTitle').textContent = '٣. خطة ' + client;
@@ -3291,7 +3302,7 @@ const PRJ_DROP_HTML = `<!DOCTYPE html>
       }
       say('<span class="err">توقف: ' + esc(message) + '</span>'
         + '<br><span class="muted">الملفات محفوظة عند الخادم؛ اضغط «حلّل واعطني الخطة» مرة أخرى، '
-        + 'أو علّم «ابدأ خطة جديدة» ثم أعد التحليل.</span>');
+        + 'أو «أعد التحليل» لقراءة النص من جديد.</span>');
     }
     go.disabled = false;
   }
@@ -3331,8 +3342,7 @@ const PRJ_DROP_HTML = `<!DOCTYPE html>
     say('<b>إعادة التحليل…</b>');
     try {
       var analysis = await post('/api/admin/projects/' + encodeURIComponent(state.projectId)
-        + '/sessions/' + encodeURIComponent(state.sessionId) + '/analyze'
-        + (el('freshOnly').checked ? '?fresh=1' : ''), {});
+        + '/sessions/' + encodeURIComponent(state.sessionId) + '/analyze?fresh=1', {});
       state.draftId = analysis.draftId;
       state.locked = false;
       el('shareBox').classList.add('hidden');
@@ -4585,7 +4595,8 @@ function prjAiModel(env) {
 
 async function prjPriceBook(env) {
     return prjDbAll(env,
-        'SELECT code, service_key, kind, label_ar, label_en, unit, amount_cents, vat_rate_bp, needs_price, match_terms '
+        'SELECT code, service_key, kind, label_ar, label_en, unit, amount_cents, vat_rate_bp, needs_price, match_terms, '
+        + 'market_low_cents, market_high_cents, market_note '
         + 'FROM price_items WHERE active = 1 ORDER BY sort_order, code', []);
 }
 
@@ -4744,6 +4755,33 @@ function prjSweepMentions(text, requirements, catalog) {
     return { requirements: list, added: added };
 }
 
+// The same arithmetic as the draft builder, for a plan that came back from the
+// store: the market position must not depend on which path produced the plan.
+function prjMarketFromLines(lines) {
+    const rows = Array.isArray(lines) ? lines : [];
+    let low = 0;
+    let high = 0;
+    let count = 0;
+    let below = 0;
+    let subtotal = 0;
+    for (const line of rows) {
+        const qty = Number(line.qty) || 1;
+        subtotal += Number(line.lineTotalCents) || 0;
+        if (line.marketLowCents && line.marketHighCents) {
+            low += line.marketLowCents * qty;
+            high += line.marketHighCents * qty;
+            count += 1;
+            if ((Number(line.lineTotalCents) || 0) <= (line.marketLowCents + line.marketHighCents) / 2 * qty) {
+                below += 1;
+            }
+        }
+    }
+    return count ? {
+        lineCount: count, lowCents: low, highCents: high,
+        belowMedian: below, savingCents: Math.max(0, high - subtotal)
+    } : null;
+}
+
 // The model proposes codes; the book decides. A need whose code is missing, or
 // names something not in the book, is priced as build modules — the owner's rule
 // is that no point leaves the plan unpriced, and an estimate says so out loud.
@@ -4811,6 +4849,7 @@ function prjBuildDraft(analysis, catalog) {
     if (requirements.length > 120) return { error: 'schema', detail: 'عدد المتطلبات أكبر من الحد.' };
 
     const kept = [];
+    const estimateCode = byCode.get('module_custom') ? 'module_custom' : null;
     const lines = new Map();
     for (const raw of requirements) {
         if (!raw || typeof raw !== 'object') return { error: 'schema', detail: 'متطلب بلا شكل صحيح.' };
@@ -4871,7 +4910,15 @@ function prjBuildDraft(analysis, catalog) {
         });
         if (item) {
             const current = lines.get(code) || { item: item, qty: 0 };
-            current.qty += qty;
+            // Re-reading a file must not double a line. Two sentences that name
+            // the same item are one purchase, so the larger quantity wins — except
+            // for the estimate item, where two different vague requests really are
+            // two pieces of work.
+            if (code === estimateCode) {
+                current.qty = Math.min(6, current.qty + qty);
+            } else {
+                current.qty = Math.max(current.qty, qty);
+            }
             if (raw.estimated === true) current.estimated = true;
             lines.set(code, current);
         }
@@ -4889,6 +4936,11 @@ function prjBuildDraft(analysis, catalog) {
             vatRateBp: Number(entry.item.vat_rate_bp) || 0,
             lineTotalCents: amount * entry.qty,
             needsPrice: Number(entry.item.needs_price) === 1,
+            // What the market charges for the same deliverable: the client can see
+            // whether the number is competitive instead of being told it is.
+            marketLowCents: Number(entry.item.market_low_cents) || undefined,
+            marketHighCents: Number(entry.item.market_high_cents) || undefined,
+            marketNote: entry.item.market_note || undefined,
             // A line built on an estimate is marked so the client reads a number
             // that is honest about what it is.
             estimated: entry.estimated === true || undefined
@@ -4899,10 +4951,23 @@ function prjBuildDraft(analysis, catalog) {
     let subtotal = 0;
     let vat = 0;
     const rates = new Set();
+    // Where the plan sits against the market, counted per line that has a band.
+    let bandLow = 0;
+    let bandHigh = 0;
+    let bandLines = 0;
+    let belowMedian = 0;
     for (const line of priced) {
         subtotal += line.lineTotalCents;
         vat += Math.round(line.lineTotalCents * line.vatRateBp / 10000);
         rates.add(line.vatRateBp);
+        if (line.marketLowCents && line.marketHighCents) {
+            bandLow += line.marketLowCents * line.qty;
+            bandHigh += line.marketHighCents * line.qty;
+            bandLines += 1;
+            if (line.lineTotalCents <= (line.marketLowCents + line.marketHighCents) / 2 * line.qty) {
+                belowMedian += 1;
+            }
+        }
     }
     const gaps = Array.isArray(analysis.gaps)
         ? analysis.gaps.map(function (g) { return prjClampText(g, 300); }).filter(Boolean).slice(0, 30)
@@ -4935,7 +5000,16 @@ function prjBuildDraft(analysis, catalog) {
         vatCents: vat,
         totalCents: subtotal + vat,
         vatRateBp: rates.size === 1 ? Array.from(rates)[0] : 2100,
-        needsPricing: priced.length === 0 || priced.some(function (l) { return l.needsPrice; })
+        needsPricing: priced.length === 0 || priced.some(function (l) { return l.needsPrice; }),
+        // A plan that cannot say where it sits against the market is a number
+        // without an argument behind it.
+        market: bandLines ? {
+            lineCount: bandLines,
+            lowCents: bandLow,
+            highCents: bandHigh,
+            belowMedian: belowMedian,
+            savingCents: Math.max(0, bandHigh - subtotal)
+        } : null
     };
 }
 
@@ -4963,7 +5037,9 @@ async function prjAnalyzeTranscript(env, transcript, context) {
             { role: 'user', content: prompt }
         ],
         max_tokens: 2048,
-        temperature: 0.2
+        // Zero: the same file read twice must give the same list. A creative
+        // reading is a price that moves without anyone changing anything.
+        temperature: 0
     });
     return { model: model, text: prjAiText(result) };
 }
@@ -7043,6 +7119,56 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
         if (!env.AI) return prjJson({ status: 'error', error: 'ai-not-bound' }, 503, cors);
         const catalog = await prjPriceBook(env);
         if (!catalog.length) return prjJson({ status: 'error', error: 'pricebook-empty' }, 503, cors);
+        // The plan is a function of the text and the prices in force, nothing else.
+        // Reading the same file again returns the plan already made, so nobody can
+        // watch a number move because a model was asked twice.
+        const bookPrint = catalog.map(function (item) {
+            return item.code + ':' + item.amount_cents + ':' + item.unit;
+        }).join('|');
+        const sourceHash = await prjSha256Hex(transcript + '#book#' + bookPrint);
+        const asked = new URL(request.url).searchParams;
+        const reuse = asked.get('fresh') !== '1';
+        if (reuse) {
+            const previous = await prjDbFirst(env,
+                'SELECT * FROM proforma_drafts WHERE project_id = ? AND source_hash = ? '
+                + 'AND status != ? ORDER BY created_at DESC LIMIT 1',
+                [route.projectId, sourceHash, 'superseded']);
+            if (previous) {
+                let stored = {};
+                try { stored = JSON.parse(previous.requirements_json) || {}; } catch (error) { stored = {}; }
+                let lines = [];
+                try { lines = JSON.parse(previous.items_json) || []; } catch (error) { lines = []; }
+                const rows = Array.isArray(stored.requirements) ? stored.requirements : [];
+                return prjJson({
+                    status: 'success',
+                    draftId: previous.draft_id,
+                    draftStatus: previous.status,
+                    currency: previous.currency,
+                    vatRateBp: Number(previous.vat_rate_bp) || 2100,
+                    subtotalCents: Number(previous.subtotal_cents) || 0,
+                    vatCents: Number(previous.vat_cents) || 0,
+                    totalCents: Number(previous.total_cents) || 0,
+                    currencyNote: 'مبدئية — غير ضريبية',
+                    needsPricing: false,
+                    lines: lines,
+                    market: prjMarketFromLines(lines),                    requirements: rows.map(function (item, index) {
+                        return Object.assign({ id: 'r' + index }, item);
+                    }),
+                    carried: 0,
+                    estimated: rows.filter(function (item) { return item.estimated === true; }).length,
+                    autoAdded: 0,
+                    gaps: stored.gaps || [],
+                    coverage: stored.coverage || null,
+                    warnings: ['لم يتغير الملف ولا الأسعار — هذه نفس الخطة، لم يُعَد قراءتها.'],
+                    summary: previous.summary_ar || '',
+                    model: previous.model || 'cached',
+                    segments: 0,
+                    cached: true,
+                    analyzedChars: 0,
+                    sourceChars: transcript.length
+                }, 200, cors);
+            }
+        }
         const project = await prjDbFirst(env,
             'SELECT project_id, service_key, client_name FROM projects WHERE project_id = ? LIMIT 1',
             [route.projectId]);
@@ -7151,13 +7277,13 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
         const stored = await prjDbRun(env,
             'INSERT INTO proforma_drafts (draft_id, project_id, session_id, status, currency, vat_rate_bp, '
             + 'subtotal_cents, vat_cents, total_cents, model, summary_ar, requirements_json, items_json, '
-            + 'source_chars, created_by_issuer, created_by_subject, created_at, updated_at) '
-            + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            + 'source_chars, created_by_issuer, created_by_subject, created_at, updated_at, source_hash) '
+            + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
             [draftId, route.projectId, route.sessionId, 'draft', 'EUR', built.vatRateBp,
                 built.subtotalCents, built.vatCents, built.totalCents, model, built.summary,
                 JSON.stringify({ requirements: built.requirements, gaps: built.gaps, coverage: coverage }),
                 JSON.stringify(built.lines), transcript.length,
-                principal.issuer, principal.subject, now, now]);
+                principal.issuer, principal.subject, now, now, sourceHash]);
         if (!stored) return prjJson({ status: 'error', error: 'draft-store-failed' }, 503, cors);
         await prjLog(env, route.projectId, principal, 'view', null);
 
@@ -7183,6 +7309,7 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
             totalCents: built.totalCents,
             currencyNote: 'مبدئية — غير ضريبية',
             needsPricing: built.needsPricing,
+            market: built.market,
             lines: built.lines,
             requirements: built.requirements.map(function (item, index) {
                 return Object.assign({ id: 'r' + index }, item);
@@ -7308,6 +7435,7 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
             vatCents: built.vatCents, totalCents: built.totalCents,
             needsPricing: built.needsPricing,
             estimated: pricedNeeds.estimated,
+            market: built.market,
             lines: built.lines,
             requirements: built.requirements.map(function (item, index) {
                 return Object.assign({ id: 'r' + index }, item);

@@ -2241,7 +2241,7 @@ async function main() {
         }
     });
 
-    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze`, {
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze?fresh=1`, {
         method: 'POST', ...jsonBody({}), headers: staffAuth
     }), env, {});
     body = await res.json();
@@ -2257,7 +2257,7 @@ async function main() {
     }), env, {});
     check('the transcript is stored for analysis', res.status === 200, `got ${res.status}`);
 
-    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze`, {
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze?fresh=1`, {
         method: 'POST', ...jsonBody({}), headers: staffAuth
     }), env, {});
     body = await res.json();
@@ -2277,7 +2277,7 @@ async function main() {
         ],
         gaps: ['تطبيق جوال أصلي']
     });
-    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze`, {
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze?fresh=1`, {
         method: 'POST', ...jsonBody({}), headers: staffAuth
     }), analysisEnv(goodPayload), {});
     body = await res.json();
@@ -2305,13 +2305,13 @@ async function main() {
         (body.warnings || []).some(text => text.indexOf('تقديرياً') >= 0),
         JSON.stringify(body.warnings));
 
-    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze`, {
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze?fresh=1`, {
         method: 'POST', ...jsonBody({}), headers: staffAuth
     }), analysisEnv(JSON.stringify({
         summary: 'x', requirements: [{ quote: 'q', need: 'n', serviceKey: 'web-design', code: 'website_pro_max', qty: 1 }]
     })), {});
     body = await res.json();
-    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze`, {
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze?fresh=1`, {
         method: 'POST', ...jsonBody({}), headers: staffAuth
     }), analysisEnv(JSON.stringify({
         summary: 'x', requirements: [{ quote: 'q', need: 'ربط مع Exact', serviceKey: 'integration_api', code: 'integration_api', qty: 1 }]
@@ -2323,7 +2323,7 @@ async function main() {
         && repaired.serviceKey === 'cloud-software',
         `${res.status} ${JSON.stringify([repaired.code, repaired.serviceKey])}`);
 
-    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze`, {
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze?fresh=1`, {
         method: 'POST', ...jsonBody({}), headers: staffAuth
     }), analysisEnv(JSON.stringify({
         summary: 'x', requirements: [{ quote: 'q', need: 'لوحة تحكم للمخزون', serviceKey: 'غير-معروف', qty: 2 }]
@@ -2341,7 +2341,7 @@ async function main() {
         && body.lines[0].code === 'module_custom' && body.lines[0].estimated === true,
         `${res.status} ${body.error || JSON.stringify(body.lines)}`);
 
-    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze`, {
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze?fresh=1`, {
         method: 'POST', ...jsonBody({}), headers: staffAuth
     }), analysisEnv(JSON.stringify({
         summary: 'x', requirements: [{ quote: 'q', need: 'n', serviceKey: 'identity', code: 'bundle_launch', qty: 1 }]
@@ -2351,14 +2351,14 @@ async function main() {
         res.status === 201 && body.lines.length === 1 && body.lines[0].code !== 'bundle_launch',
         `${res.status} ${body.error || JSON.stringify(body.lines)}`);
 
-    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze`, {
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze?fresh=1`, {
         method: 'POST', ...jsonBody({}), headers: staffAuth
     }), analysisEnv('هذه إجابة نصية لا JSON.'), {});
     body = await res.json();
     check('an answer that is not JSON is refused',
         res.status === 422 && body.error === 'analysis-unparsed', `${res.status} ${body.error}`);
 
-    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze`, {
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze?fresh=1`, {
         method: 'POST', ...jsonBody({}), headers: staffAuth
     }), analysisEnv(JSON.stringify({ summary: 'x' })), {});
     body = await res.json();
@@ -2503,7 +2503,7 @@ async function main() {
             }
         }
     });
-    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze`, {
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze?fresh=1`, {
         method: 'POST', ...jsonBody({}), headers: staffAuth
     }), chatShapeEnv, {});
     body = await res.json();
@@ -2523,7 +2523,7 @@ async function main() {
         }],
         complete: false
     });
-    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze`, {
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze?fresh=1`, {
         method: 'POST', ...jsonBody({}), headers: staffAuth
     }), analysisEnv(goodPayload, uncoveredAnswer), {});
     body = await res.json();
@@ -2564,7 +2564,7 @@ async function main() {
         uncovered: [{ need: 'تدريب الموظفين', quote: 'نريد تدريب الموظفين في يناير', why: 'خارج النص' }],
         complete: false
     });
-    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze`, {
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze?fresh=1`, {
         method: 'POST', ...jsonBody({}), headers: staffAuth
     }), analysisEnv(goodPayload, hallucinatedAnswer), {});
     body = await res.json();
@@ -2574,8 +2574,52 @@ async function main() {
         && body.warnings.length === 1,
         `${res.status} ${JSON.stringify(body.coverage)}`);
 
-    // The guard must not become a new way for analysis to fail.
+    // The owner's report: the same file, read twice, gave a different price.
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze?fresh=1`, {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), analysisEnv(goodPayload), {});
+    body = await res.json();
+    const firstDraftId = body.draftId;
+    const firstTotal = body.totalCents;
+    const banded = body.lines.filter(line => line.marketLowCents);
+    check('a priced line carries the market band it was set against',
+        banded.length >= 2 && banded.every(line => line.marketHighCents > line.marketLowCents)
+        && body.market && body.market.lineCount === banded.length
+        && body.market.highCents > body.market.lowCents,
+        JSON.stringify(body.market));
+
     res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze`, {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), analysisEnv(goodPayload), {});
+    body = await res.json();
+    check('reading the same file again returns the same plan, not a new number',
+        res.status === 200 && body.cached === true && body.draftId === firstDraftId
+        && body.totalCents === firstTotal,
+        `${res.status} cached=${body.cached} ${body.totalCents} vs ${firstTotal}`);
+
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze?fresh=1`, {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), analysisEnv(goodPayload), {});
+    body = await res.json();
+    check('a forced re-read rebuilds from the book and lands on the same total',
+        res.status === 201 && body.totalCents === firstTotal,
+        `${body.totalCents} vs ${firstTotal}`);
+
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze?fresh=1`, {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), analysisEnv(JSON.stringify({
+        summary: 'x', requirements: [
+            { quote: 'q', need: 'موقع', serviceKey: 'web-design', code: 'website', qty: 1 },
+            { quote: 'q2', need: 'موقع آخر', serviceKey: 'web-design', code: 'website', qty: 1 }
+        ]
+    })), {});
+    body = await res.json();
+    check('two sentences about the same item are one line, not double the price',
+        res.status === 201 && body.lines.length === 1 && body.lines[0].qty === 1,
+        JSON.stringify(body.lines.map(line => [line.code, line.qty])));
+
+    // The guard must not become a new way for analysis to fail.
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze?fresh=1`, {
         method: 'POST', ...jsonBody({}), headers: staffAuth
     }), analysisEnv(goodPayload, 'throw'), {});
     body = await res.json();
@@ -2655,7 +2699,7 @@ async function main() {
         }
     });
     const analyzeLong = (env2) => worker.fetch(request(
-        `/api/projects/prj_111111111111/sessions/${longAnalysisSession}/analyze`,
+        `/api/projects/prj_111111111111/sessions/${longAnalysisSession}/analyze?fresh=1`,
         { method: 'POST', ...jsonBody({}), headers: staffAuth }
     ), env2 || longEnv, {});
 
@@ -2853,7 +2897,8 @@ async function main() {
         res.status === 200 && dropHtml.indexOf('ملف العميل') !== -1
         && dropHtml.indexOf('النقاط') !== -1
         && dropHtml.indexOf('أعد التحليل') !== -1
-        && dropHtml.indexOf('freshOnly') !== -1
+        && dropHtml.indexOf('freshOnly') === -1
+        && dropHtml.indexOf('نطاق السوق') !== -1
         && dropHtml.indexOf('/document') !== -1 && dropHtml.indexOf('/analyze') !== -1
         && dropHtml.indexOf('/revise') !== -1,
         `${res.status} ${dropHtml.length}`);
