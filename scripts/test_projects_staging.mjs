@@ -2311,6 +2311,31 @@ async function main() {
         summary: 'x', requirements: [{ quote: 'q', need: 'n', serviceKey: 'web-design', code: 'website_pro_max', qty: 1 }]
     })), {});
     body = await res.json();
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze`, {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), analysisEnv(JSON.stringify({
+        summary: 'x', requirements: [{ quote: 'q', need: 'ربط مع Exact', serviceKey: 'integration_api', code: 'integration_api', qty: 1 }]
+    })), {});
+    body = await res.json();
+    const repaired = (body.requirements || [])[0] || {};
+    check('an item code in the service field does not stop the plan',
+        res.status === 201 && repaired.code === 'integration_api'
+        && repaired.serviceKey === 'cloud-software',
+        `${res.status} ${JSON.stringify([repaired.code, repaired.serviceKey])}`);
+
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze`, {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), analysisEnv(JSON.stringify({
+        summary: 'x', requirements: [{ quote: 'q', need: 'لوحة تحكم للمخزون', serviceKey: 'غير-معروف', qty: 2 }]
+    })), {});
+    body = await res.json();
+    const repairedNeed = (body.requirements || [])[0] || {};
+    check('an unknown service label is repaired, and the point is still priced',
+        res.status === 201 && repairedNeed.code === 'module_custom'
+        && repairedNeed.estimated === true && repairedNeed.serviceKey === 'cloud-software'
+        && body.totalCents > 0,
+        `${res.status} ${JSON.stringify([repairedNeed.code, repairedNeed.serviceKey])}`);
+
     check('a code the book does not know becomes an estimate, never a dead plan',
         res.status === 201 && body.lines.length === 1
         && body.lines[0].code === 'module_custom' && body.lines[0].estimated === true,
@@ -2968,21 +2993,62 @@ async function main() {
         }), dossierEnv, {})).json();
     const dossierProject = env.__db.prepare(
         'SELECT service_key, client_name FROM projects WHERE project_id = ?').get(firstProject.projectId);
-    check('one file can draw on three services at once, and all three are priced',
-        dossierAnalysis.status === 'success' && dossierAnalysis.lines.length === 3
+    const dossierLines = (dossierAnalysis.lines || []).length;
+    check('every point in the client document is priced',
+        dossierAnalysis.status === 'success' && dossierLines >= 3
         && dossierAnalysis.requirements.every(item => item.code),
-        `${dossierAnalysis.status} lines=${(dossierAnalysis.lines || []).length}`);
+        `${dossierAnalysis.status} lines=${dossierLines}`);
+    check('a point the model left out is still on the plan, marked as found in the text',
+        dossierAnalysis.autoAdded >= 1
+        && dossierAnalysis.requirements.some(item => item.auto === true && item.code)
+        && (dossierAnalysis.warnings || []).some(text => text.indexOf('آلياً') >= 0),
+        `autoAdded=${dossierAnalysis.autoAdded}`);
     check('the point without an exact item is priced as build, marked estimated',
         dossierAnalysis.requirements.some(item => item.need.indexOf('تطبيق سائقين') !== -1
             && item.code === 'module_custom' && item.estimated === true)
         && (dossierAnalysis.lines || []).some(line => line.code === 'module_custom' && line.estimated),
         JSON.stringify(dossierAnalysis.requirements.map(r => [r.code, r.estimated])));
+    const share = {};
+    for (const item of dossierAnalysis.requirements) {
+        share[item.serviceKey] = (share[item.serviceKey] || 0) + 1;
+    }
+    const biggest = Math.max.apply(null, Object.keys(share).map(key => share[key]));
     check('the project takes the label of the largest share of points',
-        dossierProject.service_key === 'web-design', dossierProject.service_key);
+        share[dossierProject.service_key] === biggest,
+        `${dossierProject.service_key} ${JSON.stringify(share)}`);
     check('the point the price book cannot price is listed by name, not invented',
         (dossierAnalysis.lines || []).every(line => line.code !== 'mobile-web')
         && dossierAnalysis.totalCents > 0,
         (dossierAnalysis.lines || []).map(l => l.code).join(','));
+
+    const containerProject = await (await worker.fetch(request('/api/admin/projects', {
+        method: 'POST', ...jsonBody({ clientName: 'Yan Containers', serviceKey: 'cloud-software' }),
+        headers: staffAuth
+    }), dossierEnv, {})).json();
+    const containerSession = await (await worker.fetch(request(
+        '/api/admin/projects/' + containerProject.projectId + '/sessions', {
+        method: 'POST',
+        ...jsonBody({ title: 'Containers', provider: 'in-person', scheduledAt: new Date().toISOString() }),
+        headers: staffAuth
+    }), dossierEnv, {})).json();
+    const containerText = 'خطة العميل: نريد نظاماً لإدارة الحاويات في الساحة والبوابة، '
+        + 'مع تقارير يومية عن مدة بقاء الحاوية. ونريد كذلك موقعاً تعريفياً جديداً للشركة.'
+        + ' ' + longArabic;
+    await worker.fetch(request('/api/admin/projects/' + containerProject.projectId
+        + '/sessions/' + containerSession.sessionId + '/document', {
+        method: 'POST',
+        headers: { 'Cf-Access-Jwt-Assertion': staffToken, 'Content-Type': 'text/plain',
+            'X-File-Name': encodeURIComponent('containers.txt') },
+        body: new TextEncoder().encode(containerText)
+    }), dossierEnv, {});
+    const containerPlan = await (await worker.fetch(request(
+        '/api/admin/projects/' + containerProject.projectId + '/sessions/' + containerSession.sessionId
+        + '/analyze', { method: 'POST', ...jsonBody({}), headers: staffAuth }), dossierEnv, {})).json();
+    check('a request the model never returned is swept in from the text, priced',
+        containerPlan.status === 'success'
+        && containerPlan.requirements.some(item => item.code === 'container_mgmt' && item.auto === true)
+        && containerPlan.lines.some(line => line.code === 'container_mgmt'),
+        JSON.stringify((containerPlan.requirements || []).map(item => [item.code, item.auto])));
 
     const beforeRevise = dossierAnalysis.totalCents;
     const keptOnly = dossierAnalysis.requirements.filter(item => item.code !== 'erp_sync');
@@ -2991,14 +3057,15 @@ async function main() {
     }), dossierEnv, {})).json();
     check('taking a point off the plan takes its price off with it',
         revised.status === 'success' && revised.totalCents === beforeRevise - Math.round(349000 * 1.21)
-        && revised.lines.length === 2 && !revised.lines.some(line => line.code === 'erp_sync'),
+        && revised.lines.length === dossierLines - 1
+        && !revised.lines.some(line => line.code === 'erp_sync'),
         `${beforeRevise} -> ${revised.totalCents} lines=${(revised.lines || []).length}`);
     const revisedRow = env.__db.prepare(
         'SELECT total_cents, requirements_json FROM proforma_drafts WHERE draft_id = ?')
         .get(dossierAnalysis.draftId);
     check('the stored draft carries the revised total, not the old one',
         revisedRow.total_cents === revised.totalCents
-        && JSON.parse(revisedRow.requirements_json).requirements.length === 2,
+        && JSON.parse(revisedRow.requirements_json).requirements.length === revised.requirements.length,
         `${revisedRow.total_cents}`);
 
     const withoutUnpriced = await (await worker.fetch(request(

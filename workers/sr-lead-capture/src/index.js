@@ -3157,6 +3157,7 @@ const PRJ_DROP_HTML = `<!DOCTYPE html>
       var text = document.createElement('div');
       text.innerHTML = esc(item.need)
         + (item.serviceKey && SERVICE_NAMES[item.serviceKey] ? '<span class="tag">' + esc(SERVICE_NAMES[item.serviceKey]) + '</span>' : '')
+        + (item.auto ? '<span class="muted"> — من نص الملف</span>' : '')
         + (item.carried ? '<span class="muted"> — من ملف سابق</span>' : '')
         + (item.estimated ? '<span class="tag" style="background:#f87171;color:#1a0505">تقديري</span>' : '')
         + (item.quote ? '<span class="quote">«' + esc(item.quote) + '»</span>' : '');
@@ -3288,7 +3289,9 @@ const PRJ_DROP_HTML = `<!DOCTYPE html>
       if (message === 'Failed to fetch' || message === 'Load failed' || message === 'NetworkError when attempting to fetch resource.') {
         message = 'تعذّر الوصول إلى الخادم. افتح الصفحة من رابطها الرسمي لا من نسخة على القرص، ثم أعد المحاولة.';
       }
-      say('<span class="err">توقف: ' + esc(message) + '</span>');
+      say('<span class="err">توقف: ' + esc(message) + '</span>'
+        + '<br><span class="muted">الملفات محفوظة عند الخادم؛ اضغط «حلّل واعطني الخطة» مرة أخرى، '
+        + 'أو علّم «ابدأ خطة جديدة» ثم أعد التحليل.</span>');
     }
     go.disabled = false;
   }
@@ -4582,7 +4585,7 @@ function prjAiModel(env) {
 
 async function prjPriceBook(env) {
     return prjDbAll(env,
-        'SELECT code, service_key, kind, label_ar, label_en, unit, amount_cents, vat_rate_bp, needs_price '
+        'SELECT code, service_key, kind, label_ar, label_en, unit, amount_cents, vat_rate_bp, needs_price, match_terms '
         + 'FROM price_items WHERE active = 1 ORDER BY sort_order, code', []);
 }
 
@@ -4688,6 +4691,59 @@ function prjDominantService(requirements) {
     return best;
 }
 
+// The sentence a term sits in, so the plan can show the client's own words and
+// not a snippet cut mid-thought.
+function prjQuoteAround(text, term) {
+    const source = String(text || '');
+    const parts = source.split(/[\n\r.\u061F!\u061B]+/);
+    const needle = prjFoldArabic(term);
+    for (const part of parts) {
+        if (!part || !part.trim()) continue;
+        if (prjFoldArabic(part).indexOf(needle) !== -1) return prjClampText(part.trim(), 300);
+    }
+    const at = source.toLowerCase().indexOf(String(term).toLowerCase());
+    return prjClampText(at >= 0 ? source.slice(Math.max(0, at - 80), at + 120) : term, 300);
+}
+
+// A model reads the document, and it also forgets lines. This sweep is
+// deterministic: if the client's text names a catalogue item in one of its own
+// words, the point is on the plan whether or not the model picked it up. A
+// mentioned request is never absent, and never unpriced.
+function prjSweepMentions(text, requirements, catalog) {
+    const list = Array.isArray(requirements) ? requirements.slice() : [];
+    const source = String(text || '');
+    if (!source.trim()) return { requirements: list, added: 0 };
+    const folded = prjFoldArabic(source);
+    const covered = new Set();
+    for (const item of list) if (item && item.code) covered.add(String(item.code));
+    let added = 0;
+    for (const item of catalog) {
+        if (!item || !item.code || covered.has(item.code)) continue;
+        const raw = String(item.match_terms || '').trim();
+        if (!raw) continue;
+        const terms = raw.split(',').map(function (t) { return t.trim(); }).filter(Boolean);
+        let hit = null;
+        for (const term of terms) {
+            const needle = prjFoldArabic(term);
+            if (!needle) continue;
+            if (folded.indexOf(needle) !== -1) { hit = term; break; }
+        }
+        if (!hit) continue;
+        list.push({
+            quote: prjQuoteAround(source, hit),
+            need: prjClampText(item.label_ar, 300),
+            serviceKey: item.service_key,
+            code: item.code,
+            qty: 1,
+            note: 'أُضيفت من نص الملف آلياً (' + prjClampText(hit, 60) + ') — راجعها',
+            auto: true
+        });
+        covered.add(item.code);
+        added += 1;
+    }
+    return { requirements: list, added: added };
+}
+
 // The model proposes codes; the book decides. A need whose code is missing, or
 // names something not in the book, is priced as build modules — the owner's rule
 // is that no point leaves the plan unpriced, and an estimate says so out loud.
@@ -4696,6 +4752,19 @@ function prjPriceEveryNeed(requirements, catalog) {
     for (const item of catalog) byCode.set(item.code, item);
     const fallback = byCode.has('module_custom') && byCode.get('module_custom').kind === 'package'
         ? 'module_custom' : null;
+    // The model sometimes puts an item code where the service key belongs. The
+    // book knows which service an item belongs to, so the answer is repaired from
+    // the catalogue instead of failing the whole plan over a label.
+    function serviceOf(raw, item) {
+        const given = prjClampText(raw && raw.serviceKey, 40);
+        if (PRJ_PRICE_SERVICE_KEYS.indexOf(given) !== -1) return given;
+        if (item && PRJ_PRICE_SERVICE_KEYS.indexOf(item.service_key) !== -1) return item.service_key;
+        const byNamedCode = byCode.get(given);
+        if (byNamedCode && PRJ_PRICE_SERVICE_KEYS.indexOf(byNamedCode.service_key) !== -1) {
+            return byNamedCode.service_key;
+        }
+        return 'cloud-software';
+    }
     const out = [];
     let estimated = 0;
     for (const raw of Array.isArray(requirements) ? requirements : []) {
@@ -4704,8 +4773,15 @@ function prjPriceEveryNeed(requirements, catalog) {
         const item = code ? byCode.get(code) : null;
         const usable = item && item.kind === 'package';
         if (usable) {
-            out.push(Object.assign({}, raw, { code: code, estimated: raw.estimated === true || undefined }));
-            if (raw.estimated === true) estimated += 1;
+            // An item that exists only to hold an estimate is still an estimate:
+            // the client reads the flag, not the code.
+            const isEstimate = raw.estimated === true || code === fallback;
+            out.push(Object.assign({}, raw, {
+                code: code,
+                serviceKey: serviceOf(raw, item),
+                estimated: isEstimate || undefined
+            }));
+            if (isEstimate) estimated += 1;
             continue;
         }
         if (!fallback) { out.push(Object.assign({}, raw, { code: null })); continue; }
@@ -4716,6 +4792,7 @@ function prjPriceEveryNeed(requirements, catalog) {
         out.push(Object.assign({}, raw, {
             code: fallback,
             qty: qty,
+            serviceKey: serviceOf(raw, byCode.get(fallback)),
             estimated: true,
             note: prjClampText((why ? why + ' — ' : '') + 'تقدير: لا يوجد بند صريح لهذا الطلب', 300)
         }));
@@ -4740,33 +4817,56 @@ function prjBuildDraft(analysis, catalog) {
         const need = prjClampText(raw.need, 300);
         if (!need) return { error: 'schema', detail: 'متطلب بلا وصف.' };
         const serviceKey = prjClampText(raw.serviceKey, 40);
-        if (PRJ_PRICE_SERVICE_KEYS.indexOf(serviceKey) === -1) {
-            return { error: 'schema', detail: 'تصنيف خدمة غير معروف: ' + (serviceKey || '(فارغ)') };
-        }
+        // A point whose service label is wrong is still a point. The book knows
+        // the service of every item it prices, so the label is repaired here: the
+        // plan must not fail over a name when the price is known.
         const code = raw.code === null || raw.code === undefined || raw.code === ''
             ? null : prjClampText(raw.code, 60);
+        const named = code ? byCode.get(code) : null;
+        let service = serviceKey;
+        if (PRJ_PRICE_SERVICE_KEYS.indexOf(service) === -1) {
+            if (named && PRJ_PRICE_SERVICE_KEYS.indexOf(named.service_key) !== -1) {
+                service = named.service_key;
+            } else if (byCode.has(serviceKey)
+                && PRJ_PRICE_SERVICE_KEYS.indexOf(byCode.get(serviceKey).service_key) !== -1) {
+                service = byCode.get(serviceKey).service_key;
+            } else {
+                service = 'cloud-software';
+            }
+        }
         let qty = Number(raw.qty);
         if (!isFinite(qty)) qty = 1;
         qty = Math.round(qty);
         if (qty < 1) qty = 1;
         if (qty > 20) qty = 20;
-        const item = code ? byCode.get(code) : null;
+        // An item the book cannot price is not a reason to lose the plan: it is
+        // kept as a point without a line, and named in the gaps.
+        let item = named && named.kind === 'package' ? named : null;
         if (code && !item) {
-            return { error: 'unknown-price-code', detail: 'كود غير موجود في قائمة الأسعار: ' + code };
-        }
-        if (item && item.kind !== 'package') {
-            return { error: 'unknown-price-code', detail: 'الكود ' + code + ' سعر تركيبي لا يُضاف كبند.' };
+            kept.push({
+                quote: prjClampText(raw.quote, 400),
+                need: need,
+                serviceKey: service,
+                code: null,
+                qty: qty,
+                note: prjClampText(raw.note, 300),
+                carried: raw.carried === true || undefined,
+                estimated: raw.estimated === true || undefined
+            });
+            continue;
         }
         kept.push({
             quote: prjClampText(raw.quote, 400),
             need: need,
-            serviceKey: serviceKey,
-            code: code,
+            serviceKey: service,
+            code: item ? code : null,
             qty: qty,
             note: prjClampText(raw.note, 300),
             // Where a point came from matters to the person reading the plan:
             // this one was carried in from an earlier file, not read today.
             carried: raw.carried === true || undefined,
+            // A point the sweep found in the text, not one the model returned.
+            auto: raw.auto === true || undefined,
             estimated: raw.estimated === true || undefined
         });
         if (item) {
@@ -4818,13 +4918,12 @@ function prjBuildDraft(analysis, catalog) {
         const prefix = 'بلا بند في قائمة الأسعار: ';
         if (gap.indexOf(prefix) === 0) seenGaps.add(prjNeedKey(gap.slice(prefix.length)));
     }
-    for (const raw of requirements) {
-        if (!raw || raw.code) continue;
-        const need = prjClampText(raw.need, 300);
-        const key = prjNeedKey(need);
-        if (!need || seenGaps.has(key)) continue;
+    for (const item of kept) {
+        if (!item || item.code) continue;
+        const key = prjNeedKey(item.need);
+        if (!item.need || seenGaps.has(key)) continue;
         seenGaps.add(key);
-        gaps.push('بلا بند في قائمة الأسعار: ' + need);
+        gaps.push('بلا بند في قائمة الأسعار: ' + item.need);
     }
 
     return {
@@ -6945,7 +7044,8 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
         const catalog = await prjPriceBook(env);
         if (!catalog.length) return prjJson({ status: 'error', error: 'pricebook-empty' }, 503, cors);
         const project = await prjDbFirst(env,
-            'SELECT project_id, service_key FROM projects WHERE project_id = ? LIMIT 1', [route.projectId]);
+            'SELECT project_id, service_key, client_name FROM projects WHERE project_id = ? LIMIT 1',
+            [route.projectId]);
         if (!project) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
 
         // A short interview is one call; a long one is mapped and merged. The cap
@@ -6995,8 +7095,16 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
         const carried = !fresh && merged.requirements
             ? await prjCarryForward(env, route.projectId, merged.requirements)
             : { requirements: merged.requirements, carried: 0 };
-        const pricedNeeds = carried.requirements
-            ? prjPriceEveryNeed(carried.requirements, catalog)
+        // Before anything is priced, the text itself is swept: a line the client
+        // wrote and the model missed must still reach the plan. This runs for a
+        // client dossier — a written set of requirements — not for an interview,
+        // where a passing word is not an order.
+        const isDossier = Boolean(project.client_name);
+        const swept = isDossier && carried.requirements
+            ? prjSweepMentions(transcript, carried.requirements, catalog)
+            : { requirements: carried.requirements, added: 0 };
+        const pricedNeeds = swept.requirements
+            ? prjPriceEveryNeed(swept.requirements, catalog)
             : { requirements: null, estimated: 0 };
         const built = prjBuildDraft(
             Object.assign({}, merged, { requirements: pricedNeeds.requirements }), catalog);
@@ -7025,6 +7133,9 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
         }
         if (pricedNeeds.estimated) {
             warnings.push('سُعّرت ' + pricedNeeds.estimated + ' نقطة تقديرياً (وحدة بناء) — ثبّت نطاقها قبل الاعتماد.');
+        }
+        if (swept.added) {
+            warnings.push('أُضيفت ' + swept.added + ' نقطة من نص الملف آلياً لأن الطلب مذكور فيه — راجعها.');
         }
         if (segments.length > used.length) {
             warnings.push('حُلّل ' + used.length + ' من ' + segments.length + ' مقاطع ('
@@ -7078,6 +7189,7 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
             }),
             carried: carried.carried,
             estimated: pricedNeeds.estimated,
+            autoAdded: swept.added,
             gaps: built.gaps,
             coverage: coverage,
             warnings: warnings,
