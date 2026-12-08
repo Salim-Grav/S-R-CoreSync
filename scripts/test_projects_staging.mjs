@@ -838,6 +838,33 @@ async function main() {
         !!env.__bucket_has(storedDoc.object_key), String(storedDoc.object_key));
     check('the object key is random, not the client file name',
         /^intake-files\/[a-f0-9]{32}$/.test(storedDoc.object_key), String(storedDoc.object_key));
+    // A public upload is the one place the bytes are both unknown and anonymous.
+    // A file the provider has already convicted must not reach the bucket at all.
+    const vtIntakeEnv = Object.assign({}, env, {
+        VIRUSTOTAL_API_KEY: 'test-key',
+        VT_FETCH: async function () {
+            return {
+                status: 200,
+                ok: true,
+                async json() {
+                    return { data: { attributes: { last_analysis_stats: {
+                        malicious: 60, suspicious: 0, undetected: 3, harmless: 0 } } } };
+                }
+            };
+        }
+    });
+    res = await worker.fetch(request('/api/intake/' + draftId + '/file?question=goal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/pdf', 'Cookie': intakeCookie },
+        body: new TextEncoder().encode('%PDF-1.7\n% convicted\n')
+    }), vtIntakeEnv, {});
+    body = await res.json();
+    check('a document the provider flags is refused at the door, not stored',
+        res.status === 422 && body.error === 'file-rejected' && body.detail === 'malware-detected',
+        `got ${res.status} ${body.error || body.status}`);
+    const storedCount = env.__db.prepare(
+        'SELECT COUNT(*) AS n FROM intake_files WHERE draft_id = ?').get(draftId).n;
+    check('the refused document leaves no row behind', Number(storedCount) === 1, String(storedCount));
 
     const docAnswers = env.__db.prepare(
         "SELECT COUNT(*) AS n FROM intake_answers WHERE draft_id = ? AND question_key = 'goal'").get(draftId);
@@ -1378,6 +1405,129 @@ async function main() {
     // The client owns no session here: a session is a staff promise that S&R will
     // record and analyse a meeting, so only staff may create one. The client's
     // only write is the consent that makes the recording lawful.
+    // ---- VirusTotal: hash first, and nothing but 'clean' leaves quarantine ---
+    // The provider is faked; everything around it is shipped code — the KV
+    // budget, the verdict mapping, the download gate, the approve route.
+    const vtStaff = { 'Cf-Access-Jwt-Assertion': staffToken };
+    let vtMode = 'clean';
+    const vtCalls = [];
+    function vtAnswer(status, payload) {
+        return {
+            status: status,
+            ok: status >= 200 && status < 300,
+            async json() { return payload; }
+        };
+    }
+    const vtEnv = Object.assign({}, env, {
+        VIRUSTOTAL_API_KEY: 'test-key',
+        // Its own KV: the minute counter is real and would otherwise throttle
+        // the later scenarios in the same minute.
+        LEADS: new MemoryKv(),
+        VT_FETCH: async function (url, options) {
+            const verb = (options && options.method) || 'GET';
+            vtCalls.push(verb + ' ' + String(url).replace('https://www.virustotal.com/api/v3', ''));
+            if (vtMode === 'clean') {
+                return vtAnswer(200, { data: { attributes: { last_analysis_stats:
+                    { malicious: 0, suspicious: 0, undetected: 60, harmless: 0 } } } });
+            }
+            if (vtMode === 'infected') {
+                return vtAnswer(200, { data: { attributes: { last_analysis_stats:
+                    { malicious: 64, suspicious: 2, undetected: 1, harmless: 0 } } } });
+            }
+            if (vtMode === 'unknown') return vtAnswer(404, { error: { code: 'NotFoundError' } });
+            if (vtMode === 'throttled') return vtAnswer(429, { error: { code: 'QuotaExceededError' } });
+            return vtAnswer(500, {});
+        }
+    });
+    function vtPdf(seal) {
+        return new TextEncoder().encode('%PDF-1.7\n' + seal + '\n');
+    }
+    function vtReset() {
+        for (const key of Array.from(vtEnv.LEADS.map.keys())) {
+            if (key.indexOf('vt:m:') === 0) vtEnv.LEADS.map.delete(key);
+        }
+    }
+    async function vtUpload(bytes, target) {
+        return worker.fetch(request('/api/projects/prj_111111111111/files', {
+            method: 'POST',
+            headers: {
+                'Cf-Access-Jwt-Assertion': staffToken,
+                'Content-Type': 'application/pdf',
+                'X-File-Name': encodeURIComponent('vt.pdf')
+            },
+            body: bytes
+        }), target || vtEnv, {});
+    }
+
+    vtMode = 'clean';
+    let vtRes = await vtUpload(vtPdf('clean-one'));
+    let vtBody = await vtRes.json();
+    check('a hash the provider knows as clean skips quarantine entirely',
+        vtRes.status === 201 && vtBody.scanStatus === 'clean' && vtCalls.length === 1,
+        `${vtRes.status} ${vtBody.scanStatus} calls=${vtCalls.join('|')}`);
+
+    vtReset();
+    vtMode = 'infected';
+    vtRes = await vtUpload(vtPdf('bad-one'));
+    vtBody = await vtRes.json();
+    check('one engine flagging a file rejects it and records the verdict',
+        vtRes.status === 201 && vtBody.scanStatus === 'rejected' && vtBody.scanVerdict === 'infected',
+        `${vtRes.status} ${vtBody.scanStatus} ${vtBody.scanVerdict}`);
+    const infectedRow = env.__db.prepare(
+        "SELECT file_id FROM project_files WHERE scan_verdict = 'infected' LIMIT 1").get();
+    let vtDownload = await worker.fetch(request('/api/files/' + infectedRow.file_id,
+        { headers: { 'Cookie': '__Host-sr_session=' + token } }), env, {});
+    check('an infected file never downloads for a client',
+        vtDownload.status === 409, `got ${vtDownload.status}`);
+    let vtApprove = await worker.fetch(request('/api/files/' + infectedRow.file_id + '/approve',
+        { method: 'POST', headers: vtStaff }), vtEnv, {});
+    let vtApproveBody = await vtApprove.json();
+    check('staff cannot approve an infected file',
+        vtApprove.status === 422 && vtApproveBody.error === 'file-infected',
+        `${vtApprove.status} ${vtApproveBody.error}`);
+
+    vtReset();
+    vtMode = 'unknown';
+    let vtBefore = vtCalls.length;
+    vtRes = await vtUpload(vtPdf('never-seen-one'));
+    vtBody = await vtRes.json();
+    check('an unknown hash stays quarantined and is not uploaded by default',
+        vtRes.status === 201 && vtBody.scanStatus === 'quarantined'
+        && vtCalls.length - vtBefore === 1
+        && String(vtBody.scanNote || '').indexOf('الرفع الخارجي') >= 0,
+        `${vtRes.status} ${vtBody.scanStatus} ${vtBody.scanNote} calls=${vtCalls.length - vtBefore}`);
+
+    vtReset();
+    const vtUploadEnv = Object.assign({}, vtEnv, { VIRUSTOTAL_UPLOAD: '1' });
+    vtBefore = vtCalls.length;
+    vtRes = await vtUpload(vtPdf('never-seen-two'), vtUploadEnv);
+    vtBody = await vtRes.json();
+    const submitted = vtCalls.slice(vtBefore);
+    const pendingRow = env.__db.prepare(
+        "SELECT file_id FROM project_files WHERE scan_status = 'quarantined' ORDER BY created_at DESC LIMIT 1").get();
+    check('with uploads enabled an unknown hash is submitted, not released',
+        vtRes.status === 201 && vtBody.scanStatus === 'quarantined'
+        && submitted.length === 2 && submitted[1].indexOf('POST /files') === 0,
+        `${vtRes.status} ${vtBody.scanStatus} calls=${submitted.join('|')}`);
+
+    vtReset();
+    vtMode = 'throttled';
+    vtRes = await vtUpload(vtPdf('quota-one'));
+    vtBody = await vtRes.json();
+    check('a spent quota quarantines the file instead of guessing',
+        vtRes.status === 201 && vtBody.scanStatus === 'quarantined'
+        && String(vtBody.scanNote || '').indexOf('حد الطلبات') >= 0,
+        `${vtRes.status} ${vtBody.scanStatus} ${vtBody.scanNote}`);
+
+    vtReset();
+    vtMode = 'clean';
+    vtApprove = await worker.fetch(request('/api/files/' + pendingRow.file_id + '/approve',
+        { method: 'POST', headers: vtStaff }), vtEnv, {});
+    vtApproveBody = await vtApprove.json();
+    check('a pending file is released when the verdict turns clean',
+        vtApprove.status === 200 && vtApproveBody.scanStatus === 'clean',
+        `${vtApprove.status} ${vtApproveBody.scanStatus} ${vtApproveBody.error || ''}`);
+
     const clientAuth = { 'Cookie': '__Host-sr_session=' + token };
     const staffAuth = { 'Cf-Access-Jwt-Assertion': staffToken };
     const sessionBody = {

@@ -2235,6 +2235,17 @@ async function handleIntakeRoute(request, env, ctx, path, cors) {
 
         const objectKey = 'intake-files/' + prjRandomHex(16);
         const now = new Date();
+        // A public upload is the one place where the bytes are unknown *and*
+        // anonymous, so it is the place a virus scan matters most. An infected
+        // file is refused at the door rather than stored-and-flagged: there is
+        // no owner here to ask, and nothing about the draft needs the bytes.
+        const sha256 = await prjSha256Hex(bytes);
+        const scanFields = prjScanFields(prjVtConfigured(env)
+            ? await prjScanDocument(env, sha256, bytes, 'document', declared)
+            : { verdict: 'unavailable', reason: 'no-key' });
+        if (scanFields.verdict === 'infected') {
+            return prjJson({ status: 'error', error: 'file-rejected', detail: 'malware-detected' }, 422, cors);
+        }
         try {
             await env.FILES.put(objectKey, bytes, {
                 httpMetadata: { contentType: declared },
@@ -2245,10 +2256,12 @@ async function handleIntakeRoute(request, env, ctx, path, cors) {
         }
         const stored = await prjDbRun(env,
             'INSERT INTO intake_files (file_id, draft_id, question_key, object_key, media_type, '
-            + 'byte_size, status, created_at, delete_after) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            + 'byte_size, status, created_at, delete_after, sha256, scan_status, scan_verdict, scan_note) '
+            + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
             ['ifile_' + prjRandomHex(6), draftId, questionKey, objectKey, declared, bytes.length,
                 'pending', now.toISOString(),
-                new Date(now.getTime() + INTAKE_FILE_TTL_DAYS * 86400000).toISOString()]);
+                new Date(now.getTime() + INTAKE_FILE_TTL_DAYS * 86400000).toISOString(),
+                sha256, scanFields.status, scanFields.verdict, scanFields.note]);
         if (!stored) {
             try { await env.FILES.delete(objectKey); } catch (error) { /* best effort */ }
             return prjJson({ status: 'error', error: 'file-store-failed' }, 503, cors);
@@ -2963,7 +2976,9 @@ const ADMIN_PANEL_HTML = `<!DOCTYPE html>
     <div class="meta">
       الملف محفوظ بصيغته الأصلية واسمه عندنا رقم عشوائي لا اسم الملف. افتحه، ثم
       اعتمده أو ارفضه — الرفض يحذف النسخة. يُحذف كل مستند بعد 90 يوماً على أي حال.
-      الفحص هنا بنيوي فقط (بصمة الصيغة، ماكرو، JavaScript داخل PDF)، وليس فحص فيروسات.
+      الفحص بنيوي أولاً (بصمة الصيغة، ماكرو، JavaScript داخل PDF)، ثم بصمة SHA-256 عند
+      VirusTotal — والاعتماد لا يمرّ إلا بنتيجة نظيفة. لا يُرفع الملف إلى أي جهة خارجية إن
+      كانت بصمته معروفة هناك. وإن لم يُضبط مفتاح الفحص، بقي الفحص بنيوياً فقط ونقولها.
     </div>
     <div id="file-error" class="error" style="display:none"></div>
     <div id="file-loading" class="loading">جاري التحميل...</div>
@@ -4425,6 +4440,208 @@ async function prjSha256Hex(input) {
     return Array.from(new Uint8Array(digest)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
 }
 
+// ---- VirusTotal: the hash goes out, the file only when the hash is unknown ---
+// A scan that is not free is a scan that gets skipped, so the shape here is
+// dictated by the free tier (4 requests a minute, 500 a day): ask by SHA-256
+// first — a document the provider has seen costs one request and the bytes
+// never leave the bucket — and upload only when nobody has seen them before.
+// Every outcome that is not "clean" leaves the file quarantined, because the
+// one thing this must never do is let an unchecked file through when the
+// provider is down, out of quota, or not configured.
+const PRJ_VT_HOST = 'https://www.virustotal.com/api/v3';
+const PRJ_VT_DAILY_LIMIT = 450;
+const PRJ_VT_MINUTE_LIMIT = 4;
+const PRJ_VT_CACHE_TTL = 604800;
+
+function prjVtConfigured(env) {
+    return !!(env && env.VIRUSTOTAL_API_KEY);
+}
+
+// One counter per minute and one per day, both in KV so the limit survives a
+// cold start. A counter that cannot be written is treated as "allowed": the
+// provider's own 429 is the backstop, and refusing to scan because KV hiccuped
+// would quarantine documents for no reason.
+async function prjVtBudget(env, bucket, limit, ttl) {
+    if (!env.LEADS) return true;
+    const key = 'vt:' + bucket;
+    const used = Number(await env.LEADS.get(key)) || 0;
+    if (used >= limit) return false;
+    try {
+        await env.LEADS.put(key, String(used + 1), { expirationTtl: ttl });
+    } catch (error) { /* the provider limit still applies */ }
+    return true;
+}
+
+function prjVtMinuteKey() {
+    return 'm:' + Math.floor(Date.now() / 60000);
+}
+
+function prjVtDayKey() {
+    return 'd:' + new Date().toISOString().slice(0, 10);
+}
+
+// A single engine flagging a file is enough for "infected": when 70 engines
+// disagree with 69 of their peers, the cheap side of that bet is to stop.
+function prjVtVerdict(stats) {
+    const malicious = Number(stats && stats.malicious) || 0;
+    const suspicious = Number(stats && stats.suspicious) || 0;
+    const undetected = Number(stats && stats.undetected) || 0;
+    const harmless = Number(stats && stats.harmless) || 0;
+    if (malicious > 0 || suspicious >= 2) {
+        return { verdict: 'infected', malicious: malicious, suspicious: suspicious };
+    }
+    const engines = malicious + suspicious + undetected + harmless;
+    if (!engines) return { verdict: 'unknown', reason: 'no-engines' };
+    return { verdict: 'clean', engines: engines };
+}
+
+// Not async: a promise is truthy, and `if (!prjVtUploadAllowed(env))` would
+// then never be true — the exact shape of a guard that silently does nothing.
+function prjVtUploadAllowed(env) {
+    return String((env && env.VIRUSTOTAL_UPLOAD) || '') === '1';
+}
+
+async function prjVtLookup(env, sha256) {
+    if (!prjVtConfigured(env)) return { verdict: 'unavailable', reason: 'no-key' };
+    const hash = String(sha256 || '').toLowerCase();
+    if (!/^[a-f0-9]{64}$/.test(hash)) return { verdict: 'unavailable', reason: 'no-hash' };
+    if (env.LEADS) {
+        const cached = await env.LEADS.get('vt:hash:' + hash);
+        if (cached) {
+            try { return JSON.parse(cached); } catch (error) { /* stale, refetch */ }
+        }
+    }
+    if (!(await prjVtBudget(env, prjVtMinuteKey(), PRJ_VT_MINUTE_LIMIT, 120))) {
+        return { verdict: 'throttled', reason: 'minute' };
+    }
+    if (!(await prjVtBudget(env, prjVtDayKey(), PRJ_VT_DAILY_LIMIT, 90000))) {
+        return { verdict: 'throttled', reason: 'daily' };
+    }
+    const doFetch = (env && env.VT_FETCH) || fetch;
+    let response;
+    try {
+        response = await doFetch(PRJ_VT_HOST + '/files/' + hash, {
+            headers: { 'x-apikey': String(env.VIRUSTOTAL_API_KEY) },
+            signal: (typeof AbortSignal !== 'undefined' && AbortSignal.timeout)
+                ? AbortSignal.timeout(8000) : undefined
+        });
+    } catch (error) {
+        return { verdict: 'unavailable', reason: 'network' };
+    }
+    if (response.status === 404) return { verdict: 'unknown', reason: 'never-seen' };
+    if (response.status === 401 || response.status === 403) {
+        return { verdict: 'unavailable', reason: 'key-rejected' };
+    }
+    if (response.status === 429) return { verdict: 'throttled', reason: 'api' };
+    if (!response.ok) return { verdict: 'unavailable', reason: 'http-' + response.status };
+    const body = await response.json().catch(function () { return {}; });
+    const stats = body && body.data && body.data.attributes && body.data.attributes.last_analysis_stats;
+    const verdict = prjVtVerdict(stats);
+    if (env.LEADS && (verdict.verdict === 'clean' || verdict.verdict === 'infected')) {
+        try {
+            await env.LEADS.put('vt:hash:' + hash,
+                JSON.stringify(Object.assign({ at: new Date().toISOString() }, verdict)),
+                { expirationTtl: PRJ_VT_CACHE_TTL });
+        } catch (error) { /* a cache miss next time is not a failure */ }
+    }
+    return verdict;
+}
+
+// Uploading asks a second, sharper question than the hash lookup does, so it is
+// attempted only when the answer was "nobody has seen this file". The reply is
+// an analysis id, not a verdict: the verdict arrives later, by hash lookup, and
+// until then the file stays quarantined.
+async function prjVtSubmit(env, bytes, filename, mediaType) {
+    if (!prjVtConfigured(env)) return { verdict: 'unavailable', reason: 'no-key' };
+    if (!bytes || !bytes.byteLength) return { verdict: 'unavailable', reason: 'no-bytes' };
+    if (!(await prjVtBudget(env, prjVtMinuteKey(), PRJ_VT_MINUTE_LIMIT, 120))) {
+        return { verdict: 'throttled', reason: 'minute' };
+    }
+    if (!(await prjVtBudget(env, prjVtDayKey(), PRJ_VT_DAILY_LIMIT, 90000))) {
+        return { verdict: 'throttled', reason: 'daily' };
+    }
+    const doFetch = (env && env.VT_FETCH) || fetch;
+    let response;
+    try {
+        const form = new FormData();
+        form.append('file', new Blob([bytes], { type: mediaType || 'application/octet-stream' }),
+            filename || 'document');
+        response = await doFetch(PRJ_VT_HOST + '/files', {
+            method: 'POST',
+            headers: { 'x-apikey': String(env.VIRUSTOTAL_API_KEY) },
+            body: form,
+            signal: (typeof AbortSignal !== 'undefined' && AbortSignal.timeout)
+                ? AbortSignal.timeout(20000) : undefined
+        });
+    } catch (error) {
+        return { verdict: 'unavailable', reason: 'network' };
+    }
+    if (response.status === 409) return { verdict: 'pending', reason: 'already-submitted' };
+    if (response.status === 429) return { verdict: 'throttled', reason: 'api' };
+    if (!response.ok) return { verdict: 'unavailable', reason: 'http-' + response.status };
+    const body = await response.json().catch(function () { return {}; });
+    return {
+        verdict: 'pending',
+        reason: 'submitted',
+        analysisId: (body && body.data && body.data.id) || null
+    };
+}
+
+// The one entry point uploads and approvals call: lookup, and submit only on a
+// hash nobody has seen. Bytes are optional — the approval path passes them when
+// it can read them back, the sweep never does.
+async function prjScanDocument(env, sha256, bytes, filename, mediaType) {
+    const lookup = await prjVtLookup(env, sha256);
+    if (lookup.verdict === 'clean' || lookup.verdict === 'infected') return lookup;
+    if (lookup.verdict === 'unknown' && bytes) {
+        // Off by default on purpose: privacy.html promises no automatic external
+        // analysis of a client's file, and that promise outranks a nicer queue.
+        if (!prjVtUploadAllowed(env)) {
+            return { verdict: 'unknown', reason: 'upload-disabled' };
+        }
+        const submitted = await prjVtSubmit(env, bytes, filename, mediaType);
+        if (submitted.verdict === 'pending') return Object.assign({ sha256: sha256 }, submitted);
+        return submitted;
+    }
+    return lookup;
+}
+
+// One mapping from verdict to (scan_status, scan_verdict, note), so the panel,
+// the download gate and the log all read the same vocabulary. Only 'clean' is
+// deliverable, and 'rejected' is the schema's own word for a file we refuse to
+// hand over — the CHECK constraint on scan_status predates this work.
+function prjScanFields(scan) {
+    const verdict = (scan && scan.verdict) || 'unavailable';
+    if (verdict === 'clean') {
+        return {
+            status: 'clean',
+            verdict: 'clean',
+            note: 'VirusTotal: ' + (Number(scan.engines) || 0) + ' محركاً، لا إصابة'
+        };
+    }
+    if (verdict === 'infected') {
+        return {
+            status: 'rejected',
+            verdict: 'infected',
+            note: 'VirusTotal: ' + (Number(scan.malicious) || 0) + ' إصابة و'
+                + (Number(scan.suspicious) || 0) + ' اشتباه'
+        };
+    }
+    if (verdict === 'pending') {
+        return { status: 'quarantined', verdict: 'pending', note: 'VirusTotal: أُرسل للفحص، النتيجة لم تصل بعد' };
+    }
+    if (scan && scan.reason === 'upload-disabled') {
+        return { status: 'quarantined', verdict: 'unknown', note: 'VirusTotal: بصمة غير معروفة، والرفع الخارجي غير مفعّل' };
+    }
+    if (verdict === 'throttled') {
+        return { status: 'quarantined', verdict: 'throttled', note: 'VirusTotal: تجاوزنا حد الطلبات، الفحص مؤجل' };
+    }
+    if (scan && scan.reason === 'no-key') {
+        return { status: 'quarantined', verdict: 'unavailable', note: 'VirusTotal: المفتاح غير مضبوط' };
+    }
+    return { status: 'quarantined', verdict: 'unavailable', note: 'VirusTotal: ' + ((scan && scan.reason) || 'لا نتيجة') };
+}
+
 async function prjHmacHex(secret, message) {
     const key = await crypto.subtle.importKey(
         'raw', new TextEncoder().encode(secret),
@@ -5155,7 +5372,7 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
         const membership = project ? await prjMembership(env, route.projectId, principal) : null;
         if (!project || !membership) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
         const files = await prjDbAll(env,
-            'SELECT file_id, original_name, media_type, byte_size, scan_status, created_at, delete_after '
+            'SELECT file_id, original_name, media_type, byte_size, scan_status, scan_verdict, scan_note, created_at, delete_after '
             + 'FROM project_files WHERE project_id = ? AND scan_status != ? ORDER BY created_at DESC LIMIT 100',
             [route.projectId, 'deleted']);
         const consents = await prjDbAll(env,
@@ -5971,6 +6188,12 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
         const fileId = 'fil_' + prjRandomHex(6);
         const objectKey = 'p/' + route.projectId + '/' + prjRandomHex(16);
         const sha256 = await prjSha256Hex(buffer);
+        // The bytes are in hand here, so this is the only place that can both ask
+        // by hash and submit when the hash is new. The verdict decides the row's
+        // first state: a known-clean file skips the queue entirely.
+        const scanFields = prjScanFields(prjVtConfigured(env)
+            ? await prjScanDocument(env, sha256, bytes, originalName, mediaType)
+            : { verdict: 'unavailable', reason: 'no-key' });
         const now = new Date();
         const deleteAfter = new Date(now.getTime() + 90 * 86400 * 1000).toISOString();
 
@@ -5982,33 +6205,77 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
 
         const stored = await prjDbRun(env,
             'INSERT INTO project_files (file_id, project_id, object_key, original_name, media_type, byte_size, '
-            + 'sha256, scan_status, uploaded_by_issuer, uploaded_by_subject, created_at, delete_after) '
-            + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            + 'sha256, scan_status, uploaded_by_issuer, uploaded_by_subject, created_at, delete_after, scan_verdict) '
+            + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
             [fileId, route.projectId, objectKey, originalName, mediaType, buffer.byteLength, sha256,
-                'quarantined', principal.issuer, principal.subject, now.toISOString(), deleteAfter]);
+                scanFields.status, principal.issuer, principal.subject, now.toISOString(), deleteAfter,
+                scanFields.verdict]);
         if (!stored) {
             try { await env.FILES.delete(objectKey); } catch (error) { /* best effort */ }
             return prjJson({ status: 'error', error: 'file-record-failed' }, 503, cors);
         }
+        await prjDbRun(env, 'UPDATE project_files SET scan_note = ? WHERE file_id = ?',
+            [scanFields.note, fileId]);
 
         await prjLog(env, route.projectId, principal, 'upload', fileId);
-        return prjJson({ status: 'success', fileId: fileId, scanStatus: 'quarantined' }, 201, cors);
+        return prjJson({
+            status: 'success',
+            fileId: fileId,
+            scanStatus: scanFields.status,
+            scanVerdict: scanFields.verdict,
+            scanNote: scanFields.note
+        }, 201, cors);
     }
 
     // ---- Approve a quarantined file (owner/staff) -------------------------
+    // Approval now means "the provider says it is clean", not "a human glanced
+    // at the name". When the key is configured, an unscannable file stays in
+    // quarantine; without a key the old manual path remains, and says so.
     if (route.kind === 'approve' && request.method === 'POST') {
         const file = await prjDbFirst(env,
-            'SELECT file_id, project_id, scan_status FROM project_files WHERE file_id = ? LIMIT 1', [route.fileId]);
+            'SELECT file_id, project_id, object_key, original_name, media_type, sha256, scan_status '
+            + 'FROM project_files WHERE file_id = ? LIMIT 1', [route.fileId]);
         if (!file) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
         const membership = await prjMembership(env, file.project_id, principal);
         if (!prjIsStaff(membership)) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
         if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+
+        let status = 'clean';
+        let note = null;
+        if (prjVtConfigured(env)) {
+            let scan = await prjVtLookup(env, file.sha256);
+            if (scan.verdict === 'unknown' || scan.verdict === 'throttled') {
+                let bytes = null;
+                try {
+                    const object = env.FILES ? await env.FILES.get(file.object_key) : null;
+                    if (object) bytes = new Uint8Array(await object.arrayBuffer());
+                } catch (error) { /* submit without bytes fails to 'unavailable' */ }
+                scan = await prjScanDocument(env, file.sha256, bytes, file.original_name, file.media_type);
+            }
+            const fields = prjScanFields(scan);
+            status = fields.status;
+            note = fields.note;
+            if (status !== 'clean') {
+                await prjDbRun(env, 'UPDATE project_files SET scan_status = ?, scan_note = ?, scan_verdict = ? WHERE file_id = ?',
+                    [status, note, fields.verdict, file.file_id]);
+                return prjJson({
+                    status: 'error',
+                    error: fields.verdict === 'infected' ? 'file-infected' : 'scan-pending',
+                    scanStatus: status,
+                    scanVerdict: fields.verdict,
+                    scanNote: note
+                }, fields.verdict === 'infected' ? 422 : 409, cors);
+            }
+            await prjDbRun(env, 'UPDATE project_files SET scan_verdict = ? WHERE file_id = ?',
+                [fields.verdict, file.file_id]);
+        }
+
         const updated = await prjDbRun(env,
-            'UPDATE project_files SET scan_status = ? WHERE file_id = ? AND scan_status = ?',
-            ['clean', route.fileId, 'quarantined']);
+            'UPDATE project_files SET scan_status = ?, scan_note = ? WHERE file_id = ? AND scan_status = ?',
+            [status, note, route.fileId, 'quarantined']);
         if (!updated) return prjJson({ status: 'error', error: 'approve-failed' }, 503, cors);
         await prjLog(env, file.project_id, principal, 'scan', route.fileId);
-        return prjJson({ status: 'success', scanStatus: 'clean' }, 200, cors);
+        return prjJson({ status: 'success', scanStatus: status, scanNote: note }, 200, cors);
     }
 
     // ---- Issue a one-time download link -----------------------------------
@@ -6099,6 +6366,44 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
     }
 
     return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+}
+
+// Quarantine is a waiting room, not a verdict: a file submitted to the provider
+// at upload time needs a second look once the analysis finishes. The daily cron
+// is the cheapest place for that look — no request is waiting on it — and it
+// stops at the first throttle rather than burning the day's quota on 429s.
+async function prjScanSweep(env) {
+    if (!prjVtConfigured(env) || !env.DB) return { checked: 0, resolved: 0 };
+    let checked = 0;
+    let resolved = 0;
+    const documents = await prjDbAll(env,
+        'SELECT file_id, sha256 FROM project_files WHERE scan_status = ? AND sha256 IS NOT NULL '
+        + 'ORDER BY created_at ASC LIMIT 6', ['quarantined']);
+    for (const row of documents) {
+        const scan = await prjVtLookup(env, row.sha256);
+        checked += 1;
+        if (scan.verdict === 'throttled') return { checked: checked, resolved: resolved };
+        if (scan.verdict === 'unknown' || scan.verdict === 'unavailable') continue;
+        const fields = prjScanFields(scan);
+        await prjDbRun(env, 'UPDATE project_files SET scan_status = ?, scan_verdict = ?, scan_note = ? WHERE file_id = ?',
+            [fields.status, fields.verdict, fields.note, row.file_id]);
+        if (fields.status !== 'quarantined') resolved += 1;
+    }
+    const intake = await prjDbAll(env,
+        'SELECT file_id, sha256 FROM intake_files WHERE sha256 IS NOT NULL '
+        + 'AND (scan_status = ? OR scan_status = ?) ORDER BY created_at ASC LIMIT 6',
+        ['quarantined', 'unscanned']);
+    for (const row of intake) {
+        const scan = await prjVtLookup(env, row.sha256);
+        checked += 1;
+        if (scan.verdict === 'throttled') return { checked: checked, resolved: resolved };
+        if (scan.verdict === 'unknown' || scan.verdict === 'unavailable') continue;
+        const fields = prjScanFields(scan);
+        await prjDbRun(env, 'UPDATE intake_files SET scan_status = ?, scan_verdict = ?, scan_note = ? WHERE file_id = ?',
+            [fields.status, fields.verdict, fields.note, row.file_id]);
+        if (fields.status !== 'quarantined') resolved += 1;
+    }
+    return { checked: checked, resolved: resolved };
 }
 
 async function runRetention(env) {
@@ -6618,7 +6923,10 @@ function renderFiles(files) {
   files.forEach(function (file) {
     var tr = document.createElement('tr');
     var statusClass = file.scan_status === 'clean' ? 'clean' : (file.scan_status === 'quarantined' ? 'quarantined' : 'other');
-    var label = file.scan_status === 'clean' ? 'معتمد' : (file.scan_status === 'quarantined' ? 'قيد المراجعة' : file.scan_status);
+    var label = file.scan_status === 'clean' ? 'معتمد'
+      : (file.scan_verdict === 'infected' ? 'موقوف: فحص إيجابي'
+        : (file.scan_status === 'quarantined' ? 'قيد المراجعة' : (file.scan_status === 'rejected' ? 'مرفوض' : file.scan_status)));
+    tr.title = file.scan_note || '';
     tr.innerHTML = '<td>' + escapeHtml(file.original_name) + '</td>'
       + '<td>' + fmtSize(file.byte_size) + '</td>'
       + '<td><span class="pill ' + statusClass + '">' + escapeHtml(label) + '</span></td>'
@@ -6634,7 +6942,7 @@ function renderFiles(files) {
     if (staff && file.scan_status === 'quarantined') {
       var approve = document.createElement('button');
       approve.type = 'button';
-      approve.textContent = 'اعتماد';
+      approve.textContent = 'افحص واعتمد';
       approve.addEventListener('click', function () { approveFile(file.file_id); });
       actions.appendChild(approve);
     }
@@ -6682,9 +6990,9 @@ async function downloadViaLink(fileId) {
 
 async function approveFile(fileId) {
   try {
-    await api('/api/files/' + fileId + '/approve', { method: 'POST' });
+    var data = await api('/api/files/' + fileId + '/approve', { method: 'POST' });
     await openProject(state.current.project_id);
-    notice('اعتُمد الملف.', true);
+    notice(data && data.scanNote ? 'اعتُمد الملف — ' + data.scanNote : 'اعتُمد الملف.', true);
   } catch (err) {
     notice('تعذر الاعتماد: ' + describeError(err));
   }
@@ -6718,7 +7026,7 @@ api('/auth/me').then(enterApp).catch(function () { /* not signed in */ });
 
 export default {
     async scheduled(event, env, ctx) {
-        ctx.waitUntil(runRetention(env));
+        ctx.waitUntil(runRetention(env).then(function () { return prjScanSweep(env); }));
     },
 
     async fetch(request, env, ctx) {
@@ -6761,6 +7069,7 @@ export default {
                 turnstile: (env && env.TURNSTILE_SECRET)
                     ? (String(env.TURNSTILE_ENFORCE || '') === '1' ? 'enforcing' : 'soft') : 'off',
                 eventsPublic: String((env && env.EVENTS_PUBLIC) || '') === '1',
+                virusScan: prjVtConfigured(env) ? 'on' : 'off',
                 // 'on' means the secrets exist, nothing more. Validity is a
                 // different question - ask /notify/check, or /health?deep=1.
                 telegram: (env && env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) ? 'on' : 'off',
@@ -7177,7 +7486,7 @@ export default {
                 + 'ORDER BY v.created_at ASC LIMIT 100');
             const documents = await prjDbAll(env,
                 'SELECT f.file_id, f.draft_id, f.question_key, f.media_type, f.byte_size, '
-                + 'f.status, f.created_at, d.language, d.service_key '
+                + 'f.status, f.scan_status, f.scan_verdict, f.scan_note, f.created_at, d.language, d.service_key '
                 + 'FROM intake_files f JOIN intake_drafts d ON d.draft_id = f.draft_id '
                 + 'ORDER BY f.created_at ASC LIMIT 100');
             return jsonResponse({ status: 'success', voices: rows, files: documents }, 200,
@@ -7193,8 +7502,8 @@ export default {
             if (!prjEnabled(env)) return jsonResponse({ status: 'error', error: 'projects-not-enabled' }, 503, cors);
             if (!env.FILES) return jsonResponse({ status: 'error', error: 'no-files-binding' }, 503, cors);
             const doc = await prjDbFirst(env,
-                'SELECT file_id, draft_id, question_key, object_key, media_type, byte_size, status '
-                + 'FROM intake_files WHERE file_id = ? LIMIT 1', [fileRoute[1]]);
+                'SELECT file_id, draft_id, question_key, object_key, media_type, byte_size, status, '
+                + 'sha256, scan_status, scan_verdict, scan_note FROM intake_files WHERE file_id = ? LIMIT 1', [fileRoute[1]]);
             if (!doc) return jsonResponse({ status: 'error', error: 'not-found' }, 404, cors);
 
             if (fileRoute[2] && request.method === 'POST') {
@@ -7205,6 +7514,42 @@ export default {
                     return jsonResponse({ status: 'error', error: 'unknown-decision' }, 422, cors);
                 }
                 const note = cleanText(body.payload.note, 300);
+                // Approval means "seen and found safe". A verdict that arrived after
+                // upload is picked up here, so a file submitted at the door and
+                // cleared a minute later does not need re-uploading to be released.
+                let scanStatus = doc.scan_status || 'unscanned';
+                let scanVerdict = doc.scan_verdict || null;
+                let scanNote = doc.scan_note || null;
+                if (decision === 'approved' && scanStatus !== 'clean' && prjVtConfigured(env)) {
+                    let scan = await prjVtLookup(env, doc.sha256);
+                    if (scan.verdict === 'unknown' || scan.verdict === 'throttled') {
+                        let bytes = null;
+                        try {
+                            const object = await env.FILES.get(doc.object_key);
+                            if (object) bytes = new Uint8Array(await object.arrayBuffer());
+                        } catch (error) { /* falls through to unavailable */ }
+                        scan = await prjScanDocument(env, doc.sha256, bytes, 'document', doc.media_type);
+                    }
+                    const fields = prjScanFields(scan);
+                    scanStatus = fields.status;
+                    scanVerdict = fields.verdict;
+                    scanNote = fields.note;
+                    await prjDbRun(env,
+                        'UPDATE intake_files SET scan_status = ?, scan_verdict = ?, scan_note = ? WHERE file_id = ?',
+                        [scanStatus, scanVerdict, scanNote, doc.file_id]);
+                    if (scanStatus !== 'clean') {
+                        return jsonResponse({
+                            status: 'error',
+                            error: scanVerdict === 'infected' ? 'file-infected' : 'scan-pending',
+                            scanStatus: scanStatus,
+                            scanVerdict: scanVerdict,
+                            scanNote: scanNote
+                        }, 409, cors);
+                    }
+                }
+                if (decision === 'approved' && scanVerdict === 'infected') {
+                    return jsonResponse({ status: 'error', error: 'file-infected' }, 409, cors);
+                }
                 // Rejecting means the bytes leave the bucket, not that a flag changes.
                 // The row stays so the log can still answer "what did we do with it".
                 let deleted = false;
