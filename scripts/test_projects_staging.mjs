@@ -2089,6 +2089,32 @@ async function main() {
         && body.draft.totalCents === 203038,
         `${res.status} ${JSON.stringify(body.draft && body.draft.lines && body.draft.lines.length)}`);
 
+    // Workers AI chat models answer with an object in `response` and the text in
+    // choices[0].message.content. String(object) is "[object Object]", which
+    // parsed as nothing - so the string mock passed while production would fail.
+    const chatShapeEnv = Object.assign({}, env, {
+        AI: {
+            async run(model, options) {
+                const prompt = String((options.messages || []).map(m => m.content).join('\n'));
+                const answer = prompt.indexOf('مراجع تغطية') >= 0
+                    ? JSON.stringify({ uncovered: [], complete: true })
+                    : goodPayload;
+                return {
+                    response: JSON.parse(answer),
+                    choices: [{ index: 0, message: { role: 'assistant', content: answer } }]
+                };
+            }
+        }
+    });
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze`, {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), chatShapeEnv, {});
+    body = await res.json();
+    check('a chat-shaped answer is read, not stringified to [object Object]',
+        res.status === 201 && body.lines.length === 2 && body.totalCents === 203038
+        && body.coverage.checked === true,
+        `${res.status} ${body.error || ''} lines=${(body.lines || []).length} ${body.totalCents}`);
+
     // ---- Coverage: what did we miss? ---------------------------------------
     // The measured failure this guards against: a need that is in the transcript,
     // has a published price, and is silently absent from the draft.

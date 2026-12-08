@@ -4127,6 +4127,21 @@ function prjBuildDraft(analysis, catalog) {
     };
 }
 
+// Workers AI answers text models as { response: "..." } and chat models as
+// { response: {...}, choices: [{ message: { content: "..." } }] }. String() on
+// the object yields "[object Object]", which parses as nothing — so every real
+// analysis failed while the mocks (a string in response) passed. Read the text
+// wherever the shape puts it, and stringify an object answer into valid JSON.
+function prjAiText(result) {
+    if (!result) return '';
+    if (typeof result.response === 'string') return result.response;
+    if (typeof result.text === 'string') return result.text;
+    const choice = result.choices && result.choices[0] && result.choices[0].message;
+    if (choice && typeof choice.content === 'string') return choice.content;
+    if (result.response && typeof result.response === 'object') return JSON.stringify(result.response);
+    return '';
+}
+
 async function prjAnalyzeTranscript(env, transcript, context) {
     const model = prjAiModel(env);
     const prompt = prjAnalyzePrompt(transcript, context);
@@ -4138,9 +4153,7 @@ async function prjAnalyzeTranscript(env, transcript, context) {
         max_tokens: 2048,
         temperature: 0.2
     });
-    const text = (result && (result.response || result.text
-        || (result.choices && result.choices[0] && result.choices[0].message && result.choices[0].message.content))) || '';
-    return { model: model, text: String(text || '') };
+    return { model: model, text: prjAiText(result) };
 }
 
 // A transcript that fits in one call is sent as one call. A long interview is cut
@@ -4300,8 +4313,7 @@ async function prjCoverageCheck(env, transcript, draft, model) {
             max_tokens: 1024,
             temperature: 0
         });
-        text = String((result && (result.response || result.text
-            || (result.choices && result.choices[0] && result.choices[0].message && result.choices[0].message.content))) || '');
+        text = prjAiText(result);
     } catch (error) {
         return { checked: false, error: 'coverage-call-failed' };
     }
