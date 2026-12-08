@@ -1567,6 +1567,17 @@ async function main() {
         res.status === 503 && body.error === 'ai-not-bound',
         `${res.status} ${body.error}`);
 
+    // The ceiling that remains is memory, not policy: a Worker holding an hour of
+    // audio plus its base64 copy runs out long before the model does.
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/transcribe`, {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), Object.assign({}, env, { PRJ_ONESHOT_MAX_MB: '1' }), {});
+    body = await res.json();
+    check('a recording too large for one request points to the stepped route',
+        res.status === 413 && body.error === 'too-large-for-one-call' && body.maxBytes === 1048576
+        && /على دفعات/.test(String(body.detail || '')),
+        `${res.status} ${body.error} ${body.maxBytes}`);
+
     // A deployment can lower the ceiling without a code change; the test does the
     // same to prove the knob is read and that a rejected body leaves no row behind.
     const tightEnv = Object.assign({}, env, { PRJ_MAX_RECORDING_MB: '1' });
@@ -1794,6 +1805,119 @@ async function main() {
         res.status === 422 && body.error === 'audio-unparsed'
         && /مساراً صوتياً/.test(String(body.detail || '')),
         `${res.status} ${body.error} ${String(body.detail || '').slice(0, 40)}`);
+
+    // ---- A recording longer than one request --------------------------------
+    // The route above is all-or-nothing: it cuts the whole file, then speaks. On an
+    // hour it runs for minutes and one dropped connection erases the transcript.
+    // This path keeps a cursor in D1, so a failure costs one step.
+    res = await worker.fetch(request('/api/projects/prj_111111111111/sessions', {
+        method: 'POST', ...jsonBody(Object.assign({}, sessionBody, { title: 'Long interview' })), headers: staffAuth
+    }), env, {});
+    body = await res.json();
+    const longSession = body.sessionId || '';
+
+    await env.FILES.put('r/prj_111111111111/fixture-step', fixtureM4a,
+        { httpMetadata: { contentType: 'audio/mp4' } });
+    env.__db.prepare(
+        'INSERT INTO project_files (file_id, project_id, object_key, original_name, media_type, byte_size, sha256, '
+        + 'scan_status, uploaded_by_issuer, uploaded_by_subject, created_at, delete_after, kind) '
+        + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .run('fil_fixture0007', 'prj_111111111111', 'r/prj_111111111111/fixture-step', 'long.m4a',
+            'audio/mp4', fixtureM4a.length, null, 'clean', 'cf-access', 'owner@example.com', now, null, 'recording');
+    env.__db.prepare('UPDATE project_sessions SET recording_file_id = ? WHERE session_id = ?')
+        .run('fil_fixture0007', longSession);
+
+    let stepSeq = 0;
+    const stepEnv = Object.assign({}, env, {
+        PRJ_TRANSCRIBE_KB: '24',
+        PRJ_CHUNK_KB: '32',
+        AI: {
+            async run() { stepSeq += 1; return { text: 'مقطع ' + stepSeq }; }
+        }
+    });
+    const stepUrl = (tail) => `/api/projects/prj_111111111111/sessions/${longSession}/transcribe/${tail}`;
+    const stepCall = async (tail, env2) => worker.fetch(request(stepUrl(tail), {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), env2 || stepEnv, {});
+
+    res = await stepCall('start');
+    body = await res.json();
+    const jobId = body.jobId || '';
+    check('a long transcription starts as a job with a resumable cursor',
+        res.status === 201 && /^tbj_/.test(jobId) && body.done === false
+        && body.cursorPieces === 0 && body.nextOffset === 0,
+        `${res.status} ${jobId} ${body.error || ''}`);
+
+    res = await stepCall('start');
+    body = await res.json();
+    check('starting again resumes the same job instead of paying twice',
+        res.status === 200 && body.resumed === true && body.jobId === jobId,
+        `${res.status} ${body.jobId} resumed=${body.resumed}`);
+
+    res = await stepCall('step');
+    body = await res.json();
+    check('one step transcribes a couple of pieces and stops',
+        res.status === 200 && body.done === false && body.cursorPieces === 2 && stepSeq === 2,
+        `${res.status} cursor=${body.cursorPieces} calls=${stepSeq} ${body.error || ''}`);
+
+    const midway = env.__db.prepare('SELECT text_so_far, next_offset FROM transcript_jobs WHERE job_id = ?')
+        .get(jobId);
+    const sessionMid = env.__db.prepare('SELECT transcript_text FROM project_sessions WHERE session_id = ?')
+        .get(longSession);
+    check('the text so far lives with the job, not in the session',
+        !!midway && midway.text_so_far === 'مقطع 1\n\nمقطع 2'
+        && Number(midway.next_offset) > 0 && !sessionMid.transcript_text,
+        JSON.stringify({ text: midway && midway.text_so_far, offset: midway && midway.next_offset }));
+
+    res = await stepCall('finish');
+    body = await res.json();
+    check('finishing an unfinished job is refused with the count',
+        res.status === 409 && body.error === 'transcript-incomplete' && body.cursorPieces === 2,
+        `${res.status} ${body.error}`);
+
+    // The tab closes here and reopens the next morning. The cursor is in D1, so the
+    // work continues at piece three and nothing is transcribed twice.
+    res = await stepCall('start');
+    body = await res.json();
+    check('reopening the session finds the cursor where it stopped',
+        res.status === 200 && body.resumed === true && body.cursorPieces === 2 && body.chars > 0,
+        `${res.status} cursor=${body.cursorPieces} chars=${body.chars}`);
+
+    res = await stepCall('step');
+    body = await res.json();
+    check('the last step closes the job',
+        res.status === 200 && body.done === true && body.cursorPieces === 3 && stepSeq === 3,
+        `${res.status} cursor=${body.cursorPieces} calls=${stepSeq}`);
+
+    res = await stepCall('finish');
+    body = await res.json();
+    const finalText = env.__db.prepare('SELECT transcript_text, transcript_source FROM project_sessions WHERE session_id = ?')
+        .get(longSession);
+    check('the resumed run writes each piece exactly once',
+        res.status === 200 && finalText.transcript_source === 'whisper'
+        && finalText.transcript_text === 'مقطع 1\n\nمقطع 2\n\nمقطع 3'
+        && body.chunks === 3,
+        `${res.status} ${JSON.stringify(finalText.transcript_text)}`);
+
+    const callsBefore = stepSeq;
+    res = await stepCall('step');
+    body = await res.json();
+    check('a finished job answers without calling the model again',
+        res.status === 200 && body.done === true && stepSeq === callsBefore,
+        `${res.status} done=${body.done} calls=${stepSeq}`);
+
+    res = await worker.fetch(request(stepUrl('start'), {
+        method: 'POST', ...jsonBody({}), headers: clientAuth
+    }), stepEnv, {});
+    check('a client cannot drive a transcription job', res.status === 404, `got ${res.status}`);
+
+    env.__db.prepare("UPDATE project_files SET media_type = 'audio/ogg' WHERE file_id = 'fil_fixture0007'").run();
+    env.__db.prepare("UPDATE transcript_jobs SET status = 'failed' WHERE job_id = ?").run(jobId);
+    res = await stepCall('start');
+    body = await res.json();
+    check('a container that cannot be cut is refused before a job exists',
+        res.status === 415 && body.error === 'chunking-unsupported' && !!body.detail,
+        `${res.status} ${body.error}`);
 
     // ---- Wave B: a transcript becomes a priced draft ----------------------
     // The model reads; the price book prices. These checks hold the worker to

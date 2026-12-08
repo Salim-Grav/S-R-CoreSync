@@ -3275,6 +3275,47 @@ async function transcribeSession(projectId, sessionId, out) {
   }
 }
 
+// A long interview is transcribed a couple of pieces at a time. The loop lives in
+// the page, but the progress lives on the server, so closing the tab costs nothing:
+// pressing the button again continues from the same piece.
+async function transcribeLongSession(projectId, sessionId, out) {
+  const base = '/api/projects/' + encodeURIComponent(projectId) + '/sessions/'
+    + encodeURIComponent(sessionId) + '/transcribe';
+  out.textContent = 'جارٍ التجهيز…';
+  let job;
+  try {
+    job = await postJson(base + '/start', {});
+  } catch (err) {
+    out.textContent = 'تعذر البدء: ' + describeError(err);
+    return;
+  }
+  let pieces = Number(job.cursorPieces) || 0;
+  if (job.done) {
+    out.textContent = 'المهمة مكتملة سابقاً — جارٍ نسخ النص إلى الجلسة…';
+  } else {
+    out.textContent = job.resumed
+      ? 'استئناف من الجزء ' + (pieces + 1) + '…'
+      : 'بدأ التفريغ…';
+  }
+  let guard = 0;
+  try {
+    while (!job.done && guard < 400) {
+      guard += 1;
+      const step = await postJson(base + '/step', {});
+      pieces = Number(step.cursorPieces) || pieces;
+      out.textContent = 'فُرّغ ' + pieces + ' جزءاً' + (step.chars ? ' · ' + step.chars + ' حرفاً' : '') + '…';
+      job = step;
+    }
+    if (!job.done) { out.textContent = 'توقف مؤقتاً — أعد الضغط للمتابعة.'; return; }
+    const done = await postJson(base + '/finish', {});
+    out.textContent = 'تم التفريغ: ' + done.chars + ' حرفاً في ' + done.chunks + ' أجزاء.';
+    loadSessions();
+  } catch (err) {
+    out.textContent = 'توقف عند ' + pieces + ' جزءاً — أعد الضغط للمتابعة من حيث توقف. ('
+      + describeError(err) + ')';
+  }
+}
+
 async function saveTranscript(projectId, sessionId, text, out) {
   if ((text || '').trim().length < 20) { out.textContent = 'النص قصير جداً.'; return; }
   try {
@@ -3324,6 +3365,14 @@ function sessionRow(s) {
     run.textContent = 'فرّغ آلياً';
     run.addEventListener('click', function () { transcribeSession(s.project_id, s.session_id, out); });
     actions.appendChild(run);
+    // For an hour-long file the one-shot route would run for minutes and lose
+    // everything if it failed, so the same work also has a stepped path.
+    const longRun = document.createElement('button');
+    longRun.type = 'button';
+    longRun.className = 'btn';
+    longRun.textContent = 'فرّغ على دفعات';
+    longRun.addEventListener('click', function () { transcribeLongSession(s.project_id, s.session_id, out); });
+    actions.appendChild(longRun);
   }
   const edit = document.createElement('button');
   edit.type = 'button';
@@ -3888,6 +3937,24 @@ function prjTranscribeLimit(env) {
 function prjChunkLimit(env) {
     const kb = Number(env && env.PRJ_CHUNK_KB);
     return (isFinite(kb) && kb > 0) ? Math.round(kb * 1024) : PRJ_CHUNK_BYTES;
+}
+
+// The single-shot route holds every piece plus its base64 copy at once. A Worker
+// cannot do that for an hour of audio, so files past this ceiling are told to use
+// the stepped route instead of dying halfway through the request.
+const PRJ_ONESHOT_MAX_BYTES = 32 * 1024 * 1024;
+
+function prjOneShotLimit(env) {
+    const mb = Number(env && env.PRJ_ONESHOT_MAX_MB);
+    return (isFinite(mb) && mb > 0) ? Math.round(mb * 1024 * 1024) : PRJ_ONESHOT_MAX_BYTES;
+}
+
+// How many pieces one step call takes. Two keeps a single request short enough to
+// finish well inside the platform's limits, even when the model is slow.
+function prjStepPieces(env) {
+    const n = Number(env && env.PRJ_STEP_PIECES);
+    if (!isFinite(n) || n < 1) return 2;
+    return Math.min(4, Math.round(n));
 }
 
 async function prjWhisper(env, bytes) {
@@ -4685,6 +4752,11 @@ async function prjIntrospect(path) {
             sessionId: match[2]
         };
     }
+    // A long transcript is driven step by step, so it lives one segment deeper.
+    match = path.match(/^\/api\/projects\/(prj_[a-z0-9]{4,40})\/sessions\/(ses_[a-z0-9]{4,40})\/transcribe\/(start|step|finish)$/);
+    if (match) {
+        return { kind: 'transcribe-' + match[3], projectId: match[1], sessionId: match[2] };
+    }
     match = path.match(/^\/api\/projects\/(prj_[a-z0-9]{4,40})\/proformas$/);
     if (match) return { kind: 'proformas', projectId: match[1] };
     match = path.match(/^\/api\/proformas\/(pfd_[a-z0-9]{4,40})(\/review|\/approve)?$/);
@@ -5157,6 +5229,14 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
         if (!file || file.kind !== 'recording') return prjJson({ status: 'error', error: 'no-recording' }, 409, cors);
         // The size verdict comes before the binding checks: a file that no one-shot
         // call can take is the caller's problem whatever the deployment has bound.
+        const oneShotMax = prjOneShotLimit(env);
+        if (Number(file.byte_size) > oneShotMax) {
+            return prjJson({
+                status: 'error', error: 'too-large-for-one-call', maxBytes: oneShotMax,
+                detail: 'هذا التسجيل أكبر من أن يُفرَّغ في طلب واحد (' + Math.round(oneShotMax / 1048576)
+                    + ' ميغابايت). استخدم زر «فرّغ على دفعات» — يكمل من حيث توقف ولا يفقد شيئاً.'
+            }, 413, cors);
+        }
         if (!env.AI) return prjJson({ status: 'error', error: 'ai-not-bound' }, 503, cors);
         if (!env.FILES) return prjJson({ status: 'error', error: 'no-files-binding' }, 503, cors);
 
@@ -5215,6 +5295,155 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
             + 'transcript_by_subject = ?, transcript_at = ?, updated_at = ? WHERE session_id = ?',
             [text, 'whisper', principal.issuer, principal.subject, now, now, route.sessionId]);
         return prjJson({ status: 'success', chars: text.length, source: 'whisper', chunks: usedChunks }, 200, cors);
+    }
+
+    // ---- A recording longer than one request can carry ----------------------
+    // The single-shot route above builds every piece before sending the first one,
+    // so an hour-long interview either runs out of memory or loses everything when
+    // the connection drops at minute three. Here the progress lives in D1: the
+    // cursor is a byte offset into the file, and each step transcribes a couple of
+    // pieces and commits them in one UPDATE.
+    if ((route.kind === 'transcribe-start' || route.kind === 'transcribe-step'
+        || route.kind === 'transcribe-finish') && request.method === 'POST') {
+        const membership = await prjMembership(env, route.projectId, principal);
+        if (!prjIsStaff(membership)) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        const session = await prjSession(env, route.projectId, route.sessionId);
+        if (!session) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        if (!session.recording_file_id) return prjJson({ status: 'error', error: 'no-recording' }, 409, cors);
+        const file = await prjDbFirst(env,
+            'SELECT file_id, object_key, media_type, byte_size, kind FROM project_files WHERE file_id = ? LIMIT 1',
+            [session.recording_file_id]);
+        if (!file || file.kind !== 'recording') return prjJson({ status: 'error', error: 'no-recording' }, 409, cors);
+        if (!env.AI) return prjJson({ status: 'error', error: 'ai-not-bound' }, 503, cors);
+        if (!env.FILES) return prjJson({ status: 'error', error: 'no-files-binding' }, 503, cors);
+
+        const readRange = async function (offset, length) {
+            const part = await env.FILES.get(file.object_key, { range: { offset: offset, length: length } });
+            if (!part) throw new Error('range-read-failed');
+            return new Uint8Array(await part.arrayBuffer());
+        };
+        const planFailure = function (error) {
+            const code = error && error.code;
+            if (code === 'chunking-unsupported') return prjJson({ status: 'error', error: code, detail: error.detail }, 415, cors);
+            if (code === 'audio-unparsed') return prjJson({ status: 'error', error: code, detail: error.detail }, 422, cors);
+            return prjJson({
+                status: 'error', error: 'transcription-failed',
+                detail: 'تعذر تقطيع التسجيل. أعد المحاولة أو ارفع نسخة mp3.'
+            }, 502, cors);
+        };
+
+        const job = await prjDbFirst(env,
+            'SELECT job_id, media_type, status, cursor_pieces, next_offset, chars FROM transcript_jobs '
+            + 'WHERE session_id = ? AND file_id = ? ORDER BY created_at DESC LIMIT 1',
+            [route.sessionId, file.file_id]);
+
+        if (route.kind === 'transcribe-start') {
+            if (job && job.status !== 'failed') {
+                // The same file was started before: continue it instead of paying
+                // the AI twice for the same minutes.
+                return prjJson({
+                    status: 'success', jobId: job.job_id, resumed: true,
+                    cursorPieces: Number(job.cursor_pieces), nextOffset: Number(job.next_offset),
+                    chars: Number(job.chars), done: job.status === 'done'
+                }, 200, cors);
+            }
+            let probe = null;
+            try {
+                probe = await planAudioChunks({
+                    read: readRange, size: Number(file.byte_size), mediaType: file.media_type,
+                    limit: prjChunkLimit(env), from: 0, take: 1
+                });
+            } catch (error) {
+                return planFailure(error);
+            }
+            const jobId = 'tbj_' + prjRandomHex(8);
+            const now = new Date().toISOString();
+            const stored = await prjDbRun(env,
+                'INSERT INTO transcript_jobs (job_id, project_id, session_id, file_id, media_type, status, '
+                + 'cursor_pieces, next_offset, chars, text_so_far, created_by_issuer, created_by_subject, '
+                + 'created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, 0, 0, 0, ?, ?, ?, ?, ?)',
+                [jobId, route.projectId, route.sessionId, file.file_id, file.media_type, 'running',
+                    '', principal.issuer, principal.subject, now, now]);
+            if (!stored) return prjJson({ status: 'error', error: 'job-store-failed' }, 503, cors);
+            return prjJson({
+                status: 'success', jobId: jobId, resumed: false, format: probe.format,
+                cursorPieces: 0, nextOffset: 0, chars: 0, done: false
+            }, 201, cors);
+        }
+
+        if (!job) return prjJson({ status: 'error', error: 'no-job', detail: 'ابدأ مهمة تفريغ أولاً.' }, 409, cors);
+
+        if (route.kind === 'transcribe-finish') {
+            if (job.status !== 'done') {
+                return prjJson({
+                    status: 'error', error: 'transcript-incomplete',
+                    detail: 'التفريغ لم يكتمل بعد (' + Number(job.cursor_pieces) + ' جزءاً)؛ أكمل الدفعات ثم أنهِ.',
+                    cursorPieces: Number(job.cursor_pieces)
+                }, 409, cors);
+            }
+            const row = await prjDbFirst(env,
+                'SELECT text_so_far FROM transcript_jobs WHERE job_id = ? LIMIT 1', [job.job_id]);
+            const text = String((row && row.text_so_far) || '').trim();
+            if (!text) return prjJson({ status: 'error', error: 'empty-transcript' }, 502, cors);
+            const now = new Date().toISOString();
+            await prjDbRun(env,
+                'UPDATE project_sessions SET transcript_text = ?, transcript_source = ?, transcript_by_issuer = ?, '
+                + 'transcript_by_subject = ?, transcript_at = ?, updated_at = ? WHERE session_id = ?',
+                [text, 'whisper', principal.issuer, principal.subject, now, now, route.sessionId]);
+            return prjJson({
+                status: 'success', chars: text.length, source: 'whisper',
+                chunks: Number(job.cursor_pieces), jobId: job.job_id
+            }, 200, cors);
+        }
+
+        if (job.status === 'done') {
+            return prjJson({
+                status: 'success', jobId: job.job_id, done: true,
+                cursorPieces: Number(job.cursor_pieces), chars: Number(job.chars)
+            }, 200, cors);
+        }
+
+        const from = Number(job.next_offset);
+        let plan = null;
+        try {
+            plan = await planAudioChunks({
+                read: readRange, size: Number(file.byte_size), mediaType: file.media_type,
+                limit: prjChunkLimit(env), from: from, take: prjStepPieces(env)
+            });
+        } catch (error) {
+            return planFailure(error);
+        }
+        const parts = [];
+        for (const piece of plan.chunks) {
+            const text = await prjWhisper(env, piece);
+            if (text) parts.push(text);
+        }
+        const added = parts.join('\n\n');
+        const separator = added && Number(job.chars) > 0 ? '\n\n' : '';
+        const now = new Date().toISOString();
+        const written = await prjDbRunCount(env,
+            'UPDATE transcript_jobs SET cursor_pieces = cursor_pieces + ?, next_offset = ?, '
+            + 'chars = chars + ?, text_so_far = text_so_far || ?, status = ?, updated_at = ?, finished_at = ? '
+            + 'WHERE job_id = ? AND next_offset = ?',
+            [plan.chunks.length, plan.nextOffset, added.length, separator + added,
+                plan.done ? 'done' : 'running', now, plan.done ? now : null,
+                job.job_id, from]);
+        if (!written || !written.ok) return prjJson({ status: 'error', error: 'job-update-failed' }, 503, cors);
+        if (!written.changes) {
+            // Another tab advanced the same job; the text of this step would be a
+            // duplicate, so it is refused rather than appended twice.
+            return prjJson({
+                status: 'error', error: 'job-busy',
+                detail: 'مهمة التفريغ تقدمت من مكان آخر. أعد قراءة الحالة ثم أكمل.'
+            }, 409, cors);
+        }
+        return prjJson({
+            status: 'success', jobId: job.job_id, done: !!plan.done,
+            pieces: plan.chunks.length, cursorPieces: Number(job.cursor_pieces) + plan.chunks.length,
+            nextOffset: plan.nextOffset, chars: Number(job.chars) + added.length,
+            preview: added.slice(0, 200)
+        }, 200, cors);
     }
 
     // ---- Staff transcript: paste what Gemini/a person produced -------------- 

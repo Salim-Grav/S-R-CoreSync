@@ -312,6 +312,8 @@ function buildMoov(table, piece, payloadOffset) {
 
 async function mp4Chunks(read, size, limit, fail, options) {
     const audioOnly = !!(options && options.audioOnly);
+    const take = Number((options && options.take) || 0);
+    const from = Math.max(0, Number((options && options.from) || 0));
     // Top-level boxes are found by their size fields, so a moov at the end of the
     // file (what most recorders write) costs three small reads, not a full load.
     let at = 0;
@@ -382,7 +384,10 @@ async function mp4Chunks(read, size, limit, fail, options) {
     }
 
     const chunks = [];
+    // A resumed step starts at the first sample at or after the stored offset.
     let start = 0;
+    while (start < samples.length && samples[start].offset < from) start++;
+    let nextOffset = size;
     while (start < samples.length) {
         let bytes = 0;
         let end = start;
@@ -401,9 +406,13 @@ async function mp4Chunks(read, size, limit, fail, options) {
         const moovBytes = buildMoov(table, piece, payloadOffset);
         chunks.push(join([ftyp, moovBytes, box('mdat', [payload])]));
         start = end;
+        if (take && chunks.length >= take) {
+            nextOffset = start < samples.length ? samples[start].offset : size;
+            break;
+        }
         if (chunks.length > MAX_CHUNKS) break;
     }
-    return { format: 'mp4', chunks };
+    return { format: 'mp4', chunks, nextOffset: nextOffset, done: nextOffset >= size || chunks.length === 0 };
 }
 
 // Consecutive samples are contiguous, so a group is one read per run of neighbours.
@@ -457,16 +466,29 @@ function mp3Start(bytes) {
     return 0;
 }
 
-async function mp3Chunks(read, size, limit, fail) {
+async function mp3Chunks(read, size, limit, fail, options) {
+    const from = Math.max(0, Number((options && options.from) || 0));
+    const take = Number((options && options.take) || 0);
     let pos = 0;
     let first = true;
     const chunks = [];
+    let nextOffset = size;
+    let done = false;
     while (pos < size) {
         const window = Math.min(size - pos, limit + 16384);
         const bytes = await read(pos, window);
         if (first) {
             pos += mp3Start(bytes);
             first = false;
+            continue;
+        }
+        if (from > pos) {
+            // Resume: walk to the nearest frame boundary at or after `from`, so a
+            // later step does not re-send audio that was already transcribed.
+            let seek = 0;
+            while (seek + 4 <= bytes.length && pos + seek < from) seek++;
+            while (seek + 4 <= bytes.length && !mp3FrameLength(bytes, seek)) seek++;
+            pos += seek;
             continue;
         }
         let at = 0;
@@ -485,12 +507,14 @@ async function mp3Chunks(read, size, limit, fail) {
         }
         chunks.push(bytes.slice(0, at));
         pos += at;
+        if (take && chunks.length >= take) { nextOffset = pos; break; }
         if (chunks.length > MAX_CHUNKS) break;
     }
-    return { format: 'mp3', chunks };
+    done = nextOffset >= size || chunks.length === 0;
+    return { format: 'mp3', chunks, nextOffset: nextOffset, done: done };
 }
 
-async function wavChunks(read, size, limit, fail) {
+async function wavChunks(read, size, limit, fail, options) {
     const head = await read(0, Math.min(size, 65536));
     if (head.length < 44 || tagOf(head, 0) !== 'RIFF' || tagOf(head, 8) !== 'WAVE') {
         fail('audio-unparsed', 'ملف wav لا يبدأ بترويسة RIFF/WAVE.');
@@ -517,17 +541,27 @@ async function wavChunks(read, size, limit, fail) {
     }
     const header = head.slice(0, dataOffset);
     const step = Math.max(blockAlign, Math.floor(limit / blockAlign) * blockAlign);
+    const take = Number((options && options.take) || 0);
+    const from = Math.max(0, Number((options && options.from) || 0));
+    // PCM is fixed-width, so resuming needs only to land on a block boundary.
+    let cursor = 0;
+    if (from > dataOffset) cursor = Math.floor((from - dataOffset) / blockAlign) * blockAlign;
     const chunks = [];
-    for (let pos = 0; pos < dataSize; pos += step) {
+    let nextOffset = size;
+    for (let pos = cursor; pos < dataSize; pos += step) {
         const length = Math.min(step, dataSize - pos);
         const payload = await read(dataOffset + pos, length);
         const piece = header.slice(0);
         piece.set(u32le(dataOffset + length - 8), 4);
         piece.set(u32le(length), dataOffset - 4);
         chunks.push(length % 2 ? join([piece, payload, new Uint8Array(1)]) : join([piece, payload]));
+        if (take && chunks.length >= take) {
+            nextOffset = dataOffset + pos + step < size ? dataOffset + pos + step : size;
+            break;
+        }
         if (chunks.length > MAX_CHUNKS) break;
     }
-    return { format: 'wav', chunks };
+    return { format: 'wav', chunks, nextOffset: nextOffset, done: nextOffset >= size || chunks.length === 0 };
 }
 
 // ---------------------------------------------------------------------------
@@ -767,6 +801,8 @@ function webmClusterAudioOnly(clusterBytes, trackNumber) {
 
 async function webmChunks(read, size, limit, fail, options) {
     const audioOnly = !!(options && options.audioOnly);
+    const take = Number((options && options.take) || 0);
+    const from = Math.max(0, Number((options && options.from) || 0));
     const headBytes = await read(0, Math.min(size, 64 * 1024));
     const ebmlId = webmId(headBytes, 0);
     const ebmlSize = ebmlId ? webmSize(headBytes, ebmlId.length) : null;
@@ -814,6 +850,7 @@ async function webmChunks(read, size, limit, fail, options) {
     };
 
     let at = segmentStart;
+    let nextOffset = size;
     while (at < segmentEnd) {
         const header = await bytesAt(at, 12);
         if (!header || header.length < 2) break;
@@ -847,6 +884,9 @@ async function webmChunks(read, size, limit, fail, options) {
                 preamble.push(tracksRaw);
             }
         } else if (id.value === WEBM_CLUSTER) {
+            // A resumed step hops straight to the stored cluster instead of walking
+            // every header from the top of a file that may be an hour long.
+            if (from > at) { at = from; continue; }
             const start = at + id.length + sizeField.length;
             const time = await webmClusterTime(bytesAt, start, sizeField.value);
             let raw = await bytesAt(at, total);
@@ -860,7 +900,10 @@ async function webmChunks(read, size, limit, fail, options) {
                 // never carries a video block it cannot describe.
                 if (!raw) { at += total; continue; }
             }
-            if (clusterBytes.length && clusterTotal + raw.length > limit) emit(time);
+            if (clusterBytes.length && clusterTotal + raw.length > limit) {
+                emit(time);
+                if (take && chunks.length >= take) { nextOffset = at; break; }
+            }
             clusterBytes.push(raw);
             clusterTotal += raw.length;
             if (firstTime === null) firstTime = time;
@@ -873,15 +916,19 @@ async function webmChunks(read, size, limit, fail, options) {
         fail('audio-unparsed', 'لم يُعثر على مقاطع (clusters) في ملف webm.');
         return null;
     }
-    return { format: 'webm', chunks: chunks };
+    return { format: 'webm', chunks: chunks, nextOffset: nextOffset, done: nextOffset >= size };
 }
 
 /**
  * @param {{read: (offset: number, length: number) => Promise<Uint8Array>,
- *          size: number, mediaType: string, limit: number}} input
+ *          size: number, mediaType: string, limit: number,
+ *          from?: number, take?: number}} input
+ *   `from` is a stored byte offset to resume at; `take` caps how many pieces one
+ *   call builds, so an hour-long file never has to fit in memory at once.
  */
 export async function planAudioChunks(input) {
     const { read, size, mediaType, limit } = input;
+    const window = { from: Number(input.from || 0), take: Number(input.take || 0) };
     const fail = (code, detail) => {
         const error = new Error(detail);
         error.code = code;
@@ -890,16 +937,18 @@ export async function planAudioChunks(input) {
     };
     const safeLimit = Math.max(32 * 1024, limit);
     if (mediaType === 'audio/mp4' || mediaType === 'audio/x-m4a' || mediaType === 'video/mp4') {
-        return await mp4Chunks(read, size, safeLimit, fail, { audioOnly: mediaType === 'video/mp4' });
+        return await mp4Chunks(read, size, safeLimit, fail,
+            { audioOnly: mediaType === 'video/mp4', from: window.from, take: window.take });
     }
     if (mediaType === 'audio/mpeg' || mediaType === 'audio/mp3') {
-        return await mp3Chunks(read, size, safeLimit, fail);
+        return await mp3Chunks(read, size, safeLimit, fail, window);
     }
     if (mediaType === 'audio/wav' || mediaType === 'audio/x-wav') {
-        return await wavChunks(read, size, safeLimit, fail);
+        return await wavChunks(read, size, safeLimit, fail, window);
     }
     if (mediaType === 'audio/webm' || mediaType === 'video/webm') {
-        return await webmChunks(read, size, safeLimit, fail, { audioOnly: mediaType === 'video/webm' });
+        return await webmChunks(read, size, safeLimit, fail,
+            { audioOnly: mediaType === 'video/webm', from: window.from, take: window.take });
     }
     fail('chunking-unsupported',
         'هذه الصيغة لا تُقسَّم آلياً (ogg/aac/quicktime). حوّل التسجيل إلى mp3 أو wav أو m4a أو webm أو mp4، أو الصق النص يدوياً.');
