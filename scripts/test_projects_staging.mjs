@@ -2390,6 +2390,42 @@ async function main() {
     res = await worker.fetch(request('/api/projects/prj_222222222222/sessions', { headers: clientAuth }), env, {});
     check('sessions of a foreign project stay hidden', res.status === 404, `got ${res.status}`);
 
+    // ---- The admin page talks through its own Access-covered paths ----------
+    // /admin is served behind Access, but /api/projects is public (clients use a
+    // session cookie), so an Access assertion is never injected there and every
+    // button on the panel answered 401. The page calls the aliases below; the
+    // worker maps them to the same handlers.
+    const directProjects = await (await worker.fetch(request('/api/projects', { headers: staffAuth }), env, {})).json();
+    res = await worker.fetch(request('/api/admin/projects', { headers: staffAuth }), env, {});
+    body = await res.json();
+    check('the admin alias lists exactly what the client route lists',
+        res.status === 200
+        && JSON.stringify((body.projects || []).map(p => p.project_id).sort())
+            === JSON.stringify((directProjects.projects || []).map(p => p.project_id).sort()),
+        `${res.status} ${(body.projects || []).length}`);
+
+    res = await worker.fetch(request('/api/admin/projects', {
+        method: 'POST', ...jsonBody({ serviceKey: 'web-design' }), headers: staffAuth
+    }), env, {});
+    body = await res.json();
+    const aliasProjectId = body.projectId || '';
+    check('a project can be created through the admin alias',
+        res.status === 201 && /^prj_[a-z0-9]{4,40}$/.test(aliasProjectId),
+        `${res.status} ${aliasProjectId}`);
+
+    res = await worker.fetch(request(`/api/admin/projects/${aliasProjectId}/sessions`, {
+        headers: staffAuth
+    }), env, {});
+    body = await res.json();
+    check('the alias reaches the new project sessions',
+        res.status === 200 && Array.isArray(body.sessions) && body.sessions.length === 0,
+        `${res.status}`);
+
+    res = await worker.fetch(request('/api/admin/projects', {
+        method: 'POST', ...jsonBody({ serviceKey: 'web-design' }), headers: clientAuth
+    }), env, {});
+    check('the admin alias is still staff-only', res.status === 403, `got ${res.status}`);
+
     // 12. Logout ------------------------------------------------------------
     res = await worker.fetch(request('/auth/logout', {
         method: 'POST',

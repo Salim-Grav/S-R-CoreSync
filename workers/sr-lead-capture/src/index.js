@@ -3082,8 +3082,17 @@ function escapeHtml(value) {
   });
 }
 
+// Access injects its assertion only on the paths its application covers
+// (admin* and api/admin/*). The page's calls to the client-facing project API
+// therefore go through the admin aliases, which the worker maps back.
+function adminApi(path) {
+  if (path === '/api/projects' || path.indexOf('/api/projects/') === 0) return '/api/admin' + path;
+  if (path.indexOf('/api/proformas/') === 0) return '/api/admin' + path;
+  return path;
+}
+
 async function fetchJson(path) {
-  const res = await fetch(path, { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' });
+  const res = await fetch(adminApi(path), { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' });
   if (!res.ok) throw new Error('HTTP ' + res.status);
   return res.json();
 }
@@ -3152,7 +3161,7 @@ async function loadConsents() {
 }
 
 async function postJson(path, payload) {
-  const res = await fetch(path, {
+  const res = await fetch(adminApi(path), {
     method: 'POST',
     credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
@@ -3201,7 +3210,7 @@ async function addMember() {
 }
 
 async function putJson(path, payload) {
-  const res = await fetch(path, {
+  const res = await fetch(adminApi(path), {
     method: 'PUT',
     credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
@@ -3244,8 +3253,8 @@ async function uploadRecording() {
   const file = input.files[0];
   if (file.size > 100 * 1024 * 1024) { out.textContent = 'الحد 100 ميغابايت. اقسم التسجيل إلى أجزاء.'; return; }
   try {
-    const res = await fetch('/api/projects/' + encodeURIComponent(projectId) + '/sessions/'
-      + encodeURIComponent(sessionId) + '/recording', {
+    const res = await fetch(adminApi('/api/projects/' + encodeURIComponent(projectId) + '/sessions/'
+      + encodeURIComponent(sessionId) + '/recording'), {
       method: 'POST',
       credentials: 'same-origin',
       headers: { 'Content-Type': file.type || 'audio/mpeg', 'X-File-Name': encodeURIComponent(file.name) },
@@ -3352,8 +3361,8 @@ function sessionRow(s) {
   if (s.recording_file_id) {
     const listen = document.createElement('a');
     listen.className = 'btn';
-    listen.href = '/api/projects/' + encodeURIComponent(s.project_id) + '/sessions/'
-      + encodeURIComponent(s.session_id) + '/audio';
+    listen.href = adminApi('/api/projects/' + encodeURIComponent(s.project_id) + '/sessions/'
+      + encodeURIComponent(s.session_id) + '/audio');
     listen.target = '_blank';
     listen.rel = 'noopener noreferrer';
     listen.style.textDecoration = 'none';
@@ -3671,7 +3680,7 @@ async function loadDrafts(projectId) {
   const list = document.getElementById('draftsList');
   if (!projectId) { list.textContent = 'أدخل معرّف المشروع.'; return; }
   try {
-    const res = await fetch('/api/projects/' + encodeURIComponent(projectId) + '/proformas', {
+    const res = await fetch(adminApi('/api/projects/' + encodeURIComponent(projectId) + '/proformas'), {
       credentials: 'same-origin'
     });
     const data = await res.json().catch(function () { return null; });
@@ -4886,6 +4895,16 @@ async function prjIntrospect(path) {
 }
 
 async function handleProjectsRoute(request, env, ctx, path, cors) {
+    // The admin page is served behind Cloudflare Access, but the client-facing
+    // project routes are public by design (clients use a session cookie), so an
+    // Access assertion is never injected there. The page calls these aliases,
+    // which the Access application does cover, and the worker maps them back to
+    // the same handlers. A client route is untouched.
+    if (path === '/api/admin/projects' || path.indexOf('/api/admin/projects/') === 0) {
+        path = '/api/projects' + path.slice('/api/admin/projects'.length);
+    } else if (path === '/api/admin/proformas' || path.indexOf('/api/admin/proformas/') === 0) {
+        path = '/api/proformas' + path.slice('/api/admin/proformas'.length);
+    }
     const isProjectsPath = path === '/portal'
         || path === '/api/admin/sessions'
         || path.indexOf('/dl/') === 0
