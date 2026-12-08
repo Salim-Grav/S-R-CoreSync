@@ -2984,7 +2984,7 @@ const PRJ_DROP_HTML = `<!DOCTYPE html>
     </table>
     <div class="totals" id="totals"></div>
 
-    <h2 style="margin-top:22px">طلبها العميل ولم تُسعَّر</h2>
+    <h2 style="margin-top:22px">تنبيهات: ما لم يدخل التسعير أو يحتاج تثبيتاً</h2>
     <ul id="gaps"></ul>
 
     <div class="row">
@@ -3153,6 +3153,7 @@ const PRJ_DROP_HTML = `<!DOCTYPE html>
       text.innerHTML = esc(item.need)
         + (item.serviceKey && SERVICE_NAMES[item.serviceKey] ? '<span class="tag">' + esc(SERVICE_NAMES[item.serviceKey]) + '</span>' : '')
         + (item.carried ? '<span class="muted"> — من ملف سابق</span>' : '')
+        + (item.estimated ? '<span class="tag" style="background:#f87171;color:#1a0505">تقديري</span>' : '')
         + (item.quote ? '<span class="quote">«' + esc(item.quote) + '»</span>' : '');
       row.appendChild(box2);
       row.appendChild(text);
@@ -3171,7 +3172,8 @@ const PRJ_DROP_HTML = `<!DOCTYPE html>
     tbody.innerHTML = '';
     (data.lines || []).forEach(function (line) {
       var tr = document.createElement('tr');
-      tr.innerHTML = '<td>' + esc(line.labelAr || line.labelEn || line.code) + '</td>'
+      tr.innerHTML = '<td>' + esc(line.labelAr || line.labelEn || line.code)
+          + (line.estimated ? ' <span class="muted">(تقديري)</span>' : '') + '</td>'
         + '<td>' + esc(line.qty) + (line.unit ? ' <span class="muted">' + esc(line.unit) + '</span>' : '') + '</td>'
         + '<td>' + (line.needsPrice ? '<span class="muted">بحاجة لتسعير</span>' : money(line.amountCents)) + '</td>'
         + '<td>' + (line.needsPrice ? '—' : money(line.lineTotalCents)) + '</td>';
@@ -4572,11 +4574,12 @@ function prjAnalyzePrompt(transcript, context) {
         '{"summary":"ملخص عربي من 2-4 أسطر","requirements":[{"quote":"جملة من النص حرفياً","need":"المتطلب بصياغة عربية","serviceKey":"أحد المفاتيح المسموحة","code":"كود من قائمة الأسعار أو null","qty":1,"note":""}],"gaps":["ما طلبه العميل وليس في القائمة"]}',
         'المفاتيح المسموحة: ' + PRJ_PRICE_SERVICE_KEYS.join(', ') + '.',
         'قواعد صارمة:',
-        '1) لا تخترع كوداً. إن لم يوجد بند مطابق في القائمة فاجعل code = null واذكر الطلب في gaps.',
+        '1) لا تخترع كوداً. اختر أقرب بند من القائمة لكل طلب. وإن لم يوجد بند مطابق فاستخدم module_custom بكميات تقديرية (qty بين 1 و 6) واكتب في note سبب التقدير.',
         '2) qty عدد صحيح بين 1 و 20.',
         '3) quote جملة موجودة حرفياً في النص، لا تتجاوز 300 حرف.',
         '4) لا تضع أي رقم سعر في الإجابة؛ الأسعار تُقرأ من القائمة.',
         '5) المتطلبات المتكررة تُدمج في متطلب واحد بكمية أكبر.',
+        '6) gaps للأشياء الخارجة عن نطاق البرمجيات فقط (شراء أجهزة، تراخيص طرف ثالث، توظيف)، وليس لعمل برمجي لم تجد له بنداً.',
         'قائمة الأسعار (code | الاسم | الوحدة | السعر):',
         catalog,
         context.projectServiceKey ? 'تصنيف المشروع الحالي: ' + context.projectServiceKey : '',
@@ -4656,6 +4659,42 @@ function prjDominantService(requirements) {
     return best;
 }
 
+// The model proposes codes; the book decides. A need whose code is missing, or
+// names something not in the book, is priced as build modules — the owner's rule
+// is that no point leaves the plan unpriced, and an estimate says so out loud.
+function prjPriceEveryNeed(requirements, catalog) {
+    const byCode = new Map();
+    for (const item of catalog) byCode.set(item.code, item);
+    const fallback = byCode.has('module_custom') && byCode.get('module_custom').kind === 'package'
+        ? 'module_custom' : null;
+    const out = [];
+    let estimated = 0;
+    for (const raw of Array.isArray(requirements) ? requirements : []) {
+        if (!raw || !raw.need) { out.push(raw); continue; }
+        const code = raw.code ? String(raw.code) : '';
+        const item = code ? byCode.get(code) : null;
+        const usable = item && item.kind === 'package';
+        if (usable) {
+            out.push(Object.assign({}, raw, { code: code, estimated: raw.estimated === true || undefined }));
+            if (raw.estimated === true) estimated += 1;
+            continue;
+        }
+        if (!fallback) { out.push(Object.assign({}, raw, { code: null })); continue; }
+        let qty = Number(raw.qty);
+        if (!isFinite(qty) || qty < 1) qty = 1;
+        qty = Math.min(6, Math.round(qty));
+        const why = prjClampText(raw.note, 160);
+        out.push(Object.assign({}, raw, {
+            code: fallback,
+            qty: qty,
+            estimated: true,
+            note: prjClampText((why ? why + ' — ' : '') + 'تقدير: لا يوجد بند صريح لهذا الطلب', 300)
+        }));
+        estimated += 1;
+    }
+    return { requirements: out, estimated: estimated };
+}
+
 // Every number in a draft is computed here from the book. The model contributes
 // requirements and codes; it never contributes a figure that reaches the client.
 function prjBuildDraft(analysis, catalog) {
@@ -4698,11 +4737,13 @@ function prjBuildDraft(analysis, catalog) {
             note: prjClampText(raw.note, 300),
             // Where a point came from matters to the person reading the plan:
             // this one was carried in from an earlier file, not read today.
-            carried: raw.carried === true || undefined
+            carried: raw.carried === true || undefined,
+            estimated: raw.estimated === true || undefined
         });
         if (item) {
             const current = lines.get(code) || { item: item, qty: 0 };
             current.qty += qty;
+            if (raw.estimated === true) current.estimated = true;
             lines.set(code, current);
         }
     }
@@ -4718,7 +4759,10 @@ function prjBuildDraft(analysis, catalog) {
             amountCents: amount,
             vatRateBp: Number(entry.item.vat_rate_bp) || 0,
             lineTotalCents: amount * entry.qty,
-            needsPrice: Number(entry.item.needs_price) === 1
+            needsPrice: Number(entry.item.needs_price) === 1,
+            // A line built on an estimate is marked so the client reads a number
+            // that is honest about what it is.
+            estimated: entry.estimated === true || undefined
         };
     });
     priced.sort(function (a, b) { return a.code < b.code ? -1 : (a.code > b.code ? 1 : 0); });
@@ -6921,8 +6965,11 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
         const carried = merged.requirements
             ? await prjCarryForward(env, route.projectId, merged.requirements)
             : { requirements: null, carried: 0 };
+        const pricedNeeds = carried.requirements
+            ? prjPriceEveryNeed(carried.requirements, catalog)
+            : { requirements: null, estimated: 0 };
         const built = prjBuildDraft(
-            Object.assign({}, merged, { requirements: carried.requirements }), catalog);
+            Object.assign({}, merged, { requirements: pricedNeeds.requirements }), catalog);
         if (built.error) {
             return prjJson({ status: 'error', error: built.error, detail: built.detail }, 422, cors);
         }
@@ -6945,6 +6992,9 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
         if (failedSegments) {
             warnings.push('تعذر تحليل ' + failedSegments + ' من ' + used.length
                 + ' مقاطع — قد تنقص بنود من النص.');
+        }
+        if (pricedNeeds.estimated) {
+            warnings.push('سُعّرت ' + pricedNeeds.estimated + ' نقطة تقديرياً (وحدة بناء) — ثبّت نطاقها قبل الاعتماد.');
         }
         if (segments.length > used.length) {
             warnings.push('حُلّل ' + used.length + ' من ' + segments.length + ' مقاطع ('
@@ -6997,6 +7047,7 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
                 return Object.assign({ id: 'r' + index }, item);
             }),
             carried: carried.carried,
+            estimated: pricedNeeds.estimated,
             gaps: built.gaps,
             coverage: coverage,
             warnings: warnings,
@@ -7091,9 +7142,10 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
             if (String(gap).indexOf(prefix) !== 0) return true;
             return stillAsked.has(prjNeedKey(String(gap).slice(prefix.length)));
         });
+        const pricedNeeds = prjPriceEveryNeed(incoming, catalog);
         const built = prjBuildDraft({
             summary: prjClampText(body.payload.summary, 1200) || draft.summary_ar,
-            requirements: incoming,
+            requirements: pricedNeeds.requirements,
             gaps: keptGaps
         }, catalog);
         if (built.error) {
@@ -7113,6 +7165,7 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
             vatRateBp: built.vatRateBp, subtotalCents: built.subtotalCents,
             vatCents: built.vatCents, totalCents: built.totalCents,
             needsPricing: built.needsPricing,
+            estimated: pricedNeeds.estimated,
             lines: built.lines,
             requirements: built.requirements.map(function (item, index) {
                 return Object.assign({ id: 'r' + index }, item);

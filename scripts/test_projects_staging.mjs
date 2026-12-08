@@ -2289,16 +2289,21 @@ async function main() {
         analyzed.length ? String(analyzed[0].prompt.length) : 'no call');
     check('an analysis becomes a draft priced from the book, BTW included',
         res.status === 201 && /^pfd_/.test(proformaId)
-        && body.subtotalCents === 167800 && body.vatCents === 35238 && body.totalCents === 203038
-        && body.lines.length === 2,
+        && body.subtotalCents === 407800 && body.vatCents === 85638 && body.totalCents === 493438
+        && body.lines.length === 3,
         `${res.status} ${body.error || ''} sub=${body.subtotalCents} vat=${body.vatCents} total=${body.totalCents}`);
     check('the figures the model wrote are ignored',
-        body.lines.every(line => line.amountCents === (line.code === 'website' ? 98000 : 34900)),
+        body.lines.every(line => line.amountCents === ({ website: 98000, core_care_business: 34900, module_custom: 240000 })[line.code]),
         JSON.stringify(body.lines.map(l => [l.code, l.amountCents, l.qty])));
-    check('a need with no catalog code stays a gap, not a line',
-        body.requirements.length === 3 && body.requirements[2].code === null
-        && body.gaps.indexOf('تطبيق جوال أصلي') >= 0 && body.needsPricing === false,
-        JSON.stringify(body.gaps));
+    check('a need with no exact item is priced as build modules, marked estimated',
+        body.requirements.length === 3 && body.requirements[2].code === 'module_custom'
+        && body.requirements[2].estimated === true
+        && body.lines.some(line => line.code === 'module_custom' && line.estimated === true)
+        && body.estimated === 1 && body.needsPricing === false,
+        JSON.stringify(body.requirements.map(r => [r.code, r.estimated])));
+    check('and the plan says in words that a number is an estimate',
+        (body.warnings || []).some(text => text.indexOf('تقديرياً') >= 0),
+        JSON.stringify(body.warnings));
 
     res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze`, {
         method: 'POST', ...jsonBody({}), headers: staffAuth
@@ -2306,8 +2311,10 @@ async function main() {
         summary: 'x', requirements: [{ quote: 'q', need: 'n', serviceKey: 'web-design', code: 'website_pro_max', qty: 1 }]
     })), {});
     body = await res.json();
-    check('a code the book does not know is refused',
-        res.status === 422 && body.error === 'unknown-price-code', `${res.status} ${body.error}`);
+    check('a code the book does not know becomes an estimate, never a dead plan',
+        res.status === 201 && body.lines.length === 1
+        && body.lines[0].code === 'module_custom' && body.lines[0].estimated === true,
+        `${res.status} ${body.error || JSON.stringify(body.lines)}`);
 
     res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze`, {
         method: 'POST', ...jsonBody({}), headers: staffAuth
@@ -2316,7 +2323,8 @@ async function main() {
     })), {});
     body = await res.json();
     check('a bundle price is not invoiced beside its parts',
-        res.status === 422 && body.error === 'unknown-price-code', `${res.status} ${body.error}`);
+        res.status === 201 && body.lines.length === 1 && body.lines[0].code !== 'bundle_launch',
+        `${res.status} ${body.error || JSON.stringify(body.lines)}`);
 
     res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze`, {
         method: 'POST', ...jsonBody({}), headers: staffAuth
@@ -2342,9 +2350,10 @@ async function main() {
         headers: staffAuth
     }), env, {});
     body = await res.json();
+    const listedDraft = (body.drafts || []).filter(item => item.draft_id === proformaId)[0];
     check('the project lists its draft with its totals',
-        res.status === 200 && body.drafts.length === 1
-        && body.drafts[0].status === 'draft' && body.drafts[0].total_cents === 203038,
+        res.status === 200 && Boolean(listedDraft)
+        && listedDraft.status === 'draft' && listedDraft.total_cents === 493438,
         `${res.status} ${JSON.stringify(body.drafts && body.drafts[0])}`);
 
     res = await worker.fetch(request(`/api/proformas/${proformaId}/approve`, {
@@ -2383,9 +2392,9 @@ async function main() {
     res = await worker.fetch(request(`/api/proformas/${proformaId}`, { headers: staffAuth }), env, {});
     body = await res.json();
     check('the draft can be read back with its lines and quotes',
-        res.status === 200 && body.draft.lines.length === 2
+        res.status === 200 && body.draft.lines.length === 3
         && body.draft.requirements.requirements.length === 3
-        && body.draft.totalCents === 203038,
+        && body.draft.totalCents === 493438,
         `${res.status} ${JSON.stringify(body.draft && body.draft.lines && body.draft.lines.length)}`);
 
     // ---- A proposal leaves as a link, and only when approved --------------
@@ -2423,9 +2432,9 @@ async function main() {
     res = await worker.fetch(request(shareUrl), env, {});
     const sharePage = await res.text();
     check('a stranger with the link sees the quote and its total',
-        res.status === 200 && sharePage.indexOf('2.030,38') >= 0
+        res.status === 200 && sharePage.indexOf('4.934,38') >= 0
         && sharePage.indexOf('noindex') >= 0,
-        `${res.status} total=${sharePage.indexOf('2.030,38') >= 0}`);
+        `${res.status} total=${sharePage.indexOf('4.934,38') >= 0}`);
     check('the page offers WhatsApp and no way back into the panel',
         sharePage.indexOf('wa.me') >= 0 && sharePage.indexOf('/api/projects') === -1);
 
@@ -2474,7 +2483,7 @@ async function main() {
     }), chatShapeEnv, {});
     body = await res.json();
     check('a chat-shaped answer is read, not stringified to [object Object]',
-        res.status === 201 && body.lines.length === 2 && body.totalCents === 203038
+        res.status === 201 && body.lines.length === 3 && body.totalCents === 493438
         && body.coverage.checked === true,
         `${res.status} ${body.error || ''} lines=${(body.lines || []).length} ${body.totalCents}`);
 
@@ -2497,7 +2506,7 @@ async function main() {
     check('an uncovered need is found, quoted and stored with the draft',
         res.status === 201 && body.coverage && body.coverage.checked === true
         && body.coverage.complete === false && body.coverage.uncovered.length === 1
-        && body.warnings.length === 1,
+        && body.warnings.length === 2,
         `${res.status} ${JSON.stringify(body.coverage)}`);
 
     const storedCoverage = env.__db.prepare(
@@ -2537,7 +2546,7 @@ async function main() {
     check('a need the transcript does not contain is dropped',
         res.status === 201 && body.coverage.checked === true
         && body.coverage.complete === true && body.coverage.uncovered.length === 0
-        && body.warnings.length === 0,
+        && body.warnings.length === 1,
         `${res.status} ${JSON.stringify(body.coverage)}`);
 
     // The guard must not become a new way for analysis to fail.
@@ -2549,7 +2558,9 @@ async function main() {
     check('a failing coverage pass leaves the draft standing and says it did not check',
         res.status === 201 && body.coverage.checked === false
         && body.coverage.error === 'coverage-call-failed'
-        && body.warnings.length === 1 && body.totalCents === 203038,
+        && body.warnings.some(text => text.indexOf('تعذر فحص التغطية') >= 0)
+        && body.warnings.some(text => text.indexOf('تقديرياً') >= 0)
+        && body.totalCents === 493438,
         `${res.status} ${JSON.stringify(body.coverage)}`);
 
     await worker.fetch(request(`/api/proformas/${unguardedId}/review`, {
@@ -2955,12 +2966,15 @@ async function main() {
         }), dossierEnv, {})).json();
     const dossierProject = env.__db.prepare(
         'SELECT service_key, client_name FROM projects WHERE project_id = ?').get(firstProject.projectId);
-    check('one file can draw on three services at once',
-        dossierAnalysis.status === 'success' && dossierAnalysis.lines.length === 2,
+    check('one file can draw on three services at once, and all three are priced',
+        dossierAnalysis.status === 'success' && dossierAnalysis.lines.length === 3
+        && dossierAnalysis.requirements.every(item => item.code),
         `${dossierAnalysis.status} lines=${(dossierAnalysis.lines || []).length}`);
-    check('a point the book cannot price is shown as a gap, not dropped',
-        (dossierAnalysis.gaps || []).some(gap => gap.indexOf('تطبيق سائقين') !== -1),
-        JSON.stringify(dossierAnalysis.gaps));
+    check('the point without an exact item is priced as build, marked estimated',
+        dossierAnalysis.requirements.some(item => item.need.indexOf('تطبيق سائقين') !== -1
+            && item.code === 'module_custom' && item.estimated === true)
+        && (dossierAnalysis.lines || []).some(line => line.code === 'module_custom' && line.estimated),
+        JSON.stringify(dossierAnalysis.requirements.map(r => [r.code, r.estimated])));
     check('the project takes the label of the largest share of points',
         dossierProject.service_key === 'web-design', dossierProject.service_key);
     check('the point the price book cannot price is listed by name, not invented',
@@ -2975,7 +2989,7 @@ async function main() {
     }), dossierEnv, {})).json();
     check('taking a point off the plan takes its price off with it',
         revised.status === 'success' && revised.totalCents === beforeRevise - Math.round(349000 * 1.21)
-        && revised.lines.length === 1,
+        && revised.lines.length === 2 && !revised.lines.some(line => line.code === 'erp_sync'),
         `${beforeRevise} -> ${revised.totalCents} lines=${(revised.lines || []).length}`);
     const revisedRow = env.__db.prepare(
         'SELECT total_cents, requirements_json FROM proforma_drafts WHERE draft_id = ?')
@@ -2988,16 +3002,13 @@ async function main() {
     const withoutUnpriced = await (await worker.fetch(request(
         '/api/admin/proformas/' + dossierAnalysis.draftId + '/revise', {
             method: 'POST',
-            ...jsonBody({ requirements: revised.requirements.filter(item => item.code !== null) }),
+            ...jsonBody({ requirements: revised.requirements.filter(item => item.estimated !== true) }),
             headers: staffAuth
         }), dossierEnv, {})).json();
-    check('a dropped point takes its "no price line" note with it',
+    check('a dropped estimated point takes its line off the plan',
         withoutUnpriced.status === 'success'
-        && !(withoutUnpriced.gaps || []).some(gap => gap.indexOf('تطبيق سائقين') !== -1),
-        JSON.stringify(withoutUnpriced.gaps));
-    check('the same note is not written twice while the point is still in',
-        (revised.gaps || []).filter(gap => gap.indexOf('تطبيق سائقين') !== -1).length === 1,
-        JSON.stringify(revised.gaps));
+        && !withoutUnpriced.lines.some(line => line.code === 'module_custom'),
+        JSON.stringify(withoutUnpriced.lines.map(l => l.code)));
 
     // A second document for the same client adds to the plan instead of replacing it.
     const secondSession = await (await worker.fetch(request(
