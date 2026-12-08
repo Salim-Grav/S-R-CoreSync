@@ -1705,10 +1705,19 @@ async function main() {
     // that split: invented codes are refused, invented figures are ignored, and
     // nothing is approved without a human review step.
     const analyzed = [];
-    const analysisEnv = (payload) => Object.assign({}, env, {
+    // Every analysis now makes two calls: the rubric, then the coverage review.
+    // The fake has to answer each one in its own shape or the second call would
+    // look like a malformed first one.
+    const analysisEnv = (payload, coverage) => Object.assign({}, env, {
         AI: {
             async run(model, options) {
-                analyzed.push({ model: model, prompt: String((options.messages || []).map(m => m.content).join('\n')) });
+                const prompt = String((options.messages || []).map(m => m.content).join('\n'));
+                analyzed.push({ model: model, prompt: prompt });
+                if (prompt.indexOf('مراجع تغطية') >= 0) {
+                    const answer = coverage === undefined ? { uncovered: [], complete: true } : coverage;
+                    if (answer === 'throw') throw new Error('coverage model offline');
+                    return { response: typeof answer === 'function' ? answer() : answer };
+                }
                 return { response: typeof payload === 'function' ? payload() : payload };
             }
         }
@@ -1756,7 +1765,8 @@ async function main() {
     body = await res.json();
     proformaId = body.draftId || '';
     check('the rubric is fed from the price book, not from the model',
-        analyzed.length === 1 && /website/.test(analyzed[0].prompt) && /ecommerce/.test(analyzed[0].prompt)
+        analyzed.filter(call => call.prompt.indexOf('مراجع تغطية') === -1).length === 1
+        && /website/.test(analyzed[0].prompt) && /ecommerce/.test(analyzed[0].prompt)
         && /EUR/.test(analyzed[0].prompt),
         analyzed.length ? String(analyzed[0].prompt.length) : 'no call');
     check('an analysis becomes a draft priced from the book, BTW included',
@@ -1859,6 +1869,89 @@ async function main() {
         && body.draft.requirements.requirements.length === 3
         && body.draft.totalCents === 203038,
         `${res.status} ${JSON.stringify(body.draft && body.draft.lines && body.draft.lines.length)}`);
+
+    // ---- Coverage: what did we miss? ---------------------------------------
+    // The measured failure this guards against: a need that is in the transcript,
+    // has a published price, and is silently absent from the draft.
+    const uncoveredAnswer = JSON.stringify({
+        uncovered: [{
+            need: 'متجر لبيع الدورات مع دفع iDEAL',
+            quote: 'متجراً لبيع الدورات المسجلة مع دفع iDEAL',
+            why: 'لم يُختر بند المتجر'
+        }],
+        complete: false
+    });
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze`, {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), analysisEnv(goodPayload, uncoveredAnswer), {});
+    body = await res.json();
+    const coveredId = body.draftId || '';
+    check('an uncovered need is found, quoted and stored with the draft',
+        res.status === 201 && body.coverage && body.coverage.checked === true
+        && body.coverage.complete === false && body.coverage.uncovered.length === 1
+        && body.warnings.length === 1,
+        `${res.status} ${JSON.stringify(body.coverage)}`);
+
+    const storedCoverage = env.__db.prepare(
+        'SELECT requirements_json FROM proforma_drafts WHERE draft_id = ?').get(coveredId);
+    check('the warning survives in the stored draft, not only in the response',
+        !!storedCoverage && JSON.parse(storedCoverage.requirements_json).coverage.uncovered.length === 1,
+        storedCoverage ? storedCoverage.requirements_json.slice(0, 80) : 'no row');
+
+    res = await worker.fetch(request(`/api/proformas/${coveredId}/review`, {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), env, {});
+    res = await worker.fetch(request(`/api/proformas/${coveredId}/approve`, {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), env, {});
+    body = await res.json();
+    check('approving past an uncovered need requires an explicit acknowledgement',
+        res.status === 409 && body.error === 'unreviewed-coverage'
+        && Array.isArray(body.uncovered) && body.uncovered.length === 1,
+        `${res.status} ${body.error}`);
+
+    res = await worker.fetch(request(`/api/proformas/${coveredId}/approve`, {
+        method: 'POST', ...jsonBody({ ackCoverage: true }), headers: staffAuth
+    }), env, {});
+    body = await res.json();
+    check('with the acknowledgement the same draft is approved',
+        res.status === 200 && body.draftStatus === 'approved', `${res.status} ${body.error || ''}`);
+
+    // A need whose quote is not in the transcript is not a finding.
+    const hallucinatedAnswer = JSON.stringify({
+        uncovered: [{ need: 'تدريب الموظفين', quote: 'نريد تدريب الموظفين في يناير', why: 'خارج النص' }],
+        complete: false
+    });
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze`, {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), analysisEnv(goodPayload, hallucinatedAnswer), {});
+    body = await res.json();
+    check('a need the transcript does not contain is dropped',
+        res.status === 201 && body.coverage.checked === true
+        && body.coverage.complete === true && body.coverage.uncovered.length === 0
+        && body.warnings.length === 0,
+        `${res.status} ${JSON.stringify(body.coverage)}`);
+
+    // The guard must not become a new way for analysis to fail.
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze`, {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), analysisEnv(goodPayload, 'throw'), {});
+    body = await res.json();
+    const unguardedId = body.draftId || '';
+    check('a failing coverage pass leaves the draft standing and says it did not check',
+        res.status === 201 && body.coverage.checked === false
+        && body.coverage.error === 'coverage-call-failed'
+        && body.warnings.length === 1 && body.totalCents === 203038,
+        `${res.status} ${JSON.stringify(body.coverage)}`);
+
+    await worker.fetch(request(`/api/proformas/${unguardedId}/review`, {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), env, {});
+    res = await worker.fetch(request(`/api/proformas/${unguardedId}/approve`, {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), env, {});
+    check('an unchecked draft is still approvable by a human',
+        res.status === 200, `got ${res.status}`);
 
     // A refusal on a different session must not inherit the earlier grant.
     // This session also proves a Jitsi link is a first-class provider, not a

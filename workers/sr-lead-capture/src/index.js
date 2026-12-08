@@ -3160,7 +3160,14 @@ async function postJson(path, payload) {
   });
   let data = null;
   try { data = await res.json(); } catch (err) { data = null; }
-  if (!res.ok) throw new Error((data && (data.detail || data.error || data.message)) || ('HTTP ' + res.status));
+  if (!res.ok) {
+    const failure = new Error((data && (data.detail || data.error || data.message)) || ('HTTP ' + res.status));
+    // The caller sometimes needs the payload, not just the sentence: a coverage
+    // refusal carries the list of uncovered needs with it.
+    failure.data = data;
+    failure.status = res.status;
+    throw failure;
+  }
   return data;
 }
 
@@ -3599,6 +3606,12 @@ async function analyzeSession() {
     });
     list.textContent = '';
     list.appendChild(box);
+    if (Array.isArray(data.warnings) && data.warnings.length) {
+      const warn = document.createElement('div');
+      warn.style.cssText = 'margin-top:8px;padding:8px;border:1px solid #7f1d1d;border-radius:8px;background:#2a1414;color:#fca5a5';
+      warn.textContent = data.warnings.join(' · ');
+      list.appendChild(warn);
+    }
     loadDrafts(projectId);
   } catch (err) {
     out.textContent = 'تعذر التحليل: ' + describeError(err);
@@ -3655,9 +3668,57 @@ async function transitionDraft(draftId, action, projectId, button) {
     await postJson('/api/proformas/' + encodeURIComponent(draftId) + '/' + action, {});
     loadDrafts(projectId);
   } catch (err) {
+    const payload = err && err.data;
+    if (action === 'approve' && payload && payload.error === 'unreviewed-coverage') {
+      renderCoverageWarning(draftId, projectId, payload.uncovered || [], button);
+      return;
+    }
     button.disabled = false;
     button.textContent = 'تعذر: ' + describeError(err);
   }
+}
+
+// Approval with uncovered needs is possible, but only after the person signing
+// says they read them. The list is shown, not summarised.
+function renderCoverageWarning(draftId, projectId, uncovered, button) {
+  button.style.display = 'none';
+  const box = document.createElement('div');
+  box.style.cssText = 'margin-top:8px;padding:8px;border:1px solid #7f1d1d;border-radius:8px;background:#2a1414';
+  const head = document.createElement('div');
+  head.style.fontWeight = '700';
+  head.textContent = 'حاجات طلبها العميل ولم يغطها بند ولا فراغ:';
+  box.appendChild(head);
+  uncovered.forEach(function (item) {
+    const row = document.createElement('div');
+    row.style.marginTop = '4px';
+    row.textContent = '• ' + (item.need || '') + (item.quote ? ' — «' + item.quote + '»' : '');
+    box.appendChild(row);
+  });
+  const label = document.createElement('label');
+  label.style.cssText = 'display:block;margin-top:8px';
+  const check = document.createElement('input');
+  check.type = 'checkbox';
+  label.appendChild(check);
+  label.appendChild(document.createTextNode(' راجعت هذه الحاجات وأريد الاعتماد رغم ذلك'));
+  box.appendChild(label);
+  const retry = document.createElement('button');
+  retry.type = 'button';
+  retry.className = 'btn';
+  retry.style.marginTop = '6px';
+  retry.textContent = 'اعتماد مع إقرار المراجعة';
+  retry.disabled = true;
+  check.addEventListener('change', function () { retry.disabled = !check.checked; });
+  retry.addEventListener('click', async function () {
+    retry.disabled = true;
+    try {
+      await postJson('/api/proformas/' + encodeURIComponent(draftId) + '/approve', { ackCoverage: true });
+      loadDrafts(projectId);
+    } catch (error) {
+      retry.textContent = 'تعذر: ' + describeError(error);
+    }
+  });
+  box.appendChild(retry);
+  button.parentElement.appendChild(box);
 }
 
 document.getElementById('analyzeBtn').addEventListener('click', analyzeSession);
@@ -4003,10 +4064,82 @@ async function prjAnalyzeTranscript(env, transcript, context) {
 // One door for both transitions so the allowed edges are written once:
 // draft → reviewed → approved. Approving straight from draft is refused; a draft
 // that nobody checked is not an approved proforma.
+// Arabic is written with optional diacritics and interchangeable alef/ya/ta
+// forms. A quote check that ignores that is a quote check that lies.
+function prjFoldArabic(text) {
+    return String(text || '')
+        .replace(/[\u064B-\u0652\u0640]/g, '')
+        .replace(/[\u0623\u0625\u0622]/g, '\u0627')
+        .replace(/\u0649/g, '\u064A')
+        .replace(/\u0629/g, '\u0647')
+        .replace(/[^\p{L}\p{N} ]/gu, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+// The second pass does one job: find what the client asked for that no line and
+// no gap accounts for. It never prices and never picks a code, so it cannot
+// disagree with the book — it can only disagree with the coverage.
+function prjCoveragePrompt(transcript, draft) {
+    const lines = draft.lines.length
+        ? draft.lines.map(function (line) { return '- ' + line.code + ' | ' + line.labelAr + ' × ' + line.qty; }).join('\n')
+        : '(لا بنود)؛';
+    const gaps = draft.gaps.length
+        ? draft.gaps.map(function (g) { return '- ' + g; }).join('\n')
+        : '(لا فراغات)';
+    return [
+        'أنت مراجع تغطية. مهمتك الوحيدة: اكتشاف ما طلبه العميل ولم يُغطَّ بأي بند ولا فراغ.',
+        'لا تسعّر، ولا تقترح أكواداً، ولا تعيد صياغة البنود.',
+        'أعد JSON فقط: {"uncovered":[{"need":"الحاجة","quote":"جملة حرفية من النص","why":"لماذا لم يغطها بند ولا فراغ"}],"complete":true}',
+        'قواعد صارمة:',
+        '1) quote مقتطع حرفي من النص، وإلا تُهمل الحاجة.',
+        '2) لا تكرر ما يغطيه بند أو فراغ.',
+        '3) الميزانية والموعد والتفضيلات ليست خدمات — لا تذكرها.',
+        '4) إن كان كل شيء مغطى: uncovered فارغة و complete = true.',
+        'البنود المختارة:', lines,
+        'الفراغات المسجّلة:', gaps,
+        '--- نص المقابلة ---', transcript
+    ].join('\n');
+}
+
+async function prjCoverageCheck(env, transcript, draft, model) {
+    const folded = prjFoldArabic(transcript);
+    let text = '';
+    try {
+        const result = await env.AI.run(model, {
+            messages: [
+                { role: 'system', content: 'تجيب بـJSON صالح فقط، دون أي نص إضافي.' },
+                { role: 'user', content: prjCoveragePrompt(transcript, draft) }
+            ],
+            max_tokens: 1024,
+            temperature: 0
+        });
+        text = String((result && (result.response || result.text
+            || (result.choices && result.choices[0] && result.choices[0].message && result.choices[0].message.content))) || '');
+    } catch (error) {
+        return { checked: false, error: 'coverage-call-failed' };
+    }
+    const parsed = prjJsonFromModel(text);
+    if (!parsed || !Array.isArray(parsed.uncovered)) {
+        return { checked: false, error: 'coverage-unparsed' };
+    }
+    const kept = [];
+    for (const raw of parsed.uncovered.slice(0, 20)) {
+        const need = prjClampText(raw && raw.need, 300);
+        const quote = prjClampText(raw && raw.quote, 400);
+        if (!need || !quote) continue;
+        // A need the transcript does not contain is not a finding, it is noise.
+        if (!folded.includes(prjFoldArabic(quote))) continue;
+        kept.push({ need: need, quote: quote, why: prjClampText(raw && raw.why, 300) });
+    }
+    return { checked: true, complete: kept.length === 0, uncovered: kept };
+}
+
 async function prjProformaTransition(env, request, route, principal, cors, target) {
     if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
     const draft = await prjDbFirst(env,
-        'SELECT draft_id, project_id, session_id, status FROM proforma_drafts WHERE draft_id = ? LIMIT 1',
+        'SELECT draft_id, project_id, session_id, status, requirements_json FROM proforma_drafts '
+        + 'WHERE draft_id = ? LIMIT 1',
         [route.draftId]);
     if (!draft) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
     const membership = await prjMembership(env, draft.project_id, principal);
@@ -4022,6 +4155,32 @@ async function prjProformaTransition(env, request, route, principal, cors, targe
             status: 'error', error: 'invalid-transition',
             detail: 'لا يُعتمد إلا مسودة راجعها إنسان أولاً (الحالة: ' + draft.status + ').'
         }, 409, cors);
+    }
+    // A coverage warning is not a blocker by itself; ignoring it silently is.
+    // Approving a draft with uncovered needs requires the caller to say, in the
+    // request, that a human read them.
+    if (target === 'approved') {
+        let coverage = null;
+        try {
+            coverage = (JSON.parse(draft.requirements_json || '{}') || {}).coverage || null;
+        } catch (error) {
+            coverage = null;
+        }
+        const uncovered = coverage && coverage.checked && Array.isArray(coverage.uncovered)
+            ? coverage.uncovered : [];
+        if (uncovered.length) {
+            const body = await prjReadJson(request, 2048);
+            const ack = !body.error && body.payload && body.payload.ackCoverage === true;
+            if (!ack) {
+                return prjJson({
+                    status: 'error',
+                    error: 'unreviewed-coverage',
+                    detail: 'المسودة فيها ' + uncovered.length + ' حاجة/حاجات طلبها العميل ولم يغطها بند ولا فراغ. '
+                        + 'راجعها ثم أعد الاعتماد مع تأكيد المراجعة.',
+                    uncovered: uncovered
+                }, 409, cors);
+            }
+        }
     }
     const now = new Date().toISOString();
     const who = principal.issuer + ':' + principal.subject;
@@ -5110,6 +5269,14 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
             return prjJson({ status: 'error', error: built.error, detail: built.detail }, 422, cors);
         }
 
+        // Second pass: what did the client ask for that neither a line nor a gap
+        // accounts for? A failure here must not cost the draft, so it degrades to
+        // "not checked" and says so.
+        const coverage = await prjCoverageCheck(env, transcript.slice(0, PRJ_ANALYZE_CHARS), built, run.model);
+        const warnings = coverage.checked
+            ? coverage.uncovered.map(function (item) { return 'حاجة غير مغطاة: ' + item.need; })
+            : ['تعذر فحص التغطية — راجع النص يدوياً قبل الاعتماد.'];
+
         const now = new Date().toISOString();
         const draftId = 'pfd_' + prjRandomHex(6);
         const stored = await prjDbRun(env,
@@ -5119,7 +5286,7 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
             + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
             [draftId, route.projectId, route.sessionId, 'draft', 'EUR', built.vatRateBp,
                 built.subtotalCents, built.vatCents, built.totalCents, run.model, built.summary,
-                JSON.stringify({ requirements: built.requirements, gaps: built.gaps }),
+                JSON.stringify({ requirements: built.requirements, gaps: built.gaps, coverage: coverage }),
                 JSON.stringify(built.lines), transcript.length,
                 principal.issuer, principal.subject, now, now]);
         if (!stored) return prjJson({ status: 'error', error: 'draft-store-failed' }, 503, cors);
@@ -5139,6 +5306,8 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
             lines: built.lines,
             requirements: built.requirements,
             gaps: built.gaps,
+            coverage: coverage,
+            warnings: warnings,
             summary: built.summary,
             model: run.model
         }, 201, cors);
