@@ -2893,100 +2893,136 @@ const PRJ_DROP_HTML = `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>S&R CoreSync — ارفع الملف، واستلم التقرير</title>
+<title>S&R CoreSync — ملف العميل، الخطة، والسعر</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: 'Segoe UI', system-ui, sans-serif; background: #06150f; color: #e2e8f0; margin: 0; padding: 24px; }
-  .container { max-width: 900px; margin: 0 auto; }
-  header { border-bottom: 1px solid rgba(212,175,55,0.3); padding-bottom: 16px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
-  h1 { color: #d4af37; font-size: 1.3rem; margin: 0; }
-  .card { background: rgba(255,255,255,0.03); border: 1px solid rgba(212,175,55,0.2); border-radius: 16px; padding: 20px; margin-bottom: 20px; }
-  .card h2 { font-size: 1rem; color: #fff; margin: 0 0 14px; }
-  .drop { border: 2px dashed rgba(212,175,55,0.45); border-radius: 14px; padding: 34px 18px; text-align: center; cursor: pointer; transition: background .15s, border-color .15s; }
+  .container { max-width: 940px; margin: 0 auto; }
+  header { border-bottom: 1px solid rgba(212,175,55,0.3); padding-bottom: 16px; margin-bottom: 22px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  h1 { color: #d4af37; font-size: 1.25rem; margin: 0; }
+  .card { background: rgba(255,255,255,0.03); border: 1px solid rgba(212,175,55,0.2); border-radius: 16px; padding: 20px; margin-bottom: 18px; }
+  .card h2 { font-size: 0.95rem; color: #fff; margin: 0 0 14px; }
+  .drop { border: 2px dashed rgba(212,175,55,0.45); border-radius: 14px; padding: 30px 18px; text-align: center; cursor: pointer; transition: background .15s, border-color .15s; }
   .drop:hover, .drop.over { background: rgba(212,175,55,0.08); border-color: #d4af37; }
   .drop strong { display: block; font-size: 1rem; margin-bottom: 6px; }
   .drop span { color: #94a3b8; font-size: 0.82rem; }
   .row { display: flex; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
-  .row > * { flex: 1 1 220px; }
-  input[type=text], select { background: rgba(0,0,0,0.35); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.14); border-radius: 10px; padding: 11px 12px; font-size: 0.9rem; font-family: inherit; width: 100%; }
-  .btn { background: linear-gradient(135deg, #fce0ad, #d4af37); color: #06150f; border: none; padding: 12px 18px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.95rem; font-family: inherit; }
+  .row > * { flex: 1 1 240px; }
+  input[type=text] { background: rgba(0,0,0,0.35); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.14); border-radius: 10px; padding: 11px 12px; font-size: 0.92rem; font-family: inherit; width: 100%; }
+  .btn { background: linear-gradient(135deg, #fce0ad, #d4af37); color: #06150f; border: none; padding: 11px 18px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.92rem; font-family: inherit; }
+  .btn.ghost { background: transparent; color: #d4af37; border: 1px solid rgba(212,175,55,0.45); }
   .btn[disabled] { opacity: .55; cursor: progress; }
   .link { color: #d4af37; text-decoration: none; font-size: 0.85rem; }
-  .steps { margin-top: 14px; font-size: 0.85rem; color: #94a3b8; line-height: 1.9; min-height: 1px; }
+  .steps { margin-top: 14px; font-size: 0.85rem; color: #94a3b8; line-height: 1.9; }
   .steps b { color: #fce0ad; font-weight: 600; }
   .err { color: #f87171; }
+  .ok { color: #34d399; }
+  .files { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .file { display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 9px 12px; font-size: 0.86rem; }
+  .file b { font-weight: 600; }
+  .file .size { color: #94a3b8; font-size: 0.78rem; margin-inline-start: auto; }
+  .file button { background: none; border: none; color: #f87171; cursor: pointer; font-size: 1rem; font-family: inherit; }
   table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
   th, td { text-align: right; padding: 9px 6px; border-bottom: 1px solid rgba(255,255,255,0.07); vertical-align: top; }
   th { color: #94a3b8; font-weight: 600; font-size: 0.72rem; }
+  .points { display: flex; flex-direction: column; gap: 8px; }
+  .point { display: flex; gap: 10px; align-items: flex-start; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.07); border-radius: 10px; padding: 10px 12px; font-size: 0.88rem; }
+  .point input { margin-top: 4px; accent-color: #d4af37; width: 16px; height: 16px; }
+  .point .quote { color: #94a3b8; font-size: 0.78rem; display: block; margin-top: 4px; }
+  .point .tag { font-size: 0.7rem; color: #06150f; background: #d4af37; border-radius: 8px; padding: 1px 7px; margin-inline-start: 6px; }
   .totals { margin-top: 14px; font-size: 0.95rem; line-height: 2; }
   .totals div { display: flex; justify-content: space-between; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 4px; margin-top: 4px; }
   .totals div.big { font-size: 1.15rem; color: #fce0ad; font-weight: 700; }
   ul { margin: 6px 0 0; padding-inline-start: 20px; line-height: 1.9; font-size: 0.88rem; }
-  .muted { color: #94a3b8; font-size: 0.82rem; }
+  .muted { color: #94a3b8; font-size: 0.8rem; }
   .hidden { display: none; }
+  .share { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .share input { flex: 1 1 320px; direction: ltr; }
 </style>
 </head>
 <body>
 <div class="container">
   <header>
-    <h1>ارفع الملف، واستلم التقرير</h1>
+    <h1>ملف العميل ← الخطة والسعر</h1>
     <a class="link" href="/admin">لوحة المراجعة ←</a>
   </header>
 
   <div class="card">
-    <h2>١. الملف</h2>
-    <div class="drop" id="drop">
-      <strong>أفلت ملف العميل هنا</strong>
-      <span id="pickLabel">أو اضغط للاختيار — Word (.docx) · PDF · نص · صورة من الجوال</span>
-    </div>
-    <input type="file" id="file" class="hidden"
-      accept=".docx,.pdf,.txt,.md,.csv,.json,application/pdf,text/plain,image/*,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+    <h2>١. العميل</h2>
+    <input type="text" id="client" placeholder="اسم الشركة — مثال: Yan Transport">
+    <div class="muted" style="margin-top:8px">كل ما ترفعه لهذا الاسم يُجمع في ملف واحد، والنقاط تُضاف إلى خطته لا تُستبدل.</div>
+  </div>
 
-    <div class="row">
-      <input type="text" id="client" placeholder="اسم العميل — مثال: Yan Transport">
-      <select id="service">
-        <option value="cloud-software">البرمجيات السحابية المخصصة</option>
-        <option value="mobile-web">تطبيقات الجوال والويب</option>
-        <option value="enterprise">حلول أنظمة المؤسسات والربط المالي</option>
-        <option value="automation-ai">أتمتة العمليات والذكاء الاصطناعي</option>
-        <option value="finance-governance">استشارات مالية وحوكمة رقمية</option>
-        <option value="cloud-security">البنية السحابية والأمن السيبراني</option>
-        <option value="identity">الهوية البصرية</option>
-        <option value="web-design">تصميم المواقع وتحسينها</option>
-        <option value="ecommerce">متجر إلكتروني</option>
-      </select>
+  <div class="card">
+    <h2>٢. الملفات — أضف ما وصلك، واحداً أو عدة</h2>
+    <div class="drop" id="drop">
+      <strong>أفلت ملفات العميل هنا</strong>
+      <span>أو اضغط للاختيار — Word (.docx) · PDF · Excel (.xlsx) · نص · صورة من الجوال</span>
     </div>
+    <input type="file" id="file" class="hidden" multiple
+      accept=".docx,.pdf,.xlsx,.txt,.md,.csv,.json,application/pdf,text/plain,image/*,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+    <div class="files" id="files"></div>
     <div class="row">
-      <button class="btn" id="go" type="button">حلّل وأعطني التقرير</button>
+      <button class="btn" id="go" type="button">حلّل واعطني الخطة</button>
     </div>
     <div class="steps" id="steps"></div>
+    <div class="muted" style="margin-top:10px">الصوت والفيديو: من لوحة المراجعة داخل الجلسة «فرّغ آلياً» — التسجيل يحتاج إقرار العميل أولاً.</div>
   </div>
 
   <div class="card hidden" id="result">
-    <h2>٢. التقرير والتكلفة</h2>
-    <div id="summary" style="line-height:1.9;font-size:0.92rem"></div>
-    <h2 style="margin-top:20px">البنود والسعر</h2>
+    <h2 id="resultTitle">٣. الخطة</h2>
+    <div id="summary" style="line-height:1.9;font-size:0.9rem"></div>
+    <div id="spread" class="muted" style="margin-top:8px"></div>
+
+    <h2 style="margin-top:20px">النقاط — أزل ما لا تريده، السعر يتغيّر معك</h2>
+    <div class="points" id="points"></div>
+
+    <h2 style="margin-top:22px">البنود في العرض</h2>
     <table>
       <thead><tr><th>البند</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead>
       <tbody id="lines"></tbody>
     </table>
     <div class="totals" id="totals"></div>
-    <h2 style="margin-top:22px">ما طلبه العميل ولم يُسعّر</h2>
+
+    <h2 style="margin-top:22px">طلبها العميل ولم تُسعَّر</h2>
     <ul id="gaps"></ul>
-    <h2 style="margin-top:22px">المتطلبات كما وردت في الملف</h2>
-    <ul id="reqs"></ul>
+
+    <div class="row">
+      <button class="btn" id="approve" type="button">اعتمد الخطة وأرسلها</button>
+    </div>
+    <div class="share hidden" id="shareBox">
+      <input type="text" id="shareUrl" readonly>
+      <button class="btn ghost" id="copyBtn" type="button">انسخ الرابط</button>
+      <a class="btn ghost" id="waBtn" target="_blank" rel="noopener noreferrer" style="text-decoration:none;text-align:center;padding:11px 18px">واتساب</a>
+    </div>
     <p class="muted" id="foot"></p>
   </div>
 </div>
 <script>
 (function () {
+  var SERVICE_NAMES = {
+    'cloud-software': 'البرمجيات السحابية المخصصة',
+    'mobile-web': 'تطبيقات الجوال والويب',
+    'enterprise': 'أنظمة المؤسسات والربط المالي',
+    'automation-ai': 'أتمتة العمليات والذكاء الاصطناعي',
+    'finance-governance': 'استشارات مالية وحوكمة رقمية',
+    'cloud-security': 'البنية السحابية والأمن السيبراني',
+    'identity': 'الهوية البصرية',
+    'web-design': 'تصميم المواقع وتحسينها',
+    'ecommerce': 'متجر إلكتروني'
+  };
+  var WA = '31618111116';
+  var picked = [];
+  var state = { projectId: null, sessionId: null, draftId: null, master: [], excluded: {}, summary: '',
+    uploaded: {}, hasText: false };
+
   var drop = document.getElementById('drop');
   var input = document.getElementById('file');
   var go = document.getElementById('go');
   var steps = document.getElementById('steps');
   var result = document.getElementById('result');
 
-  function say(text) { steps.innerHTML = text; }
+  function el(id) { return document.getElementById(id); }
   function esc(value) {
     return String(value === null || value === undefined ? '' : value)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -2994,36 +3030,63 @@ const PRJ_DROP_HTML = `<!DOCTYPE html>
   function money(cents) {
     return '€ ' + (Number(cents || 0) / 100).toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
-  function pick() { input.click(); }
-  drop.addEventListener('click', pick);
+  function say(html) { steps.innerHTML = html; }
+  function kb(bytes) { return Math.max(1, Math.round(bytes / 1024)) + ' كيلوبايت'; }
+
+  function paintFiles() {
+    var box = el('files');
+    box.innerHTML = '';
+    picked.forEach(function (item, index) {
+      var row = document.createElement('div');
+      row.className = 'file';
+      row.innerHTML = '<b>' + esc(item.name) + '</b><span class="size">' + kb(item.size) + '</span>';
+      var remove = document.createElement('button');
+      remove.type = 'button';
+      remove.textContent = '×';
+      remove.title = 'إزالة';
+      remove.addEventListener('click', function () {
+        picked.splice(index, 1);
+        paintFiles();
+      });
+      row.appendChild(remove);
+      box.appendChild(row);
+    });
+  }
+
+  function addFiles(list) {
+    for (var i = 0; i < list.length; i++) {
+      var file = list[i];
+      var duplicate = picked.some(function (item) {
+        return item.name === file.name && item.size === file.size;
+      });
+      if (!duplicate) picked.push(file);
+    }
+    paintFiles();
+    if (!el('client').value && picked.length) {
+      var base = picked[0].name;
+      var dot = base.lastIndexOf('.');
+      if (dot > 0) base = base.slice(0, dot);
+      el('client').value = base.replace(/[_-]+/g, ' ').slice(0, 60);
+    }
+  }
+
+  drop.addEventListener('click', function () { input.click(); });
   drop.addEventListener('dragover', function (e) { e.preventDefault(); drop.classList.add('over'); });
   drop.addEventListener('dragleave', function () { drop.classList.remove('over'); });
   drop.addEventListener('drop', function (e) {
     e.preventDefault(); drop.classList.remove('over');
-    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
-      input.files = e.dataTransfer.files;
-      showPicked();
-    }
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
   });
-  input.addEventListener('change', showPicked);
-  function showPicked() {
-    if (!input.files || !input.files.length) return;
-    var f = input.files[0];
-    document.getElementById('pickLabel').innerHTML = '<b style="color:#fce0ad">' + esc(f.name) + '</b> — '
-      + Math.round(f.size / 1024) + ' كيلوبايت';
-    if (!document.getElementById('client').value) {
-      var base = f.name;
-      var dot = base.lastIndexOf('.');
-      if (dot > 0) base = base.slice(0, dot);
-      document.getElementById('client').value = base.replace(/[_-]+/g, ' ').slice(0, 60);
-    }
-  }
+  input.addEventListener('change', function () {
+    if (input.files && input.files.length) addFiles(input.files);
+    input.value = '';
+  });
 
   function post(url, body) {
     return fetch(url, {
       method: 'POST', credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
+      body: JSON.stringify(body || {})
     }).then(function (res) {
       return res.json().catch(function () { return null; }).then(function (data) {
         if (!res.ok) {
@@ -3035,77 +3098,164 @@ const PRJ_DROP_HTML = `<!DOCTYPE html>
     });
   }
 
+  function spreadOf(list) {
+    var tally = {};
+    list.forEach(function (item) {
+      if (!SERVICE_NAMES[item.serviceKey]) return;
+      tally[item.serviceKey] = (tally[item.serviceKey] || 0) + 1;
+    });
+    return Object.keys(tally).map(function (key) {
+      return SERVICE_NAMES[key] + ' (' + tally[key] + ')';
+    }).join(' · ');
+  }
+
+  function selectedRequirements() {
+    return state.master.filter(function (item) { return !state.excluded[item.need]; })
+      .map(function (item) {
+        return { quote: item.quote, need: item.need, serviceKey: item.serviceKey,
+          code: item.code, qty: item.qty, note: item.note };
+      });
+  }
+
+  function renderPoints() {
+    var box = el('points');
+    box.innerHTML = '';
+    state.master.forEach(function (item) {
+      var row = document.createElement('label');
+      row.className = 'point';
+      var box2 = document.createElement('input');
+      box2.type = 'checkbox';
+      box2.checked = !state.excluded[item.need];
+      box2.addEventListener('change', function () {
+        if (box2.checked) delete state.excluded[item.need];
+        else state.excluded[item.need] = true;
+        savePlan();
+      });
+      var text = document.createElement('div');
+      text.innerHTML = esc(item.need)
+        + (item.serviceKey && SERVICE_NAMES[item.serviceKey] ? '<span class="tag">' + esc(SERVICE_NAMES[item.serviceKey]) + '</span>' : '')
+        + (item.carried ? '<span class="muted"> — من ملف سابق</span>' : '')
+        + (item.quote ? '<span class="quote">«' + esc(item.quote) + '»</span>' : '');
+      row.appendChild(box2);
+      row.appendChild(text);
+      box.appendChild(row);
+    });
+  }
+
+  function renderPlan(data, fresh) {
+    if (fresh) {
+      state.master = data.requirements || [];
+      state.excluded = {};
+    }
+    state.summary = data.summary || state.summary;
+    el('summary').textContent = state.summary || '—';
+    var tbody = el('lines');
+    tbody.innerHTML = '';
+    (data.lines || []).forEach(function (line) {
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td>' + esc(line.labelAr || line.labelEn || line.code) + '</td>'
+        + '<td>' + esc(line.qty) + (line.unit ? ' <span class="muted">' + esc(line.unit) + '</span>' : '') + '</td>'
+        + '<td>' + (line.needsPrice ? '<span class="muted">بحاجة لتسعير</span>' : money(line.amountCents)) + '</td>'
+        + '<td>' + (line.needsPrice ? '—' : money(line.lineTotalCents)) + '</td>';
+      tbody.appendChild(tr);
+    });
+    if (!(data.lines || []).length) {
+      tbody.innerHTML = '<tr><td colspan="4" class="muted">لا بنود مسعّرة بعد — راجع النقاط أدناه.</td></tr>';
+    }
+    el('totals').innerHTML =
+      '<div><span>المجموع قبل الضريبة</span><span>' + money(data.subtotalCents) + '</span></div>'
+      + '<div><span>ضريبة القيمة المضافة (' + (data.vatRateBp / 100).toFixed(0) + '%)</span><span>'
+      + money(data.vatCents) + '</span></div>'
+      + '<div class="big"><span>الإجمالي</span><span>' + money(data.totalCents) + '</span></div>';
+    var gaps = el('gaps');
+    gaps.innerHTML = '';
+    var list = (data.gaps || []).concat(data.warnings || []);
+    list.forEach(function (gap) {
+      var li = document.createElement('li'); li.textContent = gap; gaps.appendChild(li);
+    });
+    if (!list.length) gaps.innerHTML = '<li class="muted">لا شيء غير مغطى.</li>';
+    el('spread').textContent = spreadOf(selectedRequirements()) || '';
+    renderPoints();
+    result.classList.remove('hidden');
+  }
+
+  var saveTimer = null;
+  function savePlan() {
+    if (!state.draftId) return;
+    if (saveTimer) clearTimeout(saveTimer);
+    say('<b>يُحسب</b> من قائمة الأسعار…');
+    saveTimer = setTimeout(function () {
+      post('/api/admin/proformas/' + encodeURIComponent(state.draftId) + '/revise',
+        { requirements: selectedRequirements(), summary: state.summary })
+        .then(function (data) {
+          renderPlan(data, false);
+          say('<span class="ok">حُدّثت الخطة.</span>');
+        })
+        .catch(function (error) {
+          say('<span class="err">تعذر تحديث الخطة: ' + esc(error.message) + '</span>');
+        });
+    }, 250);
+  }
+
   async function run() {
-    if (!input.files || !input.files.length) { say('<span class="err">اختر الملف أولاً.</span>'); return; }
-    var file = input.files[0];
-    var client = (document.getElementById('client').value || '').trim() || file.name;
-    var service = document.getElementById('service').value;
-    if (file.size > 8 * 1024 * 1024) { say('<span class="err">الحد الأقصى 8 ميغابايت.</span>'); return; }
+    if (!picked.length) { say('<span class="err">أضف ملفاً أولاً.</span>'); return; }
+    var client = (el('client').value || '').trim();
+    if (!client) { say('<span class="err">اكتب اسم العميل أولاً.</span>'); return; }
+    var tooBig = picked.filter(function (item) { return item.size > 8 * 1024 * 1024; });
+    if (tooBig.length) {
+      say('<span class="err">هذه الملفات أكبر من 8 ميغابايت: ' + esc(tooBig.map(function (i) { return i.name; }).join('، ')) + '</span>');
+      return;
+    }
     go.disabled = true;
     result.classList.add('hidden');
+    el('shareBox').classList.add('hidden');
     var started = Date.now();
     try {
-      say('<b>١/٣</b> إنشاء المشروع…');
-      var project = await post('/api/admin/projects', { serviceKey: service });
-      say('<b>١/٣</b> إنشاء المشروع… <span style="color:#34d399">تم</span><br><b>٢/٣</b> قراءة الملف…');
-      var session = await post('/api/admin/projects/' + encodeURIComponent(project.projectId) + '/sessions', {
-        title: client, provider: 'in-person', scheduledAt: new Date().toISOString()
-      });
-      var up = await fetch('/api/admin/projects/' + encodeURIComponent(project.projectId)
-        + '/sessions/' + encodeURIComponent(session.sessionId) + '/document', {
-        method: 'POST', credentials: 'same-origin',
-        headers: { 'Content-Type': file.type || 'application/octet-stream', 'X-File-Name': encodeURIComponent(file.name) },
-        body: file
-      });
-      var upData = await up.json().catch(function () { return null; });
-      if (!up.ok) throw new Error((upData && (upData.detail || upData.error)) || ('HTTP ' + up.status));
-      say('<b>١/٣</b> إنشاء المشروع… <span style="color:#34d399">تم</span><br><b>٢/٣</b> قراءة الملف… <span style="color:#34d399">'
-        + upData.chars + ' حرفاً</span><br><b>٣/٣</b> التحليل والتسعير… قد يستغرق دقيقة.');
-      var analysis = await post('/api/admin/projects/' + encodeURIComponent(project.projectId)
-        + '/sessions/' + encodeURIComponent(session.sessionId) + '/analyze', {});
-      var seconds = Math.round((Date.now() - started) / 1000);
-      say('<b>تم</b> — التقرير جاهز في ' + seconds + ' ثانية، والمسودة محفوظة في لوحة المراجعة.');
-
-      document.getElementById('summary').textContent = analysis.summary || '—';
-      var tbody = document.getElementById('lines');
-      tbody.innerHTML = '';
-      (analysis.lines || []).forEach(function (line) {
-        var tr = document.createElement('tr');
-        tr.innerHTML = '<td>' + esc(line.labelAr || line.labelEn || line.code) + '</td>'
-          + '<td>' + esc(line.qty) + (line.unit ? ' <span class="muted">' + esc(line.unit) + '</span>' : '') + '</td>'
-          + '<td>' + (line.needsPrice ? '<span class="muted">بحاجة لتسعير</span>' : money(line.amountCents)) + '</td>'
-          + '<td>' + (line.needsPrice ? '—' : money(line.lineTotalCents)) + '</td>';
-        tbody.appendChild(tr);
-      });
-      if (!(analysis.lines || []).length) {
-        tbody.innerHTML = '<tr><td colspan="4" class="muted">لا بنود مسعّرة — راجع المتطلبات أدناه.</td></tr>';
+      say('<b>١/٤</b> ملف العميل…');
+      var project = await post('/api/admin/projects', { clientName: client, serviceKey: 'cloud-software' });
+      state.projectId = project.projectId;
+      say('<b>١/٤</b> ملف العميل… <span class="ok">' + (project.reused ? 'موجود، تُضاف إليه' : 'أُنشئ') + '</span>');
+      if (!state.sessionId) {
+        var session = await post('/api/admin/projects/' + encodeURIComponent(state.projectId) + '/sessions', {
+          title: client, provider: 'in-person', scheduledAt: new Date().toISOString()
+        });
+        state.sessionId = session.sessionId;
       }
-      document.getElementById('totals').innerHTML =
-        '<div><span>المجموع قبل الضريبة</span><span>' + money(analysis.subtotalCents) + '</span></div>'
-        + '<div><span>ضريبة القيمة المضافة (' + (analysis.vatRateBp / 100).toFixed(0) + '%)</span><span>'
-        + money(analysis.vatCents) + '</span></div>'
-        + '<div class="big"><span>الإجمالي</span><span>' + money(analysis.totalCents) + '</span></div>';
-
-      var gaps = document.getElementById('gaps');
-      gaps.innerHTML = '';
-      var gapList = (analysis.gaps || []).concat(analysis.warnings || []);
-      gapList.forEach(function (gap) {
-        var li = document.createElement('li'); li.textContent = gap; gaps.appendChild(li);
-      });
-      if (!gapList.length) gaps.innerHTML = '<li class="muted">لا شيء غير مغطى.</li>';
-
-      var reqs = document.getElementById('reqs');
-      reqs.innerHTML = '';
-      (analysis.requirements || []).forEach(function (req) {
-        var li = document.createElement('li');
-        li.innerHTML = esc(req.need) + (req.quote ? ' <span class="muted">«' + esc(req.quote) + '»</span>' : '');
-        reqs.appendChild(li);
-      });
-
-      document.getElementById('foot').textContent = 'مسودة ' + analysis.draftId + ' · '
-        + (analysis.analyzedChars || 0) + ' حرفاً حُلّلت من ' + (analysis.sourceChars || 0)
-        + ' · النموذج ' + (analysis.model || '');
-      result.classList.remove('hidden');
+      for (var i = 0; i < picked.length; i++) {
+        var file = picked[i];
+        var key = file.name + ':' + file.size;
+        if (state.uploaded[key]) continue;
+        say('<b>٢/٤</b> قراءة الملفات… (' + (i + 1) + '/' + picked.length + ') ' + esc(file.name));
+        var url = '/api/admin/projects/' + encodeURIComponent(state.projectId)
+          + '/sessions/' + encodeURIComponent(state.sessionId) + '/document'
+          + (state.hasText ? '?append=1' : '');
+        var up = await fetch(url, {
+          method: 'POST', credentials: 'same-origin',
+          headers: {
+            'Content-Type': file.type || 'application/octet-stream',
+            'X-File-Name': encodeURIComponent(file.name)
+          },
+          body: file
+        });
+        var upData = await up.json().catch(function () { return null; });
+        if (!up.ok) throw new Error((upData && (upData.detail || upData.error)) || ('HTTP ' + up.status) + ' — ' + file.name);
+        state.uploaded[key] = true;
+        state.hasText = true;
+      }
+      say('<b>٣/٤</b> قراءة الملفات… <span class="ok">تم</span><br><b>٤/٤</b> التحليل على كل الخدمات… قد يستغرق دقيقة.');
+      var analysis = await post('/api/admin/projects/' + encodeURIComponent(state.projectId)
+        + '/sessions/' + encodeURIComponent(state.sessionId) + '/analyze', {});
+      state.draftId = analysis.draftId;
+      renderPlan(analysis, true);
+      picked = [];
+      paintFiles();
+      var seconds = Math.round((Date.now() - started) / 1000);
+      say('<span class="ok">الخطة جاهزة</span> في ' + seconds + ' ثانية'
+        + (analysis.carried ? ' — أُضيفت ' + analysis.carried + ' نقطة من ملف سابق' : '')
+        + '. أزل ما لا تريده ثم اعتمدها.');
+      el('resultTitle').textContent = '٣. خطة ' + client;
+      el('foot').textContent = 'مسودة ' + analysis.draftId + ' · ' + (analysis.analyzedChars || 0)
+        + ' حرفاً من ' + (analysis.sourceChars || 0) + ' · النموذج ' + (analysis.model || '');
       result.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (error) {
       say('<span class="err">توقف: ' + esc(error.message) + '</span>');
@@ -3113,7 +3263,34 @@ const PRJ_DROP_HTML = `<!DOCTYPE html>
     go.disabled = false;
   }
 
+  async function approveAndShare() {
+    if (!state.draftId) return;
+    var button = el('approve');
+    button.disabled = true;
+    try {
+      say('<b>الاعتماد…</b>');
+      await post('/api/admin/proformas/' + encodeURIComponent(state.draftId) + '/review', {});
+      await post('/api/admin/proformas/' + encodeURIComponent(state.draftId) + '/approve', { ackCoverage: true });
+      var shared = await post('/api/admin/proformas/' + encodeURIComponent(state.draftId) + '/share', {});
+      var link = location.origin + shared.url;
+      el('shareUrl').value = link;
+      el('shareBox').classList.remove('hidden');
+      el('waBtn').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent('خطة ' + (el('client').value || '') + ': ' + link);
+      el('steps').innerHTML = '<span class="ok">اعتُمدت الخطة. الرابط صالح 14 يوماً ويمكن إلغاؤه.</span>';
+    } catch (error) {
+      say('<span class="err">تعذر الاعتماد: ' + esc(error.message) + '</span>');
+    }
+    button.disabled = false;
+  }
+
+  el('copyBtn').addEventListener('click', function () {
+    var field = el('shareUrl');
+    field.select();
+    try { document.execCommand('copy'); } catch (error) { /* the field is selectable anyway */ }
+    el('copyBtn').textContent = 'نُسخ';
+  });
   go.addEventListener('click', run);
+  el('approve').addEventListener('click', approveAndShare);
 })();
 </script>
 </body>
@@ -4403,6 +4580,59 @@ function prjClampText(value, max) {
     return cleanText(value, max);
 }
 
+// A project accumulates points across files and days. Reading a second file has
+// to add to the plan, not replace it — so the points already on the client's last
+// draft are carried in, unless the new text already covers the same need.
+async function prjCarryForward(env, projectId, incoming) {
+    const list = Array.isArray(incoming) ? incoming.slice() : [];
+    // Only a client dossier accumulates. A meeting is read in isolation, as it
+    // always was; a folder with a company's name is what adds up.
+    const project = await prjDbFirst(env,
+        'SELECT client_name FROM projects WHERE project_id = ? LIMIT 1', [projectId]);
+    if (!project || !project.client_name) return { requirements: list, carried: 0 };
+    const seen = new Set();
+    for (const item of list) seen.add(prjNeedKey(item && item.need));
+    const row = await prjDbFirst(env,
+        'SELECT requirements_json FROM proforma_drafts WHERE project_id = ? ORDER BY created_at DESC LIMIT 1',
+        [projectId]);
+    if (!row || !row.requirements_json) return { requirements: list, carried: 0 };
+    let parsed = null;
+    try { parsed = JSON.parse(row.requirements_json); } catch (error) { parsed = null; }
+    const older = parsed && Array.isArray(parsed.requirements) ? parsed.requirements : [];
+    let carried = 0;
+    for (const item of older) {
+        if (!item || !item.need) continue;
+        const key = prjNeedKey(item.need);
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        list.push({
+            quote: prjClampText(item.quote, 400), need: prjClampText(item.need, 300),
+            serviceKey: prjClampText(item.serviceKey, 40),
+            code: item.code ? prjClampText(item.code, 60) : null,
+            qty: Number(item.qty) || 1, note: prjClampText(item.note, 300), carried: true
+        });
+        carried += 1;
+    }
+    return { requirements: list, carried: carried };
+}
+
+// What the plan is mostly about. The model answers per requirement; the project
+// label is just the biggest share of them, never a guess made before reading.
+function prjDominantService(requirements) {
+    const tally = new Map();
+    for (const item of requirements || []) {
+        const key = item && item.serviceKey;
+        if (PRJ_SERVICE_KEYS.indexOf(key) === -1) continue;
+        tally.set(key, (tally.get(key) || 0) + 1);
+    }
+    let best = null;
+    let bestCount = 0;
+    for (const entry of tally) {
+        if (entry[1] > bestCount) { best = entry[0]; bestCount = entry[1]; }
+    }
+    return best;
+}
+
 // Every number in a draft is computed here from the book. The model contributes
 // requirements and codes; it never contributes a figure that reaches the client.
 function prjBuildDraft(analysis, catalog) {
@@ -4442,7 +4672,10 @@ function prjBuildDraft(analysis, catalog) {
             serviceKey: serviceKey,
             code: code,
             qty: qty,
-            note: prjClampText(raw.note, 300)
+            note: prjClampText(raw.note, 300),
+            // Where a point came from matters to the person reading the plan:
+            // this one was carried in from an earlier file, not read today.
+            carried: raw.carried === true || undefined
         });
         if (item) {
             const current = lines.get(code) || { item: item, qty: 0 };
@@ -4478,6 +4711,18 @@ function prjBuildDraft(analysis, catalog) {
     const gaps = Array.isArray(analysis.gaps)
         ? analysis.gaps.map(function (g) { return prjClampText(g, 300); }).filter(Boolean).slice(0, 30)
         : [];
+    // A point the book cannot price must not disappear between the plan and the
+    // client. The model usually lists it as a gap; when it does not, it is added
+    // here, so every point the client asked for is visible somewhere.
+    const seenGaps = new Set(gaps.map(function (gap) { return prjNeedKey(gap); }));
+    for (const raw of requirements) {
+        if (!raw || raw.code) continue;
+        const need = prjClampText(raw.need, 300);
+        const key = prjNeedKey(need);
+        if (!need || seenGaps.has(key)) continue;
+        seenGaps.add(key);
+        gaps.push('بلا بند في قائمة الأسعار: ' + need);
+    }
 
     return {
         summary: prjClampText(analysis.summary, 1200),
@@ -5770,7 +6015,7 @@ async function prjIntrospect(path) {
     }
     match = path.match(/^\/api\/projects\/(prj_[a-z0-9]{4,40})\/proformas$/);
     if (match) return { kind: 'proformas', projectId: match[1] };
-    match = path.match(/^\/api\/proformas\/(pfd_[a-z0-9]{4,40})(\/review|\/approve|\/share)?$/);
+    match = path.match(/^\/api\/proformas\/(pfd_[a-z0-9]{4,40})(\/review|\/approve|\/share|\/revise)?$/);
     if (match) {
         const action = match[2] ? match[2].slice(1) : '';
         return { kind: action ? 'proforma-' + action : 'proforma', draftId: match[1] };
@@ -6024,14 +6269,29 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
                 [cleanText(body.payload.leadId, 40)]);
             leadId = lead ? lead.lead_id : null;
         }
+        // A client is a folder. Two files for the same company belong to one
+        // project, so a name that already exists reuses its project instead of
+        // growing a second one beside it.
+        const clientName = prjClampText(body.payload.clientName, 120);
+        if (clientName) {
+            const existing = await prjDbFirst(env,
+                'SELECT p.project_id FROM projects p JOIN project_memberships m ON m.project_id = p.project_id '
+                + 'WHERE lower(trim(p.client_name)) = lower(trim(?)) AND m.principal_issuer = ? '
+                + 'AND m.principal_subject = ? ORDER BY p.created_at DESC LIMIT 1',
+                [clientName, principal.issuer, principal.subject]);
+            if (existing) {
+                return prjJson({ status: 'success', projectId: existing.project_id, reused: true }, 200, cors);
+            }
+        }
         const now = new Date();
         const projectId = 'prj_' + prjRandomHex(6);
         const retentionDays = 180;
         const retentionUntil = new Date(now.getTime() + retentionDays * 86400 * 1000).toISOString();
         const created = await prjDbRun(env,
-            'INSERT INTO projects (project_id, lead_id, service_key, status, created_at, updated_at, retention_until) '
-            + 'VALUES (?, ?, ?, ?, ?, ?, ?)',
-            [projectId, leadId, serviceKey, 'intake', now.toISOString(), now.toISOString(), retentionUntil]);
+            'INSERT INTO projects (project_id, lead_id, service_key, client_name, status, created_at, updated_at, '
+            + 'retention_until) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+            [projectId, leadId, serviceKey, clientName || null, 'intake', now.toISOString(), now.toISOString(),
+                retentionUntil]);
         if (!created) return prjJson({ status: 'error', error: 'project-store-failed' }, 503, cors);
         await prjDbRun(env,
             'INSERT INTO project_memberships (membership_id, project_id, principal_issuer, principal_subject, '
@@ -6518,14 +6778,26 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
             }, 422, cors);
         }
 
+        // One client sends several things: a plan, a sheet, a photo of a page.
+        // Appending keeps them in one text, each labelled with the file it came
+        // from, so the analysis reads the whole file instead of the last one.
+        const append = new URL(request.url).searchParams.get('append') === '1';
+        let body = text;
+        if (append) {
+            const previous = String(session.transcript_text || '').trim();
+            const label = '— ملف: ' + (filename || 'مستند') + ' —';
+            body = previous ? previous + '\n\n' + label + '\n' + text : label + '\n' + text;
+        }
+
         const now = new Date().toISOString();
         await prjDbRun(env,
             'UPDATE project_sessions SET transcript_text = ?, transcript_source = ?, transcript_by_issuer = ?, '
             + 'transcript_by_subject = ?, transcript_at = ?, updated_at = ? WHERE session_id = ?',
-            [text, 'external', principal.issuer, principal.subject, now, now, route.sessionId]);
+            [body, 'external', principal.issuer, principal.subject, now, now, route.sessionId]);
         return prjJson({
             status: 'success',
-            chars: text.length,
+            chars: body.length,
+            added: text.length,
             source: extracted.source,
             filename: filename || null,
             preview: text.slice(0, 240)
@@ -6613,7 +6885,14 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
                 detail: 'الإجابة لم تكن JSON صالحاً. أعد المحاولة.'
             }, 422, cors);
         }
-        const built = prjBuildDraft(prjMergeAnalyses(parsed), catalog);
+        const merged = prjMergeAnalyses(parsed);
+        // A reply with no requirements list is invalid and stays invalid: only a
+        // real list can be carried forward or priced.
+        const carried = merged.requirements
+            ? await prjCarryForward(env, route.projectId, merged.requirements)
+            : { requirements: null, carried: 0 };
+        const built = prjBuildDraft(
+            Object.assign({}, merged, { requirements: carried.requirements }), catalog);
         if (built.error) {
             return prjJson({ status: 'error', error: built.error, detail: built.detail }, 422, cors);
         }
@@ -6661,6 +6940,17 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
         if (!stored) return prjJson({ status: 'error', error: 'draft-store-failed' }, 503, cors);
         await prjLog(env, route.projectId, principal, 'view', null);
 
+        // The project label follows what was actually asked for. Set only where
+        // the owner did not choose it himself: a dossier created from a name has
+        // no meaningful service until the files have been read.
+        const dominant = prjDominantService(built.requirements);
+        if (dominant) {
+            await prjDbRun(env,
+                'UPDATE projects SET service_key = ?, updated_at = ? WHERE project_id = ? '
+                + 'AND client_name IS NOT NULL AND client_name != ?',
+                [dominant, now, route.projectId, '']);
+        }
+
         return prjJson({
             status: 'success',
             draftId: draftId,
@@ -6673,7 +6963,10 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
             currencyNote: 'مبدئية — غير ضريبية',
             needsPricing: built.needsPricing,
             lines: built.lines,
-            requirements: built.requirements,
+            requirements: built.requirements.map(function (item, index) {
+                return Object.assign({ id: 'r' + index }, item);
+            }),
+            carried: carried.carried,
             gaps: built.gaps,
             coverage: coverage,
             warnings: warnings,
@@ -6727,6 +7020,65 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
 
     if (route.kind === 'proforma-approve' && request.method === 'POST') {
         return await prjProformaTransition(env, request, route, principal, cors, 'approved');
+    }
+
+    // ---- Take a point off the plan ----------------------------------------
+    // The model proposes; the owner decides. Dropping a point is not a new
+    // analysis and costs nothing: the remaining points are rebuilt from the same
+    // price book, so the totals can never drift from the lines.
+    if (route.kind === 'proforma-revise' && request.method === 'POST') {
+        const draft = await prjDbFirst(env,
+            'SELECT * FROM proforma_drafts WHERE draft_id = ? LIMIT 1', [route.draftId]);
+        if (!draft) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        const membership = await prjMembership(env, draft.project_id, principal);
+        if (!prjIsStaff(membership)) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        if (draft.status !== 'draft') {
+            return prjJson({
+                status: 'error', error: 'draft-locked',
+                detail: 'هذه الخطة لم تعد مسودة. أعد التحليل لتصدر نسخة جديدة قابلة للتعديل.'
+            }, 409, cors);
+        }
+        const body = await prjReadJson(request, 64000);
+        if (body.error) return prjJson({ status: 'error', error: body.error }, 400, cors);
+        const incoming = body.payload.requirements;
+        if (!Array.isArray(incoming)) {
+            return prjJson({ status: 'error', error: 'requirements-required' }, 422, cors);
+        }
+        const catalog = await prjPriceBook(env);
+        if (!catalog.length) return prjJson({ status: 'error', error: 'pricebook-empty' }, 503, cors);
+
+        let stored = null;
+        try { stored = JSON.parse(draft.requirements_json || '{}'); } catch (error) { stored = null; }
+        if (!stored || typeof stored !== 'object') stored = {};
+        const built = prjBuildDraft({
+            summary: prjClampText(body.payload.summary, 1200) || draft.summary_ar,
+            requirements: incoming,
+            gaps: Array.isArray(stored.gaps) ? stored.gaps : []
+        }, catalog);
+        if (built.error) {
+            return prjJson({ status: 'error', error: built.error, detail: built.detail }, 422, cors);
+        }
+
+        const now = new Date().toISOString();
+        stored.requirements = built.requirements;
+        const updated = await prjDbRun(env,
+            'UPDATE proforma_drafts SET vat_rate_bp = ?, subtotal_cents = ?, vat_cents = ?, total_cents = ?, '
+            + 'summary_ar = ?, requirements_json = ?, items_json = ?, updated_at = ? WHERE draft_id = ?',
+            [built.vatRateBp, built.subtotalCents, built.vatCents, built.totalCents,
+                built.summary, JSON.stringify(stored), JSON.stringify(built.lines), now, route.draftId]);
+        if (!updated) return prjJson({ status: 'error', error: 'draft-store-failed' }, 503, cors);
+        return prjJson({
+            status: 'success', draftId: route.draftId, draftStatus: 'draft', currency: 'EUR',
+            vatRateBp: built.vatRateBp, subtotalCents: built.subtotalCents,
+            vatCents: built.vatCents, totalCents: built.totalCents,
+            needsPricing: built.needsPricing,
+            lines: built.lines,
+            requirements: built.requirements.map(function (item, index) {
+                return Object.assign({ id: 'r' + index }, item);
+            }),
+            gaps: built.gaps, summary: built.summary
+        }, 200, cors);
     }
 
     // ---- Share an approved draft as a link --------------------------------

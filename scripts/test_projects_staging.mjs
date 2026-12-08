@@ -2813,9 +2813,11 @@ async function main() {
 
     res = await worker.fetch(request('/admin/drop', { headers: staffAuth }), env, {});
     const dropHtml = await res.text();
-    check('the drop page serves one screen for a file and a report',
-        res.status === 200 && dropHtml.indexOf('ارفع الملف') !== -1
-        && dropHtml.indexOf('/document') !== -1 && dropHtml.indexOf('/analyze') !== -1,
+    check('the drop page serves one screen for a client, their files, and a plan',
+        res.status === 200 && dropHtml.indexOf('ملف العميل') !== -1
+        && dropHtml.indexOf('النقاط') !== -1
+        && dropHtml.indexOf('/document') !== -1 && dropHtml.indexOf('/analyze') !== -1
+        && dropHtml.indexOf('/revise') !== -1,
         `${res.status} ${dropHtml.length}`);
 
     res = await worker.fetch(request('/admin/drop', { headers: staffAuth }), env, {});
@@ -2873,6 +2875,146 @@ async function main() {
         (chainAnalysis.status === 200 || chainAnalysis.status === 201)
         && /^pfd_/.test(chainAnalysisBody.draftId || '') && chainAnalysisBody.totalCents > 0,
         `${chainAnalysis.status} ${chainAnalysisBody.draftId || chainAnalysisBody.error}`);
+
+    // ---- A client is a folder: several files, one plan, editable points ----
+    const dossierEnv = Object.assign({}, env, {
+        AI: {
+            async run(model, options) {
+                const prompt = String((options.messages || []).map(m => m.content).join('\n'));
+                if (prompt.indexOf('مراجع تغطية') >= 0) return { response: { uncovered: [], complete: true } };
+                if (prompt.indexOf('هوية بصرية') >= 0) {
+                    return { response: {
+                        summary: 'ملحق: هوية بصرية كاملة.',
+                        requirements: [{ quote: 'هوية بصرية كاملة', need: 'هوية بصرية كاملة',
+                            serviceKey: 'identity', code: 'branding', qty: 1 }],
+                        gaps: []
+                    } };
+                }
+                // A client asking one thing from three different services: a site,
+                // a finance link, and a mobile app the price book has no line for.
+                return { response: {
+                    summary: 'يان ترانسبورت: موقع تعريفي، ربط مالي مع Exact، وتطبيق سائقين.',
+                    requirements: [
+                        { quote: 'موقع تعريفي', need: 'موقع تعريفي للشركة', serviceKey: 'web-design', code: 'website', qty: 1 },
+                        { quote: 'ربط مالي', need: 'ربط محاسبي مع Exact', serviceKey: 'finance-governance', code: 'erp_sync', qty: 1 },
+                        { quote: 'تطبيق سائقين', need: 'تطبيق سائقين على الجوال', serviceKey: 'mobile-web', code: null, qty: 1 }
+                    ],
+                    gaps: []
+                } };
+            }
+        }
+    });
+
+    const firstProject = await (await worker.fetch(request('/api/admin/projects', {
+        method: 'POST', ...jsonBody({ clientName: 'Yan Transport', serviceKey: 'cloud-software' }), headers: staffAuth
+    }), dossierEnv, {})).json();
+    const againProject = await (await worker.fetch(request('/api/admin/projects', {
+        method: 'POST', ...jsonBody({ clientName: 'yan transport', serviceKey: 'cloud-software' }), headers: staffAuth
+    }), dossierEnv, {})).json();
+    check('the same client name reuses the same dossier, whatever the casing',
+        againProject.reused === true && againProject.projectId === firstProject.projectId,
+        `${againProject.reused} ${againProject.projectId}`);
+
+    const dossierSession = await (await worker.fetch(request(
+        '/api/admin/projects/' + firstProject.projectId + '/sessions', {
+            method: 'POST',
+            ...jsonBody({ title: 'Yan Transport', provider: 'in-person', scheduledAt: new Date().toISOString() }),
+            headers: staffAuth
+        }), dossierEnv, {})).json();
+
+    async function dossierUpload(text, filename, append) {
+        return worker.fetch(request('/api/admin/projects/' + firstProject.projectId
+            + '/sessions/' + dossierSession.sessionId + '/document' + (append ? '?append=1' : ''), {
+            method: 'POST',
+            headers: { 'Cf-Access-Jwt-Assertion': staffToken, 'Content-Type': 'text/plain',
+                'X-File-Name': encodeURIComponent(filename) },
+            body: new TextEncoder().encode(text)
+        }), dossierEnv, {});
+    }
+
+    await dossierUpload(longArabic, 'plan.txt', false);
+    const secondUpload = await (await dossierUpload(
+        'ملحق: يريد العميل أيضاً تطبيقاً للسائقين على الجوال، وربطاً مالياً مع Exact. ' + longArabic,
+        'annex.txt', true)).json();
+    const dossierRow = env.__db.prepare(
+        'SELECT transcript_text FROM project_sessions WHERE session_id = ?').get(dossierSession.sessionId);
+    check('a second file is added to the first, labelled with its name',
+        secondUpload.chars > longArabic.length
+        && dossierRow.transcript_text.indexOf('annex.txt') !== -1
+        && dossierRow.transcript_text.indexOf(longArabic.slice(0, 40)) !== -1,
+        `${secondUpload.chars} ${secondUpload.added}`);
+
+    const dossierAnalysis = await (await worker.fetch(request(
+        '/api/admin/projects/' + firstProject.projectId + '/sessions/' + dossierSession.sessionId + '/analyze', {
+            method: 'POST', ...jsonBody({}), headers: staffAuth
+        }), dossierEnv, {})).json();
+    const dossierProject = env.__db.prepare(
+        'SELECT service_key, client_name FROM projects WHERE project_id = ?').get(firstProject.projectId);
+    check('one file can draw on three services at once',
+        dossierAnalysis.status === 'success' && dossierAnalysis.lines.length === 2,
+        `${dossierAnalysis.status} lines=${(dossierAnalysis.lines || []).length}`);
+    check('a point the book cannot price is shown as a gap, not dropped',
+        (dossierAnalysis.gaps || []).some(gap => gap.indexOf('تطبيق سائقين') !== -1),
+        JSON.stringify(dossierAnalysis.gaps));
+    check('the project takes the label of the largest share of points',
+        dossierProject.service_key === 'web-design', dossierProject.service_key);
+    check('the point the price book cannot price is listed by name, not invented',
+        (dossierAnalysis.lines || []).every(line => line.code !== 'mobile-web')
+        && dossierAnalysis.totalCents > 0,
+        (dossierAnalysis.lines || []).map(l => l.code).join(','));
+
+    const beforeRevise = dossierAnalysis.totalCents;
+    const keptOnly = dossierAnalysis.requirements.filter(item => item.code !== 'erp_sync');
+    const revised = await (await worker.fetch(request('/api/admin/proformas/' + dossierAnalysis.draftId + '/revise', {
+        method: 'POST', ...jsonBody({ requirements: keptOnly }), headers: staffAuth
+    }), dossierEnv, {})).json();
+    check('taking a point off the plan takes its price off with it',
+        revised.status === 'success' && revised.totalCents === beforeRevise - Math.round(349000 * 1.21)
+        && revised.lines.length === 1,
+        `${beforeRevise} -> ${revised.totalCents} lines=${(revised.lines || []).length}`);
+    const revisedRow = env.__db.prepare(
+        'SELECT total_cents, requirements_json FROM proforma_drafts WHERE draft_id = ?')
+        .get(dossierAnalysis.draftId);
+    check('the stored draft carries the revised total, not the old one',
+        revisedRow.total_cents === revised.totalCents
+        && JSON.parse(revisedRow.requirements_json).requirements.length === 2,
+        `${revisedRow.total_cents}`);
+
+    // A second document for the same client adds to the plan instead of replacing it.
+    const secondSession = await (await worker.fetch(request(
+        '/api/admin/projects/' + firstProject.projectId + '/sessions', {
+            method: 'POST',
+            ...jsonBody({ title: 'ملحق', provider: 'in-person', scheduledAt: new Date().toISOString() }),
+            headers: staffAuth
+        }), dossierEnv, {})).json();
+    await worker.fetch(request('/api/admin/projects/' + firstProject.projectId + '/sessions/'
+        + secondSession.sessionId + '/document', {
+        method: 'POST',
+        headers: { 'Cf-Access-Jwt-Assertion': staffToken, 'Content-Type': 'text/plain',
+            'X-File-Name': encodeURIComponent('more.txt') },
+        body: new TextEncoder().encode('يريد العميل أيضاً هوية بصرية كاملة، وتدريب الفريق على النظام. ' + longArabic)
+    }), dossierEnv, {});
+    const merged = await (await worker.fetch(request(
+        '/api/admin/projects/' + firstProject.projectId + '/sessions/' + secondSession.sessionId + '/analyze', {
+            method: 'POST', ...jsonBody({}), headers: staffAuth
+        }), dossierEnv, {})).json();
+    check('a later file adds its points to the client plan instead of starting over',
+        merged.status === 'success' && merged.carried >= 1
+        && merged.requirements.filter(item => item.carried).length === merged.carried,
+        `${merged.status} carried=${merged.carried} total=${(merged.requirements || []).length}`);
+
+    await worker.fetch(request('/api/admin/proformas/' + merged.draftId + '/review', {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), dossierEnv, {});
+    await worker.fetch(request('/api/admin/proformas/' + merged.draftId + '/approve', {
+        method: 'POST', ...jsonBody({ ackCoverage: true }), headers: staffAuth
+    }), dossierEnv, {});
+    const locked = await worker.fetch(request('/api/admin/proformas/' + merged.draftId + '/revise', {
+        method: 'POST', ...jsonBody({ requirements: [] }), headers: staffAuth
+    }), dossierEnv, {});
+    const lockedBody = await locked.json();
+    check('an approved plan is not edited in place',
+        locked.status === 409 && lockedBody.error === 'draft-locked', `${locked.status} ${lockedBody.error}`);
 
     // Hand `res` and `body` back to the check that was reading the session list
     // before this block ran, so the page checks leave no trace.
