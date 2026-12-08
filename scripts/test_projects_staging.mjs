@@ -1764,6 +1764,18 @@ async function main() {
     check('a Word file compressed the way Word compresses it also reads',
         res.status === 200 && body.source === 'docx', `${res.status} ${body.error || body.source}`);
 
+    // The synthetic zip above is my idea of a Word file. This one was written by
+    // python-docx, so it has the real part list, the real content types and real
+    // per-entry compression — the shape the owner's plan actually arrives in.
+    const realDocx = readFileSync(new URL('../tests/fixtures/docs/plan.docx', import.meta.url));
+    res = await uploadDoc(realDocx, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'الخطة-الهيكلية.docx');
+    body = await res.json();
+    check('a Word file written by Word itself is read to the last paragraph',
+        res.status === 200 && body.source === 'docx' && body.chars > 400
+        && String(body.preview).indexOf('يان ترانسبورت') !== -1,
+        `${res.status} ${body.error || (body.chars + ' ' + String(body.preview).slice(0, 40))}`);
+
     res = await uploadDoc(Buffer.from('%PDF-1.7\n% no reader\n'), 'application/pdf', 'scan.pdf');
     body = await res.json();
     check('a PDF without a reader says so instead of pretending',
@@ -2828,13 +2840,14 @@ async function main() {
     const chainUpload = await worker.fetch(request('/api/admin/projects/' + chainProject.projectId
         + '/sessions/' + chainSession.sessionId + '/document', {
         method: 'POST',
-        headers: { 'Cf-Access-Jwt-Assertion': staffToken, 'Content-Type': 'text/plain',
-            'X-File-Name': encodeURIComponent('yan-plan.txt') },
-        body: new TextEncoder().encode(longArabic)
+        headers: { 'Cf-Access-Jwt-Assertion': staffToken,
+            'Content-Type': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'X-File-Name': encodeURIComponent('الخطة-الهيكلية.docx') },
+        body: new Uint8Array(realDocx)
     }), env, {});
     const chainUploadBody = await chainUpload.json();
-    check('the drop chain uploads through the admin alias',
-        chainUpload.status === 200 && chainUploadBody.chars === longArabic.length,
+    check('the drop chain uploads a real Word file through the admin alias',
+        chainUpload.status === 200 && chainUploadBody.source === 'docx' && chainUploadBody.chars > 400,
         `${chainUpload.status} ${chainUploadBody.error || chainUploadBody.chars}`);
 
     const chainEnv = Object.assign({}, env, {
