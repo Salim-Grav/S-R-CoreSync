@@ -4714,7 +4714,14 @@ function prjBuildDraft(analysis, catalog) {
     // A point the book cannot price must not disappear between the plan and the
     // client. The model usually lists it as a gap; when it does not, it is added
     // here, so every point the client asked for is visible somewhere.
-    const seenGaps = new Set(gaps.map(function (gap) { return prjNeedKey(gap); }));
+    const seenGaps = new Set();
+    for (const gap of gaps) {
+        seenGaps.add(prjNeedKey(gap));
+        // The note added below carries the need inside it; both spellings are the
+        // same point, so both must count as "already said".
+        const prefix = 'بلا بند في قائمة الأسعار: ';
+        if (gap.indexOf(prefix) === 0) seenGaps.add(prjNeedKey(gap.slice(prefix.length)));
+    }
     for (const raw of requirements) {
         if (!raw || raw.code) continue;
         const need = prjClampText(raw.need, 300);
@@ -7051,10 +7058,20 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
         let stored = null;
         try { stored = JSON.parse(draft.requirements_json || '{}'); } catch (error) { stored = null; }
         if (!stored || typeof stored !== 'object') stored = {};
+        // A line added here for "no price-book line" only belongs in the plan while
+        // that point is still in it.
+        const stillAsked = new Set(incoming.map(function (item) {
+            return prjNeedKey(item && item.need);
+        }));
+        const keptGaps = (Array.isArray(stored.gaps) ? stored.gaps : []).filter(function (gap) {
+            const prefix = 'بلا بند في قائمة الأسعار: ';
+            if (String(gap).indexOf(prefix) !== 0) return true;
+            return stillAsked.has(prjNeedKey(String(gap).slice(prefix.length)));
+        });
         const built = prjBuildDraft({
             summary: prjClampText(body.payload.summary, 1200) || draft.summary_ar,
             requirements: incoming,
-            gaps: Array.isArray(stored.gaps) ? stored.gaps : []
+            gaps: keptGaps
         }, catalog);
         if (built.error) {
             return prjJson({ status: 'error', error: built.error, detail: built.detail }, 422, cors);

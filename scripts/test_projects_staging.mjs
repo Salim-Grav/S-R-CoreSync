@@ -2980,6 +2980,20 @@ async function main() {
         && JSON.parse(revisedRow.requirements_json).requirements.length === 2,
         `${revisedRow.total_cents}`);
 
+    const withoutUnpriced = await (await worker.fetch(request(
+        '/api/admin/proformas/' + dossierAnalysis.draftId + '/revise', {
+            method: 'POST',
+            ...jsonBody({ requirements: revised.requirements.filter(item => item.code !== null) }),
+            headers: staffAuth
+        }), dossierEnv, {})).json();
+    check('a dropped point takes its "no price line" note with it',
+        withoutUnpriced.status === 'success'
+        && !(withoutUnpriced.gaps || []).some(gap => gap.indexOf('تطبيق سائقين') !== -1),
+        JSON.stringify(withoutUnpriced.gaps));
+    check('the same note is not written twice while the point is still in',
+        (revised.gaps || []).filter(gap => gap.indexOf('تطبيق سائقين') !== -1).length === 1,
+        JSON.stringify(revised.gaps));
+
     // A second document for the same client adds to the plan instead of replacing it.
     const secondSession = await (await worker.fetch(request(
         '/api/admin/projects/' + firstProject.projectId + '/sessions', {
