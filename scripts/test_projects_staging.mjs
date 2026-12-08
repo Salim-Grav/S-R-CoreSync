@@ -2814,6 +2814,53 @@ async function main() {
         && String(dropHeaders.get('Content-Security-Policy')).indexOf("frame-ancestors 'none'") !== -1,
         String(dropHeaders.get('Content-Security-Policy')).slice(0, 60));
 
+    // The drop page makes four calls in a row through the admin alias; prove the
+    // whole chain here, in the same order and with the same shapes.
+    const chainProject = await (await worker.fetch(request('/api/admin/projects', {
+        method: 'POST', ...jsonBody({ serviceKey: 'enterprise' }), headers: staffAuth
+    }), env, {})).json();
+    const chainSession = await (await worker.fetch(request(
+        '/api/admin/projects/' + chainProject.projectId + '/sessions', {
+            method: 'POST',
+            ...jsonBody({ title: 'Yan Transport', provider: 'in-person', scheduledAt: new Date().toISOString() }),
+            headers: staffAuth
+        }), env, {})).json();
+    const chainUpload = await worker.fetch(request('/api/admin/projects/' + chainProject.projectId
+        + '/sessions/' + chainSession.sessionId + '/document', {
+        method: 'POST',
+        headers: { 'Cf-Access-Jwt-Assertion': staffToken, 'Content-Type': 'text/plain',
+            'X-File-Name': encodeURIComponent('yan-plan.txt') },
+        body: new TextEncoder().encode(longArabic)
+    }), env, {});
+    const chainUploadBody = await chainUpload.json();
+    check('the drop chain uploads through the admin alias',
+        chainUpload.status === 200 && chainUploadBody.chars === longArabic.length,
+        `${chainUpload.status} ${chainUploadBody.error || chainUploadBody.chars}`);
+
+    const chainEnv = Object.assign({}, env, {
+        AI: {
+            async run(model, options) {
+                const prompt = String((options.messages || []).map(m => m.content).join('\n'));
+                if (prompt.indexOf('مراجع تغطية') >= 0) return { response: { uncovered: [], complete: true } };
+                return { response: {
+                    summary: 'خطة يان ترانسبورت: أسطول وبوابة عملاء وربط محاسبي.',
+                    requirements: [{ quote: 'ربط مع Exact', need: 'ربط محاسبي مع Exact',
+                        serviceKey: 'enterprise', code: 'core_care_business', qty: 1 }],
+                    gaps: ['تدريب الفريق لم يظهر في الملف']
+                } };
+            }
+        }
+    });
+    const chainAnalysis = await worker.fetch(request('/api/admin/projects/' + chainProject.projectId
+        + '/sessions/' + chainSession.sessionId + '/analyze', {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), chainEnv, {});
+    const chainAnalysisBody = await chainAnalysis.json();
+    check('the drop chain returns a draft the page can print',
+        (chainAnalysis.status === 200 || chainAnalysis.status === 201)
+        && /^pfd_/.test(chainAnalysisBody.draftId || '') && chainAnalysisBody.totalCents > 0,
+        `${chainAnalysis.status} ${chainAnalysisBody.draftId || chainAnalysisBody.error}`);
+
     // Hand `res` and `body` back to the check that was reading the session list
     // before this block ran, so the page checks leave no trace.
     res = await worker.fetch(request(`/api/admin/projects/${aliasProjectId}/sessions`, {
