@@ -4034,7 +4034,7 @@ function prjBuildDraft(analysis, catalog) {
     for (const item of catalog) byCode.set(item.code, item);
     const requirements = analysis && Array.isArray(analysis.requirements) ? analysis.requirements : null;
     if (!requirements) return { error: 'schema', detail: 'الإجابة بلا قائمة متطلبات.' };
-    if (requirements.length > 60) return { error: 'schema', detail: 'عدد المتطلبات أكبر من الحد.' };
+    if (requirements.length > 120) return { error: 'schema', detail: 'عدد المتطلبات أكبر من الحد.' };
 
     const kept = [];
     const lines = new Map();
@@ -4130,6 +4130,110 @@ async function prjAnalyzeTranscript(env, transcript, context) {
     const text = (result && (result.response || result.text
         || (result.choices && result.choices[0] && result.choices[0].message && result.choices[0].message.content))) || '';
     return { model: model, text: String(text || '') };
+}
+
+// A transcript that fits in one call is sent as one call. A long interview is cut
+// on sentence boundaries, analysed piece by piece, and merged here — because
+// analysing the first 24k characters of a 45k transcript loses the second half of
+// what the client asked for, and the coverage pass cannot report what it was never
+// shown.
+const PRJ_SEGMENT_OVERLAP = 400;
+
+function prjAnalyzeSegmentCap(env) {
+    const n = Number(env && env.PRJ_ANALYZE_SEGMENTS);
+    if (!isFinite(n) || n < 1) return 4;
+    return Math.min(12, Math.round(n));
+}
+
+function prjSegments(text, size) {
+    const source = String(text || '');
+    if (source.length <= size) return [source];
+    const out = [];
+    let at = 0;
+    // The loop always advances by at least 60% of the window, so it terminates
+    // without an arbitrary part cap that would drop the tail silently.
+    while (at < source.length) {
+        let end = Math.min(source.length, at + size);
+        if (end < source.length) {
+            // Cut on a paragraph, then a sentence, then any space: a requirement
+            // split across two calls is a requirement neither call can price.
+            const floor = at + Math.floor(size * 0.6);
+            let cut = -1;
+            for (const mark of ['\n\n', '\n', '. ', '؟ ', '! ', '، ', ' ']) {
+                const idx = source.lastIndexOf(mark, end);
+                if (idx >= floor) { cut = idx + mark.length; break; }
+            }
+            if (cut > 0) end = cut;
+        }
+        out.push(source.slice(at, end));
+        if (end >= source.length) break;
+        const next = end - PRJ_SEGMENT_OVERLAP;
+        at = next > at ? next : end;
+    }
+    return out;
+}
+
+function prjNeedKey(text) {
+    return prjFoldArabic(text).replace(/[0-9]+/g, '#').slice(0, 160);
+}
+
+// Two segments that both hear "ربط Exact" are one requirement, not two invoices.
+function prjMergeAnalyses(parts) {
+    const requirements = [];
+    const gaps = [];
+    const seen = new Set();
+    const seenGaps = new Set();
+    let summary = '';
+    let sawRequirements = false;
+    for (const part of parts) {
+        if (!part) continue;
+        if (!summary && typeof part.summary === 'string') summary = part.summary;
+        if (Array.isArray(part.requirements)) sawRequirements = true;
+        for (const raw of Array.isArray(part.requirements) ? part.requirements : []) {
+            const need = prjClampText(raw && raw.need, 300);
+            if (!need) continue;
+            const key = prjNeedKey(need);
+            if (!key || seen.has(key)) continue;
+            seen.add(key);
+            requirements.push(raw);
+        }
+        for (const gap of Array.isArray(part.gaps) ? part.gaps : []) {
+            const text = prjClampText(gap, 300);
+            if (!text) continue;
+            const key = prjNeedKey(text);
+            if (!key || seenGaps.has(key)) continue;
+            seenGaps.add(key);
+            gaps.push(text);
+        }
+    }
+    // A reply that never carried a requirements list stays invalid; an empty list
+    // is a different answer and must not be turned into one.
+    return { summary: prjClampText(summary, 1200), requirements: sawRequirements ? requirements : null, gaps: gaps };
+}
+
+function prjMergeCoverage(results) {
+    const uncovered = [];
+    const seen = new Set();
+    let checkedSegments = 0;
+    let failedSegments = 0;
+    for (const result of results) {
+        if (!result || !result.checked) { failedSegments += 1; continue; }
+        checkedSegments += 1;
+        for (const item of result.uncovered || []) {
+            const key = prjNeedKey(item.need || item.quote || '');
+            if (!key || seen.has(key)) continue;
+            seen.add(key);
+            uncovered.push(item);
+        }
+    }
+    return {
+        checked: failedSegments === 0 && checkedSegments > 0,
+        complete: failedSegments === 0 && uncovered.length === 0,
+        uncovered: uncovered,
+        segmentsChecked: checkedSegments,
+        segmentsFailed: failedSegments,
+        error: results.length === 1 && results[0] && results[0].error ? results[0].error : undefined
+    };
 }
 
 // One door for both transitions so the allowed edges are written once:
@@ -4237,7 +4341,9 @@ async function prjProformaTransition(env, request, route, principal, cors, targe
         } catch (error) {
             coverage = null;
         }
-        const uncovered = coverage && coverage.checked && Array.isArray(coverage.uncovered)
+        // Partial coverage (one segment failed) still can carry uncovered needs from
+        // the segments that answered; a human must acknowledge those too.
+        const uncovered = coverage && Array.isArray(coverage.uncovered)
             ? coverage.uncovered : [];
         if (uncovered.length) {
             const body = await prjReadJson(request, 2048);
@@ -5488,37 +5594,78 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
             'SELECT project_id, service_key FROM projects WHERE project_id = ? LIMIT 1', [route.projectId]);
         if (!project) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
 
-        let run;
-        try {
-            run = await prjAnalyzeTranscript(env, transcript.slice(0, PRJ_ANALYZE_CHARS), {
-                catalog: catalog, projectServiceKey: project.service_key
-            });
-        } catch (error) {
-            console.error('[LeadWorker] analyze failed:', error && error.message);
-            return prjJson({
-                status: 'error', error: 'analysis-failed',
-                detail: 'تعذر تحليل النص. أعد المحاولة أو اكتب البنود يدوياً.'
-            }, 502, cors);
+        // A short interview is one call; a long one is mapped and merged. The cap
+        // is declared in the response rather than silently applied.
+        const segments = prjSegments(transcript, PRJ_ANALYZE_CHARS);
+        const segmentCap = prjAnalyzeSegmentCap(env);
+        const used = segments.slice(0, segmentCap);
+        const parsed = [];
+        let model = prjAiModel(env);
+        let failedSegments = 0;
+        let threw = false;
+        for (const segment of used) {
+            let run = null;
+            try {
+                run = await prjAnalyzeTranscript(env, segment, {
+                    catalog: catalog, projectServiceKey: project.service_key
+                });
+            } catch (error) {
+                console.error('[LeadWorker] analyze failed:', error && error.message);
+                failedSegments += 1;
+                threw = true;
+                continue;
+            }
+            model = run.model || model;
+            const analysis = prjJsonFromModel(run.text);
+            if (!analysis) { failedSegments += 1; continue; }
+            parsed.push(analysis);
         }
-        const analysis = prjJsonFromModel(run.text);
-        if (!analysis) {
+        if (!parsed.length) {
+            // Every segment that reached the model failed: that is a provider fault,
+            // not a malformed answer, and it must not be reported as one.
+            if (threw) {
+                return prjJson({
+                    status: 'error', error: 'analysis-failed',
+                    detail: 'تعذر تحليل النص. أعد المحاولة أو اكتب البنود يدوياً.'
+                }, 502, cors);
+            }
             return prjJson({
                 status: 'error', error: 'analysis-unparsed',
                 detail: 'الإجابة لم تكن JSON صالحاً. أعد المحاولة.'
             }, 422, cors);
         }
-        const built = prjBuildDraft(analysis, catalog);
+        const built = prjBuildDraft(prjMergeAnalyses(parsed), catalog);
         if (built.error) {
             return prjJson({ status: 'error', error: built.error, detail: built.detail }, 422, cors);
         }
 
         // Second pass: what did the client ask for that neither a line nor a gap
-        // accounts for? A failure here must not cost the draft, so it degrades to
-        // "not checked" and says so.
-        const coverage = await prjCoverageCheck(env, transcript.slice(0, PRJ_ANALYZE_CHARS), built, run.model);
-        const warnings = coverage.checked
-            ? coverage.uncovered.map(function (item) { return 'حاجة غير مغطاة: ' + item.need; })
-            : ['تعذر فحص التغطية — راجع النص يدوياً قبل الاعتماد.'];
+        // accounts for? One call per segment, merged, and a failure here must not
+        // cost the draft, so it degrades to "not checked" and says so.
+        const coverageParts = [];
+        for (const segment of used) coverageParts.push(await prjCoverageCheck(env, segment, built, model));
+        const coverage = prjMergeCoverage(coverageParts);
+        const warnings = coverage.uncovered.map(function (item) {
+            return 'حاجة غير مغطاة: ' + item.need;
+        });
+        if (coverage.segmentsFailed) {
+            warnings.push('تعذر فحص التغطية في ' + coverage.segmentsFailed + ' من ' + used.length
+                + ' مقاطع — راجع النص يدوياً قبل الاعتماد.');
+        } else if (!coverage.checked) {
+            warnings.push('تعذر فحص التغطية — راجع النص يدوياً قبل الاعتماد.');
+        }
+        if (failedSegments) {
+            warnings.push('تعذر تحليل ' + failedSegments + ' من ' + used.length
+                + ' مقاطع — قد تنقص بنود من النص.');
+        }
+        if (segments.length > used.length) {
+            warnings.push('حُلّل ' + used.length + ' من ' + segments.length + ' مقاطع ('
+                + Math.round(used.length * 100 / segments.length)
+                + '%) — النص أطول من سقف التحليل، راجع الباقي يدوياً.');
+        }
+        const analyzedChars = Math.min(transcript.length,
+            used.reduce(function (n, part) { return n + part.length; }, 0)
+            - PRJ_SEGMENT_OVERLAP * Math.max(0, used.length - 1));
 
         const now = new Date().toISOString();
         const draftId = 'pfd_' + prjRandomHex(6);
@@ -5528,7 +5675,7 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
             + 'source_chars, created_by_issuer, created_by_subject, created_at, updated_at) '
             + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
             [draftId, route.projectId, route.sessionId, 'draft', 'EUR', built.vatRateBp,
-                built.subtotalCents, built.vatCents, built.totalCents, run.model, built.summary,
+                built.subtotalCents, built.vatCents, built.totalCents, model, built.summary,
                 JSON.stringify({ requirements: built.requirements, gaps: built.gaps, coverage: coverage }),
                 JSON.stringify(built.lines), transcript.length,
                 principal.issuer, principal.subject, now, now]);
@@ -5552,7 +5699,10 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
             coverage: coverage,
             warnings: warnings,
             summary: built.summary,
-            model: run.model
+            model: model,
+            segments: used.length,
+            analyzedChars: analyzedChars,
+            sourceChars: transcript.length
         }, 201, cors);
     }
 

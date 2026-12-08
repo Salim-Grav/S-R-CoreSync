@@ -2172,6 +2172,194 @@ async function main() {
     check('an unchecked draft is still approvable by a human',
         res.status === 200, `got ${res.status}`);
 
+    // ---- A transcript longer than one model window --------------------------
+    // A one-hour Arabic interview is about 45k characters; the analysis was cut at
+    // 24k silently, so the second half of what the client asked for never reached
+    // the price book - and the coverage pass could not report what it never saw.
+    res = await worker.fetch(request('/api/projects/prj_111111111111/sessions', {
+        method: 'POST', ...jsonBody(Object.assign({}, sessionBody, { title: 'Long analysis' })), headers: staffAuth
+    }), env, {});
+    body = await res.json();
+    const longAnalysisSession = body.sessionId || '';
+
+    const sentence = 'نتحدث عن العمل اليومي والتحديات التي تواجه الفريق في المتابعة والتقارير. ';
+    const filler = sentence.repeat(220);
+    const buildTranscript = (flag) => [
+        'MARKER-A نريد موقعاً تعريفيّاً جديداً. ' + filler,
+        'MARKER-B' + (flag ? ' ' + flag : '') + ' نريد متجراً إلكترونياً مع دفع iDEAL. ' + filler,
+        'MARKER-C إدارة شبكات اجتماعية شهرية. ' + filler,
+        // The very last sentence of the interview: if the tail is dropped, this is
+        // the requirement nobody notices is missing.
+        'MARKER-Z وفي الختام نريد مراجعة أمنية.'
+    ].join('\n\n');
+    const longTranscript = buildTranscript('');
+    env.__db.prepare('UPDATE project_sessions SET transcript_text = ? WHERE session_id = ?')
+        .run(longTranscript, longAnalysisSession);
+
+    const markerAnswer = (prompt) => {
+        const requirements = [];
+        if (prompt.indexOf('MARKER-A') >= 0) {
+            requirements.push({ quote: 'نريد موقعاً تعريفيّاً جديداً', need: 'موقع تعريفي جديد', serviceKey: 'web-design', code: 'website', qty: 1 });
+        }
+        if (prompt.indexOf('MARKER-B') >= 0) {
+            requirements.push({ quote: 'نريد متجراً إلكترونياً مع دفع iDEAL', need: 'متجر إلكتروني بدفع iDEAL', serviceKey: 'ecommerce', code: 'ecommerce', qty: 1 });
+        }
+        if (prompt.indexOf('MARKER-C') >= 0) {
+            requirements.push({ quote: 'إدارة شبكات اجتماعية شهرية', need: 'إدارة شبكات اجتماعية', serviceKey: 'cloud-software', code: 'social_8k', qty: 1 });
+        }
+        if (prompt.indexOf('MARKER-Z') >= 0) {
+            requirements.push({ quote: 'وفي الختام نريد مراجعة أمنية', need: 'مراجعة أمنية', serviceKey: 'cloud-security', code: 'security_audit', qty: 1 });
+        }
+        return JSON.stringify({ summary: 'مقابلة طويلة', requirements: requirements, gaps: [] });
+    };
+    const longEnv = Object.assign({}, env, {
+        AI: {
+            async run(model, options) {
+                const prompt = String((options.messages || []).map(m => m.content).join('\n'));
+                if (prompt.indexOf('مراجع تغطية') >= 0) {
+                    if (prompt.indexOf('COVERAGE-OFF') >= 0) {
+                        throw new Error('coverage offline for one segment');
+                    }
+                    return { response: JSON.stringify({ uncovered: [], complete: true }) };
+                }
+                if (prompt.indexOf('ANALYSIS-OFF') >= 0) {
+                    return { response: 'هذه ليست JSON.' };
+                }
+                return { response: markerAnswer(prompt) };
+            }
+        }
+    });
+    const analyzeLong = (env2) => worker.fetch(request(
+        `/api/projects/prj_111111111111/sessions/${longAnalysisSession}/analyze`,
+        { method: 'POST', ...jsonBody({}), headers: staffAuth }
+    ), env2 || longEnv, {});
+
+    res = await analyzeLong();
+    body = await res.json();
+    const longCodes = (body.lines || []).map(line => line.code).sort().join(',');
+    check('the end of a long interview still reaches the price book',
+        res.status === 201 && longCodes === 'ecommerce,security_audit,social_8k,website'
+        && body.segments >= 3 && body.analyzedChars === body.sourceChars,
+        `${res.status} codes=${longCodes} segments=${body.segments} ${body.analyzedChars}/${body.sourceChars}`);
+
+    res = await analyzeLong(Object.assign({}, longEnv, { PRJ_ANALYZE_SEGMENTS: '1' }));
+    body = await res.json();
+    check('a capped run declares how much of the text it read',
+        res.status === 201 && body.segments === 1 && body.analyzedChars < body.sourceChars
+        && body.warnings.some(w => w.indexOf('حُلّل') >= 0),
+        `${res.status} segments=${body.segments} ${body.analyzedChars}/${body.sourceChars} ${(body.warnings || []).length}`);
+
+    env.__db.prepare('UPDATE project_sessions SET transcript_text = ? WHERE session_id = ?')
+        .run(buildTranscript('COVERAGE-OFF'), longAnalysisSession);
+    res = await analyzeLong();
+    body = await res.json();
+    check('a coverage call that fails on one segment is reported as such',
+        res.status === 201 && body.coverage.checked === false && body.coverage.segmentsFailed >= 1
+        && body.warnings.some(w => w.indexOf('تعذر فحص التغطية في') >= 0),
+        `${res.status} checked=${body.coverage.checked} failed=${body.coverage.segmentsFailed}`);
+
+    env.__db.prepare('UPDATE project_sessions SET transcript_text = ? WHERE session_id = ?')
+        .run(buildTranscript('ANALYSIS-OFF'), longAnalysisSession);
+    res = await analyzeLong();
+    body = await res.json();
+    const partialCodes = (body.lines || []).map(line => line.code).sort().join(',');
+    check('one unreadable segment costs that segment, not the draft',
+        res.status === 201 && partialCodes === 'security_audit,social_8k,website'
+        && body.warnings.some(w => w.indexOf('تعذر تحليل') >= 0),
+        `${res.status} codes=${partialCodes}`);
+
+    // A model that says the same thing twice is one requirement, not two invoices.
+    env.__db.prepare('UPDATE project_sessions SET transcript_text = ? WHERE session_id = ?')
+        .run(longTranscript, longAnalysisSession);
+    const duplicateEnv = Object.assign({}, env, {
+        AI: {
+            async run(model, options) {
+                const prompt = String((options.messages || []).map(m => m.content).join('\n'));
+                if (prompt.indexOf('مراجع تغطية') >= 0) {
+                    return { response: JSON.stringify({ uncovered: [], complete: true }) };
+                }
+                return {
+                    response: JSON.stringify({
+                        summary: 'مكرر',
+                        requirements: [
+                            { quote: 'موقع تعريفي', need: 'موقع تعريفي جديد', serviceKey: 'web-design', code: 'website', qty: 2 },
+                            { quote: 'موقع تعريفي', need: 'موقع تعريفي جديد', serviceKey: 'web-design', code: 'website', qty: 2 }
+                        ],
+                        gaps: []
+                    })
+                };
+            }
+        }
+    });
+    res = await analyzeLong(duplicateEnv);
+    body = await res.json();
+    check('a repeated requirement is billed once',
+        res.status === 201 && body.lines.length === 1 && body.lines[0].qty === 2
+        && body.requirements.length === 1,
+        `${res.status} lines=${JSON.stringify((body.lines || []).map(l => l.qty))} reqs=${(body.requirements || []).length}`);
+
+    // A segment whose coverage call failed must not erase what another segment did
+    // find: the uncovered need is still a fact that needs a human acknowledgement.
+    env.__db.prepare('UPDATE project_sessions SET transcript_text = ? WHERE session_id = ?')
+        .run(longTranscript, longAnalysisSession);
+    const partialCoverageEnv = Object.assign({}, env, {
+        AI: {
+            async run(model, options) {
+                const prompt = String((options.messages || []).map(m => m.content).join('\n'));
+                if (prompt.indexOf('مراجع تغطية') >= 0) {
+                    if (prompt.indexOf('MARKER-C') >= 0) {
+                        throw new Error('coverage offline for that segment');
+                    }
+                    if (prompt.indexOf('MARKER-B') >= 0) {
+                        return {
+                            response: JSON.stringify({
+                                uncovered: [{
+                                    need: 'متجر بدفع iDEAL',
+                                    quote: 'نريد متجراً إلكترونياً مع دفع iDEAL',
+                                    why: 'لم يُسعّر'
+                                }],
+                                complete: false
+                            })
+                        };
+                    }
+                    return { response: JSON.stringify({ uncovered: [], complete: true }) };
+                }
+                return { response: markerAnswer(prompt) };
+            }
+        }
+    });
+    res = await analyzeLong(partialCoverageEnv);
+    body = await res.json();
+    const partialCoverageId = body.draftId || '';
+    check('a failed coverage call does not erase what another segment uncovered',
+        res.status === 201 && body.coverage.checked === false
+        && body.coverage.segmentsFailed >= 1 && body.coverage.uncovered.length === 1,
+        `${res.status} ${JSON.stringify(body.coverage)}`);
+
+    await worker.fetch(request(`/api/proformas/${partialCoverageId}/review`, {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), env, {});
+    res = await worker.fetch(request(`/api/proformas/${partialCoverageId}/approve`, {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), env, {});
+    body = await res.json();
+    check('partial coverage still needs the human acknowledgement',
+        res.status === 409 && body.error === 'unreviewed-coverage',
+        `${res.status} ${body.error}`);
+
+    // Every segment failing to reach the model is a provider fault (502), not a
+    // malformed answer (422).
+    env.__db.prepare('UPDATE project_sessions SET transcript_text = ? WHERE session_id = ?')
+        .run(longTranscript, longAnalysisSession);
+    const deadEnv = Object.assign({}, env, {
+        AI: { async run() { throw new Error('model offline'); } }
+    });
+    res = await analyzeLong(deadEnv);
+    body = await res.json();
+    check('all segments failing is a provider fault, not a bad answer',
+        res.status === 502 && body.error === 'analysis-failed',
+        `${res.status} ${body.error}`);
+
     // A refusal on a different session must not inherit the earlier grant.
     // This session also proves a Jitsi link is a first-class provider, not a
     // free-text guess: the CHECK constraint and the closed list must agree.
