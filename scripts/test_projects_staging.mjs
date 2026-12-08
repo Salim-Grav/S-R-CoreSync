@@ -2827,6 +2827,8 @@ async function main() {
     check('the drop page serves one screen for a client, their files, and a plan',
         res.status === 200 && dropHtml.indexOf('ملف العميل') !== -1
         && dropHtml.indexOf('النقاط') !== -1
+        && dropHtml.indexOf('أعد التحليل') !== -1
+        && dropHtml.indexOf('freshOnly') !== -1
         && dropHtml.indexOf('/document') !== -1 && dropHtml.indexOf('/analyze') !== -1
         && dropHtml.indexOf('/revise') !== -1,
         `${res.status} ${dropHtml.length}`);
@@ -3032,6 +3034,17 @@ async function main() {
         merged.status === 'success' && merged.carried >= 1
         && merged.requirements.filter(item => item.carried).length === merged.carried,
         `${merged.status} carried=${merged.carried} total=${(merged.requirements || []).length}`);
+    check('every point on the plan carries a price-book code, none is left hanging',
+        merged.requirements.every(item => Boolean(item.code)),
+        JSON.stringify(merged.requirements.map(item => item.code)));
+
+    const cleanPlan = await (await worker.fetch(request(
+        '/api/admin/projects/' + firstProject.projectId + '/sessions/' + secondSession.sessionId
+        + '/analyze?fresh=1', { method: 'POST', ...jsonBody({}), headers: staffAuth }), dossierEnv, {})).json();
+    check('a clean re-run does not carry the earlier plan',
+        cleanPlan.status === 'success' && cleanPlan.carried === 0
+        && cleanPlan.requirements.every(item => !item.carried),
+        `${cleanPlan.status} carried=${cleanPlan.carried}`);
 
     await worker.fetch(request('/api/admin/proformas/' + merged.draftId + '/review', {
         method: 'POST', ...jsonBody({}), headers: staffAuth

@@ -2965,6 +2965,10 @@ const PRJ_DROP_HTML = `<!DOCTYPE html>
     <div class="row">
       <button class="btn" id="go" type="button">حلّل واعطني الخطة</button>
     </div>
+    <label class="muted" style="display:flex;gap:8px;align-items:center;margin-top:10px">
+      <input type="checkbox" id="freshOnly" style="accent-color:#d4af37;width:16px;height:16px">
+      ابدأ خطة جديدة من هذه الملفات فقط (لا تنقل نقاط خطة سابقة)
+    </label>
     <div class="steps" id="steps"></div>
     <div class="muted" style="margin-top:10px">الصوت والفيديو: من لوحة المراجعة داخل الجلسة «فرّغ آلياً» — التسجيل يحتاج إقرار العميل أولاً.</div>
   </div>
@@ -2989,6 +2993,7 @@ const PRJ_DROP_HTML = `<!DOCTYPE html>
 
     <div class="row">
       <button class="btn" id="approve" type="button">اعتمد الخطة وأرسلها</button>
+      <button class="btn ghost" id="again" type="button">أعد التحليل</button>
     </div>
     <div class="share hidden" id="shareBox">
       <input type="text" id="shareUrl" readonly>
@@ -3264,7 +3269,8 @@ const PRJ_DROP_HTML = `<!DOCTYPE html>
       }
       say('<b>٣/٤</b> قراءة الملفات… <span class="ok">تم</span><br><b>٤/٤</b> التحليل على كل الخدمات… قد يستغرق دقيقة.');
       var analysis = await post('/api/admin/projects/' + encodeURIComponent(state.projectId)
-        + '/sessions/' + encodeURIComponent(state.sessionId) + '/analyze', {});
+        + '/sessions/' + encodeURIComponent(state.sessionId) + '/analyze'
+        + (el('freshOnly').checked ? '?fresh=1' : ''), {});
       state.draftId = analysis.draftId;
       renderPlan(analysis, true);
       picked = [];
@@ -3313,6 +3319,26 @@ const PRJ_DROP_HTML = `<!DOCTYPE html>
     field.select();
     try { document.execCommand('copy'); } catch (error) { /* the field is selectable anyway */ }
     el('copyBtn').textContent = 'نُسخ';
+  });
+
+  el('again').addEventListener('click', async function () {
+    if (!state.projectId || !state.sessionId) return;
+    var button = el('again');
+    button.disabled = true;
+    say('<b>إعادة التحليل…</b>');
+    try {
+      var analysis = await post('/api/admin/projects/' + encodeURIComponent(state.projectId)
+        + '/sessions/' + encodeURIComponent(state.sessionId) + '/analyze'
+        + (el('freshOnly').checked ? '?fresh=1' : ''), {});
+      state.draftId = analysis.draftId;
+      state.locked = false;
+      el('shareBox').classList.add('hidden');
+      renderPlan(analysis, true);
+      say('<span class="ok">خطة جديدة جاهزة</span> على الأسعار الحالية.');
+    } catch (error) {
+      say('<span class="err">تعذر التحليل: ' + esc(error.message) + '</span>');
+    }
+    button.disabled = false;
   });
   go.addEventListener('click', run);
   el('approve').addEventListener('click', approveAndShare);
@@ -4628,6 +4654,9 @@ async function prjCarryForward(env, projectId, incoming) {
     let carried = 0;
     for (const item of older) {
         if (!item || !item.need) continue;
+        // A point the old book could not price is not carried: the catalogue can
+        // price it now, and the new reading of the file will say it better.
+        if (!item.code) continue;
         const key = prjNeedKey(item.need);
         if (!key || seen.has(key)) continue;
         seen.add(key);
@@ -6959,12 +6988,13 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
                 detail: 'الإجابة لم تكن JSON صالحاً. أعد المحاولة.'
             }, 422, cors);
         }
+        const fresh = new URL(request.url).searchParams.get('fresh') === '1';
         const merged = prjMergeAnalyses(parsed);
         // A reply with no requirements list is invalid and stays invalid: only a
         // real list can be carried forward or priced.
-        const carried = merged.requirements
+        const carried = !fresh && merged.requirements
             ? await prjCarryForward(env, route.projectId, merged.requirements)
-            : { requirements: null, carried: 0 };
+            : { requirements: merged.requirements, carried: 0 };
         const pricedNeeds = carried.requirements
             ? prjPriceEveryNeed(carried.requirements, catalog)
             : { requirements: null, estimated: 0 };
