@@ -2977,8 +2977,9 @@ const ADMIN_PANEL_HTML = `<!DOCTYPE html>
       الملف محفوظ بصيغته الأصلية واسمه عندنا رقم عشوائي لا اسم الملف. افتحه، ثم
       اعتمده أو ارفضه — الرفض يحذف النسخة. يُحذف كل مستند بعد 90 يوماً على أي حال.
       الفحص بنيوي أولاً (بصمة الصيغة، ماكرو، JavaScript داخل PDF)، ثم بصمة SHA-256 عند
-      VirusTotal — والاعتماد لا يمرّ إلا بنتيجة نظيفة. الملف الذي سبق أن رآه المزوّد لا يُرفع،
-      والبصمة المجهولة تُرفع للفحص. وإن لم يُضبط مفتاح الفحص، بقي الفحص بنيوياً فقط ونقولها.
+      VirusTotal — والاعتماد لا يمرّ إلا بنتيجة نظيفة. الملف نفسه لا يُرفع إلى أي جهة في أي
+      حال؛ والبصمة المجهولة تُبقي الملف محجوراً حتى يقرأه عضو من الفريق. وإن لم يُضبط مفتاح
+      الفحص، بقي الفحص بنيوياً فقط ونقولها.
     </div>
     <div id="file-error" class="error" style="display:none"></div>
     <div id="file-loading" class="loading">جاري التحميل...</div>
@@ -4495,9 +4496,10 @@ function prjVtVerdict(stats) {
     return { verdict: 'clean', engines: engines };
 }
 
-// Off unless the owner turns it on: uploading a client's file to a third party is
-// a disclosure decision, not a technical one. With it off, an unknown hash is
-// quarantined and a person decides; with it on, the sample is submitted.
+// Off on purpose, and the owner confirmed it on [2026-12-08]: the provider's docs
+// say a submitted sample's contents may be shared with premium customers, and a
+// shared sample cannot be recalled. A client's document is not ours to hand to a
+// public corpus; an unknown hash therefore waits for a person instead.
 function prjVtUploadAllowed(env) {
     return String((env && env.VIRUSTOTAL_UPLOAD) || '') === '1';
 }
