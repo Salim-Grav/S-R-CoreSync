@@ -1665,6 +1665,134 @@ async function main() {
         method: 'PUT', ...jsonBody({ text: 'قصير' }), headers: staffAuth
     }), env, {});
     check('a two-word transcript is refused', res.status === 422, `got ${res.status}`);
+    // ---- Reading the file the client actually sent ------------------------
+    // A Word file is a zip; a text file is a text file; a PDF needs the model's
+    // reader. All three end in the same place: text on the session.
+    function storedZip(entries) {
+        const parts = [];
+        const central = [];
+        let offset = 0;
+        for (const entry of entries) {
+            const name = Buffer.from(entry.name, 'utf8');
+            const local = Buffer.alloc(30);
+            local.writeUInt32LE(0x04034b50, 0);
+            local.writeUInt16LE(20, 4);
+            local.writeUInt16LE(0, 6);
+            local.writeUInt16LE(0, 8);
+            local.writeUInt16LE(0, 10);
+            local.writeUInt16LE(0, 12);
+            local.writeUInt32LE(0, 14);
+            local.writeUInt32LE(entry.data.length, 18);
+            local.writeUInt32LE(entry.data.length, 22);
+            local.writeUInt16LE(name.length, 26);
+            local.writeUInt16LE(0, 28);
+            parts.push(local, name, entry.data);
+            const cd = Buffer.alloc(46);
+            cd.writeUInt32LE(0x02014b50, 0);
+            cd.writeUInt16LE(20, 4);
+            cd.writeUInt16LE(20, 6);
+            cd.writeUInt16LE(0, 8);
+            cd.writeUInt16LE(0, 10);
+            cd.writeUInt16LE(0, 12);
+            cd.writeUInt16LE(0, 14);
+            cd.writeUInt32LE(0, 16);
+            cd.writeUInt32LE(entry.data.length, 20);
+            cd.writeUInt32LE(entry.data.length, 24);
+            cd.writeUInt16LE(name.length, 28);
+            cd.writeUInt16LE(0, 30);
+            cd.writeUInt16LE(0, 32);
+            cd.writeUInt16LE(0, 34);
+            cd.writeUInt16LE(0, 36);
+            cd.writeUInt32LE(0, 38);
+            cd.writeUInt32LE(offset, 42);
+            central.push(cd, name);
+            offset += 30 + name.length + entry.data.length;
+        }
+        const directory = Buffer.concat(central);
+        const end = Buffer.alloc(22);
+        end.writeUInt32LE(0x06054b50, 0);
+        end.writeUInt16LE(entries.length, 8);
+        end.writeUInt16LE(entries.length, 10);
+        end.writeUInt32LE(directory.length, 12);
+        end.writeUInt32LE(offset, 16);
+        return Buffer.concat([...parts, directory, end]);
+    }
+
+    async function uploadDoc(bytes, contentType, filename, target) {
+        return worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/document`, {
+            method: 'POST',
+            headers: {
+                'Cf-Access-Jwt-Assertion': staffToken,
+                'Content-Type': contentType,
+                'X-File-Name': encodeURIComponent(filename)
+            },
+            body: new Uint8Array(bytes)
+        }), target || env, {});
+    }
+
+    const longArabic = 'شركة يان ترانسبورت تطلب نظام إدارة أسطول مع تتبع السائقين وربط مع Exact، '
+        + 'وبوابة عملاء، وتقارير شهرية، وتدريب الفريق. الميزانية تصل إلى ستين ألف يورو على مرحلتين. '
+        + 'كما تريد ربط المخزون بالمستودع، ولوحة متابعة للشحنات اليومية، وتقارير جاهزة للمحاسب، '
+        + 'ودعماً باللغتين العربية والهولندية، وتسليماً على ثلاث دفعات متفق عليها.';
+
+    res = await uploadDoc(new TextEncoder().encode(longArabic), 'text/plain', 'notes.txt');
+    body = await res.json();
+    const docRow = env.__db.prepare(
+        'SELECT transcript_source, transcript_text FROM project_sessions WHERE session_id = ?').get(sessionId);
+    check('a text file lands on the session as its transcript',
+        res.status === 200 && body.source === 'text'
+        && docRow && docRow.transcript_source === 'external' && docRow.transcript_text === longArabic,
+        `${res.status} ${body.error || body.source}`);
+
+    const docxXml = '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+        + '<w:body>' + longArabic.split('، ').map(part => '<w:p><w:r><w:t>' + part + '،</w:t></w:r></w:p>').join('')
+        + '</w:body></w:document>';
+    const docx = storedZip([{ name: 'word/document.xml', data: Buffer.from(docxXml, 'utf8') }]);
+    res = await uploadDoc(docx, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'plan.docx');
+    body = await res.json();
+    check('a Word file is unzipped here, without a model',
+        res.status === 200 && body.source === 'docx' && body.chars > 200,
+        `${res.status} ${body.error || body.source}`);
+
+    res = await uploadDoc(Buffer.from('%PDF-1.7\n% no reader\n'), 'application/pdf', 'scan.pdf');
+    body = await res.json();
+    check('a PDF without a reader says so instead of pretending',
+        res.status === 422 && body.error === 'pdf-needs-reader', `${res.status} ${body.error}`);
+
+    const docAiEnv = Object.assign({}, env, {
+        AI: {
+            async run() { throw new Error('not used here'); },
+            async toMarkdown(files) {
+                return files.map(file => ({ name: file.name, mimeType: 'text/markdown', data: longArabic }));
+            }
+        }
+    });
+    res = await uploadDoc(Buffer.from('%PDF-1.7\n% readable\n'), 'application/pdf', 'scan.pdf', docAiEnv);
+    body = await res.json();
+    check('with the model reader a PDF becomes text',
+        res.status === 200 && body.source === 'ai-markdown', `${res.status} ${body.error || body.source}`);
+
+    res = await uploadDoc(new TextEncoder().encode('نص قصير جداً'), 'text/plain', 'short.txt');
+    body = await res.json();
+    check('a document too short to quote from is refused',
+        res.status === 422 && body.error === 'document-too-short', `${res.status} ${body.error}`);
+
+    const clientDoc = await worker.fetch(request(
+        `/api/projects/prj_111111111111/sessions/${sessionId}/document`, {
+            method: 'POST',
+            headers: { 'Cookie': '__Host-sr_session=' + token, 'Content-Type': 'text/plain' },
+            body: new TextEncoder().encode(longArabic)
+        }), env, {});
+    check('a client cannot feed documents into a session', clientDoc.status === 404, `got ${clientDoc.status}`);
+    // The document tests above replaced the session's text on purpose; put the
+    // staff transcript back so the rest of the suite reads what it expects.
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/transcript`, {
+        method: 'PUT', ...jsonBody({ text: manualText }), headers: staffAuth
+    }), env, {});
+    check('the staff transcript can be restored after a document was read',
+        res.status === 200, `got ${res.status}`);
+
 
     res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}`, { headers: clientAuth }), env, {});
     body = await res.json();

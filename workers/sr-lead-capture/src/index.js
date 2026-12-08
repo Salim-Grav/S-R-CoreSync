@@ -3406,6 +3406,50 @@ function sessionRow(s) {
   edit.className = 'btn';
   edit.textContent = 'النص';
   actions.appendChild(edit);
+
+  // The whole point: pick the file the client actually sent. The upload reads
+  // it, stores the text on the session, and runs the same analysis — one click,
+  // no copy-paste, no second screen.
+  const picker = document.createElement('input');
+  picker.type = 'file';
+  picker.accept = '.docx,.pdf,.txt,.md,.csv,.json,application/pdf,text/plain,'
+    + 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  picker.style.display = 'none';
+  const uploadDoc = document.createElement('button');
+  uploadDoc.type = 'button';
+  uploadDoc.className = 'btn';
+  uploadDoc.textContent = 'رفع ملف';
+  uploadDoc.addEventListener('click', function () { picker.click(); });
+  picker.addEventListener('change', async function () {
+    if (!picker.files || !picker.files.length) return;
+    const file = picker.files[0];
+    if (file.size > 8 * 1024 * 1024) { out.textContent = 'الحد الأقصى 8 ميغابايت.'; return; }
+    uploadDoc.disabled = true;
+    out.textContent = 'جارٍ قراءة الملف…';
+    try {
+      const res = await fetch(adminApi('/api/projects/' + encodeURIComponent(s.project_id)
+        + '/sessions/' + encodeURIComponent(s.session_id) + '/document'), {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': file.type || 'application/octet-stream',
+          'X-File-Name': encodeURIComponent(file.name) },
+        body: file
+      });
+      const data = await res.json().catch(function () { return null; });
+      if (!res.ok) throw new Error((data && (data.detail || data.error)) || ('HTTP ' + res.status));
+      out.textContent = 'قُرئ الملف (' + data.chars + ' حرفاً) — جارٍ التحليل…';
+      document.getElementById('anaProject').value = s.project_id;
+      document.getElementById('anaSession').value = s.session_id;
+      await analyzeSession();
+    } catch (err) {
+      out.textContent = 'تعذر قراءة الملف: ' + describeError(err);
+    }
+    picker.value = '';
+    uploadDoc.disabled = false;
+  });
+  actions.appendChild(uploadDoc);
+  actions.appendChild(picker);
+
   actions.appendChild(out);
   row.appendChild(actions);
 
@@ -4955,6 +4999,145 @@ async function prjProposalPage(env, token) {
     return response;
 }
 
+// ---- Reading a document the way a person would -----------------------------
+// A client sends what they have: a Word file, a PDF, a text export, sometimes a
+// photo of a page. The pipeline downstream only needs text, so everything here
+// is one job: bytes in, plain text out, and say where the text came from.
+const PRJ_DOC_MAX_BYTES = 8 * 1024 * 1024;
+
+function prjDecodeEntities(text) {
+    return text
+        .replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+        .replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+        .replace(/&#(\d+);/g, function (all, code) { return String.fromCharCode(Number(code)); })
+        .replace(/&amp;/g, '&');
+}
+
+// Minimal ZIP reader: a .docx is a zip, and the only entry worth reading is
+// word/document.xml. Two compression methods cover every Word file in practice
+// (0 = stored, 8 = deflate); anything else is reported, not guessed.
+async function prjZipEntry(bytes, wanted) {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const u16 = function (at) { return view.getUint16(at, true); };
+    const u32 = function (at) { return view.getUint32(at, true); };
+    const floor = Math.max(0, bytes.length - 65558);
+    let eocd = -1;
+    for (let at = bytes.length - 22; at >= floor; at--) {
+        if (u32(at) === 0x06054b50) { eocd = at; break; }
+    }
+    if (eocd < 0) return null;
+    const count = u16(eocd + 10);
+    let offset = u32(eocd + 16);
+    const decoder = new TextDecoder('utf-8');
+    for (let index = 0; index < count && offset + 46 <= bytes.length; index++) {
+        if (u32(offset) !== 0x02014b50) return null;
+        const method = u16(offset + 10);
+        const compressed = u32(offset + 20);
+        const nameLength = u16(offset + 28);
+        const extraLength = u16(offset + 30);
+        const commentLength = u16(offset + 32);
+        const local = u32(offset + 42);
+        const name = decoder.decode(bytes.subarray(offset + 46, offset + 46 + nameLength));
+        if (name === wanted) {
+            if (u32(local) !== 0x04034b50) return null;
+            const start = local + 30 + u16(local + 26) + u16(local + 28);
+            const data = bytes.subarray(start, start + compressed);
+            if (method === 0) return data;
+            if (method === 8) {
+                const stream = new Blob([data]).stream()
+                    .pipeThrough(new DecompressionStream('deflate-raw'));
+                return new Uint8Array(await new Response(stream).arrayBuffer());
+            }
+            return null;
+        }
+        offset += 46 + nameLength + extraLength + commentLength;
+    }
+    return null;
+}
+
+async function prjDocxText(bytes) {
+    const xmlBytes = await prjZipEntry(bytes, 'word/document.xml');
+    if (!xmlBytes) return '';
+    const xml = new TextDecoder('utf-8').decode(xmlBytes);
+    const broken = xml
+        .replace(/<w:p[ >]/g, '\n<w:p ')
+        .replace(/<w:tab\/>/g, '\t')
+        .replace(/<w:br\/>/g, '\n');
+    const text = broken.replace(/<[^>]+>/g, '');
+    return prjDecodeEntities(text).replace(/\n{3,}/g, '\n\n').trim();
+}
+
+// Workers AI can read a PDF, a DOCX or an image straight into Markdown. It is
+// the preferred path because a scanned PDF has no text layer for a parser to
+// find; the local parsers below are the fallback when the binding is absent.
+async function prjAiMarkdown(env, bytes, mediaType, filename) {
+    if (!env || !env.AI || typeof env.AI.toMarkdown !== 'function') return '';
+    try {
+        const result = await env.AI.toMarkdown([{
+            name: filename || 'document',
+            blob: new Blob([bytes], { type: mediaType || 'application/octet-stream' })
+        }]);
+        const first = Array.isArray(result) ? result[0] : result;
+        if (!first) return '';
+        if (typeof first.data === 'string') return first.data;
+        if (typeof first.text === 'string') return first.text;
+        if (typeof first.content === 'string') return first.content;
+        return '';
+    } catch (error) {
+        return '';
+    }
+}
+
+// Which door the bytes came through decides nothing; the extension and the
+// declared type both point at the same reader.
+async function prjExtractDocument(env, bytes, mediaType, filename) {
+    const type = String(mediaType || '').toLowerCase();
+    const name = String(filename || '').toLowerCase();
+    const isText = type.indexOf('text/') === 0
+        || type === 'application/json' || type === 'text/csv'
+        || /\.(txt|md|markdown|csv|tsv|json|rtf)$/.test(name);
+    if (isText) {
+        const raw = new TextDecoder('utf-8').decode(bytes).replace(/^\uFEFF/, '');
+        return { text: raw, source: 'text' };
+    }
+
+    const isDocx = type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        || /\.docx$/.test(name);
+    const isPdf = type === 'application/pdf' || /\.pdf$/.test(name);
+    const isImage = type.indexOf('image/') === 0 || /\.(png|jpe?g|webp|gif|bmp)$/.test(name);
+    const isSheet = type.indexOf('spreadsheetml') >= 0 || /\.(xlsx|csv)$/.test(name);
+
+    if (isDocx || isPdf || isImage || isSheet) {
+        const markdown = await prjAiMarkdown(env, bytes, mediaType, filename);
+        if (markdown && markdown.trim().length >= 200) {
+            return { text: markdown, source: 'ai-markdown' };
+        }
+        if (isDocx) {
+            const text = await prjDocxText(bytes);
+            if (text.length >= 200) return { text: text, source: 'docx' };
+            if (!text.length) {
+                return {
+                    error: 'document-unreadable',
+                    detail: 'تعذر قراءة ملف Word. تأكد أنه .docx وليس .doc القديم.'
+                };
+            }
+            return { error: 'document-too-short', detail: 'النص المستخرج أقل من 200 حرف.' };
+        }
+        if (isPdf) {
+            return {
+                error: 'pdf-needs-reader',
+                detail: 'تعذر استخراج نص من PDF. حوّله إلى Word (.docx) أو الصق النص.'
+            };
+        }
+        return { error: 'document-unreadable', detail: 'تعذر قراءة هذا النوع من الملفات.' };
+    }
+
+    return {
+        error: 'unsupported-document',
+        detail: 'المدعوم: docx · pdf · txt · md · csv · صور. وإن كان تسجيلاً صوتياً فارفعه كتسجيل جلسة.'
+    };
+}
+
 function prjStartsWith(bytes, signature) {
     if (!bytes || bytes.length < signature.length) return false;
     for (let i = 0; i < signature.length; i++) {
@@ -5346,6 +5529,8 @@ async function prjIntrospect(path) {
         };
     }
     // A long transcript is driven step by step, so it lives one segment deeper.
+    match = path.match(/^\/api\/projects\/(prj_[a-z0-9]{4,40})\/sessions\/(ses_[a-z0-9]{4,40})\/document$/);
+    if (match) return { kind: 'session-document', projectId: match[1], sessionId: match[2] };
     match = path.match(/^\/api\/projects\/(prj_[a-z0-9]{4,40})\/sessions\/(ses_[a-z0-9]{4,40})\/transcribe\/(start|step|finish)$/);
     if (match) {
         return { kind: 'transcribe-' + match[3], projectId: match[1], sessionId: match[2] };
@@ -6061,6 +6246,59 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
     }
 
     // ---- Staff transcript: paste what Gemini/a person produced -------------- 
+    // ---- A document the client sent, read into the session ----------------
+    // One request: bytes in, text stored on the session, ready for the same
+    // analysis a pasted transcript gets. No second surface, no new pipeline.
+    if (route.kind === 'session-document' && request.method === 'POST') {
+        const membership = await prjMembership(env, route.projectId, principal);
+        if (!prjIsStaff(membership)) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        const session = await prjSession(env, route.projectId, route.sessionId);
+        if (!session) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+
+        const declared = Number(request.headers.get('Content-Length') || '0');
+        if (declared > PRJ_DOC_MAX_BYTES) {
+            return prjJson({ status: 'error', error: 'document-too-large', maxBytes: PRJ_DOC_MAX_BYTES }, 413, cors);
+        }
+        let buffer;
+        try { buffer = await request.arrayBuffer(); } catch (error) {
+            return prjJson({ status: 'error', error: 'unable-to-read-body' }, 400, cors);
+        }
+        if (!buffer || !buffer.byteLength) return prjJson({ status: 'error', error: 'empty-document' }, 422, cors);
+        if (buffer.byteLength > PRJ_DOC_MAX_BYTES) {
+            return prjJson({ status: 'error', error: 'document-too-large', maxBytes: PRJ_DOC_MAX_BYTES }, 413, cors);
+        }
+
+        const mediaType = String(request.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
+        let filename = '';
+        try { filename = decodeURIComponent(request.headers.get('X-File-Name') || ''); } catch (error) { filename = ''; }
+
+        const extracted = await prjExtractDocument(env, new Uint8Array(buffer), mediaType, filename);
+        if (extracted.error) {
+            return prjJson({ status: 'error', error: extracted.error, detail: extracted.detail }, 422, cors);
+        }
+        const text = String(extracted.text || '').trim().slice(0, 200000);
+        if (text.length < 200) {
+            return prjJson({
+                status: 'error', error: 'document-too-short',
+                detail: 'النص المستخرج أقل من 200 حرف — أرسل الملف كاملاً أو الصق النص.'
+            }, 422, cors);
+        }
+
+        const now = new Date().toISOString();
+        await prjDbRun(env,
+            'UPDATE project_sessions SET transcript_text = ?, transcript_source = ?, transcript_by_issuer = ?, '
+            + 'transcript_by_subject = ?, transcript_at = ?, updated_at = ? WHERE session_id = ?',
+            [text, 'external', principal.issuer, principal.subject, now, now, route.sessionId]);
+        return prjJson({
+            status: 'success',
+            chars: text.length,
+            source: extracted.source,
+            filename: filename || null,
+            preview: text.slice(0, 240)
+        }, 200, cors);
+    }
+
     if (route.kind === 'session-transcript' && request.method === 'PUT') {
         const membership = await prjMembership(env, route.projectId, principal);
         if (!prjIsStaff(membership)) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
