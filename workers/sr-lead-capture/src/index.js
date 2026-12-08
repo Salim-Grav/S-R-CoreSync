@@ -3022,12 +3022,25 @@ const PRJ_DROP_HTML = `<!DOCTYPE html>
   var steps = document.getElementById('steps');
   var result = document.getElementById('result');
 
+  // A copy opened from disk has no server behind it. Rather than let the button
+  // fail with "Failed to fetch", say what this file is and where the real page is.
+  var PAGE_URL = 'https://sr-lead-capture.sr-coresync.workers.dev/admin/drop';
+  var onDisk = location.protocol !== 'http:' && location.protocol !== 'https:';
+  if (onDisk) {
+    var notice = document.createElement('div');
+    notice.style.cssText = 'background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.4);'
+      + 'border-radius:12px;padding:14px 16px;margin-bottom:18px;font-size:.85rem;line-height:1.9';
+    notice.innerHTML = '<b>هذه نسخة معاينة من القرص، لا تتصل بالخادم.</b><br>'
+      + 'الصفحة الحقيقية: <span dir="ltr" style="color:#fce0ad">' + PAGE_URL + '</span>';
+    document.querySelector('.container').insertBefore(notice, document.querySelector('.container').firstChild);
+    go.disabled = true;
+  }
+
   function el(id) { return document.getElementById(id); }
   function esc(value) {
     return String(value === null || value === undefined ? '' : value)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
-  function money(cents) {
+  }  function money(cents) {
     return '€ ' + (Number(cents || 0) / 100).toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
   function say(html) { steps.innerHTML = html; }
@@ -3263,7 +3276,11 @@ const PRJ_DROP_HTML = `<!DOCTYPE html>
         + ' حرفاً من ' + (analysis.sourceChars || 0) + ' · النموذج ' + (analysis.model || '');
       result.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (error) {
-      say('<span class="err">توقف: ' + esc(error.message) + '</span>');
+      var message = error && error.message ? error.message : 'خطأ غير معروف';
+      if (message === 'Failed to fetch' || message === 'Load failed' || message === 'NetworkError when attempting to fetch resource.') {
+        message = 'تعذّر الوصول إلى الخادم. افتح الصفحة من رابطها الرسمي لا من نسخة على القرص، ثم أعد المحاولة.';
+      }
+      say('<span class="err">توقف: ' + esc(message) + '</span>');
     }
     go.disabled = false;
   }

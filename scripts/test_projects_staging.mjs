@@ -2820,6 +2820,11 @@ async function main() {
         && dropHtml.indexOf('/revise') !== -1,
         `${res.status} ${dropHtml.length}`);
 
+    check('the page refuses to pretend it works from a copy on disk',
+        dropHtml.indexOf('نسخة معاينة من القرص') !== -1
+        && dropHtml.indexOf('https://sr-lead-capture.sr-coresync.workers.dev/admin/drop') !== -1,
+        String(dropHtml.indexOf('نسخة معاينة')));
+
     res = await worker.fetch(request('/admin/drop', { headers: staffAuth }), env, {});
     const dropHeaders = res.headers;
     check('the drop page forbids framing and caching',
