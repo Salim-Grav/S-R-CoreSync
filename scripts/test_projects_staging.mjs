@@ -29,6 +29,7 @@ try {
     console.error('node:sqlite is unavailable. Run this harness on Node 24, or on Node 22 with --experimental-sqlite.');
     process.exit(1);
 }
+import zlib from 'node:zlib';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { createSign, generateKeyPairSync } from 'node:crypto';
@@ -1674,29 +1675,30 @@ async function main() {
         let offset = 0;
         for (const entry of entries) {
             const name = Buffer.from(entry.name, 'utf8');
+            const compressed = entry.deflate ? zlib.deflateRawSync(entry.data) : entry.data;
             const local = Buffer.alloc(30);
             local.writeUInt32LE(0x04034b50, 0);
             local.writeUInt16LE(20, 4);
             local.writeUInt16LE(0, 6);
-            local.writeUInt16LE(0, 8);
+            local.writeUInt16LE(entry.deflate ? 8 : 0, 8);
             local.writeUInt16LE(0, 10);
             local.writeUInt16LE(0, 12);
             local.writeUInt32LE(0, 14);
-            local.writeUInt32LE(entry.data.length, 18);
+            local.writeUInt32LE(compressed.length, 18);
             local.writeUInt32LE(entry.data.length, 22);
             local.writeUInt16LE(name.length, 26);
             local.writeUInt16LE(0, 28);
-            parts.push(local, name, entry.data);
+            parts.push(local, name, compressed);
             const cd = Buffer.alloc(46);
             cd.writeUInt32LE(0x02014b50, 0);
             cd.writeUInt16LE(20, 4);
             cd.writeUInt16LE(20, 6);
             cd.writeUInt16LE(0, 8);
-            cd.writeUInt16LE(0, 10);
+            cd.writeUInt16LE(entry.deflate ? 8 : 0, 10);
             cd.writeUInt16LE(0, 12);
             cd.writeUInt16LE(0, 14);
             cd.writeUInt32LE(0, 16);
-            cd.writeUInt32LE(entry.data.length, 20);
+            cd.writeUInt32LE(compressed.length, 20);
             cd.writeUInt32LE(entry.data.length, 24);
             cd.writeUInt16LE(name.length, 28);
             cd.writeUInt16LE(0, 30);
@@ -1706,7 +1708,7 @@ async function main() {
             cd.writeUInt32LE(0, 38);
             cd.writeUInt32LE(offset, 42);
             central.push(cd, name);
-            offset += 30 + name.length + entry.data.length;
+            offset += 30 + name.length + compressed.length;
         }
         const directory = Buffer.concat(central);
         const end = Buffer.alloc(22);
@@ -1754,6 +1756,13 @@ async function main() {
     check('a Word file is unzipped here, without a model',
         res.status === 200 && body.source === 'docx' && body.chars > 200,
         `${res.status} ${body.error || body.source}`);
+
+    const deflated = storedZip([{ name: 'word/document.xml', data: Buffer.from(docxXml, 'utf8'), deflate: true }]);
+    res = await uploadDoc(deflated, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'plan-deflated.docx');
+    body = await res.json();
+    check('a Word file compressed the way Word compresses it also reads',
+        res.status === 200 && body.source === 'docx', `${res.status} ${body.error || body.source}`);
 
     res = await uploadDoc(Buffer.from('%PDF-1.7\n% no reader\n'), 'application/pdf', 'scan.pdf');
     body = await res.json();
