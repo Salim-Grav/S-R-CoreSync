@@ -2951,6 +2951,14 @@ const PRJ_DROP_HTML = `<!DOCTYPE html>
     <h2>١. العميل</h2>
     <input type="text" id="client" placeholder="اسم الشركة — مثال: Yan Transport">
     <div class="muted" style="margin-top:8px">كل ما ترفعه لهذا الاسم يُجمع في ملف واحد، والنقاط تُضاف إلى خطته لا تُستبدل.</div>
+    <label class="muted" for="quoteLang" style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13px">
+      لغة عرض السعر:
+      <select id="quoteLang" style="width:auto;padding:6px 10px;border-radius:8px">
+        <option value="nl">Nederlands</option>
+        <option value="en">English</option>
+        <option value="ar">العربية</option>
+      </select>
+    </label>
   </div>
 
   <div class="card">
@@ -3316,7 +3324,8 @@ const PRJ_DROP_HTML = `<!DOCTYPE html>
       await post('/api/admin/proformas/' + encodeURIComponent(state.draftId) + '/review', {});
       await post('/api/admin/proformas/' + encodeURIComponent(state.draftId) + '/approve', { ackCoverage: true });
       var shared = await post('/api/admin/proformas/' + encodeURIComponent(state.draftId) + '/share', {});
-      var link = location.origin + shared.url;
+      var lang = el('quoteLang') ? el('quoteLang').value : '';
+      var link = location.origin + shared.url + (lang ? '?lang=' + encodeURIComponent(lang) : '');
       el('shareUrl').value = link;
       el('shareBox').classList.remove('hidden');
       el('waBtn').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent('خطة ' + (el('client').value || '') + ': ' + link);

@@ -2927,6 +2927,7 @@ async function main() {
         && dropHtml.indexOf('أعد التحليل') !== -1
         && dropHtml.indexOf('freshOnly') === -1
         && dropHtml.indexOf('نطاق السوق') !== -1
+        && dropHtml.indexOf('id="quoteLang"') !== -1
         && dropHtml.indexOf('/document') !== -1 && dropHtml.indexOf('/analyze') !== -1
         && dropHtml.indexOf('/revise') !== -1,
         `${res.status} ${dropHtml.length}`);
