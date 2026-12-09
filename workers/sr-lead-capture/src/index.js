@@ -5770,7 +5770,7 @@ function prjShareShell(title, inner, lang) {
         + '.wrap{max-width:none;padding:0}'
         + '.card{border:1px solid #ddd;background:#fff;break-inside:avoid}'
         + 'header{border-color:#bbb}'
-        + 'h1{color:#111}.ref,.note,.meta,th{color:#444}'
+        + 'h1{color:#111}.card h2{color:#111}.ref,.note,.meta,th{color:#444}'
         + 'th,td{border-color:#e2e2e2}'
         + '.gaps{color:#8a5a00}'
         + '.totals div{color:#222}.totals .grand{color:#000;border-color:#999}'
