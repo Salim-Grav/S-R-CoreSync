@@ -9229,7 +9229,9 @@ async function handleStaffAppRoute(request, env, path, url, cors) {
     const staff = await prjStaffSession(request, env);
     if (!staff) {
         if (isApi) return prjJson({ status: 'error', error: 'unauthorized' }, 401, cors);
-        return Response.redirect(new URL('/app/login', request.url).toString(), 302);
+        // The console's door is /login: short, memorable, and the same from any
+        // page he lands on.
+        return Response.redirect(new URL('/login', request.url).toString(), 302);
     }
 
     if (path === '/' || path === '/dashboard' || path === '/app') {

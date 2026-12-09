@@ -3049,7 +3049,7 @@ async function main() {
 
     app = await worker.fetch(request('/app', {}), env, {});
     check('a stranger without a session is sent to the login page, not the workspace',
-        app.status === 302 && String(app.headers.get('location') || '').indexOf('/app/login') >= 0,
+        app.status === 302 && String(app.headers.get('location') || '').endsWith('/login'),
         `${app.status} ${app.headers.get('location') || ''}`);
 
     // An employee is invited, sets his own password, and gets a role.
