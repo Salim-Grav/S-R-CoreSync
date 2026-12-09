@@ -5618,6 +5618,7 @@ const PRJ_SHARE_TEXT = {
         print: 'طباعة / PDF', copy: 'انسخ الرابط',
         foot: 'الأسعار باليورو. هذا عرض مبدئي بُني من ملف العميل، ويصبح ملزماً بعد تأكيد كتابي من الطرفين.',
         client: 'العميل', prepared: 'أُعدّ في',
+        company: 'S&R CoreSync · برمجيات سحابية وأنظمة ERP وأمن — info@sr-coresync.com',
         waSeed: 'مرحباً S&R CoreSync، بخصوص عرض السعر ',
         waSeedEnd: ' أودّ مناقشته.',
         mailSubject: 'عرض السعر ',
@@ -5640,6 +5641,7 @@ const PRJ_SHARE_TEXT = {
         print: 'Print / PDF', copy: 'Copy link',
         foot: 'Prices in euro. This is an initial quotation built from the client file; it becomes binding after written confirmation from both parties.',
         client: 'Client', prepared: 'Prepared',
+        company: 'S&R CoreSync · cloud software, ERP and security — info@sr-coresync.com',
         waSeed: 'Hello S&R CoreSync, about quotation ', waSeedEnd: ' — I would like to discuss it.',
         mailSubject: 'Quotation ',
         errService: ['Service unavailable', 'Please try again shortly.'],
@@ -5661,6 +5663,7 @@ const PRJ_SHARE_TEXT = {
         print: 'Printen / PDF', copy: 'Link kopiëren',
         foot: 'Prijzen in euro. Dit is een indicatieve offerte op basis van het klantbestand; bindend na schriftelijke bevestiging door beide partijen.',
         client: 'Klant', prepared: 'Opgesteld',
+        company: 'S&R CoreSync · cloudsoftware, ERP en beveiliging — info@sr-coresync.com',
         waSeed: 'Hallo S&R CoreSync, over offerte ', waSeedEnd: ' — ik wil die graag bespreken.',
         mailSubject: 'Offerte ',
         errService: ['Dienst tijdelijk niet beschikbaar', 'Probeer het zo meteen opnieuw.'],
@@ -5706,6 +5709,16 @@ function prjShareLabel(line, lang, dutch) {
         return line.labelNl || (dutch && dutch[line.code]) || line.labelEn || line.code || '';
     }
     return line.labelEn || line.labelAr || line.code || '';
+}
+
+function prjShareDate(value, lang) {
+    const raw = String(value || '').slice(0, 10);
+    if (!raw) return '';
+    const parts = raw.split('-');
+    if (parts.length !== 3) return raw;
+    return prjShareLang(lang) === 'en'
+        ? raw
+        : parts[2] + '-' + parts[1] + '-' + parts[0];
 }
 
 function prjShareShell(title, inner, lang) {
@@ -5846,14 +5859,15 @@ async function prjProposalPage(env, token, langParam) {
     }).join('');
 
     const rate = Number(draft.vat_rate_bp) || 0;
+    const rateText = rate ? ' (' + (rate / 100).toFixed(0) + '%)' : '';
     const vatLabel = lang === 'ar'
-        ? (rate ? 'ضريبة القيمة المضافة (' + (rate / 100).toFixed(0) + '%)' : 'ضريبة القيمة المضافة')
-        : (rate ? 'VAT / BTW (' + (rate / 100).toFixed(0) + '%)' : 'VAT / BTW');
+        ? 'ضريبة القيمة المضافة' + rateText
+        : ((lang === 'nl' ? 'BTW' : 'VAT') + rateText);
     const ref = String(draft.draft_id).replace(/^pfd_/, '').slice(0, 8).toUpperCase();
     const waText = encodeURIComponent(t.waSeed + ref + t.waSeedEnd);
     const mailHref = 'mailto:info@sr-coresync.com?subject=' + encodeURIComponent(t.mailSubject + ref);
     const clientName = (project && project.client_name) || '';
-    const pressed = draft.approved_at ? String(draft.approved_at).slice(0, 10) : '';
+    const pressed = prjShareDate(draft.approved_at, lang);
 
     const inner = prjShareLangBar(token, lang)
         + '<header><h1>S&amp;R CoreSync</h1>'
@@ -5892,7 +5906,7 @@ async function prjProposalPage(env, token, langParam) {
         + '<a class="btn mail" href="' + mailHref + '">' + prjEsc(t.mail) + '</a>'
         + '<button class="btn print" type="button" onclick="window.print()">' + prjEsc(t.print) + '</button>'
         + '</div></div>'
-        + '<footer>' + prjEsc(t.foot) + '</footer>';
+        + '<footer>' + prjEsc(t.company) + '</footer>';
 
     const response = prjHtml(prjShareShell(t.quote + ' — S&R CoreSync', inner, lang), 200);
     response.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
