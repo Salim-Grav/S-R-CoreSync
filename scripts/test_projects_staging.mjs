@@ -3036,6 +3036,28 @@ async function main() {
     app = await worker.fetch(request('/me', { headers: bossAuth }), env, {});
     check('my account has its own page', app.status === 200, `${app.status}`);
 
+    // A phone needs an icon and a manifest before it can call this an app.
+    const manifest = await worker.fetch(request('/manifest.webmanifest', { origin: null }), env, {});
+    const manifestBody = await manifest.json();
+    check('the console offers a home-screen manifest with its icons',
+        manifest.status === 200 && manifestBody.name === 'S&R CoreSync'
+        && (manifestBody.icons || []).length >= 3 && manifestBody.start_url === '/',
+        `${manifest.status}`);
+
+    const icon = await worker.fetch(request('/icon-192.png', { origin: null }), env, {});
+    const iconBytes = new Uint8Array(await icon.arrayBuffer());
+    check('the icon is a real PNG, served without a session',
+        icon.status === 200 && icon.headers.get('content-type') === 'image/png'
+        && iconBytes.length > 1000 && iconBytes[1] === 0x50 && iconBytes[2] === 0x4e,
+        `${icon.status} ${iconBytes.length}`);
+
+    app = await worker.fetch(request('/login', { origin: null }), env, {});
+    appHtml = await app.text();
+    check('the login page can be installed on a phone home screen',
+        app.status === 200 && appHtml.indexOf('rel="manifest"') >= 0
+        && appHtml.indexOf('apple-touch-icon') >= 0 && appHtml.indexOf('theme-color') >= 0,
+        `${app.status}`);
+
     app = await worker.fetch(request('/app/drop', { headers: bossAuth }), env, {});
     appHtml = await app.text();
     check('the employee copy links to the workspace, never to the Access console',
