@@ -2937,6 +2937,15 @@ async function main() {
         && dropHtml.indexOf('https://sr-lead-capture.sr-coresync.workers.dev/admin/drop') !== -1,
         String(dropHtml.indexOf('نسخة معاينة')));
 
+    res = await worker.fetch(request('/admin/drop', {
+        headers: { ...staffAuth, 'Cf-Access-Authenticated-User-Email': 'owner@sr-coresync.com' }
+    }), env, {});
+    const whoHtml = await res.text();
+    check('the page says who is signed in, and offers a way out',
+        res.status === 200 && whoHtml.indexOf('داخل باسم: owner@sr-coresync.com') >= 0
+        && whoHtml.indexOf('/cdn-cgi/access/logout') >= 0,
+        `${res.status}`);
+
     res = await worker.fetch(request('/admin/drop', { headers: staffAuth }), env, {});
     const dropHeaders = res.headers;
     check('the drop page forbids framing and caching',

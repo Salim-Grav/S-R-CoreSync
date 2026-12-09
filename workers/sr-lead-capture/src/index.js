@@ -2944,7 +2944,10 @@ const PRJ_DROP_HTML = `<!DOCTYPE html>
 <div class="container">
   <header>
     <h1>ملف العميل ← الخطة والسعر</h1>
-    <a class="link" href="/admin">لوحة المراجعة ←</a>
+    <span style="display:inline-flex;gap:14px;align-items:center">
+      <a class="link" href="/admin">لوحة المراجعة ←</a>
+      <!--who-->
+    </span>
   </header>
 
   <div class="card">
@@ -3412,7 +3415,12 @@ const ADMIN_PANEL_HTML = `<!DOCTYPE html>
       <h1>لوحة المراجعة السيادية</h1>
       <div class="meta">S&amp;R CoreSync — وصول محمي بـCloudflare Access</div>
     </div>
-    <button class="btn" onclick="location.reload()">تحديث</button>
+    <div style="display:flex;gap:10px;align-items:center">
+      <a class="btn" href="/admin/drop" style="text-decoration:none;display:inline-block">
+        ملف عميل ← خطة وسعر</a>
+      <button class="btn" onclick="location.reload()">تحديث</button>
+      <!--who-->
+    </div>
   </header>
 
   <div class="grid">
@@ -5728,6 +5736,19 @@ function prjShareDate(value, lang) {
     return prjShareLang(lang) === 'en'
         ? raw
         : parts[2] + '-' + parts[1] + '-' + parts[0];
+}
+
+function prjAdminWhoBar(request) {
+    let email = '';
+    try {
+        email = String(request.headers.get('Cf-Access-Authenticated-User-Email') || '').trim();
+    } catch (error) {
+        email = '';
+    }
+    const safe = prjEsc(email);
+    return '<span class="who" style="font-size:12px;color:#94a3b8;display:inline-flex;gap:8px;align-items:center">'
+        + (safe ? '<span>داخل باسم: ' + safe + '</span>' : '')
+        + '<a href="/cdn-cgi/access/logout" style="color:#d4af37;text-decoration:none">خروج</a></span>';
 }
 
 function prjShareShell(title, inner, lang) {
@@ -9306,7 +9327,7 @@ export default {
             if (!dropAccess.ok) {
                 return jsonResponse({ status: 'error', error: dropAccess.reason }, dropAccess.status || 401, cors);
             }
-            return new Response(PRJ_DROP_HTML, {
+            return new Response(PRJ_DROP_HTML.replace('<!--who-->', prjAdminWhoBar(request)), {
                 status: 200,
                 headers: {
                     'Content-Type': 'text/html; charset=utf-8',
@@ -9326,7 +9347,7 @@ export default {
             if (!access.ok) {
                 return jsonResponse({ status: 'error', error: access.reason }, access.status || 401, cors);
             }
-            return new Response(ADMIN_PANEL_HTML, {
+            return new Response(ADMIN_PANEL_HTML.replace('<!--who-->', prjAdminWhoBar(request)), {
                 status: 200,
                 headers: {
                     'Content-Type': 'text/html; charset=utf-8',
