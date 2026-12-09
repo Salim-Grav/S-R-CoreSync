@@ -2289,11 +2289,11 @@ async function main() {
         analyzed.length ? String(analyzed[0].prompt.length) : 'no call');
     check('an analysis becomes a draft priced from the book, BTW included',
         res.status === 201 && /^pfd_/.test(proformaId)
-        && body.subtotalCents === 407800 && body.vatCents === 85638 && body.totalCents === 493438
+        && body.subtotalCents === 699800 && body.vatCents === 146958 && body.totalCents === 846758
         && body.lines.length === 3,
         `${res.status} ${body.error || ''} sub=${body.subtotalCents} vat=${body.vatCents} total=${body.totalCents}`);
     check('the figures the model wrote are ignored',
-        body.lines.every(line => line.amountCents === ({ website: 98000, core_care_business: 34900, module_custom: 240000 })[line.code]),
+        body.lines.every(line => line.amountCents === ({ website: 390000, core_care_business: 34900, module_custom: 240000 })[line.code]),
         JSON.stringify(body.lines.map(l => [l.code, l.amountCents, l.qty])));
     check('a need with no exact item is priced as build modules, marked estimated',
         body.requirements.length === 3 && body.requirements[2].code === 'module_custom'
@@ -2301,8 +2301,9 @@ async function main() {
         && body.lines.some(line => line.code === 'module_custom' && line.estimated === true)
         && body.estimated === 1 && body.needsPricing === false,
         JSON.stringify(body.requirements.map(r => [r.code, r.estimated])));
-    check('and the plan says in words that a number is an estimate',
-        (body.warnings || []).some(text => text.indexOf('تقديرياً') >= 0),
+    check('the estimate is marked on its line, not announced as a warning',
+        (body.lines || []).some(line => line.code === 'module_custom' && line.estimated === true)
+        && !(body.warnings || []).some(text => text.indexOf('تقديرياً') >= 0),
         JSON.stringify(body.warnings));
 
     res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze?fresh=1`, {
@@ -2378,7 +2379,7 @@ async function main() {
     const listedDraft = (body.drafts || []).filter(item => item.draft_id === proformaId)[0];
     check('the project lists its draft with its totals',
         res.status === 200 && Boolean(listedDraft)
-        && listedDraft.status === 'draft' && listedDraft.total_cents === 493438,
+        && listedDraft.status === 'draft' && listedDraft.total_cents === 846758,
         `${res.status} ${JSON.stringify(body.drafts && body.drafts[0])}`);
 
     res = await worker.fetch(request(`/api/proformas/${proformaId}/approve`, {
@@ -2419,7 +2420,7 @@ async function main() {
     check('the draft can be read back with its lines and quotes',
         res.status === 200 && body.draft.lines.length === 3
         && body.draft.requirements.requirements.length === 3
-        && body.draft.totalCents === 493438,
+        && body.draft.totalCents === 846758,
         `${res.status} ${JSON.stringify(body.draft && body.draft.lines && body.draft.lines.length)}`);
 
     // ---- A proposal leaves as a link, and only when approved --------------
@@ -2457,9 +2458,9 @@ async function main() {
     res = await worker.fetch(request(shareUrl), env, {});
     const sharePage = await res.text();
     check('a stranger with the link sees the quote and its total',
-        res.status === 200 && sharePage.indexOf('4,934.38') >= 0
+        res.status === 200 && sharePage.indexOf('8,467.58') >= 0
         && sharePage.indexOf('noindex') >= 0,
-        `${res.status} total=${sharePage.indexOf('4,934.38') >= 0}`);
+        `${res.status} total=${sharePage.indexOf('8,467.58') >= 0}`);
 
     // A European client has to be able to read what he is signing.
     res = await worker.fetch(request(shareUrl + '?lang=nl'), env, {});
@@ -2467,8 +2468,8 @@ async function main() {
     check('the quote opens in Dutch, with Dutch money and Dutch headings',
         res.status === 200 && dutchPage.indexOf('lang="nl"') >= 0
         && dutchPage.indexOf('Offerte') >= 0 && dutchPage.indexOf('Subtotaal') >= 0
-        && dutchPage.indexOf('4.934,38') >= 0 && dutchPage.indexOf('BTW') >= 0,
-        `${res.status} ${dutchPage.indexOf('4.934,38')}`);
+        && dutchPage.indexOf('8.467,58') >= 0 && dutchPage.indexOf('BTW') >= 0,
+        `${res.status} ${dutchPage.indexOf('8.467,58')}`);
     check('a price-book item is named in Dutch, not left in Arabic',
         dutchPage.indexOf('Website') >= 0 && dutchPage.indexOf('المواقع الفاخرة') === -1,
         String(dutchPage.indexOf('Website')));
@@ -2536,7 +2537,7 @@ async function main() {
     }), chatShapeEnv, {});
     body = await res.json();
     check('a chat-shaped answer is read, not stringified to [object Object]',
-        res.status === 201 && body.lines.length === 3 && body.totalCents === 493438
+        res.status === 201 && body.lines.length === 3 && body.totalCents === 846758
         && body.coverage.checked === true,
         `${res.status} ${body.error || ''} lines=${(body.lines || []).length} ${body.totalCents}`);
 
@@ -2559,7 +2560,7 @@ async function main() {
     check('an uncovered need is found, quoted and stored with the draft',
         res.status === 201 && body.coverage && body.coverage.checked === true
         && body.coverage.complete === false && body.coverage.uncovered.length === 1
-        && body.warnings.length === 2,
+        && body.coverage.uncoveredFilled === 1 && body.warnings.length === 0,
         `${res.status} ${JSON.stringify(body.coverage)}`);
 
     const storedCoverage = env.__db.prepare(
@@ -2599,7 +2600,7 @@ async function main() {
     check('a need the transcript does not contain is dropped',
         res.status === 201 && body.coverage.checked === true
         && body.coverage.complete === true && body.coverage.uncovered.length === 0
-        && body.warnings.length === 1,
+        && body.warnings.length === 0,
         `${res.status} ${JSON.stringify(body.coverage)}`);
 
     // The owner's report: the same file, read twice, gave a different price.
@@ -2656,8 +2657,7 @@ async function main() {
         res.status === 201 && body.coverage.checked === false
         && body.coverage.error === 'coverage-call-failed'
         && body.warnings.some(text => text.indexOf('تعذر فحص التغطية') >= 0)
-        && body.warnings.some(text => text.indexOf('تقديرياً') >= 0)
-        && body.totalCents === 493438,
+        && body.totalCents === 846758,
         `${res.status} ${JSON.stringify(body.coverage)}`);
 
     await worker.fetch(request(`/api/proformas/${unguardedId}/review`, {
@@ -2946,6 +2946,118 @@ async function main() {
         && whoHtml.indexOf('/cdn-cgi/access/logout') >= 0,
         `${res.status}`);
 
+    // ---- The owner's own door: email, password, roles ---------------------
+    // The owner asked for what every shop has: his email and password, not a
+    // Cloudflare detour each time, and later a team with roles. These checks hold
+    // the whole path: create the owner behind Access, then sign in at /app.
+    const bossEmail = 'owner@example.com';
+    const bossPassword = 'korrect-horse-9';
+    let own = await worker.fetch(request('/api/admin/account/password', {
+        method: 'POST', ...jsonBody({ name: 'سالم', password: 'short' }), headers: staffAuth
+    }), env, {});
+    let ownBody = await own.json();
+    check('a short password is refused before it can become the owner key',
+        own.status === 422 && ownBody.error === 'weak-password', `${own.status} ${ownBody.error || ''}`);
+
+    own = await worker.fetch(request('/api/admin/account/password', {
+        method: 'POST', ...jsonBody({ name: 'سالم', password: bossPassword }), headers: staffAuth
+    }), env, {});
+    ownBody = await own.json();
+    check('the Access-proved owner creates his own email and password once',
+        own.status === 200 && ownBody.email === bossEmail, `${own.status} ${ownBody.error || ''}`);
+
+    const storedBoss = env.__db.prepare('SELECT password_hash, password_salt, role FROM staff_accounts WHERE email = ?')
+        .get(bossEmail);
+    check('the password is never stored, only a salted PBKDF2 hash',
+        !!storedBoss && storedBoss.role === 'owner'
+        && storedBoss.password_hash !== bossPassword && String(storedBoss.password_salt).length >= 20,
+        storedBoss ? storedBoss.role : 'missing');
+
+    let login = await worker.fetch(request('/api/app/login', {
+        method: 'POST', ...jsonBody({ email: bossEmail, password: bossPassword })
+    }), env, {});
+    const bossCookie = String(login.headers.get('set-cookie') || '').split(';')[0];
+    check('the owner signs in at /app with his email and password',
+        login.status === 200 && bossCookie.indexOf('__Host-sr_staff=') === 0,
+        `${login.status} ${bossCookie.slice(0, 24)}`);
+
+    login = await worker.fetch(request('/api/app/login', {
+        method: 'POST', ...jsonBody({ email: bossEmail, password: 'wrong-password' })
+    }), env, {});
+    check('a wrong password is refused without saying which part was wrong',
+        login.status === 401 && (await login.json()).error === 'invalid-credentials', String(login.status));
+
+    const bossAuth = { 'Cookie': bossCookie };
+    let app = await worker.fetch(request('/app', { headers: bossAuth }), env, {});
+    let appHtml = await app.text();
+    check('the workspace greets him by name and offers the dossier door',
+        app.status === 200 && appHtml.indexOf('سالم') >= 0 && appHtml.indexOf('/app/drop') >= 0,
+        `${app.status}`);
+
+    app = await worker.fetch(request('/app/drop', { headers: bossAuth }), env, {});
+    appHtml = await app.text();
+    check('the employee copy links to the workspace, never to the Access console',
+        appHtml.indexOf('href="/admin"') === -1 && appHtml.indexOf('href="/app"') >= 0,
+        String(appHtml.indexOf('href="/admin"')));
+
+    check('the drop page works under his own login, with the same plan tools',
+        app.status === 200 && appHtml.indexOf('/api/app/projects') >= 0
+        && appHtml.indexOf('/api/admin/') === -1 && appHtml.indexOf('id="addCode"') >= 0,
+        `${app.status}`);
+
+    app = await worker.fetch(request('/app', {}), env, {});
+    check('a stranger without a session is sent to the login page, not the workspace',
+        app.status === 302 && String(app.headers.get('location') || '').indexOf('/app/login') >= 0,
+        `${app.status} ${app.headers.get('location') || ''}`);
+
+    // An employee is invited, sets his own password, and gets a role.
+    let invite = await worker.fetch(request('/api/app/team/invite', {
+        method: 'POST', headers: bossAuth,
+        ...jsonBody({ name: 'رائد', email: 'raed@example.com', role: 'member' })
+    }), env, {});
+    let inviteBody = await invite.json();
+    check('the owner invites an employee and gets a one-time link',
+        invite.status === 201 && String(inviteBody.link || '').indexOf('/app/invite/') > 0,
+        `${invite.status} ${inviteBody.error || ''}`);
+
+    const inviteToken = String(inviteBody.link || '').split('/app/invite/')[1] || '';
+    let accept = await worker.fetch(request('/api/app/invite/accept', {
+        method: 'POST',
+        ...jsonBody({ token: inviteToken, name: 'رائد', password: 'raed-password-1' })
+    }), env, {});
+    const memberCookie = String(accept.headers.get('set-cookie') || '').split(';')[0];
+    check('the invitation becomes an account with the role it named',
+        accept.status === 200 && memberCookie.indexOf('__Host-sr_staff=') === 0, String(accept.status));
+
+    const leaked = env.__db.prepare('SELECT role FROM staff_accounts WHERE email = ?').get('raed@example.com');
+    check('the invited account carries the role from the invitation', !!leaked && leaked.role === 'member',
+        leaked ? leaked.role : 'missing');
+
+    let again = await worker.fetch(request('/api/app/invite/accept', {
+        method: 'POST', ...jsonBody({ token: inviteToken, name: 'رائد', password: 'another-pass-1' })
+    }), env, {});
+    check('a used invitation cannot be replayed', again.status >= 400, String(again.status));
+
+    const memberAuth = { 'Cookie': memberCookie };
+    const memberPage = await worker.fetch(request('/app/team', { headers: memberAuth }), env, {});
+    check('a member cannot open the team page', memberPage.status === 403, String(memberPage.status));
+
+    // ---- the price book can finish the plan by hand -----------------------
+    const book = await worker.fetch(request('/api/app/pricebook', { headers: bossAuth }), env, {});
+    const bookBody = await book.json();
+    const site = (bookBody.items || []).find(item => item.code === 'website');
+    const brand = (bookBody.items || []).find(item => item.code === 'branding');
+    check('the website and the identity are real lines in the book, priced as work',
+        book.status === 200 && site && site.amount_cents === 390000
+        && brand && brand.amount_cents === 240000,
+        site && brand ? `${site.amount_cents}/${brand.amount_cents}` : 'missing');
+
+    appHtml = await (await worker.fetch(request('/admin/drop', { headers: staffAuth }), env, {})).text();
+    check('the plan no longer opens with a list of what it failed to price',
+        appHtml.indexOf('تنبيهات: ما لم يدخل التسعير') === -1
+        && appHtml.indexOf('notesTitle') >= 0 && appHtml.indexOf('أضف بنداً') >= 0,
+        String(appHtml.indexOf('تنبيهات')));
+
     res = await worker.fetch(request('/admin/drop', { headers: staffAuth }), env, {});
     const dropHeaders = res.headers;
     check('the drop page forbids framing and caching',
@@ -3084,7 +3196,7 @@ async function main() {
     check('a point the model left out is still on the plan, marked as found in the text',
         dossierAnalysis.autoAdded >= 1
         && dossierAnalysis.requirements.some(item => item.auto === true && item.code)
-        && (dossierAnalysis.warnings || []).some(text => text.indexOf('آلياً') >= 0),
+        && !(dossierAnalysis.warnings || []).some(text => text.indexOf('راجعها') >= 0),
         `autoAdded=${dossierAnalysis.autoAdded}`);
     check('the point without an exact item is priced as build, marked estimated',
         dossierAnalysis.requirements.some(item => item.need.indexOf('تطبيق سائقين') !== -1
@@ -3234,6 +3346,36 @@ async function main() {
     res = await worker.fetch(request('/api/projects',
         { headers: { 'Cookie': '__Host-sr_session=' + token } }), env, {});
     check('the revoked session is refused immediately', res.status === 401, `got ${res.status}`);
+
+    // ---- a hand-added line survives «أعد التحليل» -------------------------
+    // The website was a meeting decision, not a sentence in the Word file. If a
+    // re-read dropped it, the owner would have to add it again after every file.
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze?fresh=1`, {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), analysisEnv(goodPayload), {});
+    body = await res.json();
+    const manuals = (body.requirements || []).map(item => ({
+        quote: item.quote, need: item.need, serviceKey: item.serviceKey, code: item.code, qty: item.qty
+    }));
+    manuals.push({
+        quote: 'أُضيف يدوياً من قائمة الأسعار', need: 'يوم تدريب للفريق',
+        serviceKey: 'identity', code: 'training_day', qty: 1, manual: true
+    });
+    res = await worker.fetch(request(`/api/proformas/${body.draftId}/revise`, {
+        method: 'POST', ...jsonBody({ requirements: manuals }), headers: staffAuth
+    }), env, {});
+    const handRevised = await res.json();
+    check('a line added by hand is priced like any other',
+        res.status === 200 && (handRevised.lines || []).some(line => line.code === 'training_day'),
+        `${res.status} ${handRevised.error || ''}`);
+
+    res = await worker.fetch(request(`/api/projects/prj_111111111111/sessions/${sessionId}/analyze?fresh=1`, {
+        method: 'POST', ...jsonBody({}), headers: staffAuth
+    }), analysisEnv(goodPayload), {});
+    body = await res.json();
+    check('re-reading the file keeps the hand-added website on the plan',
+        res.status === 201 && (body.requirements || []).some(item => item.code === 'training_day' && item.manual === true),
+        JSON.stringify((body.requirements || []).map(item => [item.code, item.manual])));
 
     console.log('='.repeat(70));
     console.log(`RESULT: ${passed} passed, ${failed} failed`);

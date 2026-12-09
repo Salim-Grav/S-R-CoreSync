@@ -250,7 +250,16 @@ async function verifyAdminAccessChecked(request, env) {
     }
 
     const token = request.headers.get('Cf-Access-Jwt-Assertion') || '';
-    if (!token) return { ok: false, status: 401, reason: 'unauthorized', cause: 'no-token' };
+    if (!token) {
+        // Access alone cannot seat a team without handing every employee a
+        // Cloudflare account, so the owner asked for his own email and password.
+        // This is that door: a 30-day HttpOnly session, issued only to an active
+        // staff account. Access keeps guarding /admin at the edge; /app never
+        // reaches the edge, and its API calls land on these same handlers.
+        const staff = await prjStaffSession(request, env);
+        if (staff) return staff;
+        return { ok: false, status: 401, reason: 'unauthorized', cause: 'no-token' };
+    }
     const parts = token.split('.');
     if (parts.length !== 3) return { ok: false, status: 401, reason: 'unauthorized', cause: 'malformed-token' };
 
@@ -292,7 +301,7 @@ async function verifyAdminAccessChecked(request, env) {
         if (!allowedEmails.includes(String(claims.email).toLowerCase())) {
             return { ok: false, status: 403, reason: 'forbidden', cause: 'email-not-allowed' };
         }
-        return { ok: true, issuer: claims.iss, subject: claims.sub, email: String(claims.email).toLowerCase() };
+        return { ok: true, via: 'access', issuer: claims.iss, subject: claims.sub, email: String(claims.email).toLowerCase() };
     } catch (error) {
         return { ok: false, status: 401, reason: 'unauthorized', cause: 'token-parse-error' };
     }
@@ -2987,6 +2996,12 @@ const PRJ_DROP_HTML = `<!DOCTYPE html>
 
     <h2 style="margin-top:20px">النقاط — أزل ما لا تريده، السعر يتغيّر معك</h2>
     <div class="points" id="points"></div>
+    <div class="row" style="margin-top:10px">
+      <select id="addCode" style="flex:2 1 300px"><option value="">— أضف بنداً من قائمة الأسعار —</option></select>
+      <input id="addQty" type="number" min="1" max="12" value="1" style="width:84px">
+      <button class="btn ghost" id="addBtn" type="button">أضف</button>
+    </div>
+    <div class="muted" style="margin-top:4px">لطلب قاله العميل في الاجتماع ولم يُكتب في الملف — كالموقع أو الهوية.</div>
 
     <h2 style="margin-top:22px">البنود في العرض</h2>
     <table>
@@ -2995,7 +3010,7 @@ const PRJ_DROP_HTML = `<!DOCTYPE html>
     </table>
     <div class="totals" id="totals"></div>
 
-    <h2 style="margin-top:22px">تنبيهات: ما لم يدخل التسعير أو يحتاج تثبيتاً</h2>
+    <h2 id="notesTitle" class="hidden" style="margin-top:22px">نقاط بلا بند في قائمة الأسعار</h2>
     <ul id="gaps"></ul>
 
     <div class="row">
@@ -3174,6 +3189,53 @@ const PRJ_DROP_HTML = `<!DOCTYPE html>
     });
   }
 
+  var BOOK = null;
+  function loadBook() {
+    if (BOOK) return Promise.resolve(BOOK);
+    return fetch('/api/admin/pricebook', { credentials: 'same-origin' })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (data) {
+        BOOK = (data && data.items) || [];
+        var sel = el('addCode');
+        var groups = {};
+        BOOK.forEach(function (item) {
+          var name = SERVICE_NAMES[item.service_key] || item.service_key || 'أخرى';
+          if (!groups[name]) {
+            groups[name] = document.createElement('optgroup');
+            groups[name].label = name;
+            sel.appendChild(groups[name]);
+          }
+          var option = document.createElement('option');
+          option.value = item.code;
+          option.textContent = item.label_ar + ' — ' + money(item.amount_cents);
+          groups[name].appendChild(option);
+        });
+        return BOOK;
+      })
+      .catch(function () { return []; });
+  }
+
+  function addFromBook() {
+    if (state.locked) { say('الخطة معتمدة — أعد التحليل لتصدر نسخة جديدة قابلة للتعديل.'); return; }
+    var code = el('addCode').value;
+    if (!code) { say('<span class="err">اختر بنداً أولاً.</span>'); return; }
+    var item = (BOOK || []).filter(function (row) { return row.code === code; })[0];
+    if (!item) return;
+    var qty = Math.max(1, Math.min(12, Number(el('addQty').value) || 1));
+    state.master.push({
+      quote: 'أُضيف يدوياً من قائمة الأسعار',
+      need: item.label_ar,
+      serviceKey: item.service_key,
+      code: item.code,
+      qty: qty,
+      manual: true
+    });
+    el('addQty').value = '1';
+    el('addCode').value = '';
+    renderPoints();
+    savePlan();
+  }
+
   function renderPlan(data, fresh) {
     if (fresh) {
       state.master = data.requirements || [];
@@ -3217,11 +3279,15 @@ const PRJ_DROP_HTML = `<!DOCTYPE html>
       + bandLine;
     var gaps = el('gaps');
     gaps.innerHTML = '';
-    var list = (data.gaps || []).concat(data.warnings || []);
+    var list = (data.gaps || []);
     list.forEach(function (gap) {
       var li = document.createElement('li'); li.textContent = gap; gaps.appendChild(li);
     });
-    if (!list.length) gaps.innerHTML = '<li class="muted">لا شيء غير مغطى.</li>';
+    el('notesTitle').classList.toggle('hidden', !list.length);
+    if (data.cached) {
+      say('<span class="ok">نفس الملف ونفس الأسعار — هذه خطتك السابقة كما هي. '
+        + 'لتغييرها اضغط «أعد التحليل».</span>');
+    }
     el('spread').textContent = spreadOf(selectedRequirements()) || '';
     renderPoints();
     result.classList.remove('hidden');
@@ -3367,6 +3433,8 @@ const PRJ_DROP_HTML = `<!DOCTYPE html>
   });
   go.addEventListener('click', run);
   el('approve').addEventListener('click', approveAndShare);
+  el('addBtn').addEventListener('click', addFromBook);
+  loadBook();
 })();
 </script>
 </body>
@@ -4453,6 +4521,15 @@ refreshQueues();
 
 const PRJ_SESSION_COOKIE = '__Host-sr_session';
 const PRJ_SESSION_TTL_SECONDS = 12 * 60 * 60;
+// The staff door is separate from the client portal on purpose: its own cookie,
+// its own lifetime, its own table of accounts. A client session can never become
+// a staff session by accident, and a staff sign-out cannot drop a client's links.
+const PRJ_STAFF_COOKIE = '__Host-sr_staff';
+const PRJ_STAFF_TTL_SECONDS = 30 * 24 * 60 * 60;
+const PRJ_STAFF_ITERATIONS = 210000;
+const PRJ_STAFF_MIN_PASSWORD = 10;
+const PRJ_INVITE_TTL_SECONDS = 7 * 24 * 60 * 60;
+const PRJ_STAFF_ROLES = ['owner', 'manager', 'member'];
 const PRJ_OTP_TTL_SECONDS = 10 * 60;
 const PRJ_OTP_MAX_ATTEMPTS = 5;
 const PRJ_OTP_MAX_PER_HOUR = 5;
@@ -4772,6 +4849,65 @@ function prjSweepMentions(text, requirements, catalog) {
     return { requirements: list, added: added };
 }
 
+// A finding from the coverage pass is a sentence, not a code. It is matched
+// against the catalogue's own terms first; a real capability with no named item
+// is priced as one build module, and a restatement of something already in the
+// plan is dropped rather than double-billed.
+async function prjManualCarry(env, projectId, requirements) {
+    const list = Array.isArray(requirements) ? requirements.slice() : [];
+    const covered = new Set();
+    for (const item of list) if (item && item.code) covered.add(String(item.code));
+    const previous = await prjDbFirst(env,
+        'SELECT requirements_json FROM proforma_drafts WHERE project_id = ? '
+        + 'ORDER BY created_at DESC LIMIT 1', [projectId]);
+    if (!previous) return list;
+    let stored = {};
+    try { stored = JSON.parse(previous.requirements_json) || {}; } catch (error) { return list; }
+    const rows = Array.isArray(stored.requirements) ? stored.requirements : [];
+    for (const row of rows) {
+        if (!row || row.manual !== true || !row.code || covered.has(String(row.code))) continue;
+        list.push(row);
+        covered.add(String(row.code));
+    }
+    return list;
+}
+
+function prjFillUncovered(findings, requirements, catalog) {
+    const list = Array.isArray(requirements) ? requirements.slice() : [];
+    const seen = new Set();
+    for (const item of list) seen.add(prjFoldArabic(String((item && item.need) || '')));
+    const withTerms = catalog.filter(function (item) { return item && item.match_terms; });
+    const hasCustom = catalog.some(function (item) { return item && item.code === 'module_custom'; });
+    let added = 0;
+    for (const finding of findings || []) {
+        if (added >= 3) break;
+        const need = prjClampText(finding && finding.need, 200);
+        if (!need) continue;
+        const folded = prjFoldArabic(need);
+        if (!folded || seen.has(folded)) continue;
+        let code = null;
+        for (const item of withTerms) {
+            const terms = String(item.match_terms).split(',')
+                .map(function (t) { return t.trim(); }).filter(Boolean);
+            if (terms.some(function (term) { return folded.indexOf(prjFoldArabic(term)) !== -1; })) {
+                code = item.code;
+                break;
+            }
+        }
+        if (!code) {
+            if (!hasCustom) continue;
+            code = 'module_custom';
+        }
+        list.push({
+            quote: need, need: need, serviceKey: null, code: code, qty: 1,
+            note: 'استُخرجت من فحص التغطية لتكتمل الخطة', auto: true
+        });
+        seen.add(folded);
+        added += 1;
+    }
+    return { requirements: list, added: added };
+}
+
 // The same arithmetic as the draft builder, for a plan that came back from the
 // store: the market position must not depend on which path produced the plan.
 function prjMarketFromLines(lines) {
@@ -4923,6 +5059,10 @@ function prjBuildDraft(analysis, catalog) {
             carried: raw.carried === true || undefined,
             // A point the sweep found in the text, not one the model returned.
             auto: raw.auto === true || undefined,
+            // A line the owner put there himself — the website he heard in the
+            // meeting. It must survive a re-read of the file, so the flag travels
+            // with the point all the way into the stored draft.
+            manual: raw.manual === true || undefined,
             estimated: raw.estimated === true || undefined
         });
         if (item) {
@@ -5240,6 +5380,12 @@ async function prjCoverageCheck(env, transcript, draft, model) {
 
 async function prjProformaTransition(env, request, route, principal, cors, target) {
     if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+    if (target === 'approved' && !prjRoleAllows(principal.staffRole, 'money')) {
+        return prjJson({
+            status: 'error', error: 'forbidden',
+            detail: 'دورك لا يسمح باعتماد العرض. اطلب من المالك أو المدير.'
+        }, 403, cors);
+    }
     const draft = await prjDbFirst(env,
         'SELECT draft_id, project_id, session_id, status, requirements_json FROM proforma_drafts '
         + 'WHERE draft_id = ? LIMIT 1',
@@ -5748,6 +5894,7 @@ function prjAdminWhoBar(request) {
     const safe = prjEsc(email);
     return '<span class="who" style="font-size:12px;color:#94a3b8;display:inline-flex;gap:8px;align-items:center">'
         + (safe ? '<span>داخل باسم: ' + safe + '</span>' : '')
+        + '<a href="/admin/account" style="color:#d4af37;text-decoration:none">حسابي</a>'
         + '<a href="/cdn-cgi/access/logout" style="color:#d4af37;text-decoration:none">خروج</a></span>';
 }
 
@@ -6341,6 +6488,21 @@ async function prjResolvePrincipal(request, env) {
         };
     }
 
+    const staff = await prjStaffSession(request, env);
+    if (staff) {
+        return {
+            ok: true,
+            via: 'staff-session',
+            principal: {
+                issuer: PRJ_ISSUER_STAFF,
+                subject: staff.email,
+                email: staff.email,
+                staff: true,
+                staffRole: staff.role
+            }
+        };
+    }
+
     const token = prjReadCookie(request, PRJ_SESSION_COOKIE);
     if (!token) return { ok: false, status: 401, reason: 'unauthorized' };
 
@@ -6366,11 +6528,18 @@ async function prjResolvePrincipal(request, env) {
 }
 
 async function prjMembership(env, projectId, principal) {
-    return prjDbFirst(env,
+    const row = await prjDbFirst(env,
         'SELECT membership_id, role FROM project_memberships '
         + 'WHERE project_id = ? AND principal_issuer = ? AND principal_subject = ? '
         + 'AND revoked_at IS NULL LIMIT 1',
         [projectId, principal.issuer, principal.subject]);
+    // An office works one pipeline: any signed-in employee can open any dossier,
+    // and the role gate — not a private row — decides who may approve or send.
+    // Without this the owner would be locked out of plans his own team built.
+    if (!row && principal && principal.staff) {
+        return { membership_id: null, role: 'staff', virtual: true };
+    }
+    return row;
 }
 
 async function prjSession(env, projectId, sessionId) {
@@ -6437,19 +6606,100 @@ function sixDigitCode() {
     return String(100000 + (buffer[0] % 900000));
 }
 
-async function prjUpsertPrincipal(env, email) {
+async function prjUpsertPrincipal(env, email, issuer) {
+    const use = issuer || PRJ_ISSUER_CLIENT;
     const now = new Date().toISOString();
     const principalId = 'prn_' + prjRandomHex(8);
     const ok = await prjDbRun(env,
         'INSERT INTO principals (principal_id, issuer, subject, email, email_verified, created_at, last_seen_at) '
         + 'VALUES (?, ?, ?, ?, 1, ?, ?) '
         + 'ON CONFLICT(issuer, subject) DO UPDATE SET email_verified = 1, last_seen_at = excluded.last_seen_at',
-        [principalId, PRJ_ISSUER_CLIENT, email, email, now, now]);
+        [principalId, use, email, email, now, now]);
     if (!ok) return null;
     const row = await prjDbFirst(env,
         'SELECT principal_id FROM principals WHERE issuer = ? AND subject = ? LIMIT 1',
-        [PRJ_ISSUER_CLIENT, email]);
+        [use, email]);
     return row ? row.principal_id : null;
+}
+
+// ---- Staff accounts ------------------------------------------------------
+// PBKDF2-SHA256, per-account salt, iteration count stored beside the hash so it
+// can be raised later without locking anyone out. Nothing reversible is kept.
+function prjB64(bytes) {
+    let out = '';
+    for (let i = 0; i < bytes.length; i++) out += String.fromCharCode(bytes[i]);
+    return btoa(out);
+}
+
+function prjStaffSalt() {
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    return prjB64(bytes);
+}
+
+async function prjDerivePassword(password, saltB64, iterations) {
+    const raw = atob(saltB64);
+    const salt = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) salt[i] = raw.charCodeAt(i);
+    const key = await crypto.subtle.importKey(
+        'raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits(
+        { name: 'PBKDF2', salt: salt, iterations: iterations, hash: 'SHA-256' }, key, 256);
+    return prjB64(new Uint8Array(bits));
+}
+
+async function prjStaffByEmail(env, email) {
+    return prjDbFirst(env, 'SELECT * FROM staff_accounts WHERE email = ? LIMIT 1',
+        [String(email || '').toLowerCase()]);
+}
+
+// One resolver for every door: an Access assertion returns the same shape as a
+// password session, so no route has to know which one the owner used.
+async function prjStaffSession(request, env) {
+    if (!env || !env.DB) return null;
+    const token = prjReadCookie(request, PRJ_STAFF_COOKIE);
+    if (!token) return null;
+    const hash = await prjSha256Hex(token);
+    const row = await prjDbFirst(env,
+        'SELECT s.session_hash, s.expires_at, p.issuer, p.email FROM sessions s '
+        + 'JOIN principals p ON p.principal_id = s.principal_id '
+        + 'WHERE s.session_hash = ? AND s.revoked_at IS NULL LIMIT 1', [hash]);
+    if (!row) return null;
+    if (Date.parse(row.expires_at) <= Date.now()) return null;
+    if (row.issuer !== PRJ_ISSUER_STAFF) return null;
+    const account = await prjStaffByEmail(env, row.email);
+    if (!account || account.disabled_at) return null;
+    return {
+        ok: true, via: 'staff-session', issuer: PRJ_ISSUER_STAFF, subject: account.email,
+        email: account.email, name: account.name, role: account.role,
+        accountId: account.account_id, sessionHash: hash
+    };
+}
+
+function prjStaffCookie(token, maxAge) {
+    return PRJ_STAFF_COOKIE + '=' + token + '; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=' + maxAge;
+}
+
+function prjClearStaffCookie() {
+    return PRJ_STAFF_COOKIE + '=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0';
+}
+
+function prjStaffRoleLabel(role) {
+    return role === 'owner' ? 'مالك' : (role === 'manager' ? 'مدير' : 'عضو');
+}
+
+// A member works the plan; approving and sending money out is the owner's or a
+// manager's call. Access staff carry no role and keep full rights.
+function prjRoleAllows(role, action) {
+    if (!role) return true;
+    if (role === 'owner' || role === 'manager') return true;
+    return action !== 'money' && action !== 'team';
+}
+
+async function prjStartStaffSession(env, email) {
+    const principalId = await prjUpsertPrincipal(env, email, PRJ_ISSUER_STAFF);
+    if (!principalId) return null;
+    return prjCreateSession(env, principalId);
 }
 
 async function prjRevokeSession(env, principal) {
@@ -7423,10 +7673,15 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
         const swept = isDossier && carried.requirements
             ? prjSweepMentions(transcript, carried.requirements, catalog)
             : { requirements: carried.requirements, added: 0 };
-        const pricedNeeds = swept.requirements
-            ? prjPriceEveryNeed(swept.requirements, catalog)
+        // Only a real list can carry additions; an answer with no requirements is
+        // still refused, so a broken read cannot be papered over with old lines.
+        const withManual = Array.isArray(swept.requirements)
+            ? await prjManualCarry(env, route.projectId, swept.requirements)
+            : swept.requirements;
+        const pricedNeeds = withManual
+            ? prjPriceEveryNeed(withManual, catalog)
             : { requirements: null, estimated: 0 };
-        const built = prjBuildDraft(
+        let built = prjBuildDraft(
             Object.assign({}, merged, { requirements: pricedNeeds.requirements }), catalog);
         if (built.error) {
             return prjJson({ status: 'error', error: built.error, detail: built.detail }, 422, cors);
@@ -7438,7 +7693,26 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
         const coverageParts = [];
         for (const segment of used) coverageParts.push(await prjCoverageCheck(env, segment, built, model));
         const coverage = prjMergeCoverage(coverageParts);
-        const warnings = coverage.uncovered.map(function (item) {
+        // Anything the second pass found and no line carried is priced here, so
+        // the sheet is complete before the owner reads it. The tags on the lines
+        // say where they came from; the plan does not apologise for being right.
+        let filledCount = 0;
+        if (coverage.uncovered.length) {
+            const filled = prjFillUncovered(coverage.uncovered, pricedNeeds.requirements || [], catalog);
+            if (filled.added) {
+                const repriced = prjPriceEveryNeed(filled.requirements, catalog);
+                const rebuilt = prjBuildDraft(
+                    Object.assign({}, merged, { requirements: repriced.requirements }), catalog);
+                if (!rebuilt.error) {
+                    built = rebuilt;
+                    pricedNeeds.requirements = repriced.requirements;
+                    pricedNeeds.estimated = repriced.estimated;
+                    filledCount = filled.added;
+                }
+            }
+        }
+        if (filledCount) coverage.uncoveredFilled = filledCount;
+        const warnings = coverage.uncovered.slice(filledCount).map(function (item) {
             return 'حاجة غير مغطاة: ' + item.need;
         });
         if (coverage.segmentsFailed) {
@@ -7450,12 +7724,6 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
         if (failedSegments) {
             warnings.push('تعذر تحليل ' + failedSegments + ' من ' + used.length
                 + ' مقاطع — قد تنقص بنود من النص.');
-        }
-        if (pricedNeeds.estimated) {
-            warnings.push('سُعّرت ' + pricedNeeds.estimated + ' نقطة تقديرياً (وحدة بناء) — ثبّت نطاقها قبل الاعتماد.');
-        }
-        if (swept.added) {
-            warnings.push('أُضيفت ' + swept.added + ' نقطة من نص الملف آلياً لأن الطلب مذكور فيه — راجعها.');
         }
         if (segments.length > used.length) {
             warnings.push('حُلّل ' + used.length + ' من ' + segments.length + ' مقاطع ('
@@ -7510,7 +7778,7 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
             }),
             carried: carried.carried,
             estimated: pricedNeeds.estimated,
-            autoAdded: swept.added,
+            autoAdded: swept.added + filledCount,
             gaps: built.gaps,
             coverage: coverage,
             warnings: warnings,
@@ -7643,6 +7911,12 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
     // later must not live on in six downloaded copies. Every share is its own
     // token, revocable, expiring, and the page renders the frozen draft.
     if (route.kind === 'proforma-share') {
+        if (!prjRoleAllows(principal.staffRole, 'money')) {
+            return prjJson({
+                status: 'error', error: 'forbidden',
+                detail: 'دورك لا يسمح بإرسال العرض للعميل. اطلب من المالك أو المدير.'
+            }, 403, cors);
+        }
         const draft = await prjDbFirst(env,
             'SELECT draft_id, project_id, status FROM proforma_drafts WHERE draft_id = ? LIMIT 1',
             [route.draftId]);
@@ -8156,6 +8430,563 @@ async function runRetention(env) {
     return { ok: true, purged: purged, filesChecked: files.length };
 }
 
+
+
+// ---- The owner's own door: pages -----------------------------------------
+// One look for every page a staff member sees: the same dark green and gold as
+// the drop page, so /app does not feel like a different product bolted on.
+function prjStaffShell(title, inner, staff) {
+    const who = staff
+        ? '<div class="who"><strong>' + prjEsc(staff.name || staff.email) + '</strong>'
+            + '<span>' + prjEsc(prjStaffRoleLabel(staff.role)) + '</span>'
+            + '<a href="/app/logout">خروج</a></div>'
+        : '';
+    return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
+        + '<meta name="viewport" content="width=device-width, initial-scale=1">'
+        + '<meta name="robots" content="noindex,nofollow">'
+        + '<title>' + prjEsc(title) + ' — S&R CoreSync</title><style>'
+        + '*{box-sizing:border-box}'
+        + "body{margin:0;font-family:'Segoe UI',Tahoma,sans-serif;background:#06150f;color:#e2e8f0;line-height:1.8}"
+        + '.wrap{max-width:900px;margin:0 auto;padding:26px 18px 64px}'
+        + 'header{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;'
+        + 'border-bottom:1px solid rgba(212,175,55,.28);padding-bottom:14px;margin-bottom:24px}'
+        + 'h1{font-size:1.15rem;color:#d4af37;margin:0}'
+        + '.who{display:flex;gap:10px;align-items:center;font-size:.8rem;color:#94a3b8}'
+        + '.who strong{color:#e2e8f0;font-weight:600}.who a{color:#d4af37;text-decoration:none}'
+        + '.card{background:rgba(255,255,255,.03);border:1px solid rgba(212,175,55,.18);border-radius:16px;'
+        + 'padding:22px;margin-bottom:18px}'
+        + '.card h2{font-size:1rem;margin:0 0 12px;color:#fff}'
+        + 'label{display:block;font-size:.8rem;color:#94a3b8;margin-top:12px}'
+        + 'input,select{width:100%;margin-top:6px;padding:10px 12px;border-radius:10px;'
+        + 'border:1px solid rgba(255,255,255,.16);background:#0b1f17;color:#fff;font:inherit;font-size:.9rem}'
+        + '.btn{display:inline-block;padding:11px 18px;border-radius:10px;border:1px solid #d4af37;'
+        + 'background:#d4af37;color:#0b1f17;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}'
+        + '.btn.ghost{background:transparent;color:#f3dfba}'
+        + '.btn.small{padding:6px 12px;font-size:.78rem;font-weight:500}'
+        + '.btn:disabled{opacity:.55;cursor:default}'
+        + '.muted{color:#94a3b8;font-size:.82rem}.err{color:#fca5a5}.ok{color:#34d399}'
+        + 'table{width:100%;border-collapse:collapse;font-size:.85rem}'
+        + 'th,td{text-align:right;padding:9px 6px;border-bottom:1px solid rgba(255,255,255,.08);vertical-align:middle}'
+        + 'th{color:#94a3b8;font-weight:500;font-size:.78rem}'
+        + '.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center}'
+        + '.link{word-break:break-all;background:#0b1f17;border:1px solid rgba(255,255,255,.12);'
+        + 'border-radius:8px;padding:8px 10px;font-size:.75rem;direction:ltr;margin-top:8px;display:none}'
+        + '.pill{font-size:.7rem;padding:2px 9px;border-radius:20px;background:rgba(212,175,55,.16);color:#f3dfba}'
+        + '.pill.off{background:rgba(248,113,113,.16);color:#fca5a5}'
+        + '.hero{font-size:1.35rem;color:#fff;margin:0 0 6px}'
+        + '@media (max-width:620px){.wrap{padding:18px 14px 48px}}'
+        + '</style></head><body><div class="wrap"><header><h1>' + prjEsc(title) + '</h1>' + who
+        + '</header>' + inner + '</div></body></html>';
+}
+
+function prjLoginPage(firstRun) {
+    const inner = '<div class="card" style="max-width:430px;margin:8vh auto 0">'
+        + '<h2 class="hero">دخول الفريق</h2>'
+        + '<div class="muted">بريدك وكلمة سرك — لا حاجة لأي حساب آخر.</div>'
+        + '<form id="f">'
+        + '<label>البريد الإلكتروني<input id="email" type="email" autocomplete="username" required></label>'
+        + '<label>كلمة السر<input id="password" type="password" autocomplete="current-password" required></label>'
+        + '<div class="row"><button class="btn" id="b" type="submit">دخول</button></div>'
+        + '</form>'
+        + '<div id="msg" class="muted" style="margin-top:12px"></div>'
+        + (firstRun
+            ? '<div class="muted" style="margin-top:14px">لا يوجد حساب بعد: '
+                + '<a href="/admin/account" style="color:#d4af37">أنشئ حساب المالك</a> مرة واحدة من لوحة المراقبة.</div>'
+            : '')
+        + '</div>'
+        + '<script>(function(){'
+        + "var f=document.getElementById('f'),msg=document.getElementById('msg'),b=document.getElementById('b');"
+        + 'f.addEventListener("submit",function(e){e.preventDefault();b.disabled=true;msg.textContent="";'
+        + 'fetch("/api/app/login",{method:"POST",credentials:"same-origin",'
+        + 'headers:{"Content-Type":"application/json"},'
+        + 'body:JSON.stringify({email:document.getElementById("email").value,'
+        + 'password:document.getElementById("password").value})})'
+        + '.then(function(r){return r.json().catch(function(){return{};}).then(function(d){'
+        + 'if(r.ok){location.href="/app";return;}'
+        + 'b.disabled=false;'
+        + 'var map={"invalid-credentials":"البريد أو كلمة السر غير صحيحة.",'
+        + '"rate-limited":"محاولات كثيرة — انتظر قليلاً ثم أعد المحاولة.",'
+        + '"locked":"الحساب مقفل مؤقتاً بعد محاولات فاشلة — انتظر 15 دقيقة.",'
+        + '"account-disabled":"هذا الحساب موقوف. راجع المالك."};'
+        + 'msg.innerHTML=\'<span class="err">\'+(map[d.error]||"تعذر الدخول.")+"</span>";'
+        + '});});'
+        + '});'
+        + '})();</script>';
+    return prjStaffShell('دخول الفريق', inner, null);
+}
+
+function prjEuro(cents) {
+    const n = Number(cents) || 0;
+    const whole = String(Math.floor(n / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    const rest = String(Math.abs(n % 100)).padStart(2, '0');
+    return '€ ' + whole + ',' + rest;
+}
+
+function prjAppPage(staff, dossiers) {
+    let rows = '';
+    for (const item of dossiers || []) {
+        const status = item.draft_status === 'approved' ? 'معتمد'
+            : (item.draft_status === 'sent' ? 'مُرسل' : (item.draft_status ? 'مسودة' : 'بلا خطة'));
+        rows += '<tr><td><strong>' + prjEsc(item.client_name) + '</strong>'
+            + '<div class="muted" style="font-size:.75rem">'
+            + prjEsc(String(item.updated_at || '').slice(0, 10)) + '</div></td>'
+            + '<td>' + (item.total_cents ? prjEuro(item.total_cents) : '—') + '</td>'
+            + '<td><span class="pill">' + status + '</span></td></tr>';
+    }
+    if (!rows) {
+        rows = '<tr><td colspan="3" class="muted">لا ملفات بعد — ابدأ بملف العميل الأول.</td></tr>';
+    }
+    const inner = '<div class="card">'
+        + '<h2 class="hero">ملفاته وخططه</h2>'
+        + '<div class="muted">كل شركة ملف؛ وكل ملف يضيف نقاطاً إلى نفس الخطة.</div>'
+        + '<div class="row">'
+        + '<a class="btn" href="/app/drop">ملف عميل ← خطة وسعر</a>'
+        + (prjRoleAllows(staff.role, 'team') ? '<a class="btn ghost" href="/app/team">الفريق والدعوات</a>' : '')
+        + '</div></div>'
+        + '<div class="card"><h2>الملفات</h2>'
+        + '<table><thead><tr><th>العميل</th><th>آخر إجمالي</th><th>الحالة</th></tr></thead>'
+        + '<tbody>' + rows + '</tbody></table></div>';
+    return prjStaffShell('مساحة العمل', inner, staff);
+}
+
+function prjTeamPage(staff, accounts, invites) {
+    let rows = '';
+    for (const account of accounts || []) {
+        const options = PRJ_STAFF_ROLES.map(function (role) {
+            return '<option value="' + role + '"' + (account.role === role ? ' selected' : '')
+                + '>' + prjStaffRoleLabel(role) + '</option>';
+        }).join('');
+        rows += '<tr><td><strong>' + prjEsc(account.name) + '</strong>'
+            + '<div class="muted" style="font-size:.75rem;direction:ltr">' + prjEsc(account.email) + '</div></td>'
+            + '<td><select data-role="' + prjEsc(account.account_id) + '" style="min-width:110px">' + options + '</select></td>'
+            + '<td>' + (account.disabled_at
+                ? '<span class="pill off">موقوف</span>'
+                : '<span class="pill">نشط</span>')
+            + '</td>'
+            + '<td><button class="btn ghost small" data-toggle="' + prjEsc(account.account_id) + '">'
+            + (account.disabled_at ? 'أعد تفعيله' : 'أوقفه') + '</button></td></tr>';
+    }
+    let pending = '';
+    for (const invite of invites || []) {
+        pending += '<tr><td>' + prjEsc(invite.name) + '<div class="muted" style="font-size:.75rem;direction:ltr">'
+            + prjEsc(invite.email) + '</div></td>'
+            + '<td>' + prjStaffRoleLabel(invite.role) + '</td>'
+            + '<td class="muted">' + prjEsc(String(invite.expires_at || '').slice(0, 10)) + '</td></tr>';
+    }
+    const inner = '<div class="card"><h2 class="hero">الفريق</h2>'
+        + '<div class="muted">كل واحد يدخل ببريده وكلمة سرّه. العضو يعمل الخطة، والاعتماد والإرسال للمالك والمدير.</div>'
+        + '<label>اسم الموظف<input id="iName" type="text" placeholder="مثال: رائد"></label>'
+        + '<label>بريده<input id="iEmail" type="email" placeholder="name@company.com" style="direction:ltr"></label>'
+        + '<label>دوره<select id="iRole">'
+        + '<option value="manager">مدير — يعتمد ويرسل</option>'
+        + '<option value="member" selected>عضو — يرفع ويحلل ويسعّر</option>'
+        + '</select></label>'
+        + '<div class="row"><button class="btn" id="invite" type="button">أنشئ دعوة</button></div>'
+        + '<div class="link" id="inviteLink"></div>'
+        + '<div class="muted" id="teamMsg" style="margin-top:10px"></div></div>'
+        + '<div class="card"><h2>الحسابات</h2>'
+        + '<table><thead><tr><th>الاسم</th><th>الدور</th><th>الحالة</th><th></th></tr></thead>'
+        + '<tbody>' + (rows || '<tr><td colspan="4" class="muted">لا حسابات.</td></tr>') + '</tbody></table></div>'
+        + (pending ? '<div class="card"><h2>دعوات لم تُقبل بعد</h2>'
+            + '<table><thead><tr><th>الاسم</th><th>الدور</th><th>تنتهي</th></tr></thead>'
+            + '<tbody>' + pending + '</tbody></table></div>' : '')
+        + '<script>(function(){'
+        + 'var msg=document.getElementById("teamMsg");'
+        + 'function act(url,body){return fetch(url,{method:"POST",credentials:"same-origin",'
+        + 'headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})})'
+        + '.then(function(r){return r.json().catch(function(){return{};}).then(function(d){'
+        + 'if(!r.ok){throw new Error(d.detail||d.error||("HTTP "+r.status));}return d;});});}'
+        + 'document.getElementById("invite").addEventListener("click",function(){'
+        + 'var b=this;b.disabled=true;msg.textContent="";'
+        + 'act("/api/app/team/invite",{name:document.getElementById("iName").value,'
+        + 'email:document.getElementById("iEmail").value,role:document.getElementById("iRole").value})'
+        + '.then(function(d){var box=document.getElementById("inviteLink");'
+        + 'box.textContent=d.link;box.style.display="block";'
+        + 'msg.innerHTML=\'<span class="ok">أُنشئت الدعوة — أرسل الرابط له، أو انسخه بزر.</span>\';'
+        + 'b.disabled=false;})'
+        + '.catch(function(e){msg.innerHTML=\'<span class="err">\'+e.message+"</span>";b.disabled=false;});});'
+        + 'document.querySelectorAll("[data-role]").forEach(function(sel){'
+        + 'sel.addEventListener("change",function(){'
+        + 'act("/api/app/team/role",{accountId:sel.getAttribute("data-role"),role:sel.value})'
+        + '.then(function(){msg.innerHTML=\'<span class="ok">تغيّر الدور.</span>\';})'
+        + '.catch(function(e){msg.innerHTML=\'<span class="err">\'+e.message+"</span>";});});});'
+        + 'document.querySelectorAll("[data-toggle]").forEach(function(btn){'
+        + 'btn.addEventListener("click",function(){'
+        + 'act("/api/app/team/toggle",{accountId:btn.getAttribute("data-toggle")})'
+        + '.then(function(){location.reload();})'
+        + '.catch(function(e){msg.innerHTML=\'<span class="err">\'+e.message+"</span>";});});});'
+        + '})();</script>';
+    return prjStaffShell('الفريق', inner, staff);
+}
+
+function prjInvitePage(invite, token) {
+    const inner = '<div class="card" style="max-width:460px;margin:8vh auto 0">'
+        + '<h2 class="hero">انضم إلى الفريق</h2>'
+        + '<div class="muted">دعوة باسم ' + prjEsc(invite.name) + ' — '
+        + prjEsc(invite.email) + ' · ' + prjStaffRoleLabel(invite.role) + '</div>'
+        + '<form id="f">'
+        + '<label>اسمك<input id="name" type="text" value="' + prjEsc(invite.name) + '" required></label>'
+        + '<label>كلمة سرّك (١٠ أحرف على الأقل)<input id="p1" type="password" autocomplete="new-password" required></label>'
+        + '<label>أعد كتابتها<input id="p2" type="password" autocomplete="new-password" required></label>'
+        + '<div class="row"><button class="btn" id="b" type="submit">أنشئ الحساب وادخل</button></div>'
+        + '</form><div id="msg" class="muted" style="margin-top:12px"></div></div>'
+        + '<script>(function(){'
+        + 'var f=document.getElementById("f"),msg=document.getElementById("msg"),b=document.getElementById("b");'
+        + 'f.addEventListener("submit",function(e){e.preventDefault();'
+        + 'var p1=document.getElementById("p1").value,p2=document.getElementById("p2").value;'
+        + 'if(p1!==p2){msg.innerHTML=\'<span class="err">الكلمتان مختلفتان.</span>\';return;}'
+        + 'if(p1.length<10){msg.innerHTML=\'<span class="err">كلمة السرّ قصيرة.</span>\';return;}'
+        + 'b.disabled=true;msg.textContent="";'
+        + 'fetch("/api/app/invite/accept",{method:"POST",credentials:"same-origin",'
+        + 'headers:{"Content-Type":"application/json"},'
+        + 'body:JSON.stringify({token:' + JSON.stringify(token) + ',name:document.getElementById("name").value,password:p1})})'
+        + '.then(function(r){return r.json().catch(function(){return{};}).then(function(d){'
+        + 'if(r.ok){location.href="/app";return;}b.disabled=false;'
+        + 'msg.innerHTML=\'<span class="err">\'+(d.detail||"تعذر إنشاء الحساب.")+"</span>";'
+        + '});});'
+        + '});'
+        + '})();</script>';
+    return prjStaffShell('دعوة', inner, null);
+}
+
+function prjAccountPage(email, accounts) {
+    let list = '';
+    for (const account of accounts || []) {
+        list += '<tr><td>' + prjEsc(account.name) + '<div class="muted" style="font-size:.75rem;direction:ltr">'
+            + prjEsc(account.email) + '</div></td><td>' + prjStaffRoleLabel(account.role) + '</td></tr>';
+    }
+    const inner = '<div class="card"><h2 class="hero">حسابي</h2>'
+        + '<div class="muted">هذا الحساب يدخل به على <span style="direction:ltr;display:inline-block">/app</span> '
+        + 'بالبريد وكلمة السر — بلا Cloudflare في كل مرة.</div>'
+        + '<label>بريدي<input type="email" value="' + prjEsc(email) + '" readonly></label>'
+        + '<label>اسمي<input id="aName" type="text" placeholder="اسمك كما يظهر للفريق"></label>'
+        + '<label>كلمة سرّ جديدة (١٠ أحرف على الأقل)<input id="aP1" type="password" autocomplete="new-password"></label>'
+        + '<label>أعد كتابتها<input id="aP2" type="password" autocomplete="new-password"></label>'
+        + '<div class="row"><button class="btn" id="aSave" type="button">احفظ</button>'
+        + '<a class="btn ghost" href="/admin/drop">رجوع</a></div>'
+        + '<div id="aMsg" class="muted" style="margin-top:10px"></div></div>'
+        + '<div class="card"><h2>حسابات الفريق</h2>'
+        + '<table><thead><tr><th>الاسم</th><th>الدور</th></tr></thead><tbody>'
+        + (list || '<tr><td colspan="2" class="muted">لا حسابات بعد.</td></tr>')
+        + '</tbody></table>'
+        + '<div class="muted" style="margin-top:10px">الدعوات تُدار من داخل '
+        + '<a href="/app/team" style="color:#d4af37">مساحة العمل</a>.</div></div>'
+        + '<script>(function(){'
+        + 'var msg=document.getElementById("aMsg");'
+        + 'document.getElementById("aSave").addEventListener("click",function(){'
+        + 'var p1=document.getElementById("aP1").value,p2=document.getElementById("aP2").value;'
+        + 'if(p1!==p2){msg.innerHTML=\'<span class="err">الكلمتان مختلفتان.</span>\';return;}'
+        + 'if(p1.length<10){msg.innerHTML=\'<span class="err">كلمة السرّ قصيرة.</span>\';return;}'
+        + 'fetch("/api/admin/account/password",{method:"POST",credentials:"same-origin",'
+        + 'headers:{"Content-Type":"application/json"},'
+        + 'body:JSON.stringify({name:document.getElementById("aName").value,password:p1})})'
+        + '.then(function(r){return r.json().catch(function(){return{};}).then(function(d){'
+        + 'if(r.ok){msg.innerHTML=\'<span class="ok">حُفظ. ادخل من /app/login ببريدك وكلمة سرّك.</span>\';return;}'
+        + 'msg.innerHTML=\'<span class="err">\'+(d.detail||"تعذر الحفظ.")+"</span>";'
+        + '});});'
+        + '});'
+        + '})();</script>';
+    return prjStaffShell('حسابي', inner, null);
+}
+
+async function prjStaffLogin(request, env, cors) {
+    if (request.method !== 'POST') {
+        return prjJson({ status: 'error', error: 'method-not-allowed' }, 405, cors);
+    }
+    if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+    const limit = await checkRateLimit(request, env, 'staff-login');
+    if (!limit.allowed) {
+        return prjJson({ status: 'error', error: 'rate-limited' }, 429,
+            Object.assign({}, cors, { 'Retry-After': String(limit.retryAfter || 60) }));
+    }
+    const body = await prjReadJson(request, 4096);
+    if (body.error) return prjJson({ status: 'error', error: body.error }, 400, cors);
+    const email = prjNormalizeEmail(body.payload.email);
+    const password = String(body.payload.password == null ? '' : body.payload.password).slice(0, 200);
+    if (!email || !password) {
+        return prjJson({ status: 'error', error: 'invalid-credentials' }, 401, cors);
+    }
+
+    // Five wrong answers in a quarter of an hour is not a typo. The counter lives
+    // in KV so it survives the isolate; the email is hashed so the store holds no
+    // address of anyone who tried and failed.
+    const failKey = 'staff:fail:' + await prjSha256Hex(email);
+    const fails = Number((env.LEADS && await env.LEADS.get(failKey)) || '0');
+    if (fails >= 8) {
+        return prjJson({ status: 'error', error: 'locked' }, 429,
+            Object.assign({}, cors, { 'Retry-After': '900' }));
+    }
+
+    const account = await prjStaffByEmail(env, email);
+    let okPassword = false;
+    if (account) {
+        const derived = await prjDerivePassword(password, account.password_salt,
+            Number(account.password_iterations) || PRJ_STAFF_ITERATIONS);
+        okPassword = prjConstantTimeEqual(derived, account.password_hash);
+    } else {
+        // Same work whether the address exists or not, so the response time does
+        // not tell a stranger which of their guesses is a real account.
+        await prjDerivePassword(password, 'AAAAAAAAAAAAAAAAAAAAAA==', PRJ_STAFF_ITERATIONS);
+    }
+    if (!account || account.disabled_at || !okPassword) {
+        if (env.LEADS) await env.LEADS.put(failKey, String(fails + 1), { expirationTtl: 900 });
+        return prjJson({ status: 'error', error: account && account.disabled_at ? 'account-disabled' : 'invalid-credentials' }, 401, cors);
+    }
+
+    if (env.LEADS) await env.LEADS.delete(failKey);
+    const token = await prjStartStaffSession(env, account.email);
+    if (!token) return prjJson({ status: 'error', error: 'session-store-failed' }, 503, cors);
+    await prjDbRun(env, 'UPDATE staff_accounts SET last_login_at = ? WHERE account_id = ?',
+        [new Date().toISOString(), account.account_id]);
+    return prjJson({ status: 'ok', name: account.name, role: account.role }, 200,
+        Object.assign({}, cors, { 'Set-Cookie': prjStaffCookie(token, PRJ_STAFF_TTL_SECONDS) }));
+}
+
+async function prjStaffInviteAccept(request, env, cors) {
+    if (request.method !== 'POST') {
+        return prjJson({ status: 'error', error: 'method-not-allowed' }, 405, cors);
+    }
+    if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+    const body = await prjReadJson(request, 4096);
+    if (body.error) return prjJson({ status: 'error', error: body.error }, 400, cors);
+    const token = String(body.payload.token || '').trim();
+    const name = prjClampText(body.payload.name, 80);
+    const password = String(body.payload.password == null ? '' : body.payload.password).slice(0, 200);
+    if (!/^[a-f0-9]{32,64}$/.test(token)) {
+        return prjJson({ status: 'error', error: 'invalid-invite' }, 400, cors);
+    }
+    if (password.length < PRJ_STAFF_MIN_PASSWORD) {
+        return prjJson({ status: 'error', error: 'weak-password' }, 422, cors);
+    }
+    const hash = await prjSha256Hex(token);
+    const invite = await prjDbFirst(env,
+        'SELECT * FROM staff_invites WHERE token_hash = ? LIMIT 1', [hash]);
+    if (!invite || invite.accepted_at) {
+        return prjJson({ status: 'error', error: 'invalid-invite' }, 404, cors);
+    }
+    if (Date.parse(invite.expires_at) <= Date.now()) {
+        return prjJson({ status: 'error', error: 'expired-invite' }, 410, cors);
+    }
+    if (await prjStaffByEmail(env, invite.email)) {
+        return prjJson({ status: 'error', error: 'account-exists' }, 409, cors);
+    }
+    const salt = prjStaffSalt();
+    const derived = await prjDerivePassword(password, salt, PRJ_STAFF_ITERATIONS);
+    const now = new Date().toISOString();
+    const stored = await prjDbRun(env,
+        'INSERT INTO staff_accounts (account_id, email, name, role, password_hash, password_salt, '
+        + 'password_iterations, invited_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        ['acc_' + prjRandomHex(8), invite.email, name || invite.name, invite.role,
+            derived, salt, PRJ_STAFF_ITERATIONS, invite.created_by, now, now]);
+    if (!stored) return prjJson({ status: 'error', error: 'account-store-failed' }, 503, cors);
+    await prjDbRun(env, 'UPDATE staff_invites SET accepted_at = ? WHERE invite_id = ?',
+        [now, invite.invite_id]);
+    const session = await prjStartStaffSession(env, invite.email);
+    if (!session) return prjJson({ status: 'error', error: 'session-store-failed' }, 503, cors);
+    return prjJson({ status: 'ok' }, 200,
+        Object.assign({}, cors, { 'Set-Cookie': prjStaffCookie(session, PRJ_STAFF_TTL_SECONDS) }));
+}
+
+async function prjStaffTeamAction(request, env, path, staff, cors) {
+    if (request.method !== 'POST') {
+        return prjJson({ status: 'error', error: 'method-not-allowed' }, 405, cors);
+    }
+    if (!prjRoleAllows(staff.role, 'team')) {
+        return prjJson({ status: 'error', error: 'forbidden', detail: 'إدارة الفريق للمالك.' }, 403, cors);
+    }
+    if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+    const body = await prjReadJson(request, 4096);
+    if (body.error) return prjJson({ status: 'error', error: body.error }, 400, cors);
+    const payload = body.payload || {};
+
+    if (path === '/api/app/team/invite') {
+        const email = prjNormalizeEmail(payload.email);
+        const name = prjClampText(payload.name, 80);
+        const role = PRJ_STAFF_ROLES.indexOf(payload.role) >= 0 ? payload.role : 'member';
+        if (!email) return prjJson({ status: 'error', error: 'invalid-email' }, 422, cors);
+        if (!name) return prjJson({ status: 'error', error: 'invalid-name' }, 422, cors);
+        if (await prjStaffByEmail(env, email)) {
+            return prjJson({ status: 'error', error: 'account-exists', detail: 'لهذا البريد حساب بالفعل.' }, 409, cors);
+        }
+        const token = prjRandomHex(24);
+        const hash = await prjSha256Hex(token);
+        const now = new Date();
+        const expires = new Date(now.getTime() + PRJ_INVITE_TTL_SECONDS * 1000);
+        const stored = await prjDbRun(env,
+            'INSERT INTO staff_invites (invite_id, email, name, role, token_hash, expires_at, created_by, created_at) '
+            + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+            ['inv_' + prjRandomHex(8), email, name, role, hash, expires.toISOString(), staff.email, now.toISOString()]);
+        if (!stored) return prjJson({ status: 'error', error: 'invite-store-failed' }, 503, cors);
+        const link = new URL(request.url).origin + '/app/invite/' + token;
+        try {
+            await deliverEmail(env, email, 'S&R CoreSync — دعوة إلى مساحة العمل',
+                '<p>مرحباً ' + prjEsc(name) + '،</p><p>أنشئ حسابك خلال سبعة أيام:</p>'
+                + '<p><a href="' + prjEsc(link) + '">' + prjEsc(link) + '</a></p>',
+                'مرحباً ' + name + ',\nأنشئ حسابك خلال سبعة أيام:\n' + link + '\n');
+        } catch (error) { /* the link is shown on screen either way */ }
+        return prjJson({ status: 'ok', link: link, expiresAt: expires.toISOString() }, 201, cors);
+    }
+
+    if (path === '/api/app/team/role') {
+        const accountId = String(payload.accountId || '');
+        const role = String(payload.role || '');
+        if (PRJ_STAFF_ROLES.indexOf(role) < 0) {
+            return prjJson({ status: 'error', error: 'invalid-role' }, 422, cors);
+        }
+        const target = await prjDbFirst(env,
+            'SELECT account_id, email, role FROM staff_accounts WHERE account_id = ? LIMIT 1', [accountId]);
+        if (!target) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        if (target.role === 'owner' && role !== 'owner') {
+            const owners = await prjDbFirst(env,
+                "SELECT COUNT(*) AS n FROM staff_accounts WHERE role = 'owner' AND disabled_at IS NULL");
+            if (Number(owners && owners.n) <= 1) {
+                return prjJson({ status: 'error', error: 'last-owner',
+                    detail: 'لا يمكن ترك الفريق بلا مالك.' }, 409, cors);
+            }
+        }
+        await prjDbRun(env, 'UPDATE staff_accounts SET role = ?, updated_at = ? WHERE account_id = ?',
+            [role, new Date().toISOString(), accountId]);
+        return prjJson({ status: 'ok' }, 200, cors);
+    }
+
+    if (path === '/api/app/team/toggle') {
+        const accountId = String(payload.accountId || '');
+        const target = await prjDbFirst(env,
+            'SELECT account_id, email, role, disabled_at FROM staff_accounts WHERE account_id = ? LIMIT 1',
+            [accountId]);
+        if (!target) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        if (target.email === staff.email) {
+            return prjJson({ status: 'error', error: 'self', detail: 'لا يمكنك إيقاف حسابك أنت.' }, 409, cors);
+        }
+        if (!target.disabled_at && target.role === 'owner') {
+            const owners = await prjDbFirst(env,
+                "SELECT COUNT(*) AS n FROM staff_accounts WHERE role = 'owner' AND disabled_at IS NULL");
+            if (Number(owners && owners.n) <= 1) {
+                return prjJson({ status: 'error', error: 'last-owner' }, 409, cors);
+            }
+        }
+        await prjDbRun(env, 'UPDATE staff_accounts SET disabled_at = ?, updated_at = ? WHERE account_id = ?',
+            [target.disabled_at ? null : new Date().toISOString(), new Date().toISOString(), accountId]);
+        return prjJson({ status: 'ok', disabled: !target.disabled_at }, 200, cors);
+    }
+
+    return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+}
+
+// Everything the staff door owns: /app pages and /api/app calls. Anything left
+// over is rewritten onto the /admin handlers, so the plan has one implementation.
+async function handleStaffAppRoute(request, env, path, url, cors) {
+    const isPage = path === '/app' || path.indexOf('/app/') === 0;
+    const isApi = path === '/api/app' || path.indexOf('/api/app/') === 0;
+    if (!isPage && !isApi) return null;
+    if (!env || !env.DB) {
+        return prjJson({ status: 'error', error: 'no-d1-binding' }, 503, cors);
+    }
+
+    if (path === '/app/login') {
+        const staff = await prjStaffSession(request, env);
+        if (staff) return Response.redirect(new URL('/app', request.url).toString(), 302);
+        let firstRun = false;
+        try {
+            const row = await prjDbFirst(env, 'SELECT COUNT(*) AS n FROM staff_accounts');
+            firstRun = Number(row && row.n) === 0;
+        } catch (error) { firstRun = false; }
+        return prjHtml(prjLoginPage(firstRun), 200);
+    }
+
+    if (path === '/api/app/login') return prjStaffLogin(request, env, cors);
+
+    if (path === '/app/logout' || path === '/api/app/logout') {
+        const staff = await prjStaffSession(request, env);
+        if (staff) {
+            await prjDbRun(env, 'UPDATE sessions SET revoked_at = ? WHERE session_hash = ?',
+                [new Date().toISOString(), staff.sessionHash]);
+        }
+        if (isApi) {
+            return prjJson({ status: 'ok' }, 200,
+                Object.assign({}, cors, { 'Set-Cookie': prjClearStaffCookie() }));
+        }
+        return new Response(null, {
+            status: 302,
+            headers: { 'Location': '/app/login', 'Set-Cookie': prjClearStaffCookie(), 'Cache-Control': 'no-store' }
+        });
+    }
+
+    if (path.indexOf('/app/invite/') === 0) {
+        const token = path.slice('/app/invite/'.length);
+        if (!/^[a-f0-9]{32,64}$/.test(token)) return prjHtml(prjStaffShell('دعوة', '<div class="card">رابط غير صالح.</div>', null), 404);
+        const hash = await prjSha256Hex(token);
+        const invite = await prjDbFirst(env,
+            'SELECT * FROM staff_invites WHERE token_hash = ? LIMIT 1', [hash]);
+        if (!invite || invite.accepted_at) {
+            return prjHtml(prjStaffShell('دعوة', '<div class="card">هذه الدعوة غير صالحة أو استُخدمت.</div>', null), 404);
+        }
+        if (Date.parse(invite.expires_at) <= Date.now()) {
+            return prjHtml(prjStaffShell('دعوة', '<div class="card">انتهت صلاحية الدعوة — اطلب دعوة جديدة.</div>', null), 410);
+        }
+        return prjHtml(prjInvitePage(invite, token), 200);
+    }
+    if (path === '/api/app/invite/accept') return prjStaffInviteAccept(request, env, cors);
+
+    const staff = await prjStaffSession(request, env);
+    if (!staff) {
+        if (isApi) return prjJson({ status: 'error', error: 'unauthorized' }, 401, cors);
+        return Response.redirect(new URL('/app/login', request.url).toString(), 302);
+    }
+
+    if (path === '/app') {
+        const all = prjRoleAllows(staff.role, 'team');
+        const sql = 'SELECT p.project_id, p.client_name, p.updated_at, '
+            + '(SELECT d.total_cents FROM proforma_drafts d WHERE d.project_id = p.project_id '
+            + 'ORDER BY d.created_at DESC LIMIT 1) AS total_cents, '
+            + '(SELECT d.status FROM proforma_drafts d WHERE d.project_id = p.project_id '
+            + 'ORDER BY d.created_at DESC LIMIT 1) AS draft_status '
+            + 'FROM projects p WHERE p.client_name IS NOT NULL '
+            + (all ? '' : 'AND EXISTS (SELECT 1 FROM project_memberships m WHERE m.project_id = p.project_id '
+                + 'AND m.principal_subject = ? AND m.revoked_at IS NULL) ')
+            + 'ORDER BY p.updated_at DESC LIMIT 100';
+        const dossiers = await prjDbAll(env, sql, all ? [] : [staff.email]);
+        return prjHtml(prjAppPage(staff, dossiers), 200);
+    }
+
+    if (path === '/app/drop') {
+        const html = PRJ_DROP_HTML
+            .replace(/\/api\/admin\//g, '/api/app/')
+            .replace('href="/admin"', 'href="/app"')
+            .replace('لوحة المراجعة ←</a>', 'مساحة العمل ←</a>')
+            .replace('<!--who-->', prjStaffWhoBar(staff));
+        return prjHtml(html, 200);
+    }
+
+    if (path === '/app/team') {
+        if (!prjRoleAllows(staff.role, 'team')) {
+            return prjHtml(prjStaffShell('الفريق', '<div class="card">إدارة الفريق للمالك.</div>', staff), 403);
+        }
+        const accounts = await prjDbAll(env,
+            'SELECT account_id, email, name, role, disabled_at, last_login_at FROM staff_accounts '
+            + 'ORDER BY created_at ASC');
+        const invites = await prjDbAll(env,
+            'SELECT name, email, role, expires_at FROM staff_invites '
+            + 'WHERE accepted_at IS NULL AND expires_at > ? ORDER BY created_at DESC LIMIT 20',
+            [new Date().toISOString()]);
+        return prjHtml(prjTeamPage(staff, accounts, invites), 200);
+    }
+
+    if (path.indexOf('/api/app/team/') === 0) {
+        return prjStaffTeamAction(request, env, path, staff, cors);
+    }
+
+    return null;
+}
+
+// The bar a signed-in employee sees instead of the Access one: who he is, his
+// role, and a way out. Served inside the drop page, which is otherwise identical.
+function prjStaffWhoBar(staff) {
+    return '<span style="font-size:12px;color:#94a3b8;display:inline-flex;gap:10px;align-items:center">'
+        + '<span>' + prjEsc(staff.name) + ' · ' + prjEsc(prjStaffRoleLabel(staff.role)) + '</span>'
+        + '<a href="/app">مساحة العمل</a>'
+        + '<a href="/app/logout" style="color:#d4af37;text-decoration:none">خروج</a></span>';
+}
 
 const PRJ_DISABLED_HTML = `<!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
@@ -8719,7 +9550,16 @@ export default {
     async fetch(request, env, ctx) {
         const url = new URL(request.url);
         const cors = buildCorsHeaders(request, env);
-        const path = url.pathname.replace(/\/+$/, '') || '/';
+        let path = url.pathname.replace(/\/+$/, '') || '/';
+
+        // The staff door is served outside Cloudflare Access (a team cannot each
+        // hold a Cloudflare account). Its API calls are rewritten onto the /admin
+        // handlers after the session is checked, so nothing is implemented twice.
+        const appResponse = await handleStaffAppRoute(request, env, path, url, cors);
+        if (appResponse) return appResponse;
+        if (path.indexOf('/api/app/') === 0) {
+            path = '/api/admin' + path.slice('/api/app'.length);
+        }
 
         // ---- Health probe -------------------------------------------------
         if (request.method === 'GET' && (path === '/' || path === '/health' || path === '/healthz')) {
@@ -9322,6 +10162,62 @@ export default {
         // One screen for the owner: drop the file the client sent, get the
         // report and the cost. The multi-step project console still exists for
         // everything else; this is the short road.
+        // The first account is created here, where Cloudflare Access has already
+        // proved who is asking. After that he signs in at /app with his password.
+        if (request.method === 'GET' && (path === '/admin/account' || path === '/admin/account/')) {
+            const access = await verifyAdminAccess(request, env);
+            if (!access.ok) {
+                return jsonResponse({ status: 'error', error: access.reason }, access.status || 401, cors);
+            }
+            const accounts = await prjDbAll(env,
+                'SELECT name, email, role FROM staff_accounts ORDER BY created_at ASC');
+            return prjHtml(prjAccountPage(access.email, accounts), 200);
+        }
+
+        if (request.method === 'POST' && path === '/api/admin/account/password') {
+            const access = await verifyAdminAccess(request, env);
+            if (!access.ok) {
+                return jsonResponse({ status: 'error', error: access.reason }, access.status || 401, cors);
+            }
+            // A password session may not mint or overwrite an account: only the
+            // Access-proved owner can, which is the point of having two doors.
+            if (access.via !== 'access') {
+                return jsonResponse({ status: 'error', error: 'forbidden' }, 403, cors);
+            }
+            if (prjCrossOrigin(request)) {
+                return jsonResponse({ status: 'error', error: 'cross-origin' }, 403, cors);
+            }
+            const body = await prjReadJson(request, 4096);
+            if (body.error) return jsonResponse({ status: 'error', error: body.error }, 400, cors);
+            const password = String(body.payload.password == null ? '' : body.payload.password).slice(0, 200);
+            const name = prjClampText(body.payload.name, 80);
+            if (password.length < PRJ_STAFF_MIN_PASSWORD) {
+                return jsonResponse({ status: 'error', error: 'weak-password',
+                    detail: 'كلمة السرّ ١٠ أحرف على الأقل.' }, 422, cors);
+            }
+            const email = prjNormalizeEmail(access.email);
+            const salt = prjStaffSalt();
+            const derived = await prjDerivePassword(password, salt, PRJ_STAFF_ITERATIONS);
+            const now = new Date().toISOString();
+            const existing = await prjStaffByEmail(env, email);
+            if (existing) {
+                await prjDbRun(env,
+                    'UPDATE staff_accounts SET password_hash = ?, password_salt = ?, password_iterations = ?, '
+                    + 'name = ?, updated_at = ? WHERE account_id = ?',
+                    [derived, salt, PRJ_STAFF_ITERATIONS, name || existing.name, now, existing.account_id]);
+            } else {
+                const stored = await prjDbRun(env,
+                    'INSERT INTO staff_accounts (account_id, email, name, role, password_hash, password_salt, '
+                    + 'password_iterations, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                    ['acc_' + prjRandomHex(8), email, name || 'المالك', 'owner', derived, salt,
+                        PRJ_STAFF_ITERATIONS, now, now]);
+                if (!stored) {
+                    return jsonResponse({ status: 'error', error: 'account-store-failed' }, 503, cors);
+                }
+            }
+            return jsonResponse({ status: 'ok', email: email }, 200, cors);
+        }
+
         if (request.method === 'GET' && (path === '/admin/drop' || path === '/admin/drop/')) {
             const dropAccess = await verifyAdminAccess(request, env);
             if (!dropAccess.ok) {
@@ -9363,6 +10259,18 @@ export default {
         }
 
         // ---- Admin: list recent leads (Access-protected) -----------------------
+        // What the plan can be completed from: the active price book, in order.
+        if (request.method === 'GET' && (path === '/admin/pricebook' || path === '/api/admin/pricebook')) {
+            const access = await verifyAdminAccess(request, env);
+            if (!access.ok) {
+                return jsonResponse({ status: 'error', error: access.reason }, access.status || 401, cors);
+            }
+            const rows = await prjDbAll(env,
+                'SELECT code, service_key, label_ar, label_en, unit, amount_cents '
+                + 'FROM price_items WHERE active = 1 ORDER BY sort_order');
+            return jsonResponse({ status: 'success', items: rows }, 200, cors);
+        }
+
         if (request.method === 'GET' && (path === '/admin/leads' || path === '/api/admin/leads')) {
             const access = await verifyAdminAccess(request, env);
             if (!access.ok) {
