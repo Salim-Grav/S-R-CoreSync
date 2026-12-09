@@ -4526,7 +4526,8 @@ const PRJ_SESSION_TTL_SECONDS = 12 * 60 * 60;
 // a staff session by accident, and a staff sign-out cannot drop a client's links.
 const PRJ_STAFF_COOKIE = '__Host-sr_staff';
 const PRJ_STAFF_TTL_SECONDS = 30 * 24 * 60 * 60;
-const PRJ_STAFF_ITERATIONS = 210000;
+const PRJ_STAFF_ITERATIONS = 100000;   // the Worker runtime refuses more
+const PRJ_STAFF_ITERATIONS_MAX = 100000;
 const PRJ_STAFF_MIN_PASSWORD = 10;
 const PRJ_INVITE_TTL_SECONDS = 7 * 24 * 60 * 60;
 const PRJ_STAFF_ROLES = ['owner', 'manager', 'member'];
@@ -6638,13 +6639,14 @@ function prjStaffSalt() {
 }
 
 async function prjDerivePassword(password, saltB64, iterations) {
+    const rounds = Math.max(10000, Math.min(PRJ_STAFF_ITERATIONS_MAX, Number(iterations) || PRJ_STAFF_ITERATIONS));
     const raw = atob(saltB64);
     const salt = new Uint8Array(raw.length);
     for (let i = 0; i < raw.length; i++) salt[i] = raw.charCodeAt(i);
     const key = await crypto.subtle.importKey(
         'raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
     const bits = await crypto.subtle.deriveBits(
-        { name: 'PBKDF2', salt: salt, iterations: iterations, hash: 'SHA-256' }, key, 256);
+        { name: 'PBKDF2', salt: salt, iterations: rounds, hash: 'SHA-256' }, key, 256);
     return prjB64(new Uint8Array(bits));
 }
 
@@ -8481,8 +8483,8 @@ function prjStaffShell(title, inner, staff) {
 
 function prjLoginPage(firstRun) {
     const inner = '<div class="card" style="max-width:430px;margin:8vh auto 0">'
-        + '<h2 class="hero">دخول الفريق</h2>'
-        + '<div class="muted">بريدك وكلمة سرك — لا حاجة لأي حساب آخر.</div>'
+        + '<h2 class="hero">مرحباً بعودتك</h2>'
+        + '<div class="muted">بريدك وكلمة سرّك — لا حاجة لأي حساب آخر.</div>'
         + '<form id="f">'
         + '<label>البريد الإلكتروني<input id="email" type="email" autocomplete="username" required></label>'
         + '<label>كلمة السر<input id="password" type="password" autocomplete="current-password" required></label>'
