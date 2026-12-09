@@ -5775,7 +5775,7 @@ function prjShareShell(title, inner, lang) {
         + '.gaps{color:#8a5a00}'
         + '.totals div{color:#222}.totals .grand{color:#000;border-color:#999}'
         + '.stamp{background:#eee;color:#111}'
-        + '.langbar,.cta,button.print,footer{display:none}'
+        + '.langbar,.cta,button.print,footer,.noprint{display:none}'
         + 'a.btn{display:none}'
         + 'a{color:#111;text-decoration:none}'
         + 'thead{display:table-header-group}'
