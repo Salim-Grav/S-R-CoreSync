@@ -8524,31 +8524,325 @@ function prjEuro(cents) {
     return '€ ' + whole + ',' + rest;
 }
 
-function prjAppPage(staff, dossiers) {
+// ---- The console ---------------------------------------------------------
+// One place to work: clients, plans, prices, team. The separate utility pages
+// still exist, but nothing has to be remembered as a URL any more. A sidebar,
+// a title, and content — the shape every European SME tool has, so it needs no
+// explanation the first time it is opened.
+const PRJ_CONSOLE_NAV = [
+    { key: 'home', href: '/', label: 'لوحة المعلومات' },
+    { key: 'clients', href: '/clients', label: 'العملاء' },
+    { key: 'new', href: '/new', label: 'خطة جديدة' },
+    { key: 'book', href: '/book', label: 'قائمة الأسعار' },
+    { key: 'team', href: '/team', label: 'الفريق' },
+    { key: 'me', href: '/me', label: 'حسابي' }
+];
+
+const PRJ_SERVICE_LABEL = {
+    'cloud-software': 'البرمجيات السحابية',
+    'mobile-web': 'تطبيقات الجوال والويب',
+    'enterprise': 'أنظمة المؤسسات والربط المالي',
+    'automation-ai': 'الأتمتة والذكاء الاصطناعي',
+    'finance-governance': 'المال والحوكمة',
+    'cloud-security': 'السحابة والأمن',
+    'identity': 'الهوية البصرية',
+    'web-design': 'تصميم المواقع',
+    'ecommerce': 'المتجر الإلكتروني'
+};
+
+function prjPlanPill(status) {
+    if (status === 'approved') return '<span class="pill ok">معتمد</span>';
+    if (status === 'sent') return '<span class="pill ok">مُرسل</span>';
+    if (status === 'reviewed') return '<span class="pill warn">مراجَع</span>';
+    if (status === 'draft') return '<span class="pill">مسودة</span>';
+    return '<span class="pill off">بلا خطة</span>';
+}
+
+function prjConsoleShell(staff, active, title, inner, actions) {
+    let nav = '';
+    for (const item of PRJ_CONSOLE_NAV) {
+        if (item.key === 'team' && !prjRoleAllows(staff.role, 'team')) continue;
+        nav += '<a href="' + item.href + '"' + (item.key === active ? ' class="active"' : '') + '>'
+            + prjEsc(item.label) + '</a>';
+    }
+    return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
+        + '<meta name="viewport" content="width=device-width, initial-scale=1">'
+        + '<meta name="robots" content="noindex,nofollow">'
+        + '<title>' + prjEsc(title) + ' — S&R CoreSync</title><style>'
+        + '*{box-sizing:border-box}'
+        + "body{margin:0;font-family:'Segoe UI',Tahoma,sans-serif;background:#06150f;color:#e2e8f0;"
+        + 'line-height:1.75;display:flex;min-height:100vh}'
+        + '.side{width:252px;flex:0 0 252px;border-inline-end:1px solid rgba(212,175,55,.18);'
+        + 'padding:24px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}'
+        + '.brand{color:#d4af37;font-size:1rem;letter-spacing:.4px;padding:0 8px 18px}'
+        + '.brand small{display:block;color:#64748b;font-size:.68rem;letter-spacing:3px;margin-top:2px}'
+        + '.nav{display:flex;flex-direction:column;gap:3px}'
+        + '.nav a{padding:10px 12px;border-radius:10px;color:#cbd5e1;text-decoration:none;font-size:.88rem;'
+        + 'border-inline-start:2px solid transparent}'
+        + '.nav a:hover{background:rgba(255,255,255,.04)}'
+        + '.nav a.active{background:rgba(212,175,55,.12);color:#f3dfba;border-inline-start-color:#d4af37}'
+        + '.sidefoot{margin-top:auto;padding:14px 10px 0;border-top:1px solid rgba(255,255,255,.07);'
+        + 'font-size:.8rem;color:#94a3b8;display:flex;flex-direction:column;gap:2px}'
+        + '.sidefoot strong{color:#e2e8f0;font-weight:600}'
+        + '.sidefoot a{color:#d4af37;text-decoration:none;margin-top:6px}'
+        + '.main{flex:1;min-width:0}'
+        + '.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;'
+        + 'padding:20px 30px;border-bottom:1px solid rgba(212,175,55,.16)}'
+        + '.top h1{font-size:1.12rem;color:#fff;margin:0;letter-spacing:.2px}'
+        + '.content{padding:26px 30px 80px;max-width:1180px}'
+        + '.card{background:rgba(255,255,255,.03);border:1px solid rgba(212,175,55,.16);border-radius:16px;'
+        + 'padding:22px;margin-bottom:18px}'
+        + '.card h2{font-size:.98rem;margin:0 0 14px;color:#fff}'
+        + '.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}'
+        + '.kpi{background:rgba(255,255,255,.03);border:1px solid rgba(212,175,55,.16);border-radius:14px;'
+        + 'padding:18px}'
+        + '.kpi span{display:block;color:#94a3b8;font-size:.75rem;margin-bottom:6px}'
+        + '.kpi strong{font-size:1.45rem;color:#f3dfba;font-weight:600;letter-spacing:.3px}'
+        + '.kpi small{display:block;color:#64748b;font-size:.72rem;margin-top:4px}'
+        + 'table{width:100%;border-collapse:collapse;font-size:.86rem}'
+        + 'th,td{text-align:right;padding:11px 8px;border-bottom:1px solid rgba(255,255,255,.07)}'
+        + 'th{color:#94a3b8;font-weight:500;font-size:.75rem}'
+        + 'td a{color:#f3dfba;text-decoration:none}td a:hover{color:#fff;text-decoration:underline}'
+        + '.num{direction:ltr;text-align:left;font-variant-numeric:tabular-nums}'
+        + '.pill{display:inline-block;font-size:.7rem;padding:2px 10px;border-radius:20px;'
+        + 'background:rgba(212,175,55,.15);color:#f3dfba}'
+        + '.pill.ok{background:rgba(52,211,153,.14);color:#6ee7b7}'
+        + '.pill.warn{background:rgba(251,191,36,.14);color:#fcd34d}'
+        + '.pill.off{background:rgba(148,163,184,.14);color:#cbd5e1}'
+        + '.btn{display:inline-block;padding:10px 16px;border-radius:10px;border:1px solid #d4af37;'
+        + 'background:#d4af37;color:#0b1f17;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;'
+        + 'font-size:.85rem}'
+        + '.btn.ghost{background:transparent;color:#f3dfba}'
+        + '.btn.small{padding:6px 12px;font-size:.76rem;font-weight:500}'
+        + '.btn.danger{border-color:rgba(248,113,113,.45);color:#fca5a5;background:transparent}'
+        + '.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}'
+        + '.row.end{justify-content:flex-end}'
+        + '.muted{color:#94a3b8;font-size:.82rem}.err{color:#fca5a5}.ok{color:#34d399}'
+        + 'label{display:block;font-size:.78rem;color:#94a3b8;margin-top:12px}'
+        + 'input,select{width:100%;margin-top:6px;padding:10px 12px;border-radius:10px;'
+        + 'border:1px solid rgba(255,255,255,.15);background:#0b1f17;color:#fff;font:inherit;font-size:.88rem}'
+        + 'input.amount{max-width:130px;margin:0;direction:ltr;text-align:left}'
+        + '.grid2{display:grid;grid-template-columns:1.35fr .9fr;gap:18px}'
+        + '.search{max-width:300px;margin:0}'
+        + '.empty{padding:26px;text-align:center;color:#94a3b8;font-size:.85rem}'
+        + '@media (max-width:980px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}'
+        + '@media (max-width:820px){body{display:block}.side{width:auto;height:auto;position:static;'
+        + 'border-inline-end:0;border-bottom:1px solid rgba(212,175,55,.18);padding:16px}'
+        + '.nav{flex-direction:row;overflow-x:auto;gap:6px}.nav a{white-space:nowrap;border-inline-start:0;'
+        + 'border-bottom:2px solid transparent}.nav a.active{border-bottom-color:#d4af37}'
+        + '.sidefoot{margin-top:12px;flex-direction:row;gap:10px;align-items:center;flex-wrap:wrap}'
+        + '.content,.top{padding-inline:16px}}'
+        + '</style></head><body>'
+        + '<aside class="side"><div class="brand">S&amp;R CoreSync<small>مساحة العمل</small></div>'
+        + '<nav class="nav">' + nav + '</nav>'
+        + '<div class="sidefoot"><strong>' + prjEsc(staff.name) + '</strong>'
+        + '<span>' + prjEsc(prjStaffRoleLabel(staff.role)) + '</span>'
+        + '<a href="/logout">خروج</a></div></aside>'
+        + '<div class="main"><div class="top"><h1>' + prjEsc(title) + '</h1>'
+        + '<div class="row">' + (actions || '') + '</div></div>'
+        + '<div class="content">' + inner + '</div></div></body></html>';
+}
+
+function prjConsoleHome(staff, stats, recent) {
     let rows = '';
-    for (const item of dossiers || []) {
-        const status = item.draft_status === 'approved' ? 'معتمد'
-            : (item.draft_status === 'sent' ? 'مُرسل' : (item.draft_status ? 'مسودة' : 'بلا خطة'));
-        rows += '<tr><td><strong>' + prjEsc(item.client_name) + '</strong>'
-            + '<div class="muted" style="font-size:.75rem">'
-            + prjEsc(String(item.updated_at || '').slice(0, 10)) + '</div></td>'
-            + '<td>' + (item.total_cents ? prjEuro(item.total_cents) : '—') + '</td>'
-            + '<td><span class="pill">' + status + '</span></td></tr>';
+    for (const item of recent || []) {
+        rows += '<tr><td><a href="/clients/' + prjEsc(item.project_id) + '">' + prjEsc(item.client_name) + '</a>'
+            + '<div class="muted" style="font-size:.72rem">' + prjEsc(String(item.updated_at || '').slice(0, 10)) + '</div></td>'
+            + '<td class="num">' + (item.total_cents ? prjEuro(item.total_cents) : '—') + '</td>'
+            + '<td>' + prjPlanPill(item.draft_status) + '</td>'
+            + '<td class="row end"><a class="btn ghost small" href="/clients/'
+            + prjEsc(item.project_id) + '">افتح</a></td></tr>';
     }
     if (!rows) {
-        rows = '<tr><td colspan="3" class="muted">لا ملفات بعد — ابدأ بملف العميل الأول.</td></tr>';
+        rows = '<tr><td colspan="4" class="empty">لا عملاء بعد. ابدأ بأول ملف من «خطة جديدة».</td></tr>';
     }
-    const inner = '<div class="card">'
-        + '<h2 class="hero">ملفاته وخططه</h2>'
-        + '<div class="muted">كل شركة ملف؛ وكل ملف يضيف نقاطاً إلى نفس الخطة.</div>'
-        + '<div class="row">'
-        + '<a class="btn" href="/app/drop">ملف عميل ← خطة وسعر</a>'
-        + (prjRoleAllows(staff.role, 'team') ? '<a class="btn ghost" href="/app/team">الفريق والدعوات</a>' : '')
-        + '</div></div>'
-        + '<div class="card"><h2>الملفات</h2>'
-        + '<table><thead><tr><th>العميل</th><th>آخر إجمالي</th><th>الحالة</th></tr></thead>'
-        + '<tbody>' + rows + '</tbody></table></div>';
-    return prjStaffShell('مساحة العمل', inner, staff);
+    const inner = '<div class="kpis">'
+        + '<div class="kpi"><span>العملاء</span><strong>' + Number(stats.clients || 0) + '</strong>'
+        + '<small>ملفات مفتوحة</small></div>'
+        + '<div class="kpi"><span>الخطط</span><strong>' + Number(stats.drafts || 0) + '</strong>'
+        + '<small>مسودة ومعتمدة</small></div>'
+        + '<div class="kpi"><span>قيمة معتمدة</span><strong>' + prjEuro(stats.approvedCents || 0) + '</strong>'
+        + '<small>قبل الضريبة</small></div>'
+        + '<div class="kpi"><span>الفريق</span><strong>' + Number(stats.team || 0) + '</strong>'
+        + '<small>حسابات نشطة</small></div></div>'
+        + '<div class="card"><h2>آخر الملفات</h2>'
+        + '<table><thead><tr><th>العميل</th><th>آخر إجمالي</th><th>الحالة</th><th></th></tr></thead>'
+        + '<tbody>' + rows + '</tbody></table></div>'
+        + '<div class="card"><h2>من هنا</h2><div class="row">'
+        + '<a class="btn" href="/new">ملف عميل ← خطة وسعر</a>'
+        + '<a class="btn ghost" href="/clients">كل العملاء</a>'
+        + (prjRoleAllows(staff.role, 'team') ? '<a class="btn ghost" href="/team">الفريق والدعوات</a>' : '')
+        + '</div></div>';
+    return prjConsoleShell(staff, 'home', 'لوحة المعلومات', inner,
+        '<a class="btn small" href="/new">＋ خطة جديدة</a>');
+}
+
+function prjConsoleClients(staff, rows) {
+    let body = '';
+    for (const item of rows || []) {
+        body += '<tr data-name="' + prjEsc(String(item.client_name || '').toLowerCase()) + '">'
+            + '<td><a href="/clients/' + prjEsc(item.project_id) + '"><strong>' + prjEsc(item.client_name) + '</strong></a>'
+            + (item.archived_at ? ' <span class="pill off">مؤرشف</span>' : '')
+            + '<div class="muted" style="font-size:.72rem">'
+            + prjEsc(String(item.updated_at || '').slice(0, 10)) + ' · ' + Number(item.files || 0) + ' ملف</div></td>'
+            + '<td class="num">' + (item.total_cents ? prjEuro(item.total_cents) : '—') + '</td>'
+            + '<td>' + prjPlanPill(item.draft_status) + '</td>'
+            + '<td class="row end"><a class="btn ghost small" href="/clients/' + prjEsc(item.project_id) + '">افتح</a>'
+            + (prjRoleAllows(staff.role, 'money')
+                ? '<button class="btn ghost small" data-archive="' + prjEsc(item.project_id) + '" '
+                    + 'data-archived="' + (item.archived_at ? '1' : '0') + '">'
+                    + (item.archived_at ? 'أعد' : 'أرشف') + '</button>'
+                : '') + '</td></tr>';
+    }
+    if (!body) body = '<tr><td colspan="4" class="empty">لا عملاء بعد.</td></tr>';
+    const inner = '<div class="card"><div class="row" style="justify-content:space-between">'
+        + '<input class="search" id="q" type="search" placeholder="ابحث باسم العميل…">'
+        + '<span class="muted">' + Number((rows || []).length) + ' ملفاً</span></div>'
+        + '<table style="margin-top:14px"><thead><tr><th>العميل</th><th>آخر إجمالي</th><th>الحالة</th><th></th></tr></thead>'
+        + '<tbody id="rows">' + body + '</tbody></table></div>'
+        + '<div id="msg" class="muted"></div>'
+        + '<script>(function(){'
+        + 'var q=document.getElementById("q");'
+        + 'q.addEventListener("input",function(){var v=q.value.trim().toLowerCase();'
+        + 'document.querySelectorAll("#rows tr[data-name]").forEach(function(tr){'
+        + 'tr.style.display=!v||tr.getAttribute("data-name").indexOf(v)>=0?"":"none";});});'
+        + 'document.querySelectorAll("[data-archive]").forEach(function(btn){'
+        + 'btn.addEventListener("click",function(){btn.disabled=true;'
+        + 'fetch("/api/app/clients/archive",{method:"POST",credentials:"same-origin",'
+        + 'headers:{"Content-Type":"application/json"},'
+        + 'body:JSON.stringify({projectId:btn.getAttribute("data-archive"),'
+        + 'archived:btn.getAttribute("data-archived")==="0"})})'
+        + '.then(function(r){return r.json().catch(function(){return{};}).then(function(d){'
+        + 'if(r.ok){location.reload();return;}btn.disabled=false;'
+        + 'document.getElementById("msg").innerHTML=\'<span class="err">\'+(d.detail||"تعذر الحفظ.")+\'</span>\';'
+        + '});});});});'
+        + '})();</script>';
+    return prjConsoleShell(staff, 'clients', 'العملاء', inner,
+        '<a class="btn small" href="/new">＋ ملف عميل</a>');
+}
+
+function prjConsoleClient(staff, project, files, draft) {
+    let fileRows = '';
+    for (const file of files || []) {
+        const size = Math.round((Number(file.byte_size) || 0) / 1024);
+        fileRows += '<tr><td>' + prjEsc(file.original_name || 'ملف') + '</td>'
+            + '<td class="muted">' + prjEsc(String(file.created_at || '').slice(0, 10)) + '</td>'
+            + '<td class="num muted">' + size + ' KB</td></tr>';
+    }
+    if (!fileRows) fileRows = '<tr><td colspan="3" class="empty">لا ملفات بعد.</td></tr>';
+
+    let lines = [];
+    if (draft && draft.items_json) {
+        try { lines = JSON.parse(draft.items_json) || []; } catch (error) { lines = []; }
+    }
+    let lineRows = '';
+    for (const line of lines) {
+        lineRows += '<tr><td>' + prjEsc(line.labelAr || line.labelEn || line.code)
+            + (line.estimated ? ' <span class="pill warn">تقديري</span>' : '') + '</td>'
+            + '<td class="num">' + prjEsc(line.qty) + (line.unit ? ' ' + prjEsc(line.unit) : '') + '</td>'
+            + '<td class="num">' + prjEuro(line.lineTotalCents) + '</td></tr>';
+    }
+    if (!lineRows) lineRows = '<tr><td colspan="3" class="empty">لا خطة بعد لهذا العميل.</td></tr>';
+
+    const total = draft ? prjEuro(draft.total_cents) : '—';
+    const vat = draft ? prjEuro(draft.vat_cents) : '—';
+    const sub = draft ? prjEuro(draft.subtotal_cents) : '—';
+    const inner = '<div class="grid2"><div class="card"><h2>آخر خطة</h2>'
+        + '<table><thead><tr><th>البند</th><th>الكمية</th><th>الإجمالي</th></tr></thead>'
+        + '<tbody>' + lineRows + '</tbody></table>'
+        + (draft ? '<div class="muted" style="margin-top:12px">قبل الضريبة ' + sub
+            + ' · الضريبة ' + vat + ' · <strong style="color:#f3dfba">الإجمالي ' + total + '</strong></div>' : '')
+        + '</div><div class="card"><h2>الملف</h2>'
+        + '<div class="muted">أُنشئ ' + prjEsc(String(project.created_at || '').slice(0, 10)) + '</div>'
+        + '<div style="margin-top:8px">' + (project.archived_at ? '<span class="pill off">مؤرشف</span>'
+            : prjPlanPill(draft && draft.status)) + '</div>'
+        + '<h2 style="margin-top:20px">الملفات المرفوعة</h2>'
+        + '<table><tbody>' + fileRows + '</tbody></table>'
+        + '<div class="row" style="margin-top:16px">'
+        + '<a class="btn" href="/new?client=' + encodeURIComponent(project.client_name || '') + '">أضف ملفاً / عدّل الخطة</a>'
+        + '</div>'
+        + (prjRoleAllows(staff.role, 'money')
+            ? '<div class="row" style="margin-top:8px"><button class="btn ghost small" id="arch" '
+                + 'data-archived="' + (project.archived_at ? '1' : '0') + '" data-id="'
+                + prjEsc(project.project_id) + '">' + (project.archived_at ? 'أعد الملف' : 'أرشف الملف') + '</button></div>'
+            : '')
+        + '<div id="msg" class="muted" style="margin-top:8px"></div></div></div>'
+        + '<script>(function(){var b=document.getElementById("arch");if(!b)return;'
+        + 'b.addEventListener("click",function(){b.disabled=true;'
+        + 'fetch("/api/app/clients/archive",{method:"POST",credentials:"same-origin",'
+        + 'headers:{"Content-Type":"application/json"},'
+        + 'body:JSON.stringify({projectId:b.getAttribute("data-id"),archived:b.getAttribute("data-archived")==="0"})})'
+        + '.then(function(r){return r.json().catch(function(){return{};}).then(function(d){'
+        + 'if(r.ok){location.reload();return;}b.disabled=false;'
+        + 'document.getElementById("msg").innerHTML=\'<span class="err">\'+(d.detail||"تعذر الحفظ.")+\'</span>\';'
+        + '});});});})();</script>';
+    return prjConsoleShell(staff, 'clients', project.client_name || 'ملف عميل', inner,
+        '<a class="btn small ghost" href="/clients">رجوع</a>');
+}
+
+function prjConsoleBook(staff, items) {
+    const editable = prjRoleAllows(staff.role, 'money');
+    let rows = '';
+    let current = null;
+    for (const item of items || []) {
+        if (item.service_key !== current) {
+            current = item.service_key;
+            rows += '<tr><th colspan="3" style="padding-top:18px;color:#f3dfba;font-size:.8rem">'
+                + prjEsc(PRJ_SERVICE_LABEL[item.service_key] || item.service_key) + '</th></tr>';
+        }
+        rows += '<tr><td>' + prjEsc(item.label_ar)
+            + '<div class="muted" style="font-size:.72rem;direction:ltr">' + prjEsc(item.label_en || item.code) + '</div></td>'
+            + '<td class="muted">' + prjEsc(item.unit || '') + '</td>'
+            + '<td class="row" style="justify-content:flex-end">'
+            + '<input class="amount" type="number" step="0.01" min="0" data-code="' + prjEsc(item.code) + '" '
+            + 'value="' + (Number(item.amount_cents) / 100).toFixed(2) + '"' + (editable ? '' : ' readonly') + '>'
+            + (editable ? '<button class="btn ghost small" data-save="' + prjEsc(item.code) + '">حفظ</button>' : '')
+            + '</td></tr>';
+    }
+    const inner = '<div class="card"><div class="row" style="justify-content:space-between">'
+        + '<span class="muted">' + Number((items || []).length) + ' بنداً — باليورو، بلا ضريبة.</span>'
+        + (editable ? '<span class="muted">التغيير يسري على كل خطة جديدة.</span>' : '<span class="muted">القراءة فقط.</span>')
+        + '</div><table style="margin-top:12px"><tbody>' + rows + '</tbody></table></div>'
+        + '<div id="msg" class="muted"></div>'
+        + (editable ? '<script>(function(){'
+            + 'document.querySelectorAll("[data-save]").forEach(function(btn){'
+            + 'btn.addEventListener("click",function(){var code=btn.getAttribute("data-save");'
+            + 'var input=document.querySelector(\'input[data-code="\'+code+\'"]\');'
+            + 'var cents=Math.round(Number(input.value)*100);'
+            + 'btn.disabled=true;'
+            + 'fetch("/api/app/book/price",{method:"POST",credentials:"same-origin",'
+            + 'headers:{"Content-Type":"application/json"},'
+            + 'body:JSON.stringify({code:code,amountCents:cents})})'
+            + '.then(function(r){return r.json().catch(function(){return{};});}).then(function(d){'
+            + 'btn.disabled=false;var m=document.getElementById("msg");'
+            + 'm.innerHTML=d.ok?\'<span class="ok">حُفظ.</span>\':\'<span class="err">\'+(d.detail||"تعذر الحفظ")+\'</span>\';'
+            + '});});});})();</script>' : '');
+    return prjConsoleShell(staff, 'book', 'قائمة الأسعار', inner, '');
+}
+
+function prjConsoleMe(staff) {
+    const inner = '<div class="card" style="max-width:520px"><h2>بياناتي</h2>'
+        + '<label>الاسم<input type="text" value="' + prjEsc(staff.name) + '" readonly></label>'
+        + '<label>البريد<input type="email" value="' + prjEsc(staff.email) + '" readonly style="direction:ltr"></label>'
+        + '<label>الدور<input type="text" value="' + prjEsc(prjStaffRoleLabel(staff.role)) + '" readonly></label>'
+        + '</div>'
+        + '<div class="card" style="max-width:520px"><h2>كلمة السر</h2>'
+        + '<label>الحالية<input id="p0" type="password" autocomplete="current-password"></label>'
+        + '<label>الجديدة (١٠ أحرف على الأقل)<input id="p1" type="password" autocomplete="new-password"></label>'
+        + '<label>أعد الجديدة<input id="p2" type="password" autocomplete="new-password"></label>'
+        + '<div class="row"><button class="btn" id="save" type="button">غيّرها</button></div>'
+        + '<div id="msg" class="muted" style="margin-top:10px"></div></div>'
+        + '<script>(function(){var msg=document.getElementById("msg");'
+        + 'document.getElementById("save").addEventListener("click",function(){'
+        + 'var p1=document.getElementById("p1").value,p2=document.getElementById("p2").value;'
+        + 'if(p1!==p2){msg.innerHTML=\'<span class="err">الجديدتان مختلفتان.</span>\';return;}'
+        + 'fetch("/api/app/me/password",{method:"POST",credentials:"same-origin",'
+        + 'headers:{"Content-Type":"application/json"},body:JSON.stringify({'
+        + 'current:document.getElementById("p0").value,password:p1})})'
+        + '.then(function(r){return r.json().catch(function(){return{};});}).then(function(d){'
+        + 'msg.innerHTML=d.ok?\'<span class="ok">تغيّرت كلمة السر.</span>\':\'<span class="err">\'+(d.detail||"تعذر التغيير")+\'</span>\';'
+        + '});});})();</script>';
+    return prjConsoleShell(staff, 'me', 'حسابي', inner, '');
 }
 
 function prjTeamPage(staff, accounts, invites) {
@@ -8618,7 +8912,7 @@ function prjTeamPage(staff, accounts, invites) {
         + '.then(function(){location.reload();})'
         + '.catch(function(e){msg.innerHTML=\'<span class="err">\'+e.message+"</span>";});});});'
         + '})();</script>';
-    return prjStaffShell('الفريق', inner, staff);
+    return prjConsoleShell(staff, 'team', 'الفريق', inner);
 }
 
 function prjInvitePage(invite, token) {
@@ -8878,14 +9172,16 @@ async function prjStaffTeamAction(request, env, path, staff, cors) {
 // Everything the staff door owns: /app pages and /api/app calls. Anything left
 // over is rewritten onto the /admin handlers, so the plan has one implementation.
 async function handleStaffAppRoute(request, env, path, url, cors) {
+    const consolePages = ['/', '/dashboard', '/login', '/logout', '/clients', '/new', '/team', '/book', '/me'];
+    const isConsole = consolePages.indexOf(path) !== -1 || path.indexOf('/clients/') === 0;
     const isPage = path === '/app' || path.indexOf('/app/') === 0;
     const isApi = path === '/api/app' || path.indexOf('/api/app/') === 0;
-    if (!isPage && !isApi) return null;
+    if (!isConsole && !isPage && !isApi) return null;
     if (!env || !env.DB) {
         return prjJson({ status: 'error', error: 'no-d1-binding' }, 503, cors);
     }
 
-    if (path === '/app/login') {
+    if (path === '/app/login' || path === '/login') {
         const staff = await prjStaffSession(request, env);
         if (staff) return Response.redirect(new URL('/app', request.url).toString(), 302);
         let firstRun = false;
@@ -8898,7 +9194,7 @@ async function handleStaffAppRoute(request, env, path, url, cors) {
 
     if (path === '/api/app/login') return prjStaffLogin(request, env, cors);
 
-    if (path === '/app/logout' || path === '/api/app/logout') {
+    if (path === '/app/logout' || path === '/api/app/logout' || path === '/logout') {
         const staff = await prjStaffSession(request, env);
         if (staff) {
             await prjDbRun(env, 'UPDATE sessions SET revoked_at = ? WHERE session_hash = ?',
@@ -8936,31 +9232,103 @@ async function handleStaffAppRoute(request, env, path, url, cors) {
         return Response.redirect(new URL('/app/login', request.url).toString(), 302);
     }
 
-    if (path === '/app') {
-        const all = prjRoleAllows(staff.role, 'team');
-        const sql = 'SELECT p.project_id, p.client_name, p.updated_at, '
+    if (path === '/' || path === '/dashboard' || path === '/app') {
+        const wide = prjRoleAllows(staff.role, 'team');
+        const scopeSql = wide ? ''
+            : ' AND EXISTS (SELECT 1 FROM project_memberships m WHERE m.project_id = p.project_id '
+                + 'AND m.principal_subject = ? AND m.revoked_at IS NULL)';
+        const scopeArgs = wide ? [] : [staff.email];
+        const clients = await prjDbFirst(env,
+            "SELECT COUNT(*) AS n FROM projects p WHERE p.client_name IS NOT NULL "
+            + "AND p.client_name <> '' AND p.archived_at IS NULL" + scopeSql, scopeArgs);
+        const drafts = await prjDbFirst(env,
+            'SELECT COUNT(*) AS n FROM proforma_drafts WHERE project_id IN '
+            + '(SELECT p.project_id FROM projects p WHERE 1 = 1' + scopeSql + ')', scopeArgs);
+        const value = await prjDbFirst(env,
+            "SELECT SUM(total_cents) AS n FROM proforma_drafts WHERE status IN ('approved', 'sent') "
+            + 'AND project_id IN (SELECT p.project_id FROM projects p WHERE 1 = 1' + scopeSql + ')', scopeArgs);
+        const team = await prjDbFirst(env,
+            'SELECT COUNT(*) AS n FROM staff_accounts WHERE disabled_at IS NULL');
+        const recent = await prjDbAll(env,
+            'SELECT p.project_id, p.client_name, p.updated_at, '
             + '(SELECT d.total_cents FROM proforma_drafts d WHERE d.project_id = p.project_id '
             + 'ORDER BY d.created_at DESC LIMIT 1) AS total_cents, '
             + '(SELECT d.status FROM proforma_drafts d WHERE d.project_id = p.project_id '
             + 'ORDER BY d.created_at DESC LIMIT 1) AS draft_status '
-            + 'FROM projects p WHERE p.client_name IS NOT NULL '
-            + (all ? '' : 'AND EXISTS (SELECT 1 FROM project_memberships m WHERE m.project_id = p.project_id '
-                + 'AND m.principal_subject = ? AND m.revoked_at IS NULL) ')
-            + 'ORDER BY p.updated_at DESC LIMIT 100';
-        const dossiers = await prjDbAll(env, sql, all ? [] : [staff.email]);
-        return prjHtml(prjAppPage(staff, dossiers), 200);
+            + "FROM projects p WHERE p.client_name IS NOT NULL AND p.client_name <> '' "
+            + 'AND p.archived_at IS NULL' + scopeSql + ' ORDER BY p.updated_at DESC LIMIT 8', scopeArgs);
+        return prjHtml(prjConsoleHome(staff, {
+            clients: clients && clients.n,
+            drafts: drafts && drafts.n,
+            approvedCents: value && value.n,
+            team: team && team.n
+        }, recent), 200);
     }
 
-    if (path === '/app/drop') {
+    if (path === '/clients') {
+        const wide = prjRoleAllows(staff.role, 'team');
+        const scopeSql = wide ? ''
+            : ' AND EXISTS (SELECT 1 FROM project_memberships m WHERE m.project_id = p.project_id '
+                + 'AND m.principal_subject = ? AND m.revoked_at IS NULL)';
+        const scopeArgs = wide ? [] : [staff.email];
+        const rows = await prjDbAll(env,
+            'SELECT p.project_id, p.client_name, p.updated_at, p.archived_at, '
+            + '(SELECT COUNT(*) FROM project_files f WHERE f.project_id = p.project_id) AS files, '
+            + '(SELECT d.total_cents FROM proforma_drafts d WHERE d.project_id = p.project_id '
+            + 'ORDER BY d.created_at DESC LIMIT 1) AS total_cents, '
+            + '(SELECT d.status FROM proforma_drafts d WHERE d.project_id = p.project_id '
+            + 'ORDER BY d.created_at DESC LIMIT 1) AS draft_status '
+            + "FROM projects p WHERE p.client_name IS NOT NULL AND p.client_name <> ''" + scopeSql
+            + ' ORDER BY p.archived_at IS NOT NULL, p.updated_at DESC LIMIT 300', scopeArgs);
+        return prjHtml(prjConsoleClients(staff, rows), 200);
+    }
+
+    if (path.indexOf('/clients/') === 0) {
+        const projectId = path.slice('/clients/'.length).replace(/\/$/, '');
+        if (!/^prj_[a-z0-9]{4,40}$/.test(projectId)) {
+            return prjHtml(prjConsoleShell(staff, 'clients', 'ملف غير موجود',
+                '<div class="card empty">هذا الرابط لا يشير إلى ملف.</div>', ''), 404);
+        }
+        const project = await prjDbFirst(env,
+            'SELECT project_id, client_name, status, created_at, updated_at, archived_at '
+            + 'FROM projects WHERE project_id = ? LIMIT 1', [projectId]);
+        if (!project) {
+            return prjHtml(prjConsoleShell(staff, 'clients', 'ملف غير موجود',
+                '<div class="card empty">لم أجد هذا الملف.</div>', ''), 404);
+        }
+        const files = await prjDbAll(env,
+            'SELECT original_name, byte_size, created_at FROM project_files '
+            + 'WHERE project_id = ? ORDER BY created_at DESC LIMIT 50', [projectId]);
+        const draft = await prjDbFirst(env,
+            'SELECT draft_id, status, subtotal_cents, vat_cents, total_cents, items_json, created_at '
+            + 'FROM proforma_drafts WHERE project_id = ? ORDER BY created_at DESC LIMIT 1', [projectId]);
+        return prjHtml(prjConsoleClient(staff, project, files, draft), 200);
+    }
+
+    if (path === '/book') {
+        const items = await prjDbAll(env,
+            'SELECT code, label_ar, label_en, service_key, unit, amount_cents FROM price_items '
+            + 'WHERE active = 1 ORDER BY service_key, sort_order');
+        return prjHtml(prjConsoleBook(staff, items), 200);
+    }
+
+    if (path === '/me') {
+        return prjHtml(prjConsoleMe(staff), 200);
+    }
+
+    if (path === '/new' || path === '/app/drop') {
+        const prefill = (url && url.searchParams.get('client')) || '';
         const html = PRJ_DROP_HTML
             .replace(/\/api\/admin\//g, '/api/app/')
             .replace('href="/admin"', 'href="/app"')
             .replace('لوحة المراجعة ←</a>', 'مساحة العمل ←</a>')
-            .replace('<!--who-->', prjStaffWhoBar(staff));
+            .replace('<!--who-->', prjStaffWhoBar(staff))
+            .replace('</body>', '<script>(function(){var c=' + JSON.stringify(prefill)
+                + ';if(c){var f=document.getElementById("client");if(f)f.value=c;}})();</script></body>');
         return prjHtml(html, 200);
     }
 
-    if (path === '/app/team') {
+    if (path === '/app/team' || path === '/team') {
         if (!prjRoleAllows(staff.role, 'team')) {
             return prjHtml(prjStaffShell('الفريق', '<div class="card">إدارة الفريق للمالك.</div>', staff), 403);
         }
@@ -8978,6 +9346,68 @@ async function handleStaffAppRoute(request, env, path, url, cors) {
         return prjStaffTeamAction(request, env, path, staff, cors);
     }
 
+    if (path === '/api/app/clients/archive' && request.method === 'POST') {
+        if (!prjRoleAllows(staff.role, 'money')) {
+            return prjJson({ status: 'error', error: 'forbidden', detail: 'الأرشفة للمالك أو المدير.' }, 403, cors);
+        }
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        const body = await prjReadJson(request, 2048);
+        if (body.error) return prjJson({ status: 'error', error: body.error }, 400, cors);
+        const projectId = String(body.payload.projectId || '');
+        if (!/^prj_[a-z0-9]{4,40}$/.test(projectId)) {
+            return prjJson({ status: 'error', error: 'invalid-project' }, 422, cors);
+        }
+        const project = await prjDbFirst(env, 'SELECT project_id FROM projects WHERE project_id = ? LIMIT 1', [projectId]);
+        if (!project) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        await prjDbRun(env, 'UPDATE projects SET archived_at = ?, updated_at = ? WHERE project_id = ?',
+            [body.payload.archived ? new Date().toISOString() : null, new Date().toISOString(), projectId]);
+        return prjJson({ status: 'ok', archived: !!body.payload.archived }, 200, cors);
+    }
+
+    if (path === '/api/app/book/price' && request.method === 'POST') {
+        if (!prjRoleAllows(staff.role, 'money')) {
+            return prjJson({ status: 'error', error: 'forbidden', detail: 'تعديل الأسعار للمالك أو المدير.' }, 403, cors);
+        }
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        const body = await prjReadJson(request, 2048);
+        if (body.error) return prjJson({ status: 'error', error: body.error }, 400, cors);
+        const code = prjClampText(body.payload.code, 60);
+        const cents = Math.round(Number(body.payload.amountCents));
+        if (!code || !isFinite(cents) || cents < 0 || cents > 10000000) {
+            return prjJson({ status: 'error', error: 'invalid-amount', detail: 'السعر خارج المدى.' }, 422, cors);
+        }
+        const item = await prjDbFirst(env, 'SELECT code FROM price_items WHERE code = ? LIMIT 1', [code]);
+        if (!item) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        await prjDbRun(env, 'UPDATE price_items SET amount_cents = ?, updated_at = ? WHERE code = ?',
+            [cents, new Date().toISOString(), code]);
+        return prjJson({ status: 'ok', code: code, amountCents: cents }, 200, cors);
+    }
+
+    if (path === '/api/app/me/password' && request.method === 'POST') {
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        const body = await prjReadJson(request, 2048);
+        if (body.error) return prjJson({ status: 'error', error: body.error }, 400, cors);
+        const current = String(body.payload.current == null ? '' : body.payload.current).slice(0, 200);
+        const next = String(body.payload.password == null ? '' : body.payload.password).slice(0, 200);
+        if (next.length < PRJ_STAFF_MIN_PASSWORD) {
+            return prjJson({ status: 'error', error: 'weak-password', detail: 'كلمة السر الجديدة ١٠ أحرف على الأقل.' }, 422, cors);
+        }
+        const account = await prjStaffByEmail(env, staff.email);
+        if (!account) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        const derived = await prjDerivePassword(current, account.password_salt,
+            Number(account.password_iterations) || PRJ_STAFF_ITERATIONS);
+        if (!prjConstantTimeEqual(derived, account.password_hash)) {
+            return prjJson({ status: 'error', error: 'wrong-password', detail: 'كلمة السر الحالية غير صحيحة.' }, 401, cors);
+        }
+        const salt = prjStaffSalt();
+        const hashed = await prjDerivePassword(next, salt, PRJ_STAFF_ITERATIONS);
+        await prjDbRun(env,
+            'UPDATE staff_accounts SET password_hash = ?, password_salt = ?, password_iterations = ?, '
+            + 'updated_at = ? WHERE account_id = ?',
+            [hashed, salt, PRJ_STAFF_ITERATIONS, new Date().toISOString(), account.account_id]);
+        return prjJson({ status: 'ok' }, 200, cors);
+    }
+
     return null;
 }
 
@@ -8986,7 +9416,7 @@ async function handleStaffAppRoute(request, env, path, url, cors) {
 function prjStaffWhoBar(staff) {
     return '<span style="font-size:12px;color:#94a3b8;display:inline-flex;gap:10px;align-items:center">'
         + '<span>' + prjEsc(staff.name) + ' · ' + prjEsc(prjStaffRoleLabel(staff.role)) + '</span>'
-        + '<a href="/app">مساحة العمل</a>'
+        + '<a href="/">لوحة المعلومات</a>'
         + '<a href="/app/logout" style="color:#d4af37;text-decoration:none">خروج</a></span>';
 }
 
@@ -9564,7 +9994,7 @@ export default {
         }
 
         // ---- Health probe -------------------------------------------------
-        if (request.method === 'GET' && (path === '/' || path === '/health' || path === '/healthz')) {
+        if (request.method === 'GET' && (path === '/health' || path === '/healthz')) {
             // Deep mode costs one Telegram round-trip; the default stays free.
             let telegramVerified = null;
             if (url.searchParams.get('deep') === '1' && env && env.TELEGRAM_BOT_TOKEN) {

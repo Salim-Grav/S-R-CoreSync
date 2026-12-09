@@ -2988,11 +2988,53 @@ async function main() {
         login.status === 401 && (await login.json()).error === 'invalid-credentials', String(login.status));
 
     const bossAuth = { 'Cookie': bossCookie };
-    let app = await worker.fetch(request('/app', { headers: bossAuth }), env, {});
+    let app = await worker.fetch(request('/', { headers: bossAuth }), env, {});
     let appHtml = await app.text();
-    check('the workspace greets him by name and offers the dossier door',
-        app.status === 200 && appHtml.indexOf('سالم') >= 0 && appHtml.indexOf('/app/drop') >= 0,
+    check('the root of the site is the console, greeting him by name',
+        app.status === 200 && appHtml.indexOf('سالم') >= 0
+        && appHtml.indexOf('لوحة المعلومات') >= 0 && appHtml.indexOf('/new') >= 0
+        && appHtml.indexOf('<aside class="side">') >= 0,
         `${app.status}`);
+
+    app = await worker.fetch(request('/', {}), env, {});
+    check('a stranger at the root is sent to the login page',
+        app.status === 302 && String(app.headers.get('location') || '').indexOf('/login') >= 0,
+        `${app.status} ${app.headers.get('location') || ''}`);
+
+    app = await worker.fetch(request('/clients', { headers: bossAuth }), env, {});
+    appHtml = await app.text();
+    check('the clients screen renders, with a search box and the dossier links',
+        app.status === 200 && appHtml.indexOf('ابحث باسم العميل') >= 0
+        && appHtml.indexOf('لا عملاء بعد') >= 0,
+        `${app.status}`);
+
+    await worker.fetch(request('/api/admin/projects', {
+        method: 'POST', ...jsonBody({ clientName: 'Console Client', serviceKey: 'cloud-software' }),
+        headers: staffAuth
+    }), env, {});
+    app = await worker.fetch(request('/clients', { headers: bossAuth }), env, {});
+    appHtml = await app.text();
+    check('a client folder appears by name in the console, with a link to its page',
+        app.status === 200 && appHtml.indexOf('Console Client') >= 0
+        && appHtml.indexOf('/clients/prj_') >= 0,
+        `${app.status}`);
+
+    app = await worker.fetch(request('/clients/prj_111111111111', { headers: bossAuth }), env, {});
+    appHtml = await app.text();
+    check('a client has its own page: files, plan lines and a total',
+        app.status === 200 && appHtml.indexOf('آخر خطة') >= 0
+        && appHtml.indexOf('الملفات المرفوعة') >= 0 && appHtml.indexOf('€') >= 0,
+        `${app.status}`);
+
+    app = await worker.fetch(request('/book', { headers: bossAuth }), env, {});
+    appHtml = await app.text();
+    check('the price book is editable from the console',
+        app.status === 200 && appHtml.indexOf('قائمة الأسعار') >= 0
+        && appHtml.indexOf('data-save="website"') >= 0,
+        `${app.status}`);
+
+    app = await worker.fetch(request('/me', { headers: bossAuth }), env, {});
+    check('my account has its own page', app.status === 200, `${app.status}`);
 
     app = await worker.fetch(request('/app/drop', { headers: bossAuth }), env, {});
     appHtml = await app.text();
@@ -3376,6 +3418,37 @@ async function main() {
     check('re-reading the file keeps the hand-added website on the plan',
         res.status === 201 && (body.requirements || []).some(item => item.code === 'training_day' && item.manual === true),
         JSON.stringify((body.requirements || []).map(item => [item.code, item.manual])));
+
+    // ---- what a member may not do from the console ------------------------
+    let gate = await worker.fetch(request('/api/app/book/price', {
+        method: 'POST', headers: memberAuth, ...jsonBody({ code: 'website', amountCents: 100 })
+    }), env, {});
+    check('a member cannot move a price in the book', gate.status === 403, String(gate.status));
+
+    gate = await worker.fetch(request('/api/app/book/price', {
+        method: 'POST', headers: bossAuth, ...jsonBody({ code: 'website', amountCents: 391000 })
+    }), env, {});
+    const moved = env.__db.prepare("SELECT amount_cents FROM price_items WHERE code = 'website'").get();
+    check('the owner changes a price from the console, and it is stored',
+        gate.status === 200 && moved.amount_cents === 391000,
+        `${gate.status} ${moved.amount_cents}`);
+
+    await worker.fetch(request('/api/app/book/price', {
+        method: 'POST', headers: bossAuth, ...jsonBody({ code: 'website', amountCents: 390000 })
+    }), env, {});
+
+    gate = await worker.fetch(request('/api/app/me/password', {
+        method: 'POST', headers: memberAuth,
+        ...jsonBody({ current: 'raed-password-1', password: 'raed-password-2' })
+    }), env, {});
+    check('a member changes his own password by proving the old one',
+        gate.status === 200, String(gate.status));
+
+    gate = await worker.fetch(request('/api/app/me/password', {
+        method: 'POST', headers: memberAuth,
+        ...jsonBody({ current: 'wrong-one', password: 'whatever-123' })
+    }), env, {});
+    check('a wrong current password keeps the old one', gate.status === 401, String(gate.status));
 
     console.log('='.repeat(70));
     console.log(`RESULT: ${passed} passed, ${failed} failed`);
