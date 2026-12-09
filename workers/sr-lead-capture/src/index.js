@@ -5453,6 +5453,10 @@ async function prjProformaTransition(env, request, route, principal, cors, targe
             [now, draft.session_id, draft.draft_id]);
     }
     await prjLog(env, draft.project_id, principal, 'view', null);
+    if (principal.staffRole) {
+        await prjEvent(env, { email: principal.subject, role: principal.staffRole },
+            target === 'approved' ? 'approve' : 'review', draft.project_id, draft.draft_id);
+    }
     return prjJson({ status: 'success', draftId: draft.draft_id, draftStatus: target }, 200, cors);
 }
 
@@ -6969,7 +6973,13 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
     // ---- List my projects --------------------------------------------------
     if (route.kind === 'projects' && request.method === 'GET') {
         const rows = await prjDbAll(env,
-            'SELECT p.project_id, p.service_key, p.status, p.created_at, p.updated_at, p.retention_until, m.role '
+            'SELECT p.project_id, p.service_key, p.client_name, p.status, p.created_at, p.updated_at, '
+            + 'p.retention_until, m.role, '
+            + "(SELECT d.subtotal_cents FROM proforma_drafts d WHERE d.project_id = p.project_id AND d.status IN ('approved','sent') ORDER BY d.approved_at DESC LIMIT 1) AS quote_subtotal, "
+            + "(SELECT d.vat_cents FROM proforma_drafts d WHERE d.project_id = p.project_id AND d.status IN ('approved','sent') ORDER BY d.approved_at DESC LIMIT 1) AS quote_vat, "
+            + "(SELECT d.total_cents FROM proforma_drafts d WHERE d.project_id = p.project_id AND d.status IN ('approved','sent') ORDER BY d.approved_at DESC LIMIT 1) AS quote_total, "
+            + "(SELECT d.approved_at FROM proforma_drafts d WHERE d.project_id = p.project_id AND d.status IN ('approved','sent') ORDER BY d.approved_at DESC LIMIT 1) AS quote_at, "
+            + '(SELECT COUNT(*) FROM project_files f WHERE f.project_id = p.project_id) AS files '
             + 'FROM projects p JOIN project_memberships m ON m.project_id = p.project_id '
             + 'WHERE m.principal_issuer = ? AND m.principal_subject = ? AND m.revoked_at IS NULL '
             + 'ORDER BY p.updated_at DESC LIMIT 100',
@@ -7955,6 +7965,10 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
             ['shr_' + prjRandomHex(6), draft.draft_id, draft.project_id, hash, now.toISOString(),
                 expires.toISOString(), principal.issuer, principal.subject]);
         if (!stored) return prjJson({ status: 'error', error: 'share-store-failed' }, 503, cors);
+        if (principal.staffRole) {
+            await prjEvent(env, { email: principal.subject, role: principal.staffRole },
+                'share', draft.project_id, draft.draft_id);
+        }
 
         return prjJson({
             status: 'success',
@@ -8476,6 +8490,8 @@ function prjStaffShell(title, inner, staff) {
         + '.pill{font-size:.7rem;padding:2px 9px;border-radius:20px;background:rgba(212,175,55,.16);color:#f3dfba}'
         + '.pill.off{background:rgba(248,113,113,.16);color:#fca5a5}'
         + '.hero{font-size:1.35rem;color:#fff;margin:0 0 6px}'
+        + '.hidden{display:none!important}'
+        + '.pill.ok{background:rgba(52,211,153,.16);color:#6ee7b7}'
         + '@media (max-width:620px){.wrap{padding:18px 14px 48px}}'
         + '</style></head><body><div class="wrap"><header><h1>' + prjEsc(title) + '</h1>' + who
         + '</header>' + inner + '</div></body></html>';
@@ -8485,9 +8501,15 @@ function prjLoginPage(firstRun) {
     const inner = '<div class="card" style="max-width:430px;margin:8vh auto 0">'
         + '<h2 class="hero">مرحباً بعودتك</h2>'
         + '<div class="muted">بريدك وكلمة سرّك — لا حاجة لأي حساب آخر.</div>'
-        + '<form id="f">'
+        + '<form id="f"><div id="step1">'
         + '<label>البريد الإلكتروني<input id="email" type="email" autocomplete="username" required></label>'
         + '<label>كلمة السر<input id="password" type="password" autocomplete="current-password" required></label>'
+        + '</div>'
+        + '<div id="step2" class="hidden">'
+        + '<label>رمز التحقق (٦ أرقام، أو رمز احتياطي)<input id="code" type="text" '
+        + 'inputmode="numeric" autocomplete="one-time-code" maxlength="12"></label>'
+        + '<div class="muted" style="margin-top:6px">من تطبيق المصادقة. لتغيير الخطوة الأولى أعد تحميل الصفحة.</div>'
+        + '</div>'
         + '<div class="row"><button class="btn" id="b" type="submit">دخول</button></div>'
         + '</form>'
         + '<div id="msg" class="muted" style="margin-top:12px"></div>'
@@ -8497,20 +8519,34 @@ function prjLoginPage(firstRun) {
             : '')
         + '</div>'
         + '<script>(function(){'
-        + "var f=document.getElementById('f'),msg=document.getElementById('msg'),b=document.getElementById('b');"
-        + 'f.addEventListener("submit",function(e){e.preventDefault();b.disabled=true;msg.textContent="";'
+        + 'var ticket="",f=document.getElementById("f"),msg=document.getElementById("msg"),b=document.getElementById("b");'
+        + 'function fail(text){b.disabled=false;msg.innerHTML=\'<span class="err">\'+text+"</span>";}'
+        + 'f.addEventListener("submit",function(e){'
+        + 'e.preventDefault();msg.textContent="";b.disabled=true;'
+        + 'if(ticket){'
+        + 'fetch("/api/app/login/totp",{method:"POST",credentials:"same-origin",'
+        + 'headers:{"Content-Type":"application/json"},'
+        + 'body:JSON.stringify({ticket:ticket,code:document.getElementById("code").value})})'
+        + '.then(function(r){return r.json().catch(function(){return{};});}).then(function(c){'
+        + 'if(c&&c.status==="ok"){location.href="/";return;}'
+        + 'fail((c&&(c.detail||c.error))||"الرمز غير صحيح.");});'
+        + 'return;}'
         + 'fetch("/api/app/login",{method:"POST",credentials:"same-origin",'
         + 'headers:{"Content-Type":"application/json"},'
         + 'body:JSON.stringify({email:document.getElementById("email").value,'
         + 'password:document.getElementById("password").value})})'
         + '.then(function(r){return r.json().catch(function(){return{};}).then(function(d){'
-        + 'if(r.ok){location.href="/app";return;}'
-        + 'b.disabled=false;'
+        + 'if(r.ok&&d.status==="totp-required"){'
+        + 'ticket=d.ticket;'
+        + 'document.getElementById("step1").classList.add("hidden");'
+        + 'document.getElementById("step2").classList.remove("hidden");'
+        + 'b.disabled=false;document.getElementById("code").focus();return;}'
+        + 'if(r.ok){location.href="/";return;}'
         + 'var map={"invalid-credentials":"البريد أو كلمة السر غير صحيحة.",'
         + '"rate-limited":"محاولات كثيرة — انتظر قليلاً ثم أعد المحاولة.",'
         + '"locked":"الحساب مقفل مؤقتاً بعد محاولات فاشلة — انتظر 15 دقيقة.",'
         + '"account-disabled":"هذا الحساب موقوف. راجع المالك."};'
-        + 'msg.innerHTML=\'<span class="err">\'+(map[d.error]||"تعذر الدخول.")+"</span>";'
+        + 'fail(map[d.error]||"تعذر الدخول.");'
         + '});});'
         + '});'
         + '})();</script>';
@@ -8535,6 +8571,8 @@ const PRJ_CONSOLE_NAV = [
     { key: 'new', href: '/new', label: 'خطة جديدة' },
     { key: 'book', href: '/book', label: 'قائمة الأسعار' },
     { key: 'team', href: '/team', label: 'الفريق' },
+    { key: 'activity', href: '/activity', label: 'سجل النشاط' },
+    { key: 'security', href: '/security', label: 'الأمان' },
     { key: 'me', href: '/me', label: 'حسابي' }
 ];
 
@@ -8625,10 +8663,11 @@ function prjConsoleShell(staff, active, title, inner, actions) {
         + '.grid2{display:grid;grid-template-columns:1.35fr .9fr;gap:18px}'
         + '.search{max-width:300px;margin:0}'
         + '.empty{padding:26px;text-align:center;color:#94a3b8;font-size:.85rem}'
+        + '.hidden{display:none!important}'
         + '@media (max-width:980px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}'
         + '@media (max-width:820px){body{display:block}.side{width:auto;height:auto;position:static;'
         + 'border-inline-end:0;border-bottom:1px solid rgba(212,175,55,.18);padding:16px}'
-        + '.nav{flex-direction:row;overflow-x:auto;gap:6px}.nav a{white-space:nowrap;border-inline-start:0;'
+        + '.nav{flex-direction:row;flex-wrap:wrap;overflow:visible;gap:6px}.nav a{white-space:nowrap;border-inline-start:0;'
         + 'border-bottom:2px solid transparent}.nav a.active{border-bottom-color:#d4af37}'
         + '.sidefoot{margin-top:12px;flex-direction:row;gap:10px;align-items:center;flex-wrap:wrap}'
         + '.content,.top{padding-inline:16px}}'
@@ -8820,6 +8859,113 @@ function prjConsoleBook(staff, items) {
     return prjConsoleShell(staff, 'book', 'قائمة الأسعار', inner, '');
 }
 
+function prjConsoleSecurity(staff, account, sessions) {
+    const on = Boolean(account && account.totp_enabled_at);
+    let rows = '';
+    for (const item of sessions || []) {
+        const current = item.session_hash === staff.sessionHash;
+        rows += '<tr><td class="muted" style="direction:ltr;text-align:right">'
+            + prjEsc(String(item.created_at || '').slice(0, 16).replace('T', ' ')) + '</td>'
+            + '<td class="muted" style="direction:ltr;text-align:right">'
+            + prjEsc(String(item.expires_at || '').slice(0, 16).replace('T', ' ')) + '</td>'
+            + '<td>' + (current ? '<span class="pill ok">هذه الجلسة</span>' : '<span class="pill">مفتوحة</span>')
+            + '</td></tr>';
+    }
+    if (!rows) rows = '<tr><td colspan="3" class="empty">لا جلسات.</td></tr>';
+
+    const inner = '<div class="grid2"><div class="card"><h2>التحقق بخطوتين</h2>'
+        + '<div class="muted">رمز من ستة أرقام من تطبيق المصادقة (Google Authenticator، Microsoft، 1Password…). '
+        + 'بعد كلمة السر، لا يدخل أحد بغير رمزك.</div>'
+        + '<div style="margin-top:14px">' + (on
+            ? '<span class="pill ok">مفعّل</span>'
+            : '<span class="pill off">غير مفعّل</span>') + '</div>'
+        + (on
+            ? '<label>كلمة السر لتأكيد الإيقاف<input id="offPass" type="password" autocomplete="current-password"></label>'
+                + '<label>رمز حالي<input id="offCode" type="text" inputmode="numeric" maxlength="6"></label>'
+                + '<div class="row"><button class="btn ghost" id="disable" type="button">أوقف التحقق</button></div>'
+            : '<div class="row"><button class="btn" id="start" type="button">فعّل التحقق</button></div>'
+                + '<div id="setup" class="hidden">'
+                + '<label>السر (أضفه يدوياً إن لم يقرأ التطبيق الرمز)<input id="secret" type="text" readonly style="direction:ltr"></label>'
+                + '<div class="muted" style="margin-top:6px">أو افتح الرابط في تطبيق المصادقة: '
+                + '<a id="uri" href="#" style="color:#d4af37;direction:ltr">otpauth</a></div>'
+                + '<label>أدخل الرمز الظاهر الآن<input id="code" type="text" inputmode="numeric" maxlength="6"></label>'
+                + '<div class="row"><button class="btn" id="enable" type="button">تأكيد التفعيل</button></div>'
+                + '</div>'
+                + '<div id="backup" class="hidden" style="margin-top:14px">'
+                + '<div class="muted">احفظ هذه الرموز الاحتياطية الآن — تُعرض مرة واحدة:</div>'
+                + '<div id="backupCodes" style="direction:ltr;font-family:monospace;letter-spacing:2px;'
+                + 'background:#0b1f17;border:1px solid rgba(255,255,255,.12);border-radius:10px;'
+                + 'padding:12px;margin-top:8px;line-height:2"></div></div>')
+        + '<div id="secMsg" class="muted" style="margin-top:10px"></div></div>'
+        + '<div class="card"><h2>الجلسات المفتوحة</h2>'
+        + '<table><thead><tr><th>بدأت</th><th>تنتهي</th><th></th></tr></thead><tbody>' + rows + '</tbody></table>'
+        + '<div class="row" style="margin-top:14px"><button class="btn ghost small" id="revoke" type="button">'
+        + 'أنهِ الجلسات الأخرى</button></div>'
+        + '<div id="sessMsg" class="muted" style="margin-top:8px"></div></div></div>'
+        + '<script>(function(){'
+        + 'var msg=document.getElementById("secMsg");'
+        + 'function act(url,body){return fetch(url,{method:"POST",credentials:"same-origin",'
+        + 'headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})})'
+        + '.then(function(r){return r.json().catch(function(){return{};}).then(function(d){'
+        + 'if(!r.ok){throw new Error(d.detail||d.error||("HTTP "+r.status));}return d;});});}'
+        + 'var start=document.getElementById("start");'
+        + 'if(start){start.addEventListener("click",function(){start.disabled=true;'
+        + 'act("/api/app/security/totp/start").then(function(d){'
+        + 'document.getElementById("setup").classList.remove("hidden");'
+        + 'document.getElementById("secret").value=d.secret;'
+        + 'document.getElementById("uri").href=d.uri;'
+        + 'msg.innerHTML=\'<span class="ok">امسح السر أو أدخله، ثم اكتب الرمز.</span>\';start.disabled=false;'
+        + '}).catch(function(e){msg.innerHTML=\'<span class="err">\'+e.message+"</span>";start.disabled=false;});});}'
+        + 'var enable=document.getElementById("enable");'
+        + 'if(enable){enable.addEventListener("click",function(){enable.disabled=true;'
+        + 'act("/api/app/security/totp/enable",{code:document.getElementById("code").value})'
+        + '.then(function(d){var box=document.getElementById("backup");'
+        + 'box.classList.remove("hidden");'
+        + 'document.getElementById("backupCodes").textContent=(d.backupCodes||[]).join("   ");'
+        + 'msg.innerHTML=\'<span class="ok">فُعّل. احفظ الرموز الاحتياطية الآن.</span>\';})'
+        + '.catch(function(e){msg.innerHTML=\'<span class="err">\'+e.message+"</span>";enable.disabled=false;});});}'
+        + 'var disable=document.getElementById("disable");'
+        + 'if(disable){disable.addEventListener("click",function(){disable.disabled=true;'
+        + 'act("/api/app/security/totp/disable",{password:document.getElementById("offPass").value,'
+        + 'code:document.getElementById("offCode").value})'
+        + '.then(function(){location.reload();})'
+        + '.catch(function(e){msg.innerHTML=\'<span class="err">\'+e.message+"</span>";disable.disabled=false;});});}'
+        + 'var revoke=document.getElementById("revoke");'
+        + 'revoke.addEventListener("click",function(){revoke.disabled=true;'
+        + 'act("/api/app/security/sessions/revoke").then(function(){location.reload();})'
+        + '.catch(function(e){document.getElementById("sessMsg").innerHTML=\'<span class="err">\'+e.message+"</span>";revoke.disabled=false;});});'
+        + '})();</script>';
+    return prjConsoleShell(staff, 'security', 'الأمان', inner, '');
+}
+
+function prjConsoleActivity(staff, events) {
+    let rows = '';
+    for (const item of events || []) {
+        rows += '<tr data-action="' + prjEsc(item.action) + '">'
+            + '<td class="muted" style="direction:ltr;text-align:right">'
+            + prjEsc(String(item.created_at || '').slice(0, 16).replace('T', ' ')) + '</td>'
+            + '<td>' + prjEsc(item.actor_email || '—') + '</td>'
+            + '<td><span class="pill">' + prjEsc(PRJ_EVENT_LABEL[item.action] || item.action) + '</span></td>'
+            + '<td>' + prjEsc(item.target || '') + '</td>'
+            + '<td class="muted">' + prjEsc(item.detail || '') + '</td></tr>';
+    }
+    if (!rows) rows = '<tr><td colspan="5" class="empty">لا نشاط بعد.</td></tr>';
+    const inner = '<div class="card"><div class="row" style="justify-content:space-between">'
+        + '<select id="f" style="max-width:220px">'
+        + '<option value="">كل الأحداث</option>'
+        + Object.keys(PRJ_EVENT_LABEL).map(function (key) {
+            return '<option value="' + key + '">' + prjEsc(PRJ_EVENT_LABEL[key]) + '</option>';
+        }).join('')
+        + '</select><span class="muted">أحدث ' + Number((events || []).length) + ' حدثاً</span></div>'
+        + '<table style="margin-top:12px"><thead><tr><th>الوقت</th><th>من</th><th>الحدث</th><th>الهدف</th><th>تفصيل</th></tr></thead>'
+        + '<tbody id="rows">' + rows + '</tbody></table></div>'
+        + '<script>(function(){var f=document.getElementById("f");'
+        + 'f.addEventListener("change",function(){var v=f.value;'
+        + 'document.querySelectorAll("#rows tr[data-action]").forEach(function(tr){'
+        + 'tr.style.display=!v||tr.getAttribute("data-action")===v?"":"none";});});})();</script>';
+    return prjConsoleShell(staff, 'activity', 'سجل النشاط', inner, '');
+}
+
 function prjConsoleMe(staff) {
     const inner = '<div class="card" style="max-width:520px"><h2>بياناتي</h2>'
         + '<label>الاسم<input type="text" value="' + prjEsc(staff.name) + '" readonly></label>'
@@ -8985,6 +9131,136 @@ function prjAccountPage(email, accounts) {
     return prjStaffShell('حسابي', inner, null);
 }
 
+// ---- Activity, so a growing office can answer "who did that?" --------------
+const PRJ_EVENT_LABEL = {
+    login: 'دخول',
+    'login-failed': 'محاولة دخول فاشلة',
+    logout: 'خروج',
+    'totp-enabled': 'تفعيل التحقق بخطوتين',
+    'totp-disabled': 'إيقاف التحقق بخطوتين',
+    password: 'تغيير كلمة السر',
+    invite: 'دعوة عضو',
+    role: 'تغيير دور',
+    toggle: 'إيقاف/تفعيل حساب',
+    price: 'تعديل سعر',
+    archive: 'أرشفة/إرجاع ملف',
+    analyze: 'تحليل ملف عميل',
+    approve: 'اعتماد عرض',
+    share: 'إرسال عرض للعميل',
+    review: 'مراجعة مسودة',
+};
+
+async function prjEvent(env, actor, action, target, detail) {
+    if (!env || !env.DB) return;
+    try {
+        await prjDbRun(env,
+            'INSERT INTO staff_events (event_id, actor_email, actor_role, action, target, detail, created_at) '
+            + 'VALUES (?, ?, ?, ?, ?, ?, ?)',
+            ['evt_' + prjRandomHex(8), (actor && actor.email) || null, (actor && actor.role) || null,
+                action, prjClampText(target, 160) || null, prjClampText(detail, 300) || null,
+                new Date().toISOString()]);
+    } catch (error) { /* an audit write must never break the action it records */ }
+}
+
+// ---- TOTP, without a dependency -------------------------------------------
+const PRJ_B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+
+function prjBase32Encode(bytes) {
+    let bits = 0;
+    let value = 0;
+    let out = '';
+    for (let i = 0; i < bytes.length; i++) {
+        value = (value << 8) | bytes[i];
+        bits += 8;
+        while (bits >= 5) {
+            out += PRJ_B32[(value >>> (bits - 5)) & 31];
+            bits -= 5;
+        }
+    }
+    if (bits > 0) out += PRJ_B32[(value << (5 - bits)) & 31];
+    return out;
+}
+
+function prjBase32Decode(text) {
+    const clean = String(text || '').toUpperCase().replace(/[^A-Z2-7]/g, '');
+    let bits = 0;
+    let value = 0;
+    const out = [];
+    for (let i = 0; i < clean.length; i++) {
+        const index = PRJ_B32.indexOf(clean[i]);
+        if (index < 0) continue;
+        value = (value << 5) | index;
+        bits += 5;
+        if (bits >= 8) {
+            out.push((value >>> (bits - 8)) & 255);
+            bits -= 8;
+        }
+    }
+    return new Uint8Array(out);
+}
+
+async function prjHotp(secretB32, counter) {
+    const key = await crypto.subtle.importKey(
+        'raw', prjBase32Decode(secretB32), { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
+    const message = new ArrayBuffer(8);
+    const view = new DataView(message);
+    view.setUint32(0, Math.floor(counter / 4294967296));
+    view.setUint32(4, counter % 4294967296);
+    const digest = new Uint8Array(await crypto.subtle.sign('HMAC', key, message));
+    const offset = digest[digest.length - 1] & 15;
+    const binary = ((digest[offset] & 127) << 24) | (digest[offset + 1] << 16)
+        | (digest[offset + 2] << 8) | digest[offset + 3];
+    return String(binary % 1000000).padStart(6, '0');
+}
+
+async function prjTotpStep(secretB32, code, lastStep) {
+    const step = Math.floor(Date.now() / 30000);
+    for (const candidate of [step, step - 1, step + 1]) {
+        if (lastStep && candidate <= Number(lastStep)) continue;
+        if (await prjHotp(secretB32, candidate) === String(code)) return candidate;
+    }
+    return null;
+}
+
+function prjTotpSecret() {
+    const bytes = new Uint8Array(20);
+    crypto.getRandomValues(bytes);
+    return prjBase32Encode(bytes);
+}
+
+// A password alone is step one; the ticket says step one succeeded and expires in
+// five minutes. It is signed with the session secret, so it cannot be forged and
+// carries no password anywhere.
+async function prjTotpTicket(env, accountId) {
+    const expires = Date.now() + 5 * 60 * 1000;
+    const payload = accountId + '.' + expires;
+    const signature = await prjHmacHex(prjSecret(env), 'totp:' + payload);
+    return payload + '.' + signature;
+}
+
+async function prjTotpTicketValid(env, ticket) {
+    const parts = String(ticket || '').split('.');
+    if (parts.length !== 3) return null;
+    const [accountId, expires, signature] = parts;
+    if (!accountId || !Number(expires) || Number(expires) < Date.now()) return null;
+    const expected = await prjHmacHex(prjSecret(env), 'totp:' + accountId + '.' + expires);
+    if (!prjConstantTimeEqual(expected, signature)) return null;
+    return accountId;
+}
+
+function prjOtpUri(secret, email) {
+    return 'otpauth://totp/S%26R%20CoreSync:' + encodeURIComponent(email)
+        + '?secret=' + secret + '&issuer=S%26R%20CoreSync&period=30&digits=6&algorithm=SHA1';
+}
+
+async function prjBackupCodes() {
+    const codes = [];
+    for (let i = 0; i < 8; i++) codes.push(prjRandomHex(4));
+    const hashes = [];
+    for (const code of codes) hashes.push(await prjSha256Hex('backup:' + code));
+    return { codes: codes, hashes: hashes };
+}
+
 async function prjStaffLogin(request, env, cors) {
     if (request.method !== 'POST') {
         return prjJson({ status: 'error', error: 'method-not-allowed' }, 405, cors);
@@ -9026,14 +9302,87 @@ async function prjStaffLogin(request, env, cors) {
     }
     if (!account || account.disabled_at || !okPassword) {
         if (env.LEADS) await env.LEADS.put(failKey, String(fails + 1), { expirationTtl: 900 });
+        await prjEvent(env, { email: email, role: null }, 'login-failed', email,
+            account && account.disabled_at ? 'حساب موقوف' : 'كلمة سر خاطئة');
         return prjJson({ status: 'error', error: account && account.disabled_at ? 'account-disabled' : 'invalid-credentials' }, 401, cors);
     }
 
     if (env.LEADS) await env.LEADS.delete(failKey);
+
+    // A password is step one. With TOTP on, the session is not issued here: the
+    // answer carries a five-minute ticket and the code is checked next.
+    if (account.totp_enabled_at) {
+        return prjJson({
+            status: 'totp-required',
+            ticket: await prjTotpTicket(env, account.account_id)
+        }, 200, cors);
+    }
+
     const token = await prjStartStaffSession(env, account.email);
     if (!token) return prjJson({ status: 'error', error: 'session-store-failed' }, 503, cors);
     await prjDbRun(env, 'UPDATE staff_accounts SET last_login_at = ? WHERE account_id = ?',
         [new Date().toISOString(), account.account_id]);
+    await prjEvent(env, { email: account.email, role: account.role }, 'login');
+    return prjJson({ status: 'ok', name: account.name, role: account.role }, 200,
+        Object.assign({}, cors, { 'Set-Cookie': prjStaffCookie(token, PRJ_STAFF_TTL_SECONDS) }));
+}
+
+async function prjStaffLoginTotp(request, env, cors) {
+    if (request.method !== 'POST') {
+        return prjJson({ status: 'error', error: 'method-not-allowed' }, 405, cors);
+    }
+    if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+    const limit = await checkRateLimit(request, env, 'staff-totp');
+    if (!limit.allowed) {
+        return prjJson({ status: 'error', error: 'rate-limited' }, 429,
+            Object.assign({}, cors, { 'Retry-After': String(limit.retryAfter || 60) }));
+    }
+    const body = await prjReadJson(request, 4096);
+    if (body.error) return prjJson({ status: 'error', error: body.error }, 400, cors);
+    const accountId = await prjTotpTicketValid(env, body.payload.ticket);
+    if (!accountId) {
+        return prjJson({ status: 'error', error: 'expired-ticket',
+            detail: 'انتهت مهلة الخطوة الأولى — أعد إدخال كلمة السر.' }, 401, cors);
+    }
+    const account = await prjDbFirst(env,
+        'SELECT * FROM staff_accounts WHERE account_id = ? LIMIT 1', [accountId]);
+    if (!account || account.disabled_at || !account.totp_enabled_at) {
+        return prjJson({ status: 'error', error: 'invalid-credentials' }, 401, cors);
+    }
+    const code = String(body.payload.code || '').replace(/\D/g, '');
+    const backup = String(body.payload.code || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    let ok = false;
+    if (/^\d{6}$/.test(code)) {
+        const step = await prjTotpStep(account.totp_secret, code, account.totp_last_step);
+        if (step) {
+            await prjDbRun(env, 'UPDATE staff_accounts SET totp_last_step = ? WHERE account_id = ?',
+                [step, account.account_id]);
+            ok = true;
+        }
+    }
+    if (!ok && backup) {
+        // A backup code is spent on use: it is removed from the stored list.
+        let list = [];
+        try { list = JSON.parse(account.totp_backup || '[]') || []; } catch (error) { list = []; }
+        const hash = await prjSha256Hex('backup:' + backup);
+        const index = list.indexOf(hash);
+        if (index !== -1) {
+            list.splice(index, 1);
+            await prjDbRun(env, 'UPDATE staff_accounts SET totp_backup = ? WHERE account_id = ?',
+                [JSON.stringify(list), account.account_id]);
+            ok = true;
+        }
+    }
+    if (!ok) {
+        await prjEvent(env, { email: account.email, role: account.role }, 'login-failed',
+            account.email, 'رمز التحقق غير صحيح');
+        return prjJson({ status: 'error', error: 'invalid-code', detail: 'الرمز غير صحيح.' }, 401, cors);
+    }
+    const token = await prjStartStaffSession(env, account.email);
+    if (!token) return prjJson({ status: 'error', error: 'session-store-failed' }, 503, cors);
+    await prjDbRun(env, 'UPDATE staff_accounts SET last_login_at = ? WHERE account_id = ?',
+        [new Date().toISOString(), account.account_id]);
+    await prjEvent(env, { email: account.email, role: account.role }, 'login', null, 'بالتحقق بخطوتين');
     return prjJson({ status: 'ok', name: account.name, role: account.role }, 200,
         Object.assign({}, cors, { 'Set-Cookie': prjStaffCookie(token, PRJ_STAFF_TTL_SECONDS) }));
 }
@@ -9120,6 +9469,7 @@ async function prjStaffTeamAction(request, env, path, staff, cors) {
                 + '<p><a href="' + prjEsc(link) + '">' + prjEsc(link) + '</a></p>',
                 'مرحباً ' + name + ',\nأنشئ حسابك خلال سبعة أيام:\n' + link + '\n');
         } catch (error) { /* the link is shown on screen either way */ }
+        await prjEvent(env, staff, 'invite', email, name + ' — ' + prjStaffRoleLabel(role));
         return prjJson({ status: 'ok', link: link, expiresAt: expires.toISOString() }, 201, cors);
     }
 
@@ -9142,6 +9492,8 @@ async function prjStaffTeamAction(request, env, path, staff, cors) {
         }
         await prjDbRun(env, 'UPDATE staff_accounts SET role = ?, updated_at = ? WHERE account_id = ?',
             [role, new Date().toISOString(), accountId]);
+        await prjEvent(env, staff, 'role', target.email,
+            prjStaffRoleLabel(target.role) + ' → ' + prjStaffRoleLabel(role));
         return prjJson({ status: 'ok' }, 200, cors);
     }
 
@@ -9163,6 +9515,7 @@ async function prjStaffTeamAction(request, env, path, staff, cors) {
         }
         await prjDbRun(env, 'UPDATE staff_accounts SET disabled_at = ?, updated_at = ? WHERE account_id = ?',
             [target.disabled_at ? null : new Date().toISOString(), new Date().toISOString(), accountId]);
+        await prjEvent(env, staff, 'toggle', target.email, target.disabled_at ? 'أُعيد تفعيله' : 'أُوقف');
         return prjJson({ status: 'ok', disabled: !target.disabled_at }, 200, cors);
     }
 
@@ -9172,7 +9525,8 @@ async function prjStaffTeamAction(request, env, path, staff, cors) {
 // Everything the staff door owns: /app pages and /api/app calls. Anything left
 // over is rewritten onto the /admin handlers, so the plan has one implementation.
 async function handleStaffAppRoute(request, env, path, url, cors) {
-    const consolePages = ['/', '/dashboard', '/login', '/logout', '/clients', '/new', '/team', '/book', '/me'];
+    const consolePages = ['/', '/dashboard', '/login', '/logout', '/clients', '/new', '/team', '/book', '/me',
+        '/security', '/activity'];
     const isConsole = consolePages.indexOf(path) !== -1 || path.indexOf('/clients/') === 0;
     const isPage = path === '/app' || path.indexOf('/app/') === 0;
     const isApi = path === '/api/app' || path.indexOf('/api/app/') === 0;
@@ -9193,6 +9547,7 @@ async function handleStaffAppRoute(request, env, path, url, cors) {
     }
 
     if (path === '/api/app/login') return prjStaffLogin(request, env, cors);
+    if (path === '/api/app/login/totp') return prjStaffLoginTotp(request, env, cors);
 
     if (path === '/app/logout' || path === '/api/app/logout' || path === '/logout') {
         const staff = await prjStaffSession(request, env);
@@ -9200,6 +9555,7 @@ async function handleStaffAppRoute(request, env, path, url, cors) {
             await prjDbRun(env, 'UPDATE sessions SET revoked_at = ? WHERE session_hash = ?',
                 [new Date().toISOString(), staff.sessionHash]);
         }
+        if (staff) await prjEvent(env, staff, 'logout');
         if (isApi) {
             return prjJson({ status: 'ok' }, 200,
                 Object.assign({}, cors, { 'Set-Cookie': prjClearStaffCookie() }));
@@ -9344,6 +9700,102 @@ async function handleStaffAppRoute(request, env, path, url, cors) {
         return prjHtml(prjTeamPage(staff, accounts, invites), 200);
     }
 
+if (path === '/security') {
+        const account = await prjStaffByEmail(env, staff.email);
+        const rows = await prjDbAll(env,
+            'SELECT s.session_hash, s.created_at, s.expires_at FROM sessions s '
+            + 'JOIN principals p ON p.principal_id = s.principal_id '
+            + "WHERE p.issuer = 'cf-access' AND p.subject = ? AND s.revoked_at IS NULL "
+            + 'AND s.expires_at > ? ORDER BY s.created_at DESC LIMIT 20',
+            [staff.email, new Date().toISOString()]);
+        return prjHtml(prjConsoleSecurity(staff, account, rows), 200);
+    }
+
+    if (path === '/activity') {
+        const rows = await prjDbAll(env,
+            'SELECT actor_email, actor_role, action, target, detail, created_at FROM staff_events '
+            + 'ORDER BY created_at DESC LIMIT 200');
+        return prjHtml(prjConsoleActivity(staff, rows), 200);
+    }
+
+    if (path === '/api/app/security/totp/start' && request.method === 'POST') {
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        const account = await prjStaffByEmail(env, staff.email);
+        if (!account) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        const secret = prjTotpSecret();
+        await prjDbRun(env, 'UPDATE staff_accounts SET totp_secret = ? WHERE account_id = ?',
+            [secret, account.account_id]);
+        return prjJson({
+            status: 'ok', secret: secret, uri: prjOtpUri(secret, account.email)
+        }, 200, cors);
+    }
+
+    if (path === '/api/app/security/totp/enable' && request.method === 'POST') {
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        const body = await prjReadJson(request, 2048);
+        if (body.error) return prjJson({ status: 'error', error: body.error }, 400, cors);
+        const account = await prjStaffByEmail(env, staff.email);
+        if (!account || !account.totp_secret) {
+            return prjJson({ status: 'error', error: 'start-first', detail: 'ابدأ التفعيل أولاً.' }, 409, cors);
+        }
+        const code = String(body.payload.code || '').replace(/\D/g, '');
+        const step = await prjTotpStep(account.totp_secret, code, null);
+        if (!step) {
+            return prjJson({ status: 'error', error: 'invalid-code', detail: 'الرمز غير صحيح — تأكد من ساعة الجوال.' }, 401, cors);
+        }
+        const backup = await prjBackupCodes();
+        await prjDbRun(env,
+            'UPDATE staff_accounts SET totp_enabled_at = ?, totp_last_step = ?, totp_backup = ?, '
+            + 'updated_at = ? WHERE account_id = ?',
+            [new Date().toISOString(), step - 1, JSON.stringify(backup.hashes),
+                new Date().toISOString(), account.account_id]);
+        await prjEvent(env, staff, 'totp-enabled');
+        return prjJson({ status: 'ok', backupCodes: backup.codes }, 200, cors);
+    }
+
+    if (path === '/api/app/security/totp/disable' && request.method === 'POST') {
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        const body = await prjReadJson(request, 2048);
+        if (body.error) return prjJson({ status: 'error', error: body.error }, 400, cors);
+        const account = await prjStaffByEmail(env, staff.email);
+        if (!account || !account.totp_enabled_at) {
+            return prjJson({ status: 'error', error: 'not-enabled' }, 409, cors);
+        }
+        const password = String(body.payload.password || '').slice(0, 200);
+        const derived = await prjDerivePassword(password, account.password_salt,
+            Number(account.password_iterations) || PRJ_STAFF_ITERATIONS);
+        if (!prjConstantTimeEqual(derived, account.password_hash)) {
+            return prjJson({ status: 'error', error: 'wrong-password', detail: 'كلمة السر غير صحيحة.' }, 401, cors);
+        }
+        const code = String(body.payload.code || '').replace(/\D/g, '');
+        const step = await prjTotpStep(account.totp_secret, code, account.totp_last_step);
+        if (!step) {
+            return prjJson({ status: 'error', error: 'invalid-code', detail: 'الرمز غير صحيح.' }, 401, cors);
+        }
+        await prjDbRun(env,
+            'UPDATE staff_accounts SET totp_enabled_at = NULL, totp_secret = NULL, totp_backup = NULL, '
+            + 'totp_last_step = NULL, updated_at = ? WHERE account_id = ?',
+            [new Date().toISOString(), account.account_id]);
+        await prjEvent(env, staff, 'totp-disabled');
+        return prjJson({ status: 'ok' }, 200, cors);
+    }
+
+    if (path === '/api/app/security/sessions/revoke' && request.method === 'POST') {
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        const rows = await prjDbAll(env,
+            'SELECT s.session_hash FROM sessions s JOIN principals p ON p.principal_id = s.principal_id '
+            + "WHERE p.issuer = 'cf-access' AND p.subject = ? AND s.revoked_at IS NULL",
+            [staff.email]);
+        let revoked = 0;
+        for (const row of rows || []) {
+            if (row.session_hash === staff.sessionHash) continue;
+            await prjDbRun(env, 'UPDATE sessions SET revoked_at = ? WHERE session_hash = ?',
+                [new Date().toISOString(), row.session_hash]);
+            revoked += 1;
+        }
+        return prjJson({ status: 'ok', revoked: revoked }, 200, cors);
+    }
+
     if (path.indexOf('/api/app/team/') === 0) {
         return prjStaffTeamAction(request, env, path, staff, cors);
     }
@@ -9363,6 +9815,7 @@ async function handleStaffAppRoute(request, env, path, url, cors) {
         if (!project) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
         await prjDbRun(env, 'UPDATE projects SET archived_at = ?, updated_at = ? WHERE project_id = ?',
             [body.payload.archived ? new Date().toISOString() : null, new Date().toISOString(), projectId]);
+        await prjEvent(env, staff, 'archive', projectId, body.payload.archived ? 'أُرشف' : 'أُعيد');
         return prjJson({ status: 'ok', archived: !!body.payload.archived }, 200, cors);
     }
 
@@ -9380,8 +9833,11 @@ async function handleStaffAppRoute(request, env, path, url, cors) {
         }
         const item = await prjDbFirst(env, 'SELECT code FROM price_items WHERE code = ? LIMIT 1', [code]);
         if (!item) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        const before = await prjDbFirst(env, 'SELECT amount_cents FROM price_items WHERE code = ? LIMIT 1', [code]);
         await prjDbRun(env, 'UPDATE price_items SET amount_cents = ?, updated_at = ? WHERE code = ?',
             [cents, new Date().toISOString(), code]);
+        await prjEvent(env, staff, 'price', code,
+            (before && Number(before.amount_cents) / 100).toFixed(2) + ' → ' + (cents / 100).toFixed(2));
         return prjJson({ status: 'ok', code: code, amountCents: cents }, 200, cors);
     }
 
@@ -9407,6 +9863,7 @@ async function handleStaffAppRoute(request, env, path, url, cors) {
             'UPDATE staff_accounts SET password_hash = ?, password_salt = ?, password_iterations = ?, '
             + 'updated_at = ? WHERE account_id = ?',
             [hashed, salt, PRJ_STAFF_ITERATIONS, new Date().toISOString(), account.account_id]);
+        await prjEvent(env, staff, 'password');
         return prjJson({ status: 'ok' }, 200, cors);
     }
 
@@ -9465,6 +9922,21 @@ const PRJ_PORTAL_HTML = `<!DOCTYPE html>
   .project{border:1px solid rgba(212,175,55,.2);border-radius:14px;padding:16px;cursor:pointer;background:rgba(255,255,255,.02)}
   .project:hover{border-color:rgba(212,175,55,.55)}
   .project b{display:block;color:#fff;font-size:.95rem}
+  .project .meta{color:#94a3b8;font-size:.75rem;margin-top:2px}
+  .project .amount{color:#f3dfba;font-size:1.05rem;font-weight:700;margin-top:10px}
+  .project .note{color:#94a3b8;font-size:.72rem}
+  .quote{border:1px solid rgba(212,175,55,.28);border-radius:14px;padding:18px;margin-top:18px;background:rgba(212,175,55,.05)}
+  .quote h3{margin:0 0 10px;font-size:1rem;color:#f3dfba}
+  .quote .sum{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed rgba(255,255,255,.1);font-size:.88rem}
+  .quote .sum.total{border:0;font-size:1.15rem;font-weight:700;color:#fff;padding-top:12px}
+  .quote .acts{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
+  @media print{
+    body{background:#fff;color:#111}
+    header,#loginCard,#notice,.quote .acts,#backBtn,.projects,input,button,.file-actions,#sessionsPanel,#membersPanel,table,#fileInput{display:none!important}
+    .wrap{max-width:none;padding:0}
+    .card,.quote{border:1px solid #ccc;background:#fff;color:#111}
+    .quote h3,.quote .sum.total{color:#111}
+  }
   .tag{display:inline-block;font-size:.7rem;padding:2px 8px;border-radius:20px;background:rgba(212,175,55,.14);color:#f3dfba;margin-top:8px}
   table{width:100%;border-collapse:collapse;font-size:.82rem}
   th,td{text-align:right;padding:9px 6px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:middle}
@@ -9525,6 +9997,7 @@ const PRJ_PORTAL_HTML = `<!DOCTYPE html>
         <button class="secondary" id="backBtn" type="button">رجوع</button>
       </div>
       <div class="muted" id="projectMeta" style="margin-top:6px"></div>
+      <div id="quotePanel" class="quote hidden"></div>
 
       <div id="sessionsPanel" style="margin-top:20px;border-top:1px solid rgba(255,255,255,.08);padding-top:16px">
         <div class="row" style="justify-content:space-between;align-items:baseline">
@@ -9679,12 +10152,48 @@ async function loadProjects() {
   state.projects.forEach(function (project) {
     var card = document.createElement('div');
     card.className = 'project';
-    card.innerHTML = '<b>' + escapeHtml(project.service_key) + '</b>'
-      + '<div class="muted">' + escapeHtml(project.status) + '</div>'
-      + '<span class="tag">' + escapeHtml(project.role) + '</span>';
+    var title = project.client_name || serviceLabel(project.service_key);
+    var bits = [serviceLabel(project.service_key)];
+    var files = Number(project.files) || 0;
+    if (files) bits.push(files + (files === 1 ? ' ملف' : ' ملفات'));
+    card.innerHTML = '<b>' + escapeHtml(title) + '</b>'
+      + '<div class="meta">' + escapeHtml(bits.join(' · ')) + '</div>'
+      + (project.quote_total
+        ? '<div class="amount">' + money(project.quote_total) + '</div>'
+          + '<div class="note">' + (project.status === 'sent' ? 'عرض مُرسل' : 'عرض معتمد')
+          + (project.quote_at ? ' · ' + escapeHtml(String(project.quote_at).slice(0, 10)) : '') + '</div>'
+        : '<div class="note">لا عرض معتمد بعد</div>')
+      + '<span class="tag">' + escapeHtml(project.role === 'owner' ? 'مسؤول' : (project.role === 'staff' ? 'فريق S&amp;R' : 'مشارك')) + '</span>';
     card.addEventListener('click', function () { openProject(project.project_id); });
     list.appendChild(card);
   });
+}
+var SERVICES = {
+  'cloud-software': 'برمجيات سحابية', 'website': 'موقع إلكتروني', 'branding': 'هوية بصرية',
+  'data-ai': 'بيانات وذكاء اصطناعي', 'automation': 'أتمتة', 'integration': 'تكامل أنظمة',
+  'security': 'أمن معلومات', 'erp': 'ERP', 'crm': 'CRM', 'support': 'دعم وصيانة',
+  'training': 'تدريب', 'consulting': 'استشارات'
+};
+function serviceLabel(key) { return SERVICES[key] || key || 'مشروع'; }
+function money(cents) {
+  var n = Number(cents) || 0;
+  var whole = String(Math.floor(Math.abs(n) / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return (n < 0 ? '-' : '') + '€ ' + whole + ',' + String(Math.abs(n) % 100).padStart(2, '0');
+}
+function renderQuote(project) {
+  var box = byId('quotePanel');
+  if (!project.quote_total) { box.classList.add('hidden'); return; }
+  box.classList.remove('hidden');
+  var subtotal = Number(project.quote_subtotal) || 0;
+  var vat = Number(project.quote_vat) || 0;
+  box.innerHTML = '<h3>عرضك' + (project.status === 'sent' ? ' المُرسل' : ' المعتمد') + '</h3>'
+    + '<div class="sum"><span>الأعمال</span><span>' + money(subtotal) + '</span></div>'
+    + '<div class="sum"><span>ضريبة القيمة المضافة</span><span>' + money(vat) + '</span></div>'
+    + '<div class="sum total"><span>الإجمالي</span><span>' + money(project.quote_total) + '</span></div>'
+    + (project.quote_at ? '<div class="muted" style="font-size:.75rem;margin-top:8px">الاعتماد: '
+      + escapeHtml(String(project.quote_at).slice(0, 10)) + '</div>' : '')
+    + '<div class="acts"><button type="button" onclick="window.print()">طباعة</button>'
+    + '<span class="muted" style="font-size:.75rem;align-self:center">التفاصيل الكاملة في الرابط الذي أرسلناه إلى بريدك.</span></div>';
 }
 async function openProject(projectId) {
   notice('');
@@ -9694,7 +10203,13 @@ async function openProject(projectId) {
     state.role = data.role;
     show('projectCard');
     byId('projectTitle').textContent = data.project.service_key;
-    byId('projectMeta').textContent = 'الحالة: ' + data.project.status + ' — رقم المشروع: ' + data.project.project_id;
+    byId('projectTitle').textContent = data.project.client_name || serviceLabel(data.project.service_key);
+    byId('projectMeta').textContent = serviceLabel(data.project.service_key) + ' — رقم المشروع: ' + data.project.project_id;
+    var listed = null;
+    for (var i = 0; i < state.projects.length; i++) {
+      if (state.projects[i].project_id === data.project.project_id) listed = state.projects[i];
+    }
+    renderQuote(listed || data.project);
     renderFiles(data.files || []);
     loadSessions(data.project.project_id);
     if (state.role === 'owner' || state.role === 'staff') {

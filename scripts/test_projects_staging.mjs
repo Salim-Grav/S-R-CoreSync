@@ -32,7 +32,7 @@ try {
 import zlib from 'node:zlib';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { createSign, generateKeyPairSync } from 'node:crypto';
+import { createHmac, createSign, generateKeyPairSync } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import worker from '../workers/sr-lead-capture/src/index.js';
 
@@ -3449,6 +3449,176 @@ async function main() {
         ...jsonBody({ current: 'wrong-one', password: 'whatever-123' })
     }), env, {});
     check('a wrong current password keeps the old one', gate.status === 401, String(gate.status));
+
+    // ---- two steps at the door, and a record of who came in ---------------
+    const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+    function base32Decode(text) {
+        let bits = 0, value = 0;
+        const out = [];
+        for (const ch of String(text).toUpperCase()) {
+            const index = B32.indexOf(ch);
+            if (index < 0) continue;
+            value = (value << 5) | index;
+            bits += 5;
+            if (bits >= 8) { out.push((value >>> (bits - 8)) & 255); bits -= 8; }
+        }
+        return Buffer.from(out);
+    }
+    function totp(secret, counter) {
+        const message = Buffer.alloc(8);
+        message.writeUInt32BE(Math.floor(counter / 4294967296), 0);
+        message.writeUInt32BE(counter % 4294967296, 4);
+        const digest = createHmac('sha1', base32Decode(secret)).update(message).digest();
+        const offset = digest[digest.length - 1] & 15;
+        const binary = ((digest[offset] & 127) << 24) | (digest[offset + 1] << 16)
+            | (digest[offset + 2] << 8) | digest[offset + 3];
+        return String(binary % 1000000).padStart(6, '0');
+    }
+
+    let start = await worker.fetch(request('/api/app/security/totp/start', {
+        method: 'POST', headers: bossAuth, ...jsonBody({})
+    }), env, {});
+    let startBody = await start.json();
+    check('the owner can begin two-step login and gets a secret plus an otpauth link',
+        start.status === 200 && /^[A-Z2-7]{16,}$/.test(String(startBody.secret || ''))
+        && String(startBody.uri || '').indexOf('otpauth://totp/') === 0,
+        `${start.status} ${startBody.error || ''}`);
+
+    let enable = await worker.fetch(request('/api/app/security/totp/enable', {
+        method: 'POST', headers: bossAuth, ...jsonBody({ code: '000000' })
+    }), env, {});
+    check('a wrong enrolment code does not switch the factor on', enable.status === 401, String(enable.status));
+
+    const stepSecret = startBody.secret;
+    let stepNow = Math.floor(Date.now() / 30000);
+    enable = await worker.fetch(request('/api/app/security/totp/enable', {
+        method: 'POST', headers: bossAuth, ...jsonBody({ code: totp(stepSecret, stepNow) })
+    }), env, {});
+    const enabled = await enable.json();
+    check('the right code switches two-step login on and returns backup codes once',
+        enable.status === 200 && (enabled.backupCodes || []).length === 8, `${enable.status}`);
+
+    const enabledRow = env.__db.prepare('SELECT totp_secret, totp_enabled_at FROM staff_accounts WHERE email = ?')
+        .get('owner@example.com');
+    check('the second factor is marked as on for the account',
+        !!enabledRow && !!enabledRow.totp_enabled_at && enabledRow.totp_secret === stepSecret,
+        JSON.stringify(enabledRow));
+
+    let step = await worker.fetch(request('/api/app/login', {
+        method: 'POST', ...jsonBody({ email: 'owner@example.com', password: bossPassword })
+    }), env, {});
+    const stepBody = await step.json();
+    check('with two-step on, the password alone issues a ticket, not a session',
+        step.status === 200 && stepBody.status === 'totp-required' && !!stepBody.ticket
+        && !String(step.headers.get('set-cookie') || '').includes('__Host-sr_staff'),
+        `${step.status} ${stepBody.status || stepBody.error || ''}`);
+
+    let second = await worker.fetch(request('/api/app/login/totp', {
+        method: 'POST', ...jsonBody({ ticket: stepBody.ticket, code: '000000' })
+    }), env, {});
+    check('a wrong second code is refused', second.status === 401, String(second.status));
+
+    stepNow = Math.floor(Date.now() / 30000);
+    second = await worker.fetch(request('/api/app/login/totp', {
+        method: 'POST', ...jsonBody({ ticket: stepBody.ticket, code: totp(stepSecret, stepNow) })
+    }), env, {});
+    const secondCookie = String(second.headers.get('set-cookie') || '').split(';')[0];
+    check('the ticket plus the right code opens the console',
+        second.status === 200 && secondCookie.indexOf('__Host-sr_staff=') === 0, String(second.status));
+
+    let replay = await worker.fetch(request('/api/app/login/totp', {
+        method: 'POST', ...jsonBody({ ticket: stepBody.ticket, code: totp(stepSecret, stepNow) })
+    }), env, {});
+    check('the same code cannot be used twice', replay.status === 401, String(replay.status));
+
+    let forged = await worker.fetch(request('/api/app/login/totp', {
+        method: 'POST', ...jsonBody({ ticket: 'acc_ffff.9999999999999.deadbeef', code: '123456' })
+    }), env, {});
+    check('a made-up ticket is refused', forged.status === 401, String(forged.status));
+
+    const twoStepAuth = { 'Cookie': secondCookie };
+    let security = await worker.fetch(request('/security', { headers: twoStepAuth }), env, {});
+    let securityHtml = await security.text();
+    check('the security page says the factor is on and lists the open sessions',
+        security.status === 200 && securityHtml.indexOf('مفعّل') >= 0
+        && securityHtml.indexOf('الجلسات المفتوحة') >= 0, `${security.status}`);
+
+    let activity = await worker.fetch(request('/activity', { headers: twoStepAuth }), env, {});
+    let activityHtml = await activity.text();
+    check('the activity page lists what happened, in Arabic',
+        activity.status === 200 && activityHtml.indexOf('سجل النشاط') >= 0
+        && activityHtml.indexOf('تفعيل التحقق بخطوتين') >= 0,
+        `${activity.status}`);
+
+    const eventRow = env.__db.prepare(
+        "SELECT actor_email, action FROM staff_events WHERE action = 'totp-enabled' LIMIT 1").get();
+    check('an event carries who did it', !!eventRow && eventRow.actor_email === 'owner@example.com',
+        JSON.stringify(eventRow));
+
+    let revoke = await worker.fetch(request('/api/app/security/sessions/revoke', {
+        method: 'POST', headers: twoStepAuth, ...jsonBody({})
+    }), env, {});
+    check('the owner can close every other session', revoke.status === 200, String(revoke.status));
+
+    let stillIn = await worker.fetch(request('/clients', { headers: twoStepAuth }), env, {});
+    check('closing the others does not close the session doing it', stillIn.status === 200,
+        String(stillIn.status));
+
+    // A backup code is a way back in when the phone is gone, and it is spent.
+    const backupCode = enabled.backupCodes[0];
+    step = await worker.fetch(request('/api/app/login', {
+        method: 'POST', ...jsonBody({ email: 'owner@example.com', password: bossPassword })
+    }), env, {});
+    const backupTicket = (await step.json()).ticket;
+    let viaBackup = await worker.fetch(request('/api/app/login/totp', {
+        method: 'POST', ...jsonBody({ ticket: backupTicket, code: backupCode })
+    }), env, {});
+    check('a backup code stands in for the phone', viaBackup.status === 200, String(viaBackup.status));
+
+    step = await worker.fetch(request('/api/app/login', {
+        method: 'POST', ...jsonBody({ email: 'owner@example.com', password: bossPassword })
+    }), env, {});
+    viaBackup = await worker.fetch(request('/api/app/login/totp', {
+        method: 'POST', ...jsonBody({ ticket: (await step.json()).ticket, code: backupCode })
+    }), env, {});
+    check('the same backup code cannot be used a second time', viaBackup.status === 401, String(viaBackup.status));
+
+    let off = await worker.fetch(request('/api/app/security/totp/disable', {
+        method: 'POST', headers: twoStepAuth, ...jsonBody({ password: bossPassword, code: '000000' })
+    }), env, {});
+    check('switching the factor off needs the password and a code',
+        off.status === 401 || off.status === 409, String(off.status));
+
+    // ---- the client sees his own numbers ----------------------------------
+    await worker.fetch(request('/auth/request-code', {
+        method: 'POST', ...jsonBody({ email: 'staging.client@example.com' })
+    }), env, {});
+    const clientLogin = await worker.fetch(request('/auth/verify', {
+        method: 'POST',
+        ...jsonBody({ email: 'staging.client@example.com', code: lastCodeFor('staging.client@example.com') })
+    }), env, {});
+    const clientCookie = String(clientLogin.headers.get('set-cookie') || '').split(';')[0];
+    const portalAuth = { 'Cookie': clientCookie };
+
+    env.__db.prepare("UPDATE proforma_drafts SET status = 'approved', approved_at = ? "
+        + "WHERE project_id = 'prj_111111111111'").run(new Date().toISOString());
+
+    const mine = await worker.fetch(request('/api/projects', { headers: portalAuth }), env, {});
+    const mineBody = await mine.json();
+    const first = (mineBody.projects || []).find(item => item.project_id === 'prj_111111111111');
+    check('a client project card carries the approved total and the VAT',
+        mine.status === 200 && !!first && 'client_name' in first
+        && Number(first.quote_total) > 0
+        && Number(first.quote_total) === Number(first.quote_subtotal) + Number(first.quote_vat)
+        && Number(first.quote_vat) > 0,
+        JSON.stringify(first || null));
+
+    const portalPage = await worker.fetch(request('/portal', { headers: portalAuth }), env, {});
+    const portalHtml = await portalPage.text();
+    check('the portal prints a quote block with its own print action',
+        portalPage.status === 200 && portalHtml.indexOf('quotePanel') >= 0
+        && portalHtml.indexOf('عرضك') >= 0 && portalHtml.indexOf('window.print()') >= 0,
+        `${portalPage.status}`);
 
     console.log('='.repeat(70));
     console.log(`RESULT: ${passed} passed, ${failed} failed`);
