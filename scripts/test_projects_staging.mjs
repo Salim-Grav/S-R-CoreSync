@@ -2457,9 +2457,37 @@ async function main() {
     res = await worker.fetch(request(shareUrl), env, {});
     const sharePage = await res.text();
     check('a stranger with the link sees the quote and its total',
-        res.status === 200 && sharePage.indexOf('4.934,38') >= 0
+        res.status === 200 && sharePage.indexOf('4,934.38') >= 0
         && sharePage.indexOf('noindex') >= 0,
-        `${res.status} total=${sharePage.indexOf('4.934,38') >= 0}`);
+        `${res.status} total=${sharePage.indexOf('4,934.38') >= 0}`);
+
+    // A European client has to be able to read what he is signing.
+    res = await worker.fetch(request(shareUrl + '?lang=nl'), env, {});
+    const dutchPage = await res.text();
+    check('the quote opens in Dutch, with Dutch money and Dutch headings',
+        res.status === 200 && dutchPage.indexOf('lang="nl"') >= 0
+        && dutchPage.indexOf('Offerte') >= 0 && dutchPage.indexOf('Subtotaal') >= 0
+        && dutchPage.indexOf('4.934,38') >= 0 && dutchPage.indexOf('BTW') >= 0,
+        `${res.status} ${dutchPage.indexOf('4.934,38')}`);
+    check('a price-book item is named in Dutch, not left in Arabic',
+        dutchPage.indexOf('Website') >= 0 && dutchPage.indexOf('المواقع الفاخرة') === -1,
+        String(dutchPage.indexOf('Website')));
+    check('the page offers the other two languages and a print button',
+        dutchPage.indexOf('?lang=ar') >= 0 && dutchPage.indexOf('?lang=en') >= 0
+        && dutchPage.indexOf('window.print()') >= 0 && dutchPage.indexOf('@page') >= 0,
+        String(dutchPage.indexOf('window.print')));
+
+    res = await worker.fetch(request(shareUrl + '?lang=ar'), env, {});
+    const arabicPage = await res.text();
+    check('the Arabic quote still reads right to left, in Arabic',
+        res.status === 200 && arabicPage.indexOf('dir="rtl"') >= 0
+        && arabicPage.indexOf('عرض سعر') >= 0,
+        `${res.status}`);
+
+    res = await worker.fetch(request(shareUrl + '?lang=xx'), env, {});
+    const oddPage = await res.text();
+    check('a language nobody asked for falls back to English, not to an error',
+        res.status === 200 && oddPage.indexOf('lang="en"') >= 0, `${res.status}`);
     check('the page offers WhatsApp and no way back into the panel',
         sharePage.indexOf('wa.me') >= 0 && sharePage.indexOf('/api/projects') === -1);
 

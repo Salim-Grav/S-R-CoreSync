@@ -5603,8 +5603,114 @@ function prjMoney(cents) {
     return '€ ' + parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + parts[1];
 }
 
-function prjShareShell(title, inner) {
-    return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
+// The client reading a quote is not always an Arabic speaker. Dutch, English and
+// Arabic cover the work S&R actually gets, and a quote the client cannot read is
+// a quote they will not sign. Every string the client sees lives in one place.
+const PRJ_SHARE_TEXT = {
+    ar: {
+        dir: 'rtl', lang: 'ar', other: 'العربية',
+        quote: 'عرض سعر', reference: 'مرجع', items: 'البنود',
+        item: 'البند', qty: 'الكمية', unit: 'سعر الوحدة', total: 'الإجمالي',
+        subtotal: 'المجموع قبل الضريبة', grand: 'الإجمالي',
+        gaps: 'غير مشمول ويحتاج اتفاقاً', empty: 'لا بنود مسعّرة في هذا العرض.',
+        stamp: 'عرض مبدئي معتمد', start: 'هل نبدأ؟',
+        whatsapp: 'ناقشها على واتساب', mail: 'أرسل بريداً',
+        print: 'طباعة / PDF', copy: 'انسخ الرابط',
+        foot: 'الأسعار باليورو. هذا عرض مبدئي بُني من ملف العميل، ويصبح ملزماً بعد تأكيد كتابي من الطرفين.',
+        client: 'العميل', prepared: 'أُعدّ في',
+        waSeed: 'مرحباً S&R CoreSync، بخصوص عرض السعر ',
+        waSeedEnd: ' أودّ مناقشته.',
+        mailSubject: 'عرض السعر ',
+        errService: ['الخدمة غير متاحة الآن', 'حاول بعد قليل.'],
+        errLink: ['الرابط غير صحيح', 'هذا الرابط لا يطابق أي عرض سعر عندنا.'],
+        errRevoked: ['أُبطل هذا الرابط', 'أوقفنا هذا الرابط. اطلب رابطاً جديداً وسيصلك خلال دقائق.'],
+        errExpired: ['انتهت صلاحية الرابط', 'الروابط صالحة ' + PRJ_SHARE_TTL_DAYS + ' يوماً. اطلب رابطاً جديداً وسيصلك.'],
+        errMissing: ['العرض غير موجود', 'لم نجد هذا العرض.'],
+        errSuperseded: ['صدر عرض أحدث', 'هذا العرض استُبدل بغيره بعد تعديل. اطلب النسخة الحالية.'],
+        errDraft: ['العرض غير جاهز', 'هذا العرض لم يُعتمد بعد.']
+    },
+    en: {
+        dir: 'ltr', lang: 'en', other: 'English',
+        quote: 'Quotation', reference: 'Reference', items: 'Items',
+        item: 'Item', qty: 'Qty', unit: 'Unit price', total: 'Total',
+        subtotal: 'Subtotal', grand: 'Total',
+        gaps: 'Not included — to be agreed', empty: 'No priced items in this quotation.',
+        stamp: 'Preliminary quotation, approved', start: 'Shall we start?',
+        whatsapp: 'Discuss on WhatsApp', mail: 'Send an email',
+        print: 'Print / PDF', copy: 'Copy link',
+        foot: 'Prices in euro. This is an initial quotation built from the client file; it becomes binding after written confirmation from both parties.',
+        client: 'Client', prepared: 'Prepared',
+        waSeed: 'Hello S&R CoreSync, about quotation ', waSeedEnd: ' — I would like to discuss it.',
+        mailSubject: 'Quotation ',
+        errService: ['Service unavailable', 'Please try again shortly.'],
+        errLink: ['Invalid link', 'This link does not match any quotation of ours.'],
+        errRevoked: ['This link was revoked', 'We stopped this link. Ask for a new one and it will reach you in minutes.'],
+        errExpired: ['This link has expired', 'Links are valid for ' + PRJ_SHARE_TTL_DAYS + ' days. Ask for a new one.'],
+        errMissing: ['Quotation not found', 'We could not find this quotation.'],
+        errSuperseded: ['A newer quotation exists', 'This one was replaced after a change. Ask for the current version.'],
+        errDraft: ['Quotation not ready', 'This quotation has not been approved yet.']
+    },
+    nl: {
+        dir: 'ltr', lang: 'nl', other: 'Nederlands',
+        quote: 'Offerte', reference: 'Referentie', items: 'Onderdelen',
+        item: 'Onderdeel', qty: 'Aantal', unit: 'Prijs per eenheid', total: 'Totaal',
+        subtotal: 'Subtotaal', grand: 'Totaal',
+        gaps: 'Niet inbegrepen — apart overeen te komen', empty: 'Geen geprijsde onderdelen in deze offerte.',
+        stamp: 'Voorlopige offerte, goedgekeurd', start: 'Zullen we beginnen?',
+        whatsapp: 'Bespreek via WhatsApp', mail: 'Stuur een e-mail',
+        print: 'Printen / PDF', copy: 'Link kopiëren',
+        foot: 'Prijzen in euro. Dit is een indicatieve offerte op basis van het klantbestand; bindend na schriftelijke bevestiging door beide partijen.',
+        client: 'Klant', prepared: 'Opgesteld',
+        waSeed: 'Hallo S&R CoreSync, over offerte ', waSeedEnd: ' — ik wil die graag bespreken.',
+        mailSubject: 'Offerte ',
+        errService: ['Dienst tijdelijk niet beschikbaar', 'Probeer het zo meteen opnieuw.'],
+        errLink: ['Ongeldige link', 'Deze link hoort niet bij een offerte van ons.'],
+        errRevoked: ['Deze link is ingetrokken', 'We hebben deze link stopgezet. Vraag een nieuwe aan.'],
+        errExpired: ['Deze link is verlopen', 'Links zijn ' + PRJ_SHARE_TTL_DAYS + ' dagen geldig. Vraag een nieuwe aan.'],
+        errMissing: ['Offerte niet gevonden', 'We konden deze offerte niet vinden.'],
+        errSuperseded: ['Er is een nieuwere offerte', 'Deze is na een wijziging vervangen. Vraag de actuele versie.'],
+        errDraft: ['Offerte nog niet klaar', 'Deze offerte is nog niet goedgekeurd.']
+    }
+};
+
+const PRJ_SHARE_LANGS = ['nl', 'en', 'ar'];
+
+function prjShareLang(value) {
+    const given = String(value || '').trim().toLowerCase();
+    return PRJ_SHARE_LANGS.indexOf(given) !== -1 ? given : 'en';
+}
+
+function prjShareText(lang) {
+    return PRJ_SHARE_TEXT[prjShareLang(lang)] || PRJ_SHARE_TEXT.en;
+}
+
+// 42.370,00 in Dutch and Arabic, 42,370.00 in English: the separator is not
+// decoration, it is the difference between forty thousand and forty-two.
+function prjMoneyIn(cents, lang) {
+    const fixed = ((Number(cents) || 0) / 100).toFixed(2);
+    const parts = fixed.split('.');
+    const thousands = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '#');
+    if (prjShareLang(lang) === 'en') {
+        return '€ ' + thousands.replace(/#/g, ',') + '.' + parts[1];
+    }
+    return '€ ' + thousands.replace(/#/g, '.') + ',' + parts[1];
+}
+
+// The price book carries an Arabic and an English name. Dutch is added for the
+// market S&R actually sells into, and the English name is the fallback rather
+// than leaving a Dutch quote with Arabic lines in it.
+function prjShareLabel(line, lang, dutch) {
+    const wanted = prjShareLang(lang);
+    if (wanted === 'ar') return line.labelAr || line.labelEn || line.code || '';
+    if (wanted === 'nl') {
+        return line.labelNl || (dutch && dutch[line.code]) || line.labelEn || line.code || '';
+    }
+    return line.labelEn || line.labelAr || line.code || '';
+}
+
+function prjShareShell(title, inner, lang) {
+    const t = prjShareText(lang);
+    return '<!DOCTYPE html><html lang="' + t.lang + '" dir="' + t.dir + '"><head><meta charset="utf-8">'
         + '<meta name="viewport" content="width=device-width, initial-scale=1">'
         + '<meta name="robots" content="noindex,nofollow,noarchive">'
         + '<meta name="referrer" content="no-referrer">'
@@ -5616,12 +5722,16 @@ function prjShareShell(title, inner) {
         + 'border-bottom:1px solid rgba(212,175,55,.28);padding-bottom:14px;margin-bottom:22px;flex-wrap:wrap}'
         + 'h1{font-size:1.15rem;color:#d4af37;margin:0;letter-spacing:.2px;max-width:100%;overflow-wrap:anywhere}'
         + '.ref{font-size:.75rem;color:#94a3b8;font-variant-numeric:tabular-nums}'
+        + '.langbar{display:flex;gap:8px;align-items:center;font-size:.75rem;margin-bottom:14px}'
+        + '.langbar a{color:#94a3b8;text-decoration:none;padding:4px 10px;border-radius:20px;'
+        + 'border:1px solid rgba(255,255,255,.12)}'
+        + '.langbar a.on{color:#062b16;background:#d4af37;border-color:#d4af37;font-weight:700}'
         + '.card{background:rgba(255,255,255,.035);border:1px solid rgba(212,175,55,.18);'
         + 'border-radius:16px;padding:20px;margin-bottom:16px}'
         + '.card h2{font-size:.95rem;margin:0 0 10px;color:#fff}'
         + '.lead{font-size:.9rem;color:#cbd5e1;margin:0}'
         + 'table{width:100%;border-collapse:collapse;font-size:.85rem}'
-        + 'th,td{text-align:right;padding:9px 6px;border-bottom:1px solid rgba(255,255,255,.07)}'
+        + 'th,td{text-align:start;padding:9px 6px;border-bottom:1px solid rgba(255,255,255,.07)}'
         + 'th{color:#94a3b8;font-size:.72rem;font-weight:600}'
         + 'td.num{font-variant-numeric:tabular-nums;white-space:nowrap}'
         + '.totals{margin-top:14px;display:grid;gap:6px}'
@@ -5630,6 +5740,7 @@ function prjShareShell(title, inner) {
         + 'font-size:1.05rem;color:#fff;font-weight:700}'
         + '.gaps{margin:8px 0 0;padding-inline-start:18px;color:#fbbf24;font-size:.85rem}'
         + '.note{font-size:.78rem;color:#94a3b8}'
+        + '.meta{display:flex;gap:18px;flex-wrap:wrap;font-size:.8rem;color:#94a3b8}'
         + '.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}'
         + 'a.btn,button.btn{display:inline-block;border:0;border-radius:10px;padding:11px 18px;'
         + 'font-weight:700;font-size:.88rem;cursor:pointer;text-decoration:none}'
@@ -5640,60 +5751,83 @@ function prjShareShell(title, inner) {
         + 'background:rgba(52,211,153,.15);color:#34d399}'
         + 'footer{margin-top:26px;font-size:.75rem;color:#64748b;text-align:center}'
         + '@media (max-width:520px){header{flex-direction:column;align-items:flex-start;gap:4px}}'
-        + '@media print{body{background:#fff;color:#111}.card{border-color:#ddd;background:#fff}'
-        + 'header{border-color:#ddd}h1,.totals .grand{color:#111}.lead,.totals div,th{color:#333}'
-        + '.cta,footer .noprint,button.print{display:none}'
-        + 'a.btn{display:none}.wrap{padding:0}}'
+        + '@page{size:A4;margin:14mm}'
+        + '@media print{'
+        + 'body{background:#fff;color:#111;font-size:11pt}'
+        + '.wrap{max-width:none;padding:0}'
+        + '.card{border:1px solid #ddd;background:#fff;break-inside:avoid}'
+        + 'header{border-color:#bbb}'
+        + 'h1{color:#111}.ref,.note,.meta,th{color:#444}'
+        + '.totals div{color:#222}.totals .grand{color:#000;border-color:#999}'
+        + '.stamp{background:#eee;color:#111}.langbar,.cta,button.print,footer{display:none}'
+        + 'a.btn{display:none}'
+        + 'thead{display:table-header-group}'
+        + 'tr{break-inside:avoid}'
+        + '}'
         + '</style></head><body><div class="wrap">' + inner + '</div></body></html>';
 }
 
-function prjProposalError(status, title, message) {
-    const inner = '<header><h1>S&amp;R CoreSync</h1><span class="ref">عرض سعر</span></header>'
-        + '<div class="card"><h2>' + prjEsc(title) + '</h2><p class="lead">' + prjEsc(message) + '</p>'
-        + '<p class="note" style="margin-top:14px">للحصول على عرض محدّث: '
-        + '<a href="https://wa.me/31618111116" style="color:#f3dfba">واتساب</a> · '
+function prjShareLangBar(token, lang) {
+    const names = { ar: 'العربية', en: 'English', nl: 'Nederlands' };
+    return '<div class="langbar noprint">'
+        + PRJ_SHARE_LANGS.map(function (code) {
+            return '<a href="/p/' + token + '?lang=' + code + '"'
+                + (code === lang ? ' class="on"' : '') + '>' + names[code] + '</a>';
+        }).join('') + '</div>';
+}
+
+function prjProposalError(status, key, lang, token) {
+    const t = prjShareText(lang);
+    const copy = t[key] || t.errMissing;
+    const inner = prjShareLangBar(token || '', prjShareLang(lang))
+        + '<header><h1>S&amp;R CoreSync</h1><span class="ref">' + prjEsc(t.quote) + '</span></header>'
+        + '<div class="card"><h2>' + prjEsc(copy[0]) + '</h2><p class="lead">' + prjEsc(copy[1]) + '</p>'
+        + '<p class="note" style="margin-top:14px"><a href="https://wa.me/31618111116" '
+        + 'style="color:#f3dfba">WhatsApp</a> · '
         + '<a href="mailto:info@sr-coresync.com" style="color:#f3dfba">info@sr-coresync.com</a></p></div>';
-    const response = prjHtml(prjShareShell('عرض سعر — الرابط غير متاح', inner), status);
+    const response = prjHtml(prjShareShell(copy[0] + ' — S&R CoreSync', inner, lang), status);
     response.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
     return response;
 }
 
-async function prjProposalPage(env, token) {
-    if (!env || !env.DB) return prjProposalError(503, 'الخدمة غير متاحة الآن', 'حاول بعد قليل.');
+async function prjProposalPage(env, token, langParam) {
+    const lang = prjShareLang(langParam);
+    const t = prjShareText(lang);
+    if (!env || !env.DB) return prjProposalError(503, 'errService', lang, token);
     const hash = await prjSha256Hex(token);
     const share = await prjDbFirst(env,
         'SELECT share_id, draft_id, project_id, expires_at, revoked_at FROM proforma_shares '
         + 'WHERE token_hash = ? LIMIT 1', [hash]);
-    if (!share) {
-        return prjProposalError(404, 'الرابط غير صحيح', 'هذا الرابط لا يطابق أي عرض سعر عندنا.');
-    }
-    if (share.revoked_at) {
-        return prjProposalError(410, 'أُبطل هذا الرابط',
-            'أوقفنا هذا الرابط. اطلب رابطاً جديداً وسيصلك خلال دقائق.');
-    }
+    if (!share) return prjProposalError(404, 'errLink', lang, token);
+    if (share.revoked_at) return prjProposalError(410, 'errRevoked', lang, token);
     if (String(share.expires_at) < new Date().toISOString()) {
-        return prjProposalError(410, 'انتهت صلاحية الرابط',
-            'الروابط صالحة ' + PRJ_SHARE_TTL_DAYS + ' يوماً. اطلب رابطاً جديداً وسيصلك.');
+        return prjProposalError(410, 'errExpired', lang, token);
     }
 
     const draft = await prjDbFirst(env,
         'SELECT draft_id, project_id, status, currency, vat_rate_bp, subtotal_cents, vat_cents, '
         + 'total_cents, summary_ar, requirements_json, items_json, approved_at FROM proforma_drafts '
         + 'WHERE draft_id = ? LIMIT 1', [share.draft_id]);
-    if (!draft) return prjProposalError(404, 'العرض غير موجود', 'لم نجد هذا العرض.');
-    if (draft.status === 'superseded') {
-        return prjProposalError(410, 'صدر عرض أحدث',
-            'هذا العرض استُبدل بغيره بعد تعديل. اطلب النسخة الحالية.');
-    }
-    if (draft.status !== 'approved') {
-        return prjProposalError(404, 'العرض غير جاهز', 'هذا العرض لم يُعتمد بعد.');
-    }
+    if (!draft) return prjProposalError(404, 'errMissing', lang, token);
+    if (draft.status === 'superseded') return prjProposalError(410, 'errSuperseded', lang, token);
+    if (draft.status !== 'approved') return prjProposalError(404, 'errDraft', lang, token);
 
     let lines = [];
     let meta = {};
     try { lines = JSON.parse(draft.items_json || '[]'); } catch (error) { lines = []; }
     try { meta = JSON.parse(draft.requirements_json || '{}'); } catch (error) { meta = {}; }
     const gaps = Array.isArray(meta.gaps) ? meta.gaps : [];
+
+    // Dutch names are read from the book at render time, so an older draft — one
+    // saved before Dutch existed — still prints a Dutch quote.
+    let dutch = {};
+    if (lang === 'nl') {
+        const rows = await prjDbAll(env,
+            'SELECT code, label_nl FROM price_items WHERE label_nl IS NOT NULL', []);
+        for (const row of rows || []) dutch[row.code] = row.label_nl;
+    }
+    const project = await prjDbFirst(env,
+        'SELECT client_name FROM projects WHERE project_id = ? LIMIT 1', [draft.project_id]);
 
     await prjDbRun(env,
         'UPDATE proforma_shares SET views = views + 1, last_view_at = ? WHERE share_id = ?',
@@ -5703,55 +5837,66 @@ async function prjProposalPage(env, token) {
     }, 'view', null);
 
     const rows = lines.map(function (line) {
-        const label = line.labelAr || line.labelEn || line.code || '';
+        const label = prjShareLabel(line, lang, dutch);
         return '<tr><td>' + prjEsc(label)
             + (line.note ? '<div class="note">' + prjEsc(line.note) + '</div>' : '')
             + '</td><td class="num">' + prjEsc(line.qty) + '</td>'
-            + '<td class="num">' + prjMoney(line.amountCents) + '</td>'
-            + '<td class="num">' + prjMoney(line.lineTotalCents) + '</td></tr>';
+            + '<td class="num">' + prjMoneyIn(line.amountCents, lang) + '</td>'
+            + '<td class="num">' + prjMoneyIn(line.lineTotalCents, lang) + '</td></tr>';
     }).join('');
 
-    const vatLabel = draft.vat_rate_bp
-        ? 'ضريبة القيمة المضافة (' + (Number(draft.vat_rate_bp) / 100).toFixed(0) + '%)'
-        : 'ضريبة القيمة المضافة';
+    const rate = Number(draft.vat_rate_bp) || 0;
+    const vatLabel = lang === 'ar'
+        ? (rate ? 'ضريبة القيمة المضافة (' + (rate / 100).toFixed(0) + '%)' : 'ضريبة القيمة المضافة')
+        : (rate ? 'VAT / BTW (' + (rate / 100).toFixed(0) + '%)' : 'VAT / BTW');
     const ref = String(draft.draft_id).replace(/^pfd_/, '').slice(0, 8).toUpperCase();
-    const waText = encodeURIComponent('مرحباً S&R CoreSync، بخصوص عرض السعر ' + ref + ' أودّ مناقشته.');
-    const mailHref = 'mailto:info@sr-coresync.com?subject=' + encodeURIComponent('عرض السعر ' + ref);
+    const waText = encodeURIComponent(t.waSeed + ref + t.waSeedEnd);
+    const mailHref = 'mailto:info@sr-coresync.com?subject=' + encodeURIComponent(t.mailSubject + ref);
+    const clientName = (project && project.client_name) || '';
+    const pressed = draft.approved_at ? String(draft.approved_at).slice(0, 10) : '';
 
-    const inner = '<header><h1>S&amp;R CoreSync</h1>'
-        + '<span class="ref">عرض سعر · مرجع ' + prjEsc(ref) + '</span></header>'
-        + '<div class="card"><span class="stamp">عرض مبدئي معتمد</span>'
-        + (draft.summary_ar ? '<p class="lead" style="margin-top:12px">' + prjEsc(draft.summary_ar) + '</p>' : '')
+    const inner = prjShareLangBar(token, lang)
+        + '<header><h1>S&amp;R CoreSync</h1>'
+        + '<span class="ref">' + prjEsc(t.quote) + ' · ' + prjEsc(t.reference) + ' ' + prjEsc(ref) + '</span></header>'
+        + '<div class="card"><span class="stamp">' + prjEsc(t.stamp) + '</span>'
+        + '<div class="meta" style="margin-top:10px">'
+        + (clientName ? '<span>' + prjEsc(t.client) + ': ' + prjEsc(clientName) + '</span>' : '')
+        + (pressed ? '<span>' + prjEsc(t.prepared) + ': ' + prjEsc(pressed) + '</span>' : '')
         + '</div>'
-        + '<div class="card"><h2>البنود</h2>'
-        + '<table><thead><tr><th>البند</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead>'
-        + '<tbody>' + (rows || '<tr><td colspan="4" class="note">لا بنود مسعّرة في هذا العرض.</td></tr>')
+        + (draft.summary_ar && lang === 'ar'
+            ? '<p class="lead" style="margin-top:12px">' + prjEsc(draft.summary_ar) + '</p>' : '')
+        + '</div>'
+        + '<div class="card"><h2>' + prjEsc(t.items) + '</h2>'
+        + '<table><thead><tr><th>' + prjEsc(t.item) + '</th><th>' + prjEsc(t.qty) + '</th><th>'
+        + prjEsc(t.unit) + '</th><th>' + prjEsc(t.total) + '</th></tr></thead>'
+        + '<tbody>' + (rows || '<tr><td colspan="4" class="note">' + prjEsc(t.empty) + '</td></tr>')
         + '</tbody></table>'
         + '<div class="totals">'
-        + '<div><span>المجموع قبل الضريبة</span><span class="num">' + prjMoney(draft.subtotal_cents) + '</span></div>'
-        + '<div><span>' + prjEsc(vatLabel) + '</span><span class="num">' + prjMoney(draft.vat_cents) + '</span></div>'
-        + '<div class="grand"><span>الإجمالي</span><span class="num">' + prjMoney(draft.total_cents) + '</span></div>'
+        + '<div><span>' + prjEsc(t.subtotal) + '</span><span class="num">'
+        + prjMoneyIn(draft.subtotal_cents, lang) + '</span></div>'
+        + '<div><span>' + prjEsc(vatLabel) + '</span><span class="num">'
+        + prjMoneyIn(draft.vat_cents, lang) + '</span></div>'
+        + '<div class="grand"><span>' + prjEsc(t.grand) + '</span><span class="num">'
+        + prjMoneyIn(draft.total_cents, lang) + '</span></div>'
         + '</div>'
-        + (gaps.length
-            ? '<h2 style="margin-top:18px">غير مشمول ويحتاج اتفاقاً</h2><ul class="gaps">'
+        + (gaps.length && lang === 'ar'
+            ? '<h2 style="margin-top:18px">' + prjEsc(t.gaps) + '</h2><ul class="gaps">'
                 + gaps.slice(0, 20).map(function (gap) { return '<li>' + prjEsc(gap) + '</li>'; }).join('')
                 + '</ul>'
             : '')
-        + '<p class="note" style="margin-top:16px">الأسعار باليورو. هذا عرض مبدئي بُني من مقابلة، '
-        + 'ويصبح ملزماً بعد تأكيد كتابي من الطرفين.</p></div>'
-        + '<div class="card noprint"><h2>هل نبدأ؟</h2>'
+        + '<p class="note" style="margin-top:16px">' + prjEsc(t.foot) + '</p></div>'
+        + '<div class="card noprint"><h2>' + prjEsc(t.start) + '</h2>'
         + '<div class="cta">'
-        + '<a class="btn wa" href="https://wa.me/31618111116?text=' + waText + '" rel="noopener noreferrer">'
-        + 'ناقشها على واتساب</a>'
-        + '<a class="btn mail" href="' + mailHref + '">أرسل بريداً</a>'
-        + '<button type="button" class="btn print" onclick="window.print()">طباعة / PDF</button>'
+        + '<a class="btn wa" href="https://wa.me/31618111116?text=' + waText + '" '
+        + 'rel="noopener noreferrer">' + prjEsc(t.whatsapp) + '</a>'
+        + '<a class="btn mail" href="' + mailHref + '">' + prjEsc(t.mail) + '</a>'
+        + '<button class="btn print" type="button" onclick="window.print()">' + prjEsc(t.print) + '</button>'
         + '</div></div>'
-        + '<footer>S&amp;R CoreSync Solutions · KvK (هولندا) · info@sr-coresync.com'
-        + '<div class="noprint" style="margin-top:6px">هذه الصفحة خاصة بصاحب الرابط ولا تظهر في محركات البحث.</div>'
-        + '</footer>';
+        + '<footer>' + prjEsc(t.foot) + '</footer>';
 
-    const response = prjHtml(prjShareShell('عرض سعر — S&R CoreSync', inner), 200);
+    const response = prjHtml(prjShareShell(t.quote + ' — S&R CoreSync', inner, lang), 200);
     response.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+    response.headers.set('Content-Language', t.lang);
     return response;
 }
 
@@ -6402,7 +6547,8 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
     if (shareMatch) {
         if (request.method !== 'GET') return prjJson({ status: 'error', error: 'method-not-allowed' }, 405, cors);
         if (!prjEnabled(env)) return prjHtml(PRJ_DISABLED_HTML, 503);
-        return await prjProposalPage(env, shareMatch[1]);
+        const shareLang = new URL(request.url).searchParams.get('lang');
+        return await prjProposalPage(env, shareMatch[1], shareLang);
     }
 
     if (!prjEnabled(env)) {
