@@ -6654,6 +6654,18 @@ async function prjDerivePassword(password, saltB64, iterations) {
     return prjB64(new Uint8Array(bits));
 }
 
+// A login address is not just a column: principals and memberships key on it.
+// Moving it in one place keeps an existing session and its dossiers intact.
+async function prjMoveIdentity(env, before, after) {
+    if (!before || !after || before === after) return 0;
+    await prjDbRun(env, 'UPDATE principals SET email = ?, subject = ? WHERE issuer = ? AND subject = ?',
+        [after, after, PRJ_ISSUER_STAFF, before]);
+    await prjDbRun(env,
+        'UPDATE project_memberships SET principal_subject = ? WHERE principal_issuer = ? AND principal_subject = ?',
+        [after, PRJ_ISSUER_STAFF, before]);
+    return 1;
+}
+
 async function prjStaffByEmail(env, email) {
     return prjDbFirst(env, 'SELECT * FROM staff_accounts WHERE email = ? LIMIT 1',
         [String(email || '').toLowerCase()]);
@@ -8974,6 +8986,13 @@ function prjConsoleMe(staff) {
         + '<label>البريد<input type="email" value="' + prjEsc(staff.email) + '" readonly style="direction:ltr"></label>'
         + '<label>الدور<input type="text" value="' + prjEsc(prjStaffRoleLabel(staff.role)) + '" readonly></label>'
         + '</div>'
+        + '<div class="card" style="max-width:520px"><h2>بريد الدخول</h2>'
+        + '<div class="muted" style="font-size:.78rem">هو ما تكتبه في صفحة الدخول. تغييره لا يمسّ ملفاتك '
+        + 'ولا جلستك الحالية.</div>'
+        + '<label>البريد الجديد<input id="e1" type="email" dir="ltr" placeholder="salim@sr-coresync.com"></label>'
+        + '<label>كلمة السر الحالية<input id="e0" type="password" autocomplete="current-password"></label>'
+        + '<div class="row"><button class="btn ghost" id="saveEmail" type="button">غيّر البريد</button></div>'
+        + '<div id="eMsg" class="muted" style="margin-top:10px"></div></div>'
         + '<div class="card" style="max-width:520px"><h2>كلمة السر</h2>'
         + '<label>الحالية<input id="p0" type="password" autocomplete="current-password"></label>'
         + '<label>الجديدة (١٠ أحرف على الأقل)<input id="p1" type="password" autocomplete="new-password"></label>'
@@ -8989,7 +9008,18 @@ function prjConsoleMe(staff) {
         + 'current:document.getElementById("p0").value,password:p1})})'
         + '.then(function(r){return r.json().catch(function(){return{};});}).then(function(d){'
         + 'msg.innerHTML=d.ok?\'<span class="ok">تغيّرت كلمة السر.</span>\':\'<span class="err">\'+(d.detail||"تعذر التغيير")+\'</span>\';'
-        + '});});})();</script>';
+        + '});});'
+        + 'document.getElementById("saveEmail").addEventListener("click",function(){'
+        + 'var out=document.getElementById("eMsg"),b=this;b.disabled=true;'
+        + 'fetch("/api/app/me/email",{method:"POST",credentials:"same-origin",'
+        + 'headers:{"Content-Type":"application/json"},body:JSON.stringify({'
+        + 'email:document.getElementById("e1").value,'
+        + 'current:document.getElementById("e0").value})})'
+        + '.then(function(r){return r.json().catch(function(){return{};});}).then(function(d){'
+        + 'b.disabled=false;'
+        + 'out.innerHTML=d.ok?\'<span class="ok">صار بريد الدخول الجديد. ادخل به من المرة القادمة.</span>\''
+        + ':\'<span class="err">\'+(d.detail||"تعذر التغيير")+\'</span>\';});});'
+        + '})();</script>';
     return prjConsoleShell(staff, 'me', 'حسابي', inner, '');
 }
 
@@ -9022,7 +9052,8 @@ function prjTeamPage(staff, accounts, invites) {
         + '<label>اسم الموظف<input id="iName" type="text" placeholder="مثال: رائد"></label>'
         + '<label>بريده<input id="iEmail" type="email" placeholder="name@company.com" style="direction:ltr"></label>'
         + '<label>دوره<select id="iRole">'
-        + '<option value="manager">مدير — يعتمد ويرسل</option>'
+        + '<option value="owner">مالك — كل شيء، مثلك تماماً</option>'
+        + '<option value="manager">مدير — يعتمد ويرسل ويعدّل الأسعار</option>'
         + '<option value="member" selected>عضو — يرفع ويحلل ويسعّر</option>'
         + '</select></label>'
         + '<div class="row"><button class="btn" id="invite" type="button">أنشئ دعوة</button></div>'
@@ -9093,7 +9124,8 @@ function prjInvitePage(invite, token) {
     return prjStaffShell('دعوة', inner, null);
 }
 
-function prjAccountPage(email, accounts) {
+function prjAccountPage(email, accounts, mine) {
+    const current = mine || null;
     let list = '';
     for (const account of accounts || []) {
         list += '<tr><td>' + prjEsc(account.name) + '<div class="muted" style="font-size:.75rem;direction:ltr">'
@@ -9102,10 +9134,19 @@ function prjAccountPage(email, accounts) {
     const inner = '<div class="card"><h2 class="hero">حسابي</h2>'
         + '<div class="muted">هذا الحساب يدخل به على <span style="direction:ltr;display:inline-block">/app</span> '
         + 'بالبريد وكلمة السر — بلا Cloudflare في كل مرة.</div>'
-        + '<label>بريدي<input type="email" value="' + prjEsc(email) + '" readonly></label>'
-        + '<label>اسمي<input id="aName" type="text" placeholder="اسمك كما يظهر للفريق"></label>'
+        + '<div class="muted" style="font-size:.75rem">Cloudflare تحقّقت منك بهوية '
+        + '<span style="direction:ltr;display:inline-block">' + prjEsc(email) + '</span> '
+        + 'مرة واحدة فقط، ولن تُسأل عنها بعد اليوم. بريد الدخول تكتبه كما تريد:</div>'
+        + '<label>بريد الدخول (تختاره أنت)<input id="aEmail" type="email" dir="ltr" '
+        + 'value="' + prjEsc(current ? current.email : email) + '"></label>'
+        + '<label>اسمي<input id="aName" type="text" placeholder="اسمك كما يظهر للفريق" '
+        + 'value="' + (current ? prjEsc(current.name) : '') + '"></label>'
         + '<label>كلمة سرّ جديدة (١٠ أحرف على الأقل)<input id="aP1" type="password" autocomplete="new-password"></label>'
         + '<label>أعد كتابتها<input id="aP2" type="password" autocomplete="new-password"></label>'
+        + (current
+            ? '<div class="muted" style="font-size:.75rem;margin-top:8px">يوجد حساب لهذه الهوية — '
+                + 'الحفظ يحدّثه ويعيد تعيين كلمة السر.</div>'
+            : '')
         + '<div class="row"><button class="btn" id="aSave" type="button">احفظ</button>'
         + '<a class="btn ghost" href="/admin/drop">رجوع</a></div>'
         + '<div id="aMsg" class="muted" style="margin-top:10px"></div></div>'
@@ -9123,7 +9164,8 @@ function prjAccountPage(email, accounts) {
         + 'if(p1.length<10){msg.innerHTML=\'<span class="err">كلمة السرّ قصيرة.</span>\';return;}'
         + 'fetch("/api/admin/account/password",{method:"POST",credentials:"same-origin",'
         + 'headers:{"Content-Type":"application/json"},'
-        + 'body:JSON.stringify({name:document.getElementById("aName").value,password:p1})})'
+        + 'body:JSON.stringify({email:document.getElementById("aEmail").value,'
+        + 'name:document.getElementById("aName").value,password:p1})})'
         + '.then(function(r){return r.json().catch(function(){return{};}).then(function(d){'
         + 'if(r.ok){msg.innerHTML=\'<span class="ok">حُفظ. ادخل من /app/login ببريدك وكلمة سرّك.</span>\';return;}'
         + 'msg.innerHTML=\'<span class="err">\'+(d.detail||"تعذر الحفظ.")+"</span>";'
@@ -9141,6 +9183,7 @@ const PRJ_EVENT_LABEL = {
     'totp-enabled': 'تفعيل التحقق بخطوتين',
     'totp-disabled': 'إيقاف التحقق بخطوتين',
     password: 'تغيير كلمة السر',
+    email: 'تغيير بريد الدخول',
     invite: 'دعوة عضو',
     role: 'تغيير دور',
     toggle: 'إيقاف/تفعيل حساب',
@@ -9842,6 +9885,37 @@ if (path === '/security') {
             [new Date().toISOString(), account.account_id]);
         await prjEvent(env, staff, 'totp-disabled');
         return prjJson({ status: 'ok' }, 200, cors);
+    }
+
+    if (path === '/api/app/me/email' && request.method === 'POST') {
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        const body = await prjReadJson(request, 2048);
+        if (body.error) return prjJson({ status: 'error', error: body.error }, 400, cors);
+        const account = await prjStaffByEmail(env, staff.email);
+        if (!account) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        const wanted = prjNormalizeEmail(body.payload.email);
+        if (!wanted) {
+            return prjJson({ status: 'error', error: 'invalid-email', detail: 'اكتب بريداً صحيحاً.' }, 422, cors);
+        }
+        const derived = await prjDerivePassword(String(body.payload.current || '').slice(0, 200),
+            account.password_salt, Number(account.password_iterations) || PRJ_STAFF_ITERATIONS);
+        if (!prjConstantTimeEqual(derived, account.password_hash)) {
+            return prjJson({ status: 'error', error: 'wrong-password', detail: 'كلمة السر غير صحيحة.' }, 401, cors);
+        }
+        if (wanted === String(account.email).toLowerCase()) {
+            return prjJson({ status: 'ok', email: wanted, unchanged: true }, 200, cors);
+        }
+        const holder = await prjStaffByEmail(env, wanted);
+        if (holder) {
+            return prjJson({ status: 'error', error: 'email-taken',
+                detail: 'هذا البريد مستخدم في حساب آخر.' }, 409, cors);
+        }
+        const before = String(account.email).toLowerCase();
+        await prjDbRun(env, 'UPDATE staff_accounts SET email = ?, updated_at = ? WHERE account_id = ?',
+            [wanted, new Date().toISOString(), account.account_id]);
+        await prjMoveIdentity(env, before, wanted);
+        await prjEvent(env, { email: wanted, role: account.role }, 'email', wanted, 'من ' + before);
+        return prjJson({ status: 'ok', email: wanted }, 200, cors);
     }
 
     if (path === '/api/app/security/sessions/revoke' && request.method === 'POST') {
@@ -11184,7 +11258,13 @@ export default {
             }
             const accounts = await prjDbAll(env,
                 'SELECT name, email, role FROM staff_accounts ORDER BY created_at ASC');
-            return prjHtml(prjAccountPage(access.email, accounts), 200);
+            const accessEmail = String(access.email || '').toLowerCase();
+            const mine = accessEmail
+                ? await prjDbFirst(env,
+                    'SELECT account_id, name, email, role FROM staff_accounts '
+                    + 'WHERE access_email = ? OR email = ? LIMIT 1', [accessEmail, accessEmail])
+                : null;
+            return prjHtml(prjAccountPage(access.email, accounts, mine), 200);
         }
 
         if (request.method === 'POST' && path === '/api/admin/account/password') {
@@ -11208,27 +11288,46 @@ export default {
                 return jsonResponse({ status: 'error', error: 'weak-password',
                     detail: 'كلمة السرّ ١٠ أحرف على الأقل.' }, 422, cors);
             }
-            const email = prjNormalizeEmail(access.email);
+            const accessEmail = prjNormalizeEmail(access.email);
+            const wanted = prjNormalizeEmail(body.payload.email) || accessEmail;
+            if (!wanted) {
+                return jsonResponse({ status: 'error', error: 'invalid-email',
+                    detail: 'اكتب بريداً صحيحاً.' }, 422, cors);
+            }
+            // The account this Access identity owns, whichever address it uses now.
+            const mine = await prjDbFirst(env,
+                'SELECT * FROM staff_accounts WHERE access_email = ? OR email = ? LIMIT 1',
+                [accessEmail, accessEmail]);
+            const holder = await prjStaffByEmail(env, wanted);
+            if (holder) {
+                if (!mine || holder.account_id !== mine.account_id) {
+                    return jsonResponse({ status: 'error', error: 'email-taken',
+                        detail: 'هذا البريد مستخدم في حساب آخر.' }, 409, cors);
+                }
+            }
             const salt = prjStaffSalt();
             const derived = await prjDerivePassword(password, salt, PRJ_STAFF_ITERATIONS);
             const now = new Date().toISOString();
-            const existing = await prjStaffByEmail(env, email);
-            if (existing) {
+            if (mine) {
+                const before = String(mine.email).toLowerCase();
                 await prjDbRun(env,
-                    'UPDATE staff_accounts SET password_hash = ?, password_salt = ?, password_iterations = ?, '
-                    + 'name = ?, updated_at = ? WHERE account_id = ?',
-                    [derived, salt, PRJ_STAFF_ITERATIONS, name || existing.name, now, existing.account_id]);
+                    'UPDATE staff_accounts SET email = ?, access_email = ?, password_hash = ?, password_salt = ?, '
+                    + 'password_iterations = ?, name = ?, updated_at = ? WHERE account_id = ?',
+                    [wanted, accessEmail, derived, salt, PRJ_STAFF_ITERATIONS, name || mine.name, now,
+                        mine.account_id]);
+                if (wanted !== before) await prjMoveIdentity(env, before, wanted);
             } else {
                 const stored = await prjDbRun(env,
-                    'INSERT INTO staff_accounts (account_id, email, name, role, password_hash, password_salt, '
-                    + 'password_iterations, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-                    ['acc_' + prjRandomHex(8), email, name || 'المالك', 'owner', derived, salt,
+                    'INSERT INTO staff_accounts (account_id, email, access_email, name, role, password_hash, '
+                    + 'password_salt, password_iterations, created_at, updated_at) '
+                    + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                    ['acc_' + prjRandomHex(8), wanted, accessEmail, name || 'المالك', 'owner', derived, salt,
                         PRJ_STAFF_ITERATIONS, now, now]);
                 if (!stored) {
                     return jsonResponse({ status: 'error', error: 'account-store-failed' }, 503, cors);
                 }
             }
-            return jsonResponse({ status: 'ok', email: email }, 200, cors);
+            return jsonResponse({ status: 'ok', email: wanted }, 200, cors);
         }
 
         if (request.method === 'GET' && (path === '/admin/drop' || path === '/admin/drop/')) {

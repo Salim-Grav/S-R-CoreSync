@@ -3642,6 +3642,107 @@ async function main() {
         && portalHtml.indexOf('عرضك') >= 0 && portalHtml.indexOf('window.print()') >= 0,
         `${portalPage.status}`);
 
+    // ---- the login address is his to choose -------------------------------
+    let accountPage = await worker.fetch(request('/admin/account', {
+        origin: null, headers: { 'Cf-Access-Jwt-Assertion': accessToken('owner@example.com') }
+    }), env, {});
+    let accountHtml = await accountPage.text();
+    const accountScript = (accountHtml.match(/<script>([\s\S]*?)<\/script>/) || [])[1] || '';
+    let accountScriptOk = true;
+    try { new Function(accountScript); } catch (error) { accountScriptOk = false; }
+    check('the account screen lets the owner type his own login address',
+        accountPage.status === 200 && accountHtml.indexOf('id="aEmail"') >= 0
+        && accountScriptOk, `${accountPage.status} ${accountScriptOk}`);
+
+    let movedAccount = await worker.fetch(request('/api/admin/account/password', {
+        method: 'POST', origin: null,
+        headers: { 'Cf-Access-Jwt-Assertion': accessToken('owner@example.com') },
+        ...jsonBody({ email: 'salim@sr-coresync.com', name: 'سالم', password: bossPassword })
+    }), env, {});
+    const movedBody = await movedAccount.json();
+    const ownerRow = env.__db.prepare(
+        'SELECT account_id, email, access_email, role FROM staff_accounts WHERE access_email = ?')
+        .get('owner@example.com');
+    check('the account takes the company address he typed, and keeps the Access identity beside it',
+        movedAccount.status === 200 && movedBody.email === 'salim@sr-coresync.com'
+        && ownerRow && ownerRow.email === 'salim@sr-coresync.com' && ownerRow.role === 'owner',
+        `${movedAccount.status} ${JSON.stringify(ownerRow || null)}`);
+
+    let byNew = await worker.fetch(request('/api/app/login', {
+        method: 'POST', ...jsonBody({ email: 'salim@sr-coresync.com', password: bossPassword })
+    }), env, {});
+    const byNewBody = await byNew.json();
+    check('he signs in with the address he chose',
+        byNew.status === 200 && (byNewBody.status === 'ok' || byNewBody.status === 'totp-required'),
+        `${byNew.status} ${byNewBody.status || byNewBody.error || ''}`);
+
+    let byOld = await worker.fetch(request('/api/app/login', {
+        method: 'POST', ...jsonBody({ email: 'owner@example.com', password: bossPassword })
+    }), env, {});
+    check('the Cloudflare address is no longer a door of its own', byOld.status === 401, String(byOld.status));
+
+    let consoleStillIn = await worker.fetch(request('/clients', { headers: twoStepAuth }), env, {});
+    check('changing the address does not throw him out of his own console',
+        consoleStillIn.status === 200, String(consoleStillIn.status));
+
+
+    let takenAddress = await worker.fetch(request('/api/admin/account/password', {
+        method: 'POST', origin: null,
+        headers: { 'Cf-Access-Jwt-Assertion': accessToken('owner@example.com') },
+        ...jsonBody({ email: 'raed@example.com', name: 'سالم', password: bossPassword })
+    }), env, {});
+    check('an address already used by someone else is refused', takenAddress.status === 409, String(takenAddress.status));
+
+    let mePage = await worker.fetch(request('/me', { headers: memberAuth }), env, {});
+    let meHtml = await mePage.text();
+    check('my account shows the login address as a field he can change',
+        mePage.status === 200 && meHtml.indexOf('بريد الدخول') >= 0
+        && meHtml.indexOf('/api/app/me/email') >= 0, `${mePage.status}`);
+
+    let emailWrong = await worker.fetch(request('/api/app/me/email', {
+        method: 'POST', headers: memberAuth,
+        ...jsonBody({ email: 'raed@sr-coresync.com', current: 'not-his-password' })
+    }), env, {});
+    check('changing the address needs the current password', emailWrong.status === 401, String(emailWrong.status));
+
+    let emailMoved = await worker.fetch(request('/api/app/me/email', {
+        method: 'POST', headers: memberAuth,
+        ...jsonBody({ email: 'raed@sr-coresync.com', current: 'raed-password-2' })
+    }), env, {});
+    check('he changes his own address once the password matches', emailMoved.status === 200,
+        String(emailMoved.status));
+
+    let memberLogin = await worker.fetch(request('/api/app/login', {
+        method: 'POST', ...jsonBody({ email: 'raed@sr-coresync.com', password: 'raed-password-2' })
+    }), env, {});
+    check('the new address is the one that opens the door',
+        memberLogin.status === 200 && String(memberLogin.headers.get('set-cookie') || '').includes('__Host-sr_staff'),
+        `${memberLogin.status}`);
+
+    let memberStillIn = await worker.fetch(request('/clients', { headers: memberAuth }), env, {});
+    check('his open session survives the move', memberStillIn.status === 200, String(memberStillIn.status));
+
+    // ---- a partner can be an owner, not only a manager ---------------------
+    const teamPage = await worker.fetch(request('/team', { headers: twoStepAuth }), env, {});
+    const teamHtml = await teamPage.text();
+    check('the invite form offers a second owner',
+        teamPage.status === 200 && teamHtml.indexOf('value="owner"') >= 0, `${teamPage.status}`);
+
+    const partnerInvite = await worker.fetch(request('/api/app/team/invite', {
+        method: 'POST', headers: twoStepAuth,
+        ...jsonBody({ name: 'شريك', email: 'partner@sr-coresync.com', role: 'owner' })
+    }), env, {});
+    const partnerBody = await partnerInvite.json();
+    const partnerToken = String(partnerBody.link || '').split('/app/invite/')[1] || '';
+    const partnerAccept = await worker.fetch(request('/api/app/invite/accept', {
+        method: 'POST', ...jsonBody({ token: partnerToken, name: 'شريك', password: 'partner-pass-1' })
+    }), env, {});
+    const partnerRow = env.__db.prepare('SELECT role FROM staff_accounts WHERE email = ?')
+        .get('partner@sr-coresync.com');
+    check('the invited partner arrives as an owner',
+        partnerInvite.status === 201 && partnerAccept.status === 200
+        && partnerRow && partnerRow.role === 'owner', `${partnerInvite.status} ${partnerAccept.status}`);
+
     console.log('='.repeat(70));
     console.log(`RESULT: ${passed} passed, ${failed} failed`);
     console.log('='.repeat(70));
