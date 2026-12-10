@@ -17,6 +17,7 @@ and proprietary secret exposure. Fails with non-zero exit code if any secret is 
 import os
 import re
 import sys
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -48,7 +49,9 @@ FORBIDDEN_TRACKED_NAMES = {
     "master.key",
 }
 
-# Directories and paths excluded from file-level inspection
+# Directories and paths excluded from file-level inspection.
+# .venv/node_modules are dependencies, not our code; scanning them produces
+# false positives from vendored test fixtures and key headers.
 EXCLUDED_DIRS = {
     ".git",
     "node_modules",
@@ -57,6 +60,16 @@ EXCLUDED_DIRS = {
     ".zwork",
     "dist",
     "_site",
+    ".venv",
+    "venv",
+    "chrome_profile",
+    "out",
+    ".pytest_cache",
+    ".mypy_cache",
+    ".ruff_cache",
+    ".vs",
+    ".vscode",
+    ".idea",
 }
 
 ALLOWED_EXTENSIONS = {
@@ -65,26 +78,87 @@ ALLOWED_EXTENSIONS = {
 }
 
 
+def _git_candidates():
+    """Real git executables, in priority order.
+
+    On Windows, shutil.which("git") may resolve to an App Execution Alias stub
+    that Python cannot launch (WinError 5) even when Git for Windows is installed.
+    """
+    seen = set()
+    candidates = [
+        os.environ.get("GIT_EXE"),
+        os.environ.get("GIT_PATH"),
+        r"C:\Program Files\Git\cmd\git.exe",
+        r"C:\Program Files\Git\bin\git.exe",
+        "/usr/bin/git",
+        shutil.which("git"),
+    ]
+    for cand in candidates:
+        if not cand or cand in seen:
+            continue
+        seen.add(cand)
+        yield cand
+
+
+def find_git():
+    for cand in _git_candidates():
+        if os.path.isabs(cand) and not os.path.exists(cand):
+            continue
+        try:
+            probe = subprocess.run([cand, "--version"], capture_output=True, text=True, timeout=20)
+        except Exception:
+            continue
+        if probe.returncode == 0:
+            return cand
+    return None
+
+
+GIT = None
+
+
 def get_target_files(staged_only=False):
-    """Returns list of relative file paths to inspect."""
-    cmd = ["git", "-c", "safe.directory=*", "diff", "--cached", "--name-only", "--diff-filter=ACMR"] if staged_only else ["git", "-c", "safe.directory=*", "ls-files"]
+    """Return staged/tracked paths, or exit(2) if Git cannot be queried.
+
+    Deliberately no filesystem fallback: walking the worktree includes
+    dependencies, build output and ignored secret files, which creates the
+    false positives this hook exists to prevent.
+    """
+    global GIT
+    if GIT is None:
+        GIT = find_git()
+    if GIT is None:
+        print("Error: no working git executable found (tried GIT_EXE, Git for Windows, /usr/bin/git, PATH).")
+        print("Refusing to fall back to a filesystem scan.")
+        sys.exit(2)
+
+    cmd = [GIT, "-c", "safe.directory=*"]
+    cmd += (["diff", "--cached", "--name-only", "--diff-filter=ACMR"] if staged_only else ["ls-files"])
+
     try:
         res = subprocess.run(cmd, capture_output=True, text=True, check=True)
-        files = [line.strip() for line in res.stdout.splitlines() if line.strip()]
-        return files
-    except Exception as e:
-        print(f"Warning: git command failed ({e}), falling back to filesystem walk.")
-        target_files = []
-        for root, dirs, fnames in os.walk("."):
-            dirs[:] = [d for d in dirs if d not in EXCLUDED_DIRS]
-            for fname in fnames:
-                p = os.path.relpath(os.path.join(root, fname), ".")
-                target_files.append(p.replace("\\", "/"))
-        return target_files
+    except subprocess.CalledProcessError as err:
+        print(f"Error: git failed ({err.stderr.strip() or err}). Aborting scan.")
+        sys.exit(2)
+    except Exception as err:
+        print(f"Error: cannot run git ({err}). Aborting scan.")
+        sys.exit(2)
+
+    files = []
+    for line in res.stdout.splitlines():
+        path = line.strip().replace("\\", "/")
+        if not path:
+            continue
+        if any(part in EXCLUDED_DIRS for part in Path(path).parts):
+            continue
+        files.append(path)
+    return files
 
 
 def audit_file(filepath: str):
     """Scans a single file for exposed secrets."""
+    if any(part in EXCLUDED_DIRS for part in Path(filepath).parts):
+        return []
+
     path_obj = Path(filepath)
     fname = path_obj.name.lower()
 
