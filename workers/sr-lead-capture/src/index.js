@@ -9952,7 +9952,7 @@ async function handleStaffAppRoute(request, env, path, url, cors) {
                 '<div class="card empty">هذا الرابط لا يشير إلى ملف.</div>', ''), 404);
         }
         const project = await prjDbFirst(env,
-            'SELECT project_id, client_name, status, created_at, updated_at, archived_at '
+            'SELECT project_id, client_name, status, created_at, updated_at, archived_at, deleted_at '
             + 'FROM projects WHERE project_id = ? LIMIT 1', [projectId]);
         if (!project) {
             return prjHtml(prjConsoleShell(staff, 'clients', 'ملف غير موجود',
@@ -9966,7 +9966,7 @@ async function handleStaffAppRoute(request, env, path, url, cors) {
             + 'FROM proforma_drafts WHERE project_id = ? ORDER BY created_at DESC LIMIT 1', [projectId]);
         const others = await prjDbAll(env,
             "SELECT project_id, client_name FROM projects WHERE client_name IS NOT NULL AND client_name <> '' "
-            + 'AND archived_at IS NULL ORDER BY client_name COLLATE NOCASE ASC LIMIT 200');
+            + 'AND archived_at IS NULL AND deleted_at IS NULL ORDER BY client_name COLLATE NOCASE ASC LIMIT 200');
         const drafts = await prjDbAll(env,
             'SELECT draft_id, status, total_cents, created_at FROM proforma_drafts '
             + 'WHERE project_id = ? ORDER BY created_at DESC LIMIT 50', [projectId]);

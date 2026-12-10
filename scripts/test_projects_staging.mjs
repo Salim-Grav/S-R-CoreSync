@@ -3838,6 +3838,13 @@ async function main() {
         visibleAfterDelete.status === 200 && !visibleIds.includes(firstBody.projectId),
         String(visibleAfterDelete.status));
 
+    const deletedPage = await worker.fetch(request('/clients/' + firstBody.projectId, { headers: twoStepAuth }), env, {});
+    const deletedHtml = await deletedPage.text();
+    check('the deleted client page offers restore and no destructive merge',
+        deletedPage.status === 200 && deletedHtml.indexOf('هذا الملف محذوف') >= 0
+        && deletedHtml.indexOf('id="restore"') >= 0 && deletedHtml.indexOf('id="merge"') < 0,
+        String(deletedPage.status));
+
     const restored = await worker.fetch(request('/api/app/clients/restore', {
         method: 'POST', headers: twoStepAuth,
         ...jsonBody({ projectId: firstBody.projectId })
