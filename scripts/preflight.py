@@ -43,6 +43,7 @@ CHECK = [
     ('local links', ['scripts/check_site_links.py']),
     ('i18n project audit', ['scripts/i18n_project_audit.py']),
     ('script-tag sync', ['scripts/check_script_tags.py']),
+    ('local hero order', ['scripts/check_locale_header_order.py']),
 ]
 
 FULL = [

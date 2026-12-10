@@ -172,6 +172,17 @@ jobs:
       - name: Audit Multilingual Page Structure and Direction
         run: python scripts/check_multilingual_page_parity.py
 
+      # The locales keep the hero CSS but used to ship without the shared
+      # header/hero choreography, so their header order and hero budget stayed
+      # old while the root moved on. This gate makes that impossible again.
+      - name: Audit Local Hero Order Parity
+        run: python scripts/check_locale_header_order.py
+
+      # Same choreography in a real browser: header order, rail/PWA edge and
+      # hero budget must actually apply, not only exist in the markup.
+      - name: Runtime Header Order Audit
+        run: node scripts/check_header_runtime.mjs
+
       # The id-level parity check above cannot see that 26 languages lost the
       # plan card, four FAQ answers and the estimator. This one measures content
       # and only reports until every language is repaired (then flip --strict).

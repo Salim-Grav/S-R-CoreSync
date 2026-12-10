@@ -1,0 +1,198 @@
+/**
+ * Runtime guard for the shared header/hero choreography.
+ *
+ * The static gate proves every locale carries #hv2-dom-order. This proves the
+ * script actually applies on a real browser: brand/nav/actions order, the
+ * floating rail and PWA on the reading edge, and the hero height budget.
+ *
+ * Usage: node scripts/check_header_runtime.mjs
+ */
+import { spawn } from 'node:child_process';
+import { existsSync, createReadStream, mkdtempSync } from 'node:fs';
+import { resolve, join } from 'node:path';
+import { tmpdir } from 'node:os';
+import http from 'node:http';
+import net from 'node:net';
+import { setTimeout as sleep } from 'node:timers/promises';
+
+const SITE = resolve(process.env.SR_SITE_DIR || process.cwd(), '_site');
+const BROWSER_CANDIDATES = [
+    process.env.SR_BROWSER,
+    '/usr/bin/google-chrome',
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+    '/usr/bin/microsoft-edge',
+    'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+    'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
+    'C:/Program Files/Google/Chrome/Application/chrome.exe',
+].filter(Boolean);
+const BROWSER = BROWSER_CANDIDATES.find((p) => existsSync(p));
+if (!BROWSER) {
+    console.log('SKIPPED - no Edge/Chromium browser found');
+    process.exit(0);
+}
+
+const MIME = {
+    '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+    '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8',
+    '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg',
+    '.webp': 'image/webp', '.ico': 'image/x-icon', '.woff': 'font/woff',
+    '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8',
+};
+
+function startServer(port) {
+    const server = http.createServer((req, res) => {
+        let p = decodeURIComponent((req.url || '/').split('?')[0]);
+        if (p.endsWith('/')) p += 'index.html';
+        const file = resolve(SITE, '.' + p);
+        if (!file.startsWith(SITE) || !existsSync(file)) {
+            res.writeHead(404, { 'Content-Type': 'text/plain' });
+            res.end('not found');
+            return;
+        }
+        res.writeHead(200, { 'Content-Type': MIME[file.slice(file.lastIndexOf('.')).toLowerCase()] || 'application/octet-stream' });
+        createReadStream(file).pipe(res);
+    });
+    return new Promise((r) => server.listen(port, '127.0.0.1', () => r(server)));
+}
+
+async function freePort(preferred) {
+    for (const p of [preferred, 0]) {
+        const ok = await new Promise((r) => {
+            const s = net.createServer();
+            s.once('error', () => r(false));
+            s.listen(p, '127.0.0.1', () => { s.close(() => r(true)); });
+        });
+        if (ok) return p;
+    }
+    throw new Error('no free port');
+}
+
+async function json(path) {
+    const r = await fetch(`http://[::1]:${PORT}${path}`);
+    if (!r.ok) throw new Error(`${path} -> ${r.status}`);
+    return r.json();
+}
+
+async function launch(profile) {
+    const child = spawn(BROWSER, [
+        '--headless=new', '--remote-debugging-address=127.0.0.1', '--disable-gpu', '--no-sandbox', '--disable-dev-shm-usage',
+        '--no-first-run', '--no-default-browser-check', '--disable-extensions',
+        '--disable-background-networking', `--remote-debugging-port=${PORT}`,
+        `--user-data-dir=${profile}`, 'about:blank',
+    ], { stdio: ['ignore', 'pipe', 'pipe'] });
+    for (let i = 0; i < 60; i++) {
+        try { await json('/json/version'); return child; } catch { await sleep(250); }
+    }
+    child.kill();
+    throw new Error('browser did not start');
+}
+
+async function openPage(url) {
+    const target = await fetch(`http://[::1]:${PORT}/json/new?${encodeURIComponent(url)}`, { method: 'PUT' }).then((r) => r.json());
+    const ws = new WebSocket(target.webSocketDebuggerUrl);
+    let id = 0;
+    const pending = new Map();
+    const send = (method, params = {}) => new Promise((res) => {
+        const msgId = ++id;
+        pending.set(msgId, res);
+        ws.send(JSON.stringify({ id: msgId, method, params }));
+    });
+    await new Promise((res) => ws.addEventListener('open', res, { once: true }));
+    ws.addEventListener('message', (ev) => {
+        const msg = JSON.parse(ev.data);
+        if (msg.id && pending.has(msg.id)) {
+            pending.get(msg.id)(msg.result);
+            pending.delete(msg.id);
+        }
+    });
+    await send('Runtime.enable');
+    await send('Page.enable');
+    const errors = [];
+    ws.addEventListener('message', (ev) => {
+        const msg = JSON.parse(ev.data);
+        if (msg.method === 'Runtime.exceptionThrown') errors.push(msg.params.exceptionDetails?.text || 'exception');
+        if (msg.method === 'Runtime.consoleAPICalled' && msg.params.type === 'error') {
+            errors.push(msg.params.args?.map((a) => a.value || a.description).join(' ') || 'console error');
+        }
+    });
+    await send('Page.navigate', { url });
+    for (let i = 0; i < 50; i++) {
+        await sleep(400);
+        try {
+            const r = await send('Runtime.evaluate', { expression: 'document.readyState', returnByValue: true });
+            if (r?.result?.value === 'complete') break;
+        } catch { /* navigating */ }
+    }
+    await sleep(2500);
+    return { ws, send, errors };
+}
+
+async function evalJs(send, expression) {
+    const r = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+    if (r?.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || 'evaluate failed');
+    return r?.result?.value;
+}
+
+async function check(url) {
+    const ctx = await openPage(url);
+    try {
+        const data = await evalJs(ctx.send, `(() => {
+            const order = (sel) => {
+                const el = document.querySelector(sel);
+                return el ? getComputedStyle(el).order : null;
+            };
+            const right = (sel) => {
+                const el = document.querySelector(sel);
+                return el ? getComputedStyle(el).right : null;
+            };
+            const hero = document.getElementById('hero');
+            return {
+                script: !!document.getElementById('hv2-dom-order'),
+                brand: order('.header-col-brand'),
+                nav: order('.header-col-nav'),
+                actions: order('.header-col-actions'),
+                railRight: right('.floating-follow'),
+                pwaRight: right('#srPwaFloatingWidget'),
+                heroMin: hero ? getComputedStyle(hero).minHeight : null,
+                lang: document.documentElement.lang,
+                title: document.title
+            };
+        })()`);
+        const problems = [];
+        if (!data.script) problems.push('hv2-dom-order not executed');
+        if (data.brand !== '1' || data.nav !== '2' || data.actions !== '3') {
+            problems.push(`header order brand=${data.brand} nav=${data.nav} actions=${data.actions}`);
+        }
+        if (data.railRight !== '14px') problems.push(`rail right=${data.railRight}`);
+        if (data.pwaRight !== '24px') problems.push(`pwa right=${data.pwaRight}`);
+        if (!data.heroMin || data.heroMin === 'auto') problems.push(`hero min-height=${data.heroMin}`);
+        if (ctx.errors.length) problems.push(`console: ${ctx.errors.slice(0, 3).join(' | ')}`);
+        return { url, data, problems };
+    } finally {
+        ctx.ws.close();
+    }
+}
+
+const PORT = 9555;
+const server = await startServer(PORT);
+const profile = mkdtempSync(join(tmpdir(), 'sr-header-runtime-'));
+let browser;
+let failed = 0;
+try {
+    browser = await launch(profile);
+    for (const locale of process.env.SR_HEADER_LOCALES?.split(',') || ['tr', 'de', 'fr', 'es', 'en']) {
+        const result = await check(`http://127.0.0.1:${PORT}/${locale}/`);
+        if (result.problems.length) {
+            failed++;
+            console.log(`FAIL  ${result.url}`);
+            for (const p of result.problems) console.log('        ! ' + p);
+        } else {
+            console.log(`PASS  ${result.url}  order=${result.data.brand}/${result.data.nav}/${result.data.actions}  rail=${result.data.railRight}  pwa=${result.data.pwaRight}`);
+        }
+    }
+} finally {
+    if (browser) browser.kill();
+    server.close();
+}
+process.exit(failed ? 1 : 0);
