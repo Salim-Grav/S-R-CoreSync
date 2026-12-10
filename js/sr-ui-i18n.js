@@ -146,13 +146,10 @@
           attributeFilter: ATTRS
         });
       }
-      /* late paint passes (dock, launchpad, modals) */
-      var ticks = 0;
-      var iv = setInterval(function () {
-        ticks++;
-        walk(document.body);
-        if (ticks > 24) { clearInterval(iv); }
-      }, 500);
+      /* Late paint passes (dock, launchpad, modals). One extra pass is
+         enough; a 12-second interval walked the whole body on a timer and
+         made language switches feel frozen on large pages. */
+      requestAnimationFrame(function () { walk(document.body); });
     });
   }
 
@@ -165,7 +162,7 @@
     style.textContent = 'html.sr-i18n-wait body{visibility:hidden!important}html.sr-i18n-done body{visibility:visible!important}';
     (document.head || document.documentElement).appendChild(style);
     document.documentElement.classList.add('sr-i18n-wait');
-    setTimeout(reveal, 2500);
+    setTimeout(reveal, 800);
   }
 
   var revealed = false;
@@ -181,7 +178,7 @@
     if (!document.querySelector('script[src*="sr-content-i18n"]')) { reveal(); return; }
     var settled = false;
     window.addEventListener('sr-i18n-ready', function () { settled = true; reveal(); }, { once: true });
-    setTimeout(function () { if (!settled) { reveal(); } }, 2000);
+    setTimeout(function () { if (!settled) { reveal(); } }, 1200);
   }
 
   if (document.readyState === 'loading') {

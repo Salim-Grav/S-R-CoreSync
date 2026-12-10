@@ -153,11 +153,10 @@
           }
         }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ATTRS, characterData: true });
       }
-      var ticks = 0;
-      var iv = setInterval(function () {
-        ticks++; walk(document.body);
-        if (ticks > 24) { clearInterval(iv); }
-      }, 500);
+      /* One late pass; the observer covers later DOM. The old 12-second
+         interval re-walked the entire body every 500ms and caused the
+         switch/delay reports on Turkish/Spanish pages. */
+      requestAnimationFrame(function () { walk(document.body); });
     });
   }
 
