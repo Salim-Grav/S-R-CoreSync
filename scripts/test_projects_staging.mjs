@@ -3832,6 +3832,12 @@ async function main() {
         && Number(leftOver && leftOver.n) > 0,
         `${deleted.status} ${JSON.stringify(leftOver)} ${JSON.stringify(noProject)}`);
 
+    const visibleAfterDelete = await worker.fetch(request('/api/app/projects', { headers: twoStepAuth }), env, {});
+    const visibleIds = (await visibleAfterDelete.json()).projects.map((p) => p.project_id);
+    check('a soft-deleted client leaves the client project list',
+        visibleAfterDelete.status === 200 && !visibleIds.includes(firstBody.projectId),
+        String(visibleAfterDelete.status));
+
     const restored = await worker.fetch(request('/api/app/clients/restore', {
         method: 'POST', headers: twoStepAuth,
         ...jsonBody({ projectId: firstBody.projectId })
