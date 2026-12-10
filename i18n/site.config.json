@@ -2,6 +2,7 @@
   "default": "ar",
   "xDefault": "ar",
   "rootPath": "/",
+  "siteUrl": "https://sr-coresync.com",
   "locales": {
     "ar":  { "path": "/",      "dir": "rtl", "default": true },
     "en":  { "path": "/en/",   "dir": "ltr" },
