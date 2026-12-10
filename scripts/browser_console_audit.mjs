@@ -338,12 +338,22 @@ const cspAll = [];
         // ---------------------------------------------------------------
         let deadHandlers = [];
         if (!CSP_MODE) try {
-            const probe = await send('Runtime.evaluate', {
-                expression: HANDLER_AUDIT,
-                returnByValue: true,
-            });
-            const value = probe && probe.result && probe.result.value;
-            if (value) deadHandlers = value.split(',').filter(Boolean);
+            /* A page can leave the main thread busy for a while (rotators,
+               long parsing). Give the handler probe a watchdog instead of
+               letting one page block the entire audit forever. */
+            const probe = await Promise.race([
+                send('Runtime.evaluate', {
+                    expression: HANDLER_AUDIT,
+                    returnByValue: true,
+                }),
+                sleep(10000).then(() => ({ timedOut: true })),
+            ]);
+            if (probe && probe.timedOut) {
+                console.warn(`WARN  ${route.padEnd(8)} handler probe timed out; continuing without it`);
+            } else {
+                const value = probe && probe.result && probe.result.value;
+                if (value) deadHandlers = value.split(',').filter(Boolean);
+            }
         } catch (e) { /* evaluation failed - skip */ }
 
         ws.close();
