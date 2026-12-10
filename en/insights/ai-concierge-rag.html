@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Sovereign AI Assistant: From Your Documents to Instant Answers | S&amp;R CoreSync</title>
+    <meta name="description" content="How RAG works, five implementation steps, hallucination controls, data sovereignty, cost, and metrics for a sovereign AI assistant.">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="theme-color" content="#040a08">
+    <meta property="og:type" content="article">
+    <meta property="og:locale" content="en_GB">
+    <meta property="og:locale:alternate" content="ar_AR">
+    <meta property="og:site_name" content="S&amp;R CoreSync">
+    <meta property="og:title" content="The Sovereign AI Assistant: From Your Documents to Instant Answers">
+    <meta property="og:description" content="How RAG works, five implementation steps, hallucination controls, data sovereignty, cost, and metrics for a sovereign AI assistant.">
+    <meta property="og:url" content="https://sr-coresync.com/en/insights/chart-of-accounts-erp.html">
+    <meta property="og:image" content="https://sr-coresync.com/assets/og/og-chart-of-accounts-erp-en.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="The Sovereign AI Assistant: From Your Documents to Instant Answers">
+    <meta property="article:published_time" content="2026-10-29">
+    <meta property="article:modified_time" content="2026-10-29">
+    <meta property="article:section" content="ERP Systems">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="The Sovereign AI Assistant: From Your Documents to Instant Answers">
+    <meta name="twitter:description" content="A practical guide to RAG: retrieval, chunking, embeddings, citations, sovereignty, cost, and a 50-question quality test.">
+    <meta name="twitter:image" content="https://sr-coresync.com/assets/og/og-chart-of-accounts-erp-en.jpg">
+    <link rel="stylesheet" href="../../assets/fonts/gf/fonts.css?v=20261122">
+    <link rel="stylesheet" href="../../css/blog.css">
+    <link rel="icon" type="image/png" href="../../assets/branding/coresync-emblem-8k.png">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "BlogPosting",
+          "headline": "The Sovereign AI Assistant: From Your Documents to Instant Answers",
+          "description": "How RAG works, five implementation steps, hallucination controls, data sovereignty, cost, and metrics for a sovereign AI assistant.",
+          "inLanguage": "en",
+          "datePublished": "2026-10-29",
+          "dateModified": "2026-10-29",
+          "mainEntityOfPage": {"@type": "WebPage", "@id": "https://sr-coresync.com/en/insights/chart-of-accounts-erp.html"},
+          "author": {"@type": "Organization", "name": "S&R CoreSync", "url": "https://sr-coresync.com/en/"},
+          "publisher": {
+            "@type": "Organization",
+            "name": "S&R CoreSync",
+            "logo": {"@type": "ImageObject", "url": "https://sr-coresync.com/assets/sr-badge-official.png"}
+          },
+          "image": "https://sr-coresync.com/assets/og/og-chart-of-accounts-erp-en.jpg",
+          "articleSection": "ERP Systems",
+          "wordCount": 1800,
+          "keywords": "chart of accounts, general ledger, ERP, financial reporting, IFRS, account coding"
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://sr-coresync.com/en/"},
+            {"@type": "ListItem", "position": 2, "name": "Insights", "item": "https://sr-coresync.com/en/blog.html"},
+            {"@type": "ListItem", "position": 3, "name": "Chart of Accounts in ERP", "item": "https://sr-coresync.com/en/insights/chart-of-accounts-erp.html"}
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "How many levels should a chart of accounts have?",
+              "acceptedAnswer": {"@type": "Answer", "text": "Small companies usually need three levels; mid-sized and large ones need four or five. The rule is that every level must produce a report or an analysis you actually use. If it produces neither, it is overhead without value."}
+            },
+            {
+              "@type": "Question",
+              "name": "Should account codes be numeric or alphanumeric?",
+              "acceptedAnswer": {"@type": "Answer", "text": "Sequential numeric codes are the most common because they sort and roll up cleanly inside the system. What matters is that length and meaning stay consistent, the rule is documented, and every new account follows the same pattern."}
+            },
+            {
+              "@type": "Question",
+              "name": "What should I do with an account that already has posted entries?",
+              "acceptedAnswer": {"@type": "Answer", "text": "Never delete it. Deactivate it for new postings and create a replacement if needed, documenting the change date and reason. Deleting breaks balance reviews and period comparisons and destroys the audit trail of historical entries."}
+            },
+            {
+              "@type": "Question",
+              "name": "What is the difference between the chart of accounts and the account catalogue?",
+              "acceptedAnswer": {"@type": "Answer", "text": "The chart of accounts is the hierarchy and coding inside the system. The account catalogue is the documented register that explains what each account means and how it may be used. The first is operational, the second is governance and audit reference."}
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+    <link rel="stylesheet" href="../../css/concierge.css?v=20261029">
+    <link rel="stylesheet" href="../../css/sr-analytics.css?v=20261029">
+<!-- S&R CoreSync Sovereign GDPR & Dutch AVG Cookie & Privacy Consent Hub -->
+<link rel="stylesheet" href="../../css/sr-privacy-banner.css?v=20261102-p0-matrix">
+<script src="../../js/sr-privacy-banner.js?v=20261102-p0-matrix" defer></script>
+
+    <link rel="canonical" href="https://sr-coresync.com/en/insights/ai-concierge-rag.html">
+    <link rel="alternate" hreflang="ar" href="https://sr-coresync.com/insights/ai-concierge-rag.html">
+    <link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/insights/ai-concierge-rag.html">
+    <link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/insights/ai-concierge-rag.html">
+</head>
+<body class="sr-blog">
+
+<div class="sr-progress" id="srProgress" aria-hidden="true"></div>
+<a href="#article" style="position:absolute;inset-inline-start:-9999px;top:0;padding:0.6rem 1rem;background:#d4af37;color:#04100b;font-weight:800;z-index:100;">Skip to article</a>
+
+<header class="sr-blog-topbar">
+    <div class="sr-container sr-blog-topbar__inner">
+        <a class="sr-blog-brand" href="../../en/index.html" aria-label="S&amp;R CoreSync - Home">
+            <img src="../../assets/sr-core-emblem-official.webp"
+                                        srcset="../../assets/sr-core-emblem-official-192w.webp 192w, ../../assets/sr-core-emblem-official-384w.webp 384w, ../../assets/sr-core-emblem-official.webp 384w" alt="S&amp;R CoreSync emblem" width="38" height="38" loading="eager">
+            <span>S&amp;R <b>CoreSync</b><small>INSIGHTS</small></span>
+        </a>
+        <nav class="sr-blog-nav" aria-label="Insights navigation">
+            <a href="../../en/blog.html">All articles</a>
+            <a href="../../en/index.html#service">Services</a>
+            <a href="../../en/index.html#pricing">Pricing</a>
+            <a class="sr-blog-cta" href="https://wa.me/31618111116?text=Hello%20S%26R%20CoreSync%2C%20I%20would%20like%20an%20executive%20consultation" target="_blank" rel="noopener noreferrer">Free consultation</a>
+        </nav>
+    </div>
+</header>
+
+<main>
+    <article class="sr-container sr-article" id="article">
+        <div class="sr-article__kicker">
+            <span class="sr-post__cat">AI</span>
+            <time datetime="2026-10-04">October 4, 2026</time>
+            <span>· 8 min read</span>
+            <span>· S&amp;R CoreSync team</span>
+        </div>
+        <h1>The Sovereign AI Assistant: From Your Documents to Instant Answers</h1>
+        <p class="sr-article__lead">A general-purpose language model knows the world, but not your policies, prices, or procedures. RAG is the bridge between the two — without it, you get confident and wrong answers at the same time.</p>
+
+        <h2>The problem: a model that does not know your company</h2>
+        <p>If you ask a general language model: “What is the warranty period for our service?”, it will answer confidently with generic warranties unrelated to your contracts. The problem is not the model’s intelligence; it is the missing context. Retraining from scratch is expensive and becomes outdated in weeks. The faster fix: give it the right document at the moment of the question.</p>
+
+        <h2>What is RAG, simply?</h2>
+        <p>RAG stands for Retrieval-Augmented Generation. The idea in three steps: search your documents for the passages closest to the question, send those passages with the question to the model, then ask it to answer only from those passages with a source citation. The model does not store your documents — it reads them at question time.</p>
+
+        <h2>Five implementation steps</h2>
+        <ol>
+            <li><strong>Source collection:</strong> contracts, prices, FAQs, operating procedures, catalog. Start with 20 high-value documents instead of thousands of files.</li>
+            <li><strong>Smart chunking:</strong> split each document into 300–600 word passages while preserving headings. Poor chunking is the number one reason for weak results.</li>
+            <li><strong>Embeddings:</strong> turn each passage into a numeric vector representing its meaning, then store it in a vector database.</li>
+            <li><strong>Retrieval:</strong> when a question comes, convert it to a vector and retrieve the closest 4–6 passages. Add source or date filtering when needed.</li>
+            <li><strong>Generation with citations:</strong> ask the model to answer only from the passages; if it finds no answer, say “I don’t know” instead of guessing.</li>
+        </ol>
+
+        <h2>Why it reduces hallucinations</h2>
+        <p>Hallucination happens when the model fills a knowledge gap. When you require specific context and citations, the gap becomes visible: either it answers from the source, or it admits it does not know. Add a golden rule: every answer without a citation is treated as untrusted.</p>
+
+        <div class="sr-callout"><strong>Practical quality metric:</strong> test 50 real questions from your support team. If 45 answers are correct and cited, the system is ready. If 35, the problem is usually chunking or document quality, not the model.</div>
+
+        <h2>Sovereignty: where does your data live?</h2>
+        <p>There are three models: general cloud (faster and cheaper, but your data passes through an external provider), private cloud inside your own account, or fully local operation. For sensitive sectors — health, finance, legal — the third or second option is the realistic choice. Ask the provider one question: “Is my data used for training?” The answer must be “no”, in writing, in the contract.</p>
+
+        <h2>Cost and measurement</h2>
+        <ul>
+            <li><strong>Cost:</strong> mostly initial document embedding, then low per question.</li>
+            <li><strong>Response time:</strong> 1–3 seconds is acceptable for most support cases.</li>
+            <li><strong>Metrics:</strong> cited-answer rate, “I don’t know” rate, user satisfaction, and reduction in handoffs to human support.</li>
+        </ul>
+
+        <h2>Proven use cases</h2>
+        <p>Helping customers 24/7 with your prices and policies, training new employees on your internal procedures, answering tender questions from your documents, and helping the sales team quickly find a similar case.</p>
+
+        <p><strong>Conclusion:</strong> start small: 20 documents, 50 questions, two weeks. The real value is not in the model; it is in the quality of your documents and the clarity of answer boundaries.</p>
+        <div class="sr-article__foot">
+            <h2 style="margin-top:0;">Related articles</h2>
+            <div class="sr-related">
+                <a href="zero-trust.html">Continuous Verification Over Trust: A Zero Trust Entry for Companies<span>Security · 9 min</span></a>
+                <a href="erp-selection-2026.html">How to Choose a Mid-Market ERP in 2026<span>ERP systems · 7 min</span></a>
+            </div>
+            <div class="sr-blog-cta-box" style="margin-top:1.5rem;">
+                <div>
+                    <h2>Need a direct opinion on your situation?</h2>
+                    <p>Free 30-minute executive consultation — a quick review and clear, practical plans.</p>
+                </div>
+                <div class="sr-blog-cta-actions">
+                    <a class="sr-blog-cta" href="https://wa.me/31618111116?text=Hello%2C%20S%26R%20CoreSync%2C%20ai-concierge-rag" target="_blank" rel="noopener noreferrer">Direct WhatsApp 💬</a>
+                    <a class="sr-btn-ghost" href="../blog.html">All articles ←</a>
+                </div>
+            </div>
+        </div>
+    </article>
+</main>
+
+<footer class="sr-blog-footer">
+    <div class="sr-container sr-blog-footer__inner">
+        <span>© 2026 S&amp;R CoreSync — Amsterdam, Netherlands</span>
+        <span><a href="../../en/index.html">Home</a> · <a href="../../en/blog.html">Insights</a> · <a href="../../status.html">Platform status</a></span>
+    </div>
+</footer>
+
+<script src="../../js/sr-analytics.js?v=20261029" defer></script>
+<script src="../../js/concierge.js?v=20261029" defer></script>
+<script src="../../js/blog.js" defer></script>
+</body>
+</html>
+
