@@ -1,0 +1,70 @@
+{
+  "default": "ar",
+  "tiers": {
+    "portal": ["ar", "en", "nl", "de", "fr"],
+    "core": [
+      "bg", "ckb", "cs", "da", "el", "es", "et", "fi", "ga", "hr", "hu",
+      "it", "ku", "lt", "lv", "mt", "no", "pl", "pt", "ro", "sk", "sl", "sv", "tr"
+    ]
+  },
+  "pages": [
+    {
+      "key": "home",
+      "slug": "",
+      "locales": "all",
+      "status": "live"
+    },
+    {
+      "key": "demo",
+      "slug": "demo.html",
+      "locales": "all",
+      "status": "live"
+    },
+    {
+      "key": "developer-portal",
+      "slug": "developer-portal.html",
+      "locales": ["ar", "en", "nl", "de", "fr"],
+      "status": "live"
+    },
+    {
+      "key": "partner-portal",
+      "slug": "partner-portal.html",
+      "locales": ["ar", "en", "nl", "de", "fr"],
+      "status": "live"
+    },
+    {
+      "key": "blog",
+      "slug": "blog.html",
+      "locales": ["ar", "en"],
+      "status": "live"
+    },
+    {
+      "key": "insights",
+      "slug": "insights/{post}.html",
+      "locales": ["ar"],
+      "status": "partial",
+      "note": "ar: 7 posts; en: chart-of-accounts-erp only",
+      "exceptions": {
+        "en": ["insights/chart-of-accounts-erp.html"]
+      }
+    },
+    {
+      "key": "legal",
+      "slug": "privacy.html|terms.html",
+      "locales": ["ar"],
+      "status": "ar-only"
+    },
+    {
+      "key": "downloads",
+      "slug": "downloads/",
+      "locales": ["ar"],
+      "status": "shared"
+    },
+    {
+      "key": "showcase",
+      "slug": "*.html",
+      "locales": ["ar"],
+      "status": "ar-only"
+    }
+  ]
+}
