@@ -2908,6 +2908,16 @@ const PRJ_DROP_HTML = `<!DOCTYPE html>
   body { font-family: 'Segoe UI', system-ui, sans-serif; background: #06150f; color: #e2e8f0; margin: 0; padding: 24px; }
   .container { max-width: 940px; margin: 0 auto; }
   header { border-bottom: 1px solid rgba(212,175,55,0.3); padding-bottom: 16px; margin-bottom: 22px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .bar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; border-bottom: 1px solid rgba(212,175,55,0.18); padding-bottom: 14px; margin-bottom: 20px; }
+  .bar-brand { color: #d4af37; font-size: .95rem; letter-spacing: .4px; }
+  .bar-brand small { display: block; color: #64748b; font-size: .66rem; letter-spacing: 3px; margin-top: 2px; }
+  .bar-nav { display: flex; gap: 4px; flex-wrap: wrap; flex: 1 1 auto; }
+  .bar-nav a { padding: 7px 12px; border-radius: 9px; color: #cbd5e1; text-decoration: none; font-size: .84rem; white-space: nowrap; }
+  .bar-nav a:hover { background: rgba(255,255,255,.04); }
+  .bar-nav a.active { background: rgba(212,175,55,.12); color: #f3dfba; }
+  .bar-who { display: flex; gap: 10px; align-items: center; font-size: .78rem; color: #94a3b8; }
+  .bar-who a { color: #d4af37; text-decoration: none; }
+  .bar-who span { white-space: nowrap; }
   h1 { color: #d4af37; font-size: 1.25rem; margin: 0; }
   .card { background: rgba(255,255,255,0.03); border: 1px solid rgba(212,175,55,0.2); border-radius: 16px; padding: 20px; margin-bottom: 18px; }
   .card h2 { font-size: 0.95rem; color: #fff; margin: 0 0 14px; }
@@ -2951,12 +2961,14 @@ const PRJ_DROP_HTML = `<!DOCTYPE html>
 </head>
 <body>
 <div class="container">
+  <div class="bar">
+    <div class="bar-brand">S&amp;R CoreSync<small>مساحة العمل</small></div>
+    <nav class="bar-nav"><!--nav--></nav>
+    <div class="bar-who"><!--who--></div>
+  </div>
   <header>
     <h1>ملف العميل ← الخطة والسعر</h1>
-    <span style="display:inline-flex;gap:14px;align-items:center">
-      <a class="link" href="/admin">لوحة المراجعة ←</a>
-      <!--who-->
-    </span>
+    <a class="link" href="/clients">كل العملاء ←</a>
   </header>
 
   <div class="card">
@@ -6627,6 +6639,51 @@ async function prjUpsertPrincipal(env, email, issuer) {
     return row ? row.principal_id : null;
 }
 
+// A name typed in a hurry is not a new client. "Jan Transport P.V" and
+// "Jan Transport Urgent ERP Proposal V7" are the same company; the second one is
+// a file title that leaked into a text box. Comparing a normalised key, and
+// treating a longer name that starts with an existing one as the same company,
+// keeps one row per client without asking him to be careful.
+const PRJ_COMPANY_NOISE = ['bv', 'nv', 'pv', 'ltd', 'llc', 'gmbh', 'inc', 'sa', 'sarl', 'co', 'corp',
+    'plc', 'ag', 'oy', 'ab', 'as', 'kft', 'spa', 'srl', 'pte', 'pty'];
+// A Dutch trade name often keeps an initial: "Jan Transport P.V" is the same
+// company as "Jan Transport PV" and as plain "Jan Transport".
+const PRJ_COMPANY_INITIALS = ['b', 'p', 'n', 'v'];
+
+function prjCompanyKey(name) {
+    let key = String(name || '').toLowerCase();
+    key = key.replace(/[\u064B-\u0652]/g, '');
+    key = key.replace(/[^\p{L}\p{N}]+/gu, ' ');
+    key = key.trim().replace(/\s+/g, ' ');
+    const parts = key.split(' ').filter(Boolean);
+    while (parts.length > 1 && (PRJ_COMPANY_NOISE.indexOf(parts[parts.length - 1]) !== -1
+        || (parts[parts.length - 1].length === 1
+            && PRJ_COMPANY_INITIALS.indexOf(parts[parts.length - 1]) !== -1))) parts.pop();
+    return parts.join(' ');
+}
+
+// The longest existing key that the new name starts with, so "jan transport"
+// claims "jan transport urgent erp proposal v7" but "jan" does not.
+async function prjFindClientFolder(env, name) {
+    const key = prjCompanyKey(name);
+    if (!key) return null;
+    const rows = await prjDbAll(env,
+        "SELECT project_id, client_name FROM projects WHERE client_name IS NOT NULL AND client_name <> '' "
+        + 'AND archived_at IS NULL ORDER BY updated_at DESC LIMIT 500');
+    let best = null;
+    let bestLength = 0;
+    for (const row of rows || []) {
+        const existing = prjCompanyKey(row.client_name);
+        if (!existing) continue;
+        if (existing === key) return row;
+        if (key.indexOf(existing + ' ') === 0 && existing.length > bestLength) {
+            best = row;
+            bestLength = existing.length;
+        }
+    }
+    return best;
+}
+
 // ---- Staff accounts ------------------------------------------------------
 // PBKDF2-SHA256, per-account salt, iteration count stored beside the hash so it
 // can be raised later without locking anyone out. Nothing reversible is kept.
@@ -7020,13 +7077,12 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
         // growing a second one beside it.
         const clientName = prjClampText(body.payload.clientName, 120);
         if (clientName) {
-            const existing = await prjDbFirst(env,
-                'SELECT p.project_id FROM projects p JOIN project_memberships m ON m.project_id = p.project_id '
-                + 'WHERE lower(trim(p.client_name)) = lower(trim(?)) AND m.principal_issuer = ? '
-                + 'AND m.principal_subject = ? ORDER BY p.created_at DESC LIMIT 1',
-                [clientName, principal.issuer, principal.subject]);
+            const existing = await prjFindClientFolder(env, clientName);
             if (existing) {
-                return prjJson({ status: 'success', projectId: existing.project_id, reused: true }, 200, cors);
+                return prjJson({
+                    status: 'success', projectId: existing.project_id, reused: true,
+                    clientName: existing.client_name
+                }, 200, cors);
             }
         }
         const now = new Date();
@@ -8609,13 +8665,18 @@ function prjPlanPill(status) {
     return '<span class="pill off">بلا خطة</span>';
 }
 
-function prjConsoleShell(staff, active, title, inner, actions) {
+function prjConsoleNavHtml(staff, active) {
     let nav = '';
     for (const item of PRJ_CONSOLE_NAV) {
         if (item.key === 'team' && !prjRoleAllows(staff.role, 'team')) continue;
         nav += '<a href="' + item.href + '"' + (item.key === active ? ' class="active"' : '') + '>'
             + prjEsc(item.label) + '</a>';
     }
+    return nav;
+}
+
+function prjConsoleShell(staff, active, title, inner, actions) {
+    const nav = prjConsoleNavHtml(staff, active);
     return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
         + '<meta name="viewport" content="width=device-width, initial-scale=1">'
         + '<meta name="robots" content="noindex,nofollow">'
@@ -8745,6 +8806,8 @@ function prjConsoleClients(staff, rows) {
                 ? '<button class="btn ghost small" data-archive="' + prjEsc(item.project_id) + '" '
                     + 'data-archived="' + (item.archived_at ? '1' : '0') + '">'
                     + (item.archived_at ? 'أعد' : 'أرشف') + '</button>'
+                    + '<button class="btn danger small" data-delete="' + prjEsc(item.project_id) + '" '
+                    + 'data-name="' + prjEsc(item.client_name) + '">حذف</button>'
                 : '') + '</td></tr>';
     }
     if (!body) body = '<tr><td colspan="4" class="empty">لا عملاء بعد.</td></tr>';
@@ -8759,6 +8822,19 @@ function prjConsoleClients(staff, rows) {
         + 'q.addEventListener("input",function(){var v=q.value.trim().toLowerCase();'
         + 'document.querySelectorAll("#rows tr[data-name]").forEach(function(tr){'
         + 'tr.style.display=!v||tr.getAttribute("data-name").indexOf(v)>=0?"":"none";});});'
+        + 'document.querySelectorAll("[data-delete]").forEach(function(btn){'
+        + 'var armed=false,timer=null;'
+        + 'btn.addEventListener("click",function(){'
+        + 'if(!armed){armed=true;btn.textContent="تأكيد الحذف؟";btn.style.borderColor="#fca5a5";'
+        + 'timer=setTimeout(function(){armed=false;btn.textContent="حذف";btn.style.borderColor="";},6000);return;}'
+        + 'clearTimeout(timer);btn.disabled=true;'
+        + 'fetch("/api/app/clients/delete",{method:"POST",credentials:"same-origin",'
+        + 'headers:{"Content-Type":"application/json"},'
+        + 'body:JSON.stringify({projectId:btn.getAttribute("data-delete"),confirm:"DELETE"})})'
+        + '.then(function(r){return r.json().catch(function(){return{};});}).then(function(d){'
+        + 'if(d&&d.status==="ok"){location.reload();return;}'
+        + 'btn.disabled=false;btn.textContent="حذف";'
+        + 'document.getElementById("msg").innerHTML=\'<span class="err">\'+(d.detail||"تعذر الحذف.")+\'</span>\';});});});'
         + 'document.querySelectorAll("[data-archive]").forEach(function(btn){'
         + 'btn.addEventListener("click",function(){btn.disabled=true;'
         + 'fetch("/api/app/clients/archive",{method:"POST",credentials:"same-origin",'
@@ -8774,7 +8850,12 @@ function prjConsoleClients(staff, rows) {
         '<a class="btn small" href="/new">＋ ملف عميل</a>');
 }
 
-function prjConsoleClient(staff, project, files, draft) {
+function prjConsoleClient(staff, project, files, draft, others) {
+    let mergeOptions = '';
+    for (const other of others || []) {
+        if (other.project_id === project.project_id) continue;
+        mergeOptions += '<option value="' + prjEsc(other.project_id) + '">' + prjEsc(other.client_name) + '</option>';
+    }
     let fileRows = '';
     for (const file of files || []) {
         const size = Math.round((Number(file.byte_size) || 0) / 1024);
@@ -8817,10 +8898,48 @@ function prjConsoleClient(staff, project, files, draft) {
         + (prjRoleAllows(staff.role, 'money')
             ? '<div class="row" style="margin-top:8px"><button class="btn ghost small" id="arch" '
                 + 'data-archived="' + (project.archived_at ? '1' : '0') + '" data-id="'
-                + prjEsc(project.project_id) + '">' + (project.archived_at ? 'أعد الملف' : 'أرشف الملف') + '</button></div>'
+                + prjEsc(project.project_id) + '">' + (project.archived_at ? 'أعد الملف' : 'أرشف الملف') + '</button>'
+                + '<button class="btn ghost small" id="planDel" data-draft="' + prjEsc(draft ? draft.draft_id : '')
+                + '"' + (draft ? '' : ' style="display:none"') + '>احذف الخطة</button>'
+                + '<button class="btn danger small" id="del" data-id="' + prjEsc(project.project_id) + '">'
+                + 'احذف الملف</button></div>'
+                + (mergeOptions
+                    ? '<div class="row" style="margin-top:10px"><span class="muted">ادمج في:</span>'
+                        + '<select id="mergeTo" style="max-width:230px;margin:0">' + mergeOptions + '</select>'
+                        + '<button class="btn ghost small" id="merge">ادمج</button></div>'
+                        + '<div class="muted" style="font-size:.72rem;margin-top:6px">الدمج ينقل الملفات والخطط '
+                        + 'إلى الملف المختار ثم يُخفي هذا الملف — لا يُحذف شيء.</div>'
+                    : '')
             : '')
         + '<div id="msg" class="muted" style="margin-top:8px"></div></div></div>'
-        + '<script>(function(){var b=document.getElementById("arch");if(!b)return;'
+        + '<script>(function(){var msg=document.getElementById("msg");'
+        + 'function act(url,body){return fetch(url,{method:"POST",credentials:"same-origin",'
+        + 'headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})})'
+        + '.then(function(r){return r.json().catch(function(){return{};}).then(function(d){'
+        + 'if(!r.ok){throw new Error(d.detail||d.error||("HTTP "+r.status));}return d;});});}'
+        + 'var md=document.getElementById("merge");'
+        + 'if(md){md.addEventListener("click",function(){md.disabled=true;'
+        + 'act("/api/app/clients/merge",{fromId:document.getElementById("del").getAttribute("data-id"),'
+        + 'toId:document.getElementById("mergeTo").value})'
+        + '.then(function(d){location.href="/clients/"+d.projectId;})'
+        + '.catch(function(e){md.disabled=false;msg.innerHTML=\'<span class="err">\'+e.message+"</span>";});});}'
+        + 'var pd=document.getElementById("planDel");'
+        + 'if(pd&&pd.getAttribute("data-draft")){var armedP=false;'
+        + 'pd.addEventListener("click",function(){'
+        + 'if(!armedP){armedP=true;pd.textContent="تأكيد حذف الخطة؟";'
+        + 'setTimeout(function(){armedP=false;pd.textContent="احذف الخطة";},6000);return;}'
+        + 'pd.disabled=true;act("/api/app/plans/delete",{draftId:pd.getAttribute("data-draft"),confirm:"DELETE"})'
+        + '.then(function(){location.reload();})'
+        + '.catch(function(e){pd.disabled=false;msg.innerHTML=\'<span class="err">\'+e.message+"</span>";});});}'
+        + 'var dl=document.getElementById("del");'
+        + 'if(dl){var armedD=false;'
+        + 'dl.addEventListener("click",function(){'
+        + 'if(!armedD){armedD=true;dl.textContent="تأكيد الحذف؟";'
+        + 'setTimeout(function(){armedD=false;dl.textContent="احذف الملف";},6000);return;}'
+        + 'dl.disabled=true;act("/api/app/clients/delete",{projectId:dl.getAttribute("data-id"),confirm:"DELETE"})'
+        + '.then(function(){location.href="/clients";})'
+        + '.catch(function(e){dl.disabled=false;msg.innerHTML=\'<span class="err">\'+e.message+"</span>";});});}'
+        + 'var b=document.getElementById("arch");if(!b)return;'
         + 'b.addEventListener("click",function(){b.disabled=true;'
         + 'fetch("/api/app/clients/archive",{method:"POST",credentials:"same-origin",'
         + 'headers:{"Content-Type":"application/json"},'
@@ -9187,6 +9306,9 @@ const PRJ_EVENT_LABEL = {
     invite: 'دعوة عضو',
     role: 'تغيير دور',
     toggle: 'إيقاف/تفعيل حساب',
+    merge: 'دمج ملفين',
+    delete: 'حذف ملف عميل',
+    'plan-delete': 'حذف خطة',
     price: 'تعديل سعر',
     archive: 'أرشفة/إرجاع ملف',
     analyze: 'تحليل ملف عميل',
@@ -9767,7 +9889,10 @@ async function handleStaffAppRoute(request, env, path, url, cors) {
         const draft = await prjDbFirst(env,
             'SELECT draft_id, status, subtotal_cents, vat_cents, total_cents, items_json, created_at '
             + 'FROM proforma_drafts WHERE project_id = ? ORDER BY created_at DESC LIMIT 1', [projectId]);
-        return prjHtml(prjConsoleClient(staff, project, files, draft), 200);
+        const others = await prjDbAll(env,
+            "SELECT project_id, client_name FROM projects WHERE client_name IS NOT NULL AND client_name <> '' "
+            + 'AND archived_at IS NULL ORDER BY client_name COLLATE NOCASE ASC LIMIT 200');
+        return prjHtml(prjConsoleClient(staff, project, files, draft, others), 200);
     }
 
     if (path === '/book') {
@@ -9785,8 +9910,7 @@ async function handleStaffAppRoute(request, env, path, url, cors) {
         const prefill = (url && url.searchParams.get('client')) || '';
         const html = PRJ_DROP_HTML
             .replace(/\/api\/admin\//g, '/api/app/')
-            .replace('href="/admin"', 'href="/app"')
-            .replace('لوحة المراجعة ←</a>', 'مساحة العمل ←</a>')
+            .replace('<!--nav-->', prjConsoleNavHtml(staff, 'new'))
             .replace('<!--who-->', prjStaffWhoBar(staff))
             .replace('</body>', '<script>(function(){var c=' + JSON.stringify(prefill)
                 + ';if(c){var f=document.getElementById("client");if(f)f.value=c;}})();</script></body>');
@@ -9823,6 +9947,100 @@ if (path === '/security') {
             'SELECT actor_email, actor_role, action, target, detail, created_at FROM staff_events '
             + 'ORDER BY created_at DESC LIMIT 200');
         return prjHtml(prjConsoleActivity(staff, rows), 200);
+    }
+
+if (path === '/api/app/clients/merge' && request.method === 'POST') {
+        if (!prjRoleAllows(staff.role, 'money')) {
+            return prjJson({ status: 'error', error: 'forbidden', detail: 'الدمج للمالك أو المدير.' }, 403, cors);
+        }
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        const body = await prjReadJson(request, 2048);
+        if (body.error) return prjJson({ status: 'error', error: body.error }, 400, cors);
+        const fromId = prjClampText(body.payload.fromId, 40);
+        const toId = prjClampText(body.payload.toId, 40);
+        if (!fromId || !toId || fromId === toId) {
+            return prjJson({ status: 'error', error: 'invalid-choice' }, 422, cors);
+        }
+        const from = await prjDbFirst(env, 'SELECT project_id, client_name FROM projects WHERE project_id = ?', [fromId]);
+        const to = await prjDbFirst(env, 'SELECT project_id, client_name FROM projects WHERE project_id = ?', [toId]);
+        if (!from || !to) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        // Files and plans move; the empty folder disappears. Nothing is thrown
+        // away, so a merge can be undone by merging back the other way.
+        // intake_files follows its draft (draft_id), so it needs no re-pointing.
+        for (const table of ['project_files', 'proforma_drafts', 'proforma_shares', 'project_sessions',
+            'project_consents', 'project_access_events', 'transcript_jobs']) {
+            await prjDbRun(env, 'UPDATE ' + table + ' SET project_id = ? WHERE project_id = ?', [toId, fromId]);
+        }
+        await prjDbRun(env, 'DELETE FROM project_memberships WHERE project_id = ?', [fromId]);
+        await prjDbRun(env, 'DELETE FROM projects WHERE project_id = ?', [fromId]);
+        await prjDbRun(env, 'UPDATE projects SET updated_at = ? WHERE project_id = ?',
+            [new Date().toISOString(), toId]);
+        await prjEvent(env, staff, 'merge', toId, from.client_name + ' → ' + to.client_name);
+        return prjJson({ status: 'ok', projectId: toId, name: to.client_name }, 200, cors);
+    }
+
+    if (path === '/api/app/clients/delete' && request.method === 'POST') {
+        if (!prjRoleAllows(staff.role, 'money')) {
+            return prjJson({ status: 'error', error: 'forbidden', detail: 'الحذف للمالك أو المدير.' }, 403, cors);
+        }
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        const body = await prjReadJson(request, 2048);
+        if (body.error) return prjJson({ status: 'error', error: body.error }, 400, cors);
+        const projectId = prjClampText(body.payload.projectId, 40);
+        if (!projectId) return prjJson({ status: 'error', error: 'invalid-project' }, 422, cors);
+        // There is no backup yet, so a delete asks for the word itself, not a tick.
+        if (String(body.payload.confirm || '') !== 'DELETE') {
+            return prjJson({ status: 'error', error: 'confirm-required',
+                detail: 'اكتب كلمة DELETE للتأكيد.' }, 409, cors);
+        }
+        const project = await prjDbFirst(env, 'SELECT project_id, client_name FROM projects WHERE project_id = ?',
+            [projectId]);
+        if (!project) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        const files = await prjDbAll(env, 'SELECT object_key FROM project_files WHERE project_id = ?', [projectId]);
+        for (const file of files || []) {
+            if (file.object_key && env.FILES) {
+                try { await env.FILES.delete(file.object_key); } catch (error) { /* keep going */ }
+            }
+        }
+        const intake = await prjDbAll(env,
+            'SELECT f.object_key FROM intake_files f JOIN proforma_drafts d ON d.draft_id = f.draft_id '
+            + 'WHERE d.project_id = ?', [projectId]);
+        for (const file of intake || []) {
+            if (file.object_key && env.FILES) {
+                try { await env.FILES.delete(file.object_key); } catch (error) { /* keep going */ }
+            }
+        }
+        await prjDbRun(env, 'DELETE FROM intake_files WHERE draft_id IN '
+            + '(SELECT draft_id FROM proforma_drafts WHERE project_id = ?)', [projectId]);
+        for (const table of ['proforma_shares', 'transcript_jobs', 'proforma_drafts', 'project_files',
+            'project_sessions', 'project_consents', 'project_access_events', 'project_memberships']) {
+            await prjDbRun(env, 'DELETE FROM ' + table + ' WHERE project_id = ?', [projectId]);
+        }
+        await prjDbRun(env, 'DELETE FROM projects WHERE project_id = ?', [projectId]);
+        await prjEvent(env, staff, 'delete', projectId, project.client_name || '');
+        return prjJson({ status: 'ok', deleted: projectId }, 200, cors);
+    }
+
+    if (path === '/api/app/plans/delete' && request.method === 'POST') {
+        if (!prjRoleAllows(staff.role, 'money')) {
+            return prjJson({ status: 'error', error: 'forbidden', detail: 'حذف الخطة للمالك أو المدير.' }, 403, cors);
+        }
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        const body = await prjReadJson(request, 2048);
+        if (body.error) return prjJson({ status: 'error', error: body.error }, 400, cors);
+        const draftId = prjClampText(body.payload.draftId, 40);
+        if (!draftId) return prjJson({ status: 'error', error: 'invalid-draft' }, 422, cors);
+        if (String(body.payload.confirm || '') !== 'DELETE') {
+            return prjJson({ status: 'error', error: 'confirm-required',
+                detail: 'اكتب كلمة DELETE للتأكيد.' }, 409, cors);
+        }
+        const draft = await prjDbFirst(env,
+            'SELECT draft_id, project_id, total_cents FROM proforma_drafts WHERE draft_id = ?', [draftId]);
+        if (!draft) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        await prjDbRun(env, 'DELETE FROM proforma_shares WHERE draft_id = ?', [draftId]);
+        await prjDbRun(env, 'DELETE FROM proforma_drafts WHERE draft_id = ?', [draftId]);
+        await prjEvent(env, staff, 'plan-delete', draft.project_id, prjEuro(Number(draft.total_cents) || 0));
+        return prjJson({ status: 'ok', deleted: draftId }, 200, cors);
     }
 
     if (path === '/api/app/security/totp/start' && request.method === 'POST') {
@@ -10013,7 +10231,6 @@ if (path === '/security') {
 function prjStaffWhoBar(staff) {
     return '<span style="font-size:12px;color:#94a3b8;display:inline-flex;gap:10px;align-items:center">'
         + '<span>' + prjEsc(staff.name) + ' · ' + prjEsc(prjStaffRoleLabel(staff.role)) + '</span>'
-        + '<a href="/">لوحة المعلومات</a>'
         + '<a href="/app/logout" style="color:#d4af37;text-decoration:none">خروج</a></span>';
 }
 

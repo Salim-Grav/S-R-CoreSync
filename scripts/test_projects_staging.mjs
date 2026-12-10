@@ -3060,8 +3060,9 @@ async function main() {
 
     app = await worker.fetch(request('/app/drop', { headers: bossAuth }), env, {});
     appHtml = await app.text();
-    check('the employee copy links to the workspace, never to the Access console',
-        appHtml.indexOf('href="/admin"') === -1 && appHtml.indexOf('href="/app"') >= 0,
+    check('the new-plan page carries the console navigation and never the Access console',
+        appHtml.indexOf('href="/admin"') === -1 && appHtml.indexOf('class="bar"') >= 0
+        && appHtml.indexOf('href="/clients"') >= 0 && appHtml.indexOf('href="/book"') >= 0,
         String(appHtml.indexOf('href="/admin"')));
 
     check('the drop page works under his own login, with the same plan tools',
@@ -3743,7 +3744,103 @@ async function main() {
         partnerInvite.status === 201 && partnerAccept.status === 200
         && partnerRow && partnerRow.role === 'owner', `${partnerInvite.status} ${partnerAccept.status}`);
 
-    console.log('='.repeat(70));
+        // ---- one client, however the name is typed ---------------------------
+    const firstFolder = await worker.fetch(request('/api/app/projects', {
+        method: 'POST', headers: twoStepAuth,
+        ...jsonBody({ clientName: 'Jan Transport P.V', serviceKey: 'cloud-software' })
+    }), env, {});
+    const firstBody = await firstFolder.json();
+
+    const secondFolder = await worker.fetch(request('/api/app/projects', {
+        method: 'POST', headers: twoStepAuth,
+        ...jsonBody({ clientName: 'Jan Transport Urgent ERP Proposal V7', serviceKey: 'cloud-software' })
+    }), env, {});
+    const secondBody = await secondFolder.json();
+    check('a longer name that starts with a known client lands in the same folder',
+        secondFolder.status === 200 && secondBody.reused === true
+        && secondBody.projectId === firstBody.projectId,
+        `${secondFolder.status} ${secondBody.projectId} vs ${firstBody.projectId}`);
+
+    const otherFolder = await worker.fetch(request('/api/app/projects', {
+        method: 'POST', headers: twoStepAuth,
+        ...jsonBody({ clientName: 'Rotterdam Cargo B.V.', serviceKey: 'cloud-software' })
+    }), env, {});
+    const otherBody = await otherFolder.json();
+    check('a different company still gets its own folder',
+        otherFolder.status === 201 && otherBody.projectId !== firstBody.projectId,
+        `${otherFolder.status}`);
+
+    const oneClientPage = await worker.fetch(request('/clients/' + firstBody.projectId, { headers: twoStepAuth }),
+        env, {});
+    const oneClientHtml = await oneClientPage.text();
+    check('the client page offers merge and delete to an owner',
+        oneClientPage.status === 200 && oneClientHtml.indexOf('احذف الملف') >= 0
+        && oneClientHtml.indexOf('ادمج في:') >= 0,
+        `${oneClientPage.status}`);
+
+    // ---- merge, then delete ---------------------------------------------
+    env.__db.prepare('INSERT INTO project_files (file_id, project_id, object_key, original_name, media_type, '
+        + 'byte_size, scan_status, uploaded_by_issuer, uploaded_by_subject, created_at) '
+        + "VALUES (?,?,?,?,?,?,?,?,?,?)").run('fl_merge', otherBody.projectId, 'files/merge',
+        'merge.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 1000,
+        'clean', 'cf-access', 'owner@example.com', new Date().toISOString());
+
+    const mergeResult = await worker.fetch(request('/api/app/clients/merge', {
+        method: 'POST', headers: twoStepAuth,
+        ...jsonBody({ fromId: otherBody.projectId, toId: firstBody.projectId })
+    }), env, {});
+    const movedFile = env.__db.prepare('SELECT project_id FROM project_files WHERE file_id = ?').get('fl_merge');
+    const goneFolder = env.__db.prepare('SELECT project_id FROM projects WHERE project_id = ?')
+        .get(otherBody.projectId);
+    check('merging moves the files into the chosen folder and removes the empty one',
+        mergeResult.status === 200 && !goneFolder && movedFile && movedFile.project_id === firstBody.projectId,
+        `${mergeResult.status} ${JSON.stringify(movedFile)}`);
+
+    const badConfirm = await worker.fetch(request('/api/app/clients/delete', {
+        method: 'POST', headers: twoStepAuth, ...jsonBody({ projectId: firstBody.projectId })
+    }), env, {});
+    check('deleting a client without the word is refused', badConfirm.status === 409, String(badConfirm.status));
+
+    const memberDelete = await worker.fetch(request('/api/app/clients/delete', {
+        method: 'POST', headers: memberAuth,
+        ...jsonBody({ projectId: firstBody.projectId, confirm: 'DELETE' })
+    }), env, {});
+    check('a member cannot delete a client', memberDelete.status === 403, String(memberDelete.status));
+
+    const deleted = await worker.fetch(request('/api/app/clients/delete', {
+        method: 'POST', headers: twoStepAuth,
+        ...jsonBody({ projectId: firstBody.projectId, confirm: 'DELETE' })
+    }), env, {});
+    const leftOver = env.__db.prepare('SELECT COUNT(*) AS n FROM project_files WHERE project_id = ?')
+        .get(firstBody.projectId);
+    const noProject = env.__db.prepare('SELECT project_id FROM projects WHERE project_id = ?')
+        .get(firstBody.projectId);
+    check('the owner deletes a client and its files go with it',
+        deleted.status === 200 && !noProject && Number(leftOver && leftOver.n) === 0,
+        `${deleted.status} ${JSON.stringify(leftOver)}`);
+
+    const anyDraft = env.__db.prepare('SELECT draft_id FROM proforma_drafts LIMIT 1').get();
+    if (anyDraft) {
+        const planDelete = await worker.fetch(request('/api/app/plans/delete', {
+            method: 'POST', headers: twoStepAuth,
+            ...jsonBody({ draftId: anyDraft.draft_id, confirm: 'DELETE' })
+        }), env, {});
+        const draftGone = env.__db.prepare('SELECT draft_id FROM proforma_drafts WHERE draft_id = ?')
+            .get(anyDraft.draft_id);
+        check('a whole plan can be deleted from the console', planDelete.status === 200 && !draftGone,
+            `${planDelete.status}`);
+    }
+
+    // ---- the new-plan page belongs to the console ------------------------
+    const planPage = await worker.fetch(request('/new', { headers: twoStepAuth }), env, {});
+    const planPageHtml = await planPage.text();
+    check('the new-plan page has the same navigation, not only a logout button',
+        planPage.status === 200 && planPageHtml.indexOf('class="bar"') >= 0
+        && planPageHtml.indexOf('>العملاء</a>') >= 0 && planPageHtml.indexOf('سجل النشاط') >= 0
+        && planPageHtml.indexOf('class="active">خطة جديدة') >= 0,
+        `${planPage.status}`);
+
+console.log('='.repeat(70));
     console.log(`RESULT: ${passed} passed, ${failed} failed`);
     console.log('='.repeat(70));
     env.__db.close();
