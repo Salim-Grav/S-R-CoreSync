@@ -8850,7 +8850,7 @@ function prjConsoleClients(staff, rows) {
         '<a class="btn small" href="/new">＋ ملف عميل</a>');
 }
 
-function prjConsoleClient(staff, project, files, draft, others) {
+function prjConsoleClient(staff, project, files, draft, others, drafts) {
     let mergeOptions = '';
     for (const other of others || []) {
         if (other.project_id === project.project_id) continue;
@@ -8878,6 +8878,17 @@ function prjConsoleClient(staff, project, files, draft, others) {
     }
     if (!lineRows) lineRows = '<tr><td colspan="3" class="empty">لا خطة بعد لهذا العميل.</td></tr>';
 
+    let planRows = '';
+    for (const item of drafts || []) {
+        planRows += '<tr><td class="muted">' + prjEsc(String(item.created_at || '').slice(0, 10)) + '</td>'
+            + '<td class="num">' + prjEuro(item.total_cents) + '</td>'
+            + '<td>' + prjPlanPill(item.status) + '</td>'
+            + '<td class="row end">' + (prjRoleAllows(staff.role, 'money')
+                ? '<button class="btn ghost small" data-plan="' + prjEsc(item.draft_id) + '">احذف</button>'
+                : '') + '</td></tr>';
+    }
+    if (!planRows) planRows = '<tr><td colspan="4" class="empty">لا خطط محفوظة.</td></tr>';
+
     const total = draft ? prjEuro(draft.total_cents) : '—';
     const vat = draft ? prjEuro(draft.vat_cents) : '—';
     const sub = draft ? prjEuro(draft.subtotal_cents) : '—';
@@ -8886,6 +8897,9 @@ function prjConsoleClient(staff, project, files, draft, others) {
         + '<tbody>' + lineRows + '</tbody></table>'
         + (draft ? '<div class="muted" style="margin-top:12px">قبل الضريبة ' + sub
             + ' · الضريبة ' + vat + ' · <strong style="color:#f3dfba">الإجمالي ' + total + '</strong></div>' : '')
+        + '<h2 style="margin-top:22px">خطط هذا الملف</h2>'
+        + '<table><thead><tr><th>التاريخ</th><th>الإجمالي</th><th>الحالة</th><th></th></tr></thead>'
+        + '<tbody>' + planRows + '</tbody></table>'
         + '</div><div class="card"><h2>الملف</h2>'
         + '<div class="muted">أُنشئ ' + prjEsc(String(project.created_at || '').slice(0, 10)) + '</div>'
         + '<div style="margin-top:8px">' + (project.archived_at ? '<span class="pill off">مؤرشف</span>'
@@ -8931,6 +8945,13 @@ function prjConsoleClient(staff, project, files, draft, others) {
         + 'pd.disabled=true;act("/api/app/plans/delete",{draftId:pd.getAttribute("data-draft"),confirm:"DELETE"})'
         + '.then(function(){location.reload();})'
         + '.catch(function(e){pd.disabled=false;msg.innerHTML=\'<span class="err">\'+e.message+"</span>";});});}'
+        + 'document.querySelectorAll("[data-plan]").forEach(function(pb){var armedQ=false;'
+        + 'pb.addEventListener("click",function(){'
+        + 'if(!armedQ){armedQ=true;pb.textContent="تأكيد؟";'
+        + 'setTimeout(function(){armedQ=false;pb.textContent="احذف";},6000);return;}'
+        + 'pb.disabled=true;act("/api/app/plans/delete",{draftId:pb.getAttribute("data-plan"),confirm:"DELETE"})'
+        + '.then(function(){location.reload();})'
+        + '.catch(function(e){pb.disabled=false;msg.innerHTML=\'<span class="err">\'+e.message+"</span>";});});});'
         + 'var dl=document.getElementById("del");'
         + 'if(dl){var armedD=false;'
         + 'dl.addEventListener("click",function(){'
@@ -9892,7 +9913,10 @@ async function handleStaffAppRoute(request, env, path, url, cors) {
         const others = await prjDbAll(env,
             "SELECT project_id, client_name FROM projects WHERE client_name IS NOT NULL AND client_name <> '' "
             + 'AND archived_at IS NULL ORDER BY client_name COLLATE NOCASE ASC LIMIT 200');
-        return prjHtml(prjConsoleClient(staff, project, files, draft, others), 200);
+        const drafts = await prjDbAll(env,
+            'SELECT draft_id, status, total_cents, created_at FROM proforma_drafts '
+            + 'WHERE project_id = ? ORDER BY created_at DESC LIMIT 50', [projectId]);
+        return prjHtml(prjConsoleClient(staff, project, files, draft, others, drafts), 200);
     }
 
     if (path === '/book') {

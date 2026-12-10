@@ -3775,7 +3775,7 @@ async function main() {
     const oneClientHtml = await oneClientPage.text();
     check('the client page offers merge and delete to an owner',
         oneClientPage.status === 200 && oneClientHtml.indexOf('احذف الملف') >= 0
-        && oneClientHtml.indexOf('ادمج في:') >= 0,
+        && oneClientHtml.indexOf('ادمج في:') >= 0 && oneClientHtml.indexOf('خطط هذا الملف') >= 0,
         `${oneClientPage.status}`);
 
     // ---- merge, then delete ---------------------------------------------
