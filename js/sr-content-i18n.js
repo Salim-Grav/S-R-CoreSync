@@ -106,7 +106,17 @@
       var v = el.getAttribute && el.getAttribute(ATTRS[i]);
       if (!v) { continue; }
       var t = hit(v);
-      if (t) { el.setAttribute(ATTRS[i], t); }
+      if (!t || t === v) { continue; }
+      if (wrote) {
+        var rec = wrote.get(el);
+        if (rec && rec[ATTRS[i]] === v) { continue; }
+      }
+      el.setAttribute(ATTRS[i], t);
+      if (wrote) {
+        var next = wrote.get(el) || {};
+        next[ATTRS[i]] = t;
+        wrote.set(el, next);
+      }
     }
     elementText(el);
   }
@@ -120,6 +130,8 @@
       if (n.nodeType === 3) { textNode(n); } else { element(n); }
     }
   }
+
+  var wrote = typeof WeakMap === 'function' ? new WeakMap() : null;
 
   var queued = false;
   function soon(node) {

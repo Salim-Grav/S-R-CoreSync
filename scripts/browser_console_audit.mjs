@@ -142,6 +142,29 @@ const args = process.argv.slice(2);
 const limitArg = args.find(a => a.startsWith('--pages='));
 const LIMIT = limitArg ? parseInt(limitArg.split('=')[1], 10) : Infinity;
 
+// Deadlines. Before these existed, a single page whose renderer stopped
+// answering froze the audit until the 15-minute hard stop killed it, and the
+// log showed five PASS lines and nothing else - no route, no reason.
+const CDP_TIMEOUT_MS = Number(process.env.SR_CDP_TIMEOUT_MS || 8000);
+const NAV_BUDGET_MS = Number(process.env.SR_NAV_BUDGET_MS || 12000);
+const PAGE_BUDGET_MS = Number(process.env.SR_PAGE_BUDGET_MS || 25000);
+const PROBE_BUDGET_MS = Number(process.env.SR_PROBE_BUDGET_MS || 10000);
+const HARD_STOP_MS = Number(process.env.SR_AUDIT_HARD_STOP_MS || 20 * 60 * 1000);
+
+// The audit answers one question: does OUR code run? Fonts, CDN bundles and the
+// live lead worker are answers to a different question, and reaching for them
+// made each page wait on the public internet - twelve seconds of "still
+// loading", and a red step whenever the network hiccuped. They are blocked
+// here and their failures ignored; scripts/check_site_links.py still proves
+// every local reference resolves.
+const EXTERNAL_ORIGINS = [
+    'cdn.jsdelivr.net', 'cdn.tailwindcss.com', 'unpkg.com', 'js.stripe.com',
+    'fonts.googleapis.com', 'fonts.gstatic.com',
+    'sr-lead-capture.sr-coresync.workers.dev', 'api.sr-coresync.com'
+];
+const BLOCKED_URLS = EXTERNAL_ORIGINS.map(host => '*://' + host + '/*');
+let auditRoute = '(starting)';
+
 const LANGUAGES = ['/', '/en/', '/ckb/', '/de/', '/tr/', '/ku/', '/nl/', '/fr/', '/es/',
     '/it/', '/no/', '/sv/', '/pl/', '/ro/', '/bg/', '/cs/', '/da/', '/el/', '/et/',
     '/fi/', '/ga/', '/hr/', '/hu/', '/lt/', '/lv/', '/mt/', '/pt/', '/sk/', '/sl/', '/hr/'];
@@ -159,6 +182,10 @@ async function launchBrowser(profile, extraArgs = []) {
         '--no-default-browser-check',
         '--disable-extensions',
         '--disable-background-networking',
+        // Images and video are not part of what this audit proves (every
+        // reference is checked by scripts/check_site_links.py), and painting
+        // them was most of why a page needed twelve seconds to settle.
+        '--blink-settings=imagesEnabled=false',
         '--remote-debugging-port=' + PORT,
         '--user-data-dir=' + profile,
         ...extraArgs,
@@ -174,23 +201,29 @@ async function launchBrowser(profile, extraArgs = []) {
 }
 
 const HANDLER_AUDIT = `(() => {
-    const names = new Set();
+    // Only the elements that carry an inline handler are read. Walking every
+    // element and asking for eighteen attributes cost ~90k calls on these
+    // pages and starved the renderer long enough for the probe to be skipped
+    // on most locales - the same answer for a fraction of the work.
     const attrs = ['onclick','oninput','onchange','onsubmit','onload','onfocus',
                    'onblur','onkeydown','onkeyup','onerror','onmouseover',
                    'onmouseenter','onmouseleave','oncontextmenu','ondragend',
                    'onanimationend','ontoggle','onwheel'];
-    document.querySelectorAll('*').forEach(el => {
-        attrs.forEach(a => {
-            const raw = el.getAttribute(a);
-            if (!raw) return;
+    const selector = attrs.map(a => '[' + a + ']').join(',');
+    const names = new Set();
+    document.querySelectorAll(selector).forEach(el => {
+        for (const attr of Array.from(el.attributes)) {
+            if (attrs.indexOf(attr.name.toLowerCase()) === -1) continue;
+            const raw = attr.value;
+            if (!raw) continue;
             // Drop string literals first: a caption such as
             // openFoundersLightbox('... S&R CoreSync (For ...)') must not be
             // mistaken for a call to a global named CoreSync.
             const v = raw.replace(/'[^']*'/g, "''").replace(/"[^"]*"/g, '""');
-            const re = /(^|[^.\\w$])([A-Za-z_$][\\w$]*)\\s*\\(/g;
+            const re = /(^|[^.\w$])([A-Za-z_$][\w$]*)\s*\(/g;
             let m;
             while ((m = re.exec(v)) !== null) names.add(m[2]);
-        });
+        }
     });
     const blocked = new Set(['if','for','while','switch','catch','return','typeof',
         'function','new','await','async','delete','void','in','of','do','else','try',
@@ -256,75 +289,164 @@ async function main() {
         console.log('='.repeat(72));
         return;
     }
-    const pages = LANGUAGES.slice(0, LIMIT);
+    // SR_PAGES=/nl/,/de/ narrows the run to a few routes while chasing a
+    // failure; CI keeps auditing all of them.
+    const only = (process.env.SR_PAGES || '').split(',').map(x => x.trim()).filter(Boolean);
+    const pages = (only.length ? only : LANGUAGES).slice(0, LIMIT);
     const results = [];
-const cspAll = [];
+    const cspAll = [];
     let failed = 0;
+    let softNotes = 0;
+
+    // A stuck browser connection must never hang CI again, and the message must
+    // name what was running: an anonymous timeout is what made the first
+    // failure of this step unreadable.
+    const hardStop = setTimeout(() => {
+        console.error(`Browser audit timed out at ${auditRoute} after `
+            + `${Math.round(HARD_STOP_MS / 1000)}s.`);
+        process.exit(2);
+    }, HARD_STOP_MS);
+    hardStop.unref();
+
+    // One tab for every route. A fresh renderer per page costs seconds on these
+    // multi-megabyte pages and leaks memory across 29 of them - and when a
+    // renderer stops answering, it used to freeze the whole run because not a
+    // single DevTools call had a deadline.
+    // A cold browser can take a few seconds to answer, and a refused tab was
+    // aborting the whole run with a bare TimeoutError.
+    const openTab = async () => fetch(`http://127.0.0.1:${PORT}/json/new?about:blank`, {
+        method: 'PUT', signal: AbortSignal.timeout(20000)
+    }).then(r => r.json());
+    let tab = null;
+    for (let attempt = 0; attempt < 3 && !tab; attempt++) {
+        try { tab = await openTab(); }
+        catch (error) { await sleep(750); }
+    }
+    if (!tab) {
+        child.kill();
+        server.close();
+        console.log('BLOCKED - the browser did not open a tab for the audit.');
+        process.exit(1);
+    }
+    const ws = new WebSocket(tab.webSocketDebuggerUrl);
+    const opened = await Promise.race([
+        new Promise(resolve => ws.addEventListener('open', () => resolve('open'), { once: true })),
+        sleep(5000).then(() => 'timeout')
+    ]);
+    if (opened !== 'open') {
+        child.kill();
+        server.close();
+        console.log('BLOCKED - the DevTools socket never opened for tag ' + tab.id);
+        process.exit(1);
+    }
+
+    let id = 0;
+    const pending = new Map();
+    const send = (method, params = {}, timeoutMs = CDP_TIMEOUT_MS) => new Promise(resolve => {
+        const msgId = ++id;
+        const timer = setTimeout(() => {
+            pending.delete(msgId);
+            resolve({ timedOut: true });
+        }, timeoutMs);
+        pending.set(msgId, value => { clearTimeout(timer); resolve(value || {}); });
+        try {
+            ws.send(JSON.stringify({ id: msgId, method, params }));
+        } catch (error) {
+            clearTimeout(timer);
+            pending.delete(msgId);
+            resolve({ failed: true });
+        }
+    });
+
+    // Events belong to whichever route is loading right now; buckets are reset
+    // per page because the tab is reused.
+    let bucket = { errors: [], failedRequests: [], cspViolations: [] };
+    const requestUrls = new Map();
+    const inFlight = new Map();
+    const external = url => {
+        try { const host = new URL(url).hostname; return EXTERNAL_ORIGINS.indexOf(host) !== -1; }
+        catch { return false; }
+    };
+    ws.addEventListener('message', ev => {
+        let msg;
+        try { msg = JSON.parse(ev.data); } catch { return; }
+        if (msg.id && pending.has(msg.id)) {
+            pending.get(msg.id)(msg.result);
+            pending.delete(msg.id);
+            return;
+        }
+        if (msg.method === 'Runtime.exceptionThrown') {
+            const d = msg.params.exceptionDetails;
+            bucket.errors.push((d.exception && d.exception.description) || d.text);
+        }
+        if (msg.method === 'Runtime.consoleAPICalled' && msg.params.type === 'error') {
+            bucket.errors.push(msg.params.args.map(a => a.value ?? a.description ?? '').join(' '));
+        }
+        if (CSP_MODE && msg.method === 'Log.entryAdded') {
+            const entry = msg.params.entry || {};
+            if (entry.source === 'security') {
+                bucket.cspViolations.push((entry.text || '').replace(/\s+/g, ' ').trim().slice(0, 220));
+            }
+        }
+        if (msg.method === 'Network.requestWillBeSent') {
+            requestUrls.set(msg.params.requestId, msg.params.request.url);
+            inFlight.set(msg.params.requestId, msg.params.request.url);
+        }
+        if (msg.method === 'Network.loadingFinished') inFlight.delete(msg.params.requestId);
+        if (msg.method === 'Network.loadingFailed') {
+            const reason = msg.params.errorText || '';
+            const url = requestUrls.get(msg.params.requestId) || '';
+            // ERR_ABORTED means the request was cancelled (navigation, tab
+            // close) - not a missing resource. Blocked third-party origins are
+            // this audit's own decision, not the page's fault.
+            if (/ERR_ABORTED/.test(reason)) return;
+            inFlight.delete(msg.params.requestId);
+            if (/ERR_BLOCKED_BY_CLIENT/.test(reason) || external(url)) return;
+            bucket.failedRequests.push(reason + ' ' + (msg.params.type || '') + ' ' + url.slice(0, 120));
+        }
+        if (msg.method === 'Network.responseReceived') {
+            const r = msg.params.response;
+            if (r.status >= 400 && !external(r.url)) bucket.failedRequests.push(`${r.status} ${r.url}`);
+        }
+    });
+
+    await send('Runtime.enable');
+    await send('Network.enable');
+    await send('Page.enable');
+    if (!CSP_MODE) await send('Network.setBlockedURLs', { urls: BLOCKED_URLS });
+    if (CSP_MODE) await send('Log.enable');
 
     for (const route of pages) {
+        auditRoute = route;
+        bucket = { errors: [], failedRequests: [], cspViolations: [] };
+        const startedAt = Date.now();
         const url = `http://127.0.0.1:${HTTP_PORT}${route}`;
-        const target = await fetch(`http://127.0.0.1:${PORT}/json/new?${encodeURIComponent(url)}`, { method: 'PUT' })
-            .then(r => r.json());
 
-        const errors = [];
-        const failedRequests = [];
-        const cspViolations = [];
-        const ws = new WebSocket(target.webSocketDebuggerUrl);
-        let id = 0;
-        const pending = new Map();
-
-        const send = (method, params = {}) => new Promise(resolve => {
-            const msgId = ++id;
-            pending.set(msgId, resolve);
-            ws.send(JSON.stringify({ id: msgId, method, params }));
-        });
-
-        await new Promise(resolve => ws.addEventListener('open', resolve));
-
-        ws.addEventListener('message', ev => {
-            const msg = JSON.parse(ev.data);
-            if (msg.id && pending.has(msg.id)) {
-                pending.get(msg.id)(msg.result);
-                pending.delete(msg.id);
-                return;
-            }
-            if (msg.method === 'Runtime.exceptionThrown') {
-                const d = msg.params.exceptionDetails;
-                errors.push((d.exception && d.exception.description) || d.text);
-            }
-            if (msg.method === 'Runtime.consoleAPICalled' && msg.params.type === 'error') {
-                errors.push(msg.params.args.map(a => a.value ?? a.description ?? '').join(' '));
-            }
-            if (CSP_MODE && msg.method === 'Log.entryAdded') {
-                const entry = msg.params.entry || {};
-                if (entry.source === 'security') {
-                    cspViolations.push((entry.text || '').replace(/\s+/g, ' ').trim().slice(0, 220));
-                }
-            }
-            if (msg.method === 'Network.loadingFailed') {
-                const reason = msg.params.errorText || '';
-                // ERR_ABORTED means the request was cancelled (navigation,
-                // tab close) - not a missing resource.
-                if (/ERR_ABORTED/.test(reason)) return;
-                failedRequests.push(reason + ' ' + (msg.params.type || ''));
-            }
-            if (msg.method === 'Network.responseReceived') {
-                const r = msg.params.response;
-                if (r.status >= 400) failedRequests.push(`${r.status} ${r.url}`);
-            }
-        });
-
-        await send('Runtime.enable');
-        await send('Network.enable');
-        await send('Page.enable');
-        if (CSP_MODE) await send('Log.enable');
         await send('Page.navigate', { url });
-        for (let i = 0; i < 15; i++) {
-            await sleep(400);
-            try {
-                const r = await send('Runtime.evaluate', { expression: 'document.readyState', returnByValue: true });
-                if (r && r.result && r.result.value === 'complete') break;
-            } catch { }
+
+        // Wait until the deferred scripts have run - readyState 'interactive' is
+        // exactly that point - instead of waiting for every last image and
+        // bundle. Waiting for 'complete' on these pages meant twelve seconds,
+        // and it delays nothing the handler probe needs.
+        let settled = false;
+        const navDeadline = Date.now() + NAV_BUDGET_MS;
+        while (Date.now() < navDeadline) {
+            await sleep(120);
+            const r = await send('Runtime.evaluate',
+                { expression: 'document.readyState', returnByValue: true }, 3000);
+            if (r && r.result && r.result.value && r.result.value !== 'loading') { settled = true; break; }
+            if (r && (r.timedOut || r.failed)) break;
+        }
+        if (settled) await sleep(Number(process.env.SR_SETTLE_MS || 400));
+        if (!settled) {
+            softNotes++;
+            // Name what is still in flight: "still loading" without a URL is a
+            // warning nobody can act on.
+            const pendingUrls = Array.from(inFlight.keys()).map(id => inFlight.get(id))
+                .filter(url => !/favicon/i.test(url)).slice(0, 3);
+            console.warn(`WARN  ${route.padEnd(8)} still loading after `
+                + `${Math.round((Date.now() - startedAt) / 1000)}s; auditing what is there`
+                + (pendingUrls.length ? ' (pending: ' + pendingUrls.join(', ').slice(0, 220) + ')' : ''));
         }
 
         // ---------------------------------------------------------------
@@ -337,52 +459,60 @@ const cspAll = [];
         // drags it, and then it throws ReferenceError.
         // ---------------------------------------------------------------
         let deadHandlers = [];
-        if (!CSP_MODE) try {
-            /* A page can leave the main thread busy for a while (rotators,
-               long parsing). Give the handler probe a watchdog instead of
-               letting one page block the entire audit forever. */
-            const probe = await Promise.race([
-                send('Runtime.evaluate', {
-                    expression: HANDLER_AUDIT,
-                    returnByValue: true,
-                }),
-                sleep(10000).then(() => ({ timedOut: true })),
-            ]);
-            if (probe && probe.timedOut) {
-                console.warn(`WARN  ${route.padEnd(8)} handler probe timed out; continuing without it`);
+        let probed = false;
+        if (!CSP_MODE && Date.now() - startedAt < PAGE_BUDGET_MS) {
+            const probe = await send('Runtime.evaluate',
+                { expression: HANDLER_AUDIT, returnByValue: true }, PROBE_BUDGET_MS);
+            if (probe && (probe.timedOut || probe.failed)) {
+                softNotes++;
+                console.warn(`WARN  ${route.padEnd(8)} handler probe skipped (page busy)`);
             } else {
+                probed = true;
                 const value = probe && probe.result && probe.result.value;
-                if (value) deadHandlers = value.split(',').filter(Boolean);
+                if (value) deadHandlers = String(value).split(',').filter(Boolean);
             }
-        } catch (e) { /* evaluation failed - skip */ }
+        }
 
-        ws.close();
-        await fetch(`http://127.0.0.1:${PORT}/json/close/${target.id}`);
+        // A reused tab keeps the previous route alive (its canvases, workers and
+        // heap), and by the sixth page the renderer was too busy to answer the
+        // probe at all. Blank the tab and drop the worker and its caches
+        // between routes, so each page is measured on its own.
+        await send('Page.navigate', { url: 'about:blank' }, 4000);
+        await sleep(250);
+        await send('Storage.clearDataForOrigin', {
+            origin: `http://127.0.0.1:${HTTP_PORT}`,
+            storageTypes: 'service_workers,cache_storage'
+        }, 4000);
 
-        const real = errors.filter(e => !/favicon/i.test(e));
-        const req = failedRequests.filter(e => !/favicon/i.test(e));
+        const seconds = ((Date.now() - startedAt) / 1000).toFixed(1);
+        const real = bucket.errors.filter(e => !/favicon/i.test(e));
+        const req = bucket.failedRequests.filter(e => !/favicon/i.test(e));
 
         if (CSP_MODE) {
-            const unique = [...new Set(cspViolations)];
+            const unique = [...new Set(bucket.cspViolations)];
             unique.forEach(v => cspAll.push({ route, text: v }));
             const ok = unique.length === 0;
             if (!ok) failed++;
             results.push({ route, ok, violations: unique });
-            console.log(`${ok ? 'PASS' : 'FAIL'}  ${route.padEnd(8)} csp-violations=${unique.length}`);
+            console.log(`${ok ? 'PASS' : 'FAIL'}  ${route.padEnd(8)} csp-violations=${unique.length}  ${seconds}s`);
             unique.slice(0, 3).forEach(v => console.log('        > ' + v.slice(0, 170)));
             continue;
         }
 
         const ok = real.length === 0 && req.length === 0 && deadHandlers.length === 0;
         if (!ok) failed++;
-        results.push({ route, ok, errors: real, requests: req, deadHandlers });
-        console.log(`${ok ? 'PASS' : 'FAIL'}  ${route.padEnd(8)} js-errors=${real.length} failed-requests=${req.length} dead-handlers=${deadHandlers.length}`);
+        results.push({ route, ok, errors: real, requests: req, deadHandlers, probed });
+        console.log(`${ok ? 'PASS' : 'FAIL'}  ${route.padEnd(8)} js-errors=${real.length} `
+            + `failed-requests=${req.length} dead-handlers=${deadHandlers.length}  ${seconds}s`);
         real.slice(0, 4).forEach(e => console.log('        ! ' + String(e).split('\n')[0].slice(0, 160)));
         req.slice(0, 4).forEach(e => console.log('        > ' + String(e).slice(0, 160)));
         if (deadHandlers.length) {
             console.log('        x undefined handlers: ' + deadHandlers.join(', ').slice(0, 400));
         }
     }
+
+    ws.close();
+    try { await fetch(`http://127.0.0.1:${PORT}/json/close/${tab.id}`); } catch { }
 
     child.kill();
     if (typeof server.closeAllConnections === 'function') server.closeAllConnections();
@@ -416,12 +546,15 @@ const cspAll = [];
     console.log('-'.repeat(72));
 }
 
-console.log(`Pages audited: ${results.length}   passed: ${results.length - failed}   failed: ${failed}`);
+const probedCount = results.filter(r => r.probed).length;
+console.log(`Pages audited: ${results.length}   passed: ${results.length - failed}   failed: ${failed}`
+    + `   handler-probe: ${probedCount}/${results.length}`
+    + (softNotes ? `   warnings: ${softNotes}` : ''));
     console.log('='.repeat(72));
     process.exit(failed ? 1 : 0);
 }
 
 main().catch(err => { console.error(err); process.exit(1); });
 
-// Hard stop so a stuck browser connection can never hang CI.
-setTimeout(() => { console.error('Browser audit timed out.'); process.exit(2); }, 15 * 60 * 1000).unref();
+// The per-run stop is registered inside main(), where the route being audited
+// is known - a timeout that cannot say where it died is not evidence.

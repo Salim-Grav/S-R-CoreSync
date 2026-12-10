@@ -16,6 +16,9 @@
   var ATTRS = ['title', 'aria-label', 'placeholder', 'alt'];
   var MAP = null;
   var seen = typeof WeakSet === 'function' ? new WeakSet() : null;
+  /* What this layer wrote, per element and attribute: a translation that maps
+     to itself (or two that map to each other) must not queue the next pass. */
+  var wrote = typeof WeakMap === 'function' ? new WeakMap() : null;
 
   function selfUrl() {
     var s = document.currentScript;
@@ -89,7 +92,17 @@
       var v = el.getAttribute && el.getAttribute(a);
       if (!v) { continue; }
       var hit = exact(v);
-      if (hit) { el.setAttribute(a, hit); }
+      if (!hit || hit === v) { continue; }
+      if (wrote) {
+        var rec = wrote.get(el);
+        if (rec && rec[a] === v) { continue; }
+      }
+      el.setAttribute(a, hit);
+      if (wrote) {
+        var next = wrote.get(el) || {};
+        next[a] = hit;
+        wrote.set(el, next);
+      }
     }
   }
 
