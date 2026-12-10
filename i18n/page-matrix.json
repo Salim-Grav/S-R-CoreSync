@@ -43,13 +43,14 @@
       "slug": "insights/{post}.html",
       "locales": ["ar"],
       "status": "partial",
-      "note": "ar: 7 posts; en: 4 posts",
+      "note": "ar: 7 posts; en: 5 posts",
       "exceptions": {
         "en": [
           "insights/chart-of-accounts-erp.html",
           "insights/erp-selection-2026.html",
           "insights/cloud-cost-30.html",
-          "insights/ecommerce-conversion.html"
+          "insights/ecommerce-conversion.html",
+          "insights/zero-trust.html"
         ]
       }
     },
