@@ -147,8 +147,11 @@
             } else if (r.type === 'attributes' && r.target) {
               element(r.target);
             } else if (r.type === 'characterData' && r.target) {
-              if (done) { done.delete(r.target); }
-              textNode(r.target);
+              /* Do not clear the translated marker: otherwise every text
+                 update re-enters the translator and a translation that happens
+                 to be a key can oscillate forever (this hung /de/ in the
+                 browser audit). */
+              if (!done || !done.has(r.target)) { textNode(r.target); }
             }
           }
         }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ATTRS, characterData: true });
