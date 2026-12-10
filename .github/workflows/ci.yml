@@ -153,6 +153,9 @@ jobs:
       - name: Audit Localized Relative Paths
         run: python scripts/audit_language_paths.py
 
+      - name: Audit Project-Wide Language Wiring
+        run: python scripts/i18n_project_audit.py
+
       # The language-map fix (2026-11-17) shipped through a hole this gate now
       # closes: 57 pages kept a stale lazy-loader version while index.html was
       # bumped, because sync_locales regenerates hero regions only. Browsers
