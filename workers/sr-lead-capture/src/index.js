@@ -6457,6 +6457,30 @@ async function prjDbRun(env, sql, params) {
     }
 }
 
+// A destructive action must be one D1 batch, not a sequence of independent
+// statements: if any step fails the whole merge/delete rolls back instead of
+// leaving a half-moved folder. The test adapter executes statements in order,
+// so the production batch semantics are what the code relies on.
+function prjStatement(env, sql, params) {
+    return env.DB.prepare(sql).bind(...(params || []));
+}
+
+async function prjDbBatch(env, statements) {
+    try {
+        const results = await env.DB.batch(statements);
+        return { ok: true, results: results || [] };
+    } catch (error) {
+        console.error('[LeadWorker] d1 batch failed:', error && error.message);
+        return { ok: false, error: error && error.message };
+    }
+}
+
+function prjChanges(result) {
+    return Number(result && result.meta && typeof result.meta.changes === 'number'
+        ? result.meta.changes
+        : (result && typeof result.changes === 'number' ? result.changes : 0));
+}
+
 async function prjReadJson(request, maxBytes) {
     const declared = Number(request.headers.get('Content-Length') || '0');
     if (declared > maxBytes) return { error: 'payload-too-large' };
@@ -6669,7 +6693,7 @@ async function prjFindClientFolder(env, name) {
     if (!key) return null;
     const rows = await prjDbAll(env,
         "SELECT project_id, client_name FROM projects WHERE client_name IS NOT NULL AND client_name <> '' "
-        + 'AND archived_at IS NULL ORDER BY updated_at DESC LIMIT 500');
+        + 'AND archived_at IS NULL AND deleted_at IS NULL ORDER BY updated_at DESC LIMIT 500');
     let best = null;
     let bestLength = 0;
     for (const row of rows || []) {
@@ -7051,7 +7075,7 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
             + '(SELECT COUNT(*) FROM project_files f WHERE f.project_id = p.project_id) AS files '
             + 'FROM projects p JOIN project_memberships m ON m.project_id = p.project_id '
             + 'WHERE m.principal_issuer = ? AND m.principal_subject = ? AND m.revoked_at IS NULL '
-            + 'ORDER BY p.updated_at DESC LIMIT 100',
+            + 'AND p.deleted_at IS NULL ORDER BY p.updated_at DESC LIMIT 100',
             [principal.issuer, principal.subject]);
         return prjJson({ status: 'success', projects: rows }, 200, cors);
     }
@@ -7108,7 +7132,9 @@ async function handleProjectsRoute(request, env, ctx, path, cors) {
     if (route.kind === 'project' && request.method === 'GET') {
         const project = await prjDbFirst(env, 'SELECT * FROM projects WHERE project_id = ? LIMIT 1', [route.projectId]);
         const membership = project ? await prjMembership(env, route.projectId, principal) : null;
-        if (!project || !membership) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        if (!project || project.deleted_at || !membership) {
+            return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        }
         const files = await prjDbAll(env,
             'SELECT file_id, original_name, media_type, byte_size, scan_status, scan_verdict, scan_note, created_at, delete_after '
             + 'FROM project_files WHERE project_id = ? AND scan_status != ? ORDER BY created_at DESC LIMIT 100',
@@ -8796,18 +8822,21 @@ function prjConsoleClients(staff, rows) {
     for (const item of rows || []) {
         body += '<tr data-name="' + prjEsc(String(item.client_name || '').toLowerCase()) + '">'
             + '<td><a href="/clients/' + prjEsc(item.project_id) + '"><strong>' + prjEsc(item.client_name) + '</strong></a>'
-            + (item.archived_at ? ' <span class="pill off">مؤرشف</span>' : '')
+            + (item.deleted_at ? ' <span class="pill off">محذوف</span>'
+                : (item.archived_at ? ' <span class="pill off">مؤرشف</span>' : ''))
             + '<div class="muted" style="font-size:.72rem">'
             + prjEsc(String(item.updated_at || '').slice(0, 10)) + ' · ' + Number(item.files || 0) + ' ملف</div></td>'
             + '<td class="num">' + (item.total_cents ? prjEuro(item.total_cents) : '—') + '</td>'
             + '<td>' + prjPlanPill(item.draft_status) + '</td>'
             + '<td class="row end"><a class="btn ghost small" href="/clients/' + prjEsc(item.project_id) + '">افتح</a>'
             + (prjRoleAllows(staff.role, 'money')
-                ? '<button class="btn ghost small" data-archive="' + prjEsc(item.project_id) + '" '
-                    + 'data-archived="' + (item.archived_at ? '1' : '0') + '">'
-                    + (item.archived_at ? 'أعد' : 'أرشف') + '</button>'
-                    + '<button class="btn danger small" data-delete="' + prjEsc(item.project_id) + '" '
-                    + 'data-name="' + prjEsc(item.client_name) + '">حذف</button>'
+                ? (item.deleted_at
+                    ? '<button class="btn ghost small" data-restore="' + prjEsc(item.project_id) + '">استعادة</button>'
+                    : '<button class="btn ghost small" data-archive="' + prjEsc(item.project_id) + '" '
+                        + 'data-archived="' + (item.archived_at ? '1' : '0') + '">'
+                        + (item.archived_at ? 'أعد' : 'أرشف') + '</button>'
+                        + '<button class="btn danger small" data-delete="' + prjEsc(item.project_id) + '" '
+                        + 'data-name="' + prjEsc(item.client_name) + '">حذف</button>')
                 : '') + '</td></tr>';
     }
     if (!body) body = '<tr><td colspan="4" class="empty">لا عملاء بعد.</td></tr>';
@@ -8835,6 +8864,15 @@ function prjConsoleClients(staff, rows) {
         + 'if(d&&d.status==="ok"){location.reload();return;}'
         + 'btn.disabled=false;btn.textContent="حذف";'
         + 'document.getElementById("msg").innerHTML=\'<span class="err">\'+(d.detail||"تعذر الحذف.")+\'</span>\';});});});'
+        + 'document.querySelectorAll("[data-restore]").forEach(function(btn){'
+        + 'btn.addEventListener("click",function(){btn.disabled=true;'
+        + 'fetch("/api/app/clients/restore",{method:"POST",credentials:"same-origin",'
+        + 'headers:{"Content-Type":"application/json"},'
+        + 'body:JSON.stringify({projectId:btn.getAttribute("data-restore")})})'
+        + '.then(function(r){return r.json().catch(function(){return{};}).then(function(d){'
+        + 'if(r.ok){location.reload();return;}btn.disabled=false;'
+        + 'document.getElementById("msg").innerHTML=\'<span class="err">\'+(d.detail||"تعذر الاستعادة.")+\'</span>\';'
+        + '});});});'
         + 'document.querySelectorAll("[data-archive]").forEach(function(btn){'
         + 'btn.addEventListener("click",function(){btn.disabled=true;'
         + 'fetch("/api/app/clients/archive",{method:"POST",credentials:"same-origin",'
@@ -8851,6 +8889,7 @@ function prjConsoleClients(staff, rows) {
 }
 
 function prjConsoleClient(staff, project, files, draft, others, drafts) {
+    const canAct = !project.deleted_at;
     let mergeOptions = '';
     for (const other of others || []) {
         if (other.project_id === project.project_id) continue;
@@ -8883,7 +8922,7 @@ function prjConsoleClient(staff, project, files, draft, others, drafts) {
         planRows += '<tr><td class="muted">' + prjEsc(String(item.created_at || '').slice(0, 10)) + '</td>'
             + '<td class="num">' + prjEuro(item.total_cents) + '</td>'
             + '<td>' + prjPlanPill(item.status) + '</td>'
-            + '<td class="row end">' + (prjRoleAllows(staff.role, 'money')
+            + '<td class="row end">' + (canAct && prjRoleAllows(staff.role, 'money')
                 ? '<button class="btn ghost small" data-plan="' + prjEsc(item.draft_id) + '">احذف</button>'
                 : '') + '</td></tr>';
     }
@@ -8892,7 +8931,14 @@ function prjConsoleClient(staff, project, files, draft, others, drafts) {
     const total = draft ? prjEuro(draft.total_cents) : '—';
     const vat = draft ? prjEuro(draft.vat_cents) : '—';
     const sub = draft ? prjEuro(draft.subtotal_cents) : '—';
-    const inner = '<div class="grid2"><div class="card"><h2>آخر خطة</h2>'
+    const inner = (project.deleted_at
+        ? '<div class="card" style="border-color:rgba(248,113,113,.45)"><h2>هذا الملف محذوف</h2>'
+            + '<div class="muted">بقيت بياناته وملفاته محفوظة لحين الاستعادة أو الحذف النهائي. '
+            + 'يمكن استعادتها فوراً.</div>'
+            + '<div class="row" style="margin-top:12px"><button class="btn ghost small" id="restore" '
+            + 'data-id="' + prjEsc(project.project_id) + '">استعادة الملف</button></div></div>'
+        : '')
+        + '<div class="grid2"><div class="card"><h2>آخر خطة</h2>'
         + '<table><thead><tr><th>البند</th><th>الكمية</th><th>الإجمالي</th></tr></thead>'
         + '<tbody>' + lineRows + '</tbody></table>'
         + (draft ? '<div class="muted" style="margin-top:12px">قبل الضريبة ' + sub
@@ -8909,7 +8955,7 @@ function prjConsoleClient(staff, project, files, draft, others, drafts) {
         + '<div class="row" style="margin-top:16px">'
         + '<a class="btn" href="/new?client=' + encodeURIComponent(project.client_name || '') + '">أضف ملفاً / عدّل الخطة</a>'
         + '</div>'
-        + (prjRoleAllows(staff.role, 'money')
+        + (canAct && prjRoleAllows(staff.role, 'money')
             ? '<div class="row" style="margin-top:8px"><button class="btn ghost small" id="arch" '
                 + 'data-archived="' + (project.archived_at ? '1' : '0') + '" data-id="'
                 + prjEsc(project.project_id) + '">' + (project.archived_at ? 'أعد الملف' : 'أرشف الملف') + '</button>'
@@ -8934,7 +8980,8 @@ function prjConsoleClient(staff, project, files, draft, others, drafts) {
         + 'var md=document.getElementById("merge");'
         + 'if(md){md.addEventListener("click",function(){md.disabled=true;'
         + 'act("/api/app/clients/merge",{fromId:document.getElementById("del").getAttribute("data-id"),'
-        + 'toId:document.getElementById("mergeTo").value})'
+        + 'toId:document.getElementById("mergeTo").value,'
+        + 'requestId:(window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ("m-" + Date.now())})'
         + '.then(function(d){location.href="/clients/"+d.projectId;})'
         + '.catch(function(e){md.disabled=false;msg.innerHTML=\'<span class="err">\'+e.message+"</span>";});});}'
         + 'var pd=document.getElementById("planDel");'
@@ -8968,7 +9015,14 @@ function prjConsoleClient(staff, project, files, draft, others, drafts) {
         + '.then(function(r){return r.json().catch(function(){return{};}).then(function(d){'
         + 'if(r.ok){location.reload();return;}b.disabled=false;'
         + 'document.getElementById("msg").innerHTML=\'<span class="err">\'+(d.detail||"تعذر الحفظ.")+\'</span>\';'
-        + '});});});})();</script>';
+        + '});});});'
+        + 'var rs=document.getElementById("restore");'
+        + 'if(rs){rs.addEventListener("click",function(){rs.disabled=true;'
+        + 'act("/api/app/clients/restore",{projectId:rs.getAttribute("data-id")})'
+        + '.then(function(){location.reload();})'
+        + '.catch(function(e){rs.disabled=false;'
+        + 'msg.innerHTML=\'<span class="err">\'+e.message+"</span>\";});});}'
+        + '})();</script>';
     return prjConsoleShell(staff, 'clients', project.client_name || 'ملف عميل', inner,
         '<a class="btn small ghost" href="/clients">رجوع</a>');
 }
@@ -9880,14 +9934,14 @@ async function handleStaffAppRoute(request, env, path, url, cors) {
                 + 'AND m.principal_subject = ? AND m.revoked_at IS NULL)';
         const scopeArgs = wide ? [] : [staff.email];
         const rows = await prjDbAll(env,
-            'SELECT p.project_id, p.client_name, p.updated_at, p.archived_at, '
+            'SELECT p.project_id, p.client_name, p.updated_at, p.archived_at, p.deleted_at, '
             + '(SELECT COUNT(*) FROM project_files f WHERE f.project_id = p.project_id) AS files, '
             + '(SELECT d.total_cents FROM proforma_drafts d WHERE d.project_id = p.project_id '
             + 'ORDER BY d.created_at DESC LIMIT 1) AS total_cents, '
             + '(SELECT d.status FROM proforma_drafts d WHERE d.project_id = p.project_id '
             + 'ORDER BY d.created_at DESC LIMIT 1) AS draft_status '
             + "FROM projects p WHERE p.client_name IS NOT NULL AND p.client_name <> ''" + scopeSql
-            + ' ORDER BY p.archived_at IS NOT NULL, p.updated_at DESC LIMIT 300', scopeArgs);
+            + ' ORDER BY p.deleted_at IS NOT NULL, p.archived_at IS NOT NULL, p.updated_at DESC LIMIT 300', scopeArgs);
         return prjHtml(prjConsoleClients(staff, rows), 200);
     }
 
@@ -9982,25 +10036,106 @@ if (path === '/api/app/clients/merge' && request.method === 'POST') {
         if (body.error) return prjJson({ status: 'error', error: body.error }, 400, cors);
         const fromId = prjClampText(body.payload.fromId, 40);
         const toId = prjClampText(body.payload.toId, 40);
+        const requestId = prjClampText(body.payload.requestId, 120) || null;
         if (!fromId || !toId || fromId === toId) {
             return prjJson({ status: 'error', error: 'invalid-choice' }, 422, cors);
         }
-        const from = await prjDbFirst(env, 'SELECT project_id, client_name FROM projects WHERE project_id = ?', [fromId]);
-        const to = await prjDbFirst(env, 'SELECT project_id, client_name FROM projects WHERE project_id = ?', [toId]);
-        if (!from || !to) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
-        // Files and plans move; the empty folder disappears. Nothing is thrown
-        // away, so a merge can be undone by merging back the other way.
-        // intake_files follows its draft (draft_id), so it needs no re-pointing.
-        for (const table of ['project_files', 'proforma_drafts', 'proforma_shares', 'project_sessions',
-            'project_consents', 'project_access_events', 'transcript_jobs']) {
-            await prjDbRun(env, 'UPDATE ' + table + ' SET project_id = ? WHERE project_id = ?', [toId, fromId]);
+
+        const findPrior = async () => requestId
+            ? await prjDbFirst(env, 'SELECT * FROM project_merges WHERE request_id = ?', [requestId])
+            : null;
+        if (requestId) {
+            const prior = await findPrior();
+            if (prior) {
+                if (prior.from_id !== fromId || prior.to_id !== toId) {
+                    return prjJson({ status: 'error', error: 'idempotency-conflict' },
+                        409, cors);
+                }
+                let result = {};
+                try { result = JSON.parse(prior.result_json || '{}'); } catch (error) { result = {}; }
+                return prjJson({
+                    status: 'ok', projectId: prior.to_id,
+                    name: result.name || prior.to_id, mergeId: prior.merge_id,
+                    idempotent: true
+                }, 200, cors);
+            }
         }
-        await prjDbRun(env, 'DELETE FROM project_memberships WHERE project_id = ?', [fromId]);
-        await prjDbRun(env, 'DELETE FROM projects WHERE project_id = ?', [fromId]);
-        await prjDbRun(env, 'UPDATE projects SET updated_at = ? WHERE project_id = ?',
-            [new Date().toISOString(), toId]);
-        await prjEvent(env, staff, 'merge', toId, from.client_name + ' → ' + to.client_name);
-        return prjJson({ status: 'ok', projectId: toId, name: to.client_name }, 200, cors);
+
+        const from = await prjDbFirst(env,
+            'SELECT project_id, client_name, deleted_at, archived_at FROM projects WHERE project_id = ?',
+            [fromId]);
+        const to = await prjDbFirst(env,
+            'SELECT project_id, client_name, deleted_at, archived_at FROM projects WHERE project_id = ?',
+            [toId]);
+        if (!from || !to) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        if (from.deleted_at || to.deleted_at) {
+            return prjJson({ status: 'error', error: 'deleted', detail: 'الملف محذوف/مؤرشف بالحذف الناعم.' }, 409, cors);
+        }
+
+        const countFrom = async (table) => {
+            const row = await prjDbFirst(env,
+                `SELECT COUNT(*) AS n FROM ${table} WHERE project_id = ?`, [from.project_id]);
+            return Number(row && row.n) || 0;
+        };
+        const counts = {
+            files: await countFrom('project_files'),
+            drafts: await countFrom('proforma_drafts'),
+            shares: await countFrom('proforma_shares'),
+            sessions: await countFrom('project_sessions'),
+            consents: await countFrom('project_consents'),
+            accessEvents: await countFrom('project_access_events'),
+            transcripts: await countFrom('transcript_jobs'),
+            memberships: await countFrom('project_memberships')
+        };
+
+        const now = new Date().toISOString();
+        const mergeId = 'mg_' + prjRandomHex(12);
+        const result = {
+            status: 'ok', projectId: to.project_id, name: to.client_name,
+            mergeId, fromId: from.project_id, toId: to.project_id, counts
+        };
+        const statements = [
+            prjStatement(env,
+                'INSERT INTO project_merges (merge_id, request_id, from_id, to_id, actor_email, actor_role, created_at, counts_json, result_json) '
+                + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                [mergeId, requestId, from.project_id, to.project_id, staff.email, staff.role,
+                    now, JSON.stringify(counts), JSON.stringify(result)]),
+            ...['project_files', 'proforma_drafts', 'proforma_shares', 'project_sessions',
+                'project_consents', 'project_access_events', 'transcript_jobs'].map((table) =>
+                    prjStatement(env,
+                        `UPDATE ${table} SET project_id = ? WHERE project_id = ?`,
+                        [to.project_id, from.project_id])),
+            prjStatement(env, 'DELETE FROM project_memberships WHERE project_id = ?',
+                [from.project_id]),
+            prjStatement(env,
+                'UPDATE projects SET deleted_at = ?, delete_reason = ?, deleted_by = ?, updated_at = ? '
+                + 'WHERE project_id = ? AND deleted_at IS NULL',
+                [now, 'merged into ' + (to.client_name || ''), staff.email, now, from.project_id]),
+            prjStatement(env, 'UPDATE projects SET updated_at = ? WHERE project_id = ?',
+                [now, to.project_id]),
+            prjStatement(env,
+                'INSERT INTO staff_events (event_id, actor_email, actor_role, action, target, detail, created_at) '
+                + 'VALUES (?, ?, ?, ?, ?, ?, ?)',
+                ['evt_' + prjRandomHex(8), staff.email, staff.role, 'merge', to.project_id,
+                    (from.client_name || '') + ' → ' + (to.client_name || ''), now])
+        ];
+        const batch = await prjDbBatch(env, statements);
+        if (!batch.ok) {
+            if (requestId) {
+                const prior = await findPrior();
+                if (prior && prior.from_id === fromId && prior.to_id === toId) {
+                    let result = {};
+                    try { result = JSON.parse(prior.result_json || '{}'); } catch (error) { result = {}; }
+                    return prjJson({
+                        status: 'ok', projectId: prior.to_id, name: result.name || prior.to_id,
+                        mergeId: prior.merge_id, idempotent: true
+                    }, 200, cors);
+                }
+            }
+            return prjJson({ status: 'error', error: 'merge-failed',
+                detail: 'تعذر تنفيذ الدمج كوحدة واحدة.' }, 500, cors);
+        }
+        return prjJson(result, 200, cors);
     }
 
     if (path === '/api/app/clients/delete' && request.method === 'POST') {
@@ -10012,37 +10147,77 @@ if (path === '/api/app/clients/merge' && request.method === 'POST') {
         if (body.error) return prjJson({ status: 'error', error: body.error }, 400, cors);
         const projectId = prjClampText(body.payload.projectId, 40);
         if (!projectId) return prjJson({ status: 'error', error: 'invalid-project' }, 422, cors);
-        // There is no backup yet, so a delete asks for the word itself, not a tick.
         if (String(body.payload.confirm || '') !== 'DELETE') {
             return prjJson({ status: 'error', error: 'confirm-required',
                 detail: 'اكتب كلمة DELETE للتأكيد.' }, 409, cors);
         }
-        const project = await prjDbFirst(env, 'SELECT project_id, client_name FROM projects WHERE project_id = ?',
+        const project = await prjDbFirst(env,
+            'SELECT project_id, client_name, deleted_at FROM projects WHERE project_id = ?',
             [projectId]);
         if (!project) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
-        const files = await prjDbAll(env, 'SELECT object_key FROM project_files WHERE project_id = ?', [projectId]);
-        for (const file of files || []) {
-            if (file.object_key && env.FILES) {
-                try { await env.FILES.delete(file.object_key); } catch (error) { /* keep going */ }
-            }
+        if (project.deleted_at) {
+            return prjJson({ status: 'error', error: 'already-deleted' },
+                409, cors);
         }
-        const intake = await prjDbAll(env,
-            'SELECT f.object_key FROM intake_files f JOIN proforma_drafts d ON d.draft_id = f.draft_id '
-            + 'WHERE d.project_id = ?', [projectId]);
-        for (const file of intake || []) {
-            if (file.object_key && env.FILES) {
-                try { await env.FILES.delete(file.object_key); } catch (error) { /* keep going */ }
-            }
+        const now = new Date().toISOString();
+        const reason = prjClampText(body.payload.reason, 300) || null;
+        const batch = await prjDbBatch(env, [
+            prjStatement(env,
+                'UPDATE projects SET deleted_at = ?, delete_reason = ?, deleted_by = ?, updated_at = ? '
+                + 'WHERE project_id = ? AND deleted_at IS NULL',
+                [now, reason, staff.email, now, projectId]),
+            prjStatement(env,
+                'INSERT INTO staff_events (event_id, actor_email, actor_role, action, target, detail, created_at) '
+                + 'VALUES (?, ?, ?, ?, ?, ?, ?)',
+                ['evt_' + prjRandomHex(8), staff.email, staff.role, 'delete', projectId,
+                    (project.client_name || '') + (reason ? ' — ' + reason : ''), now])
+        ]);
+        if (!batch.ok) {
+            return prjJson({ status: 'error', error: 'delete-failed',
+                detail: 'تعذر تنفيذ الحذف الناعم.' }, 500, cors);
         }
-        await prjDbRun(env, 'DELETE FROM intake_files WHERE draft_id IN '
-            + '(SELECT draft_id FROM proforma_drafts WHERE project_id = ?)', [projectId]);
-        for (const table of ['proforma_shares', 'transcript_jobs', 'proforma_drafts', 'project_files',
-            'project_sessions', 'project_consents', 'project_access_events', 'project_memberships']) {
-            await prjDbRun(env, 'DELETE FROM ' + table + ' WHERE project_id = ?', [projectId]);
+        if (prjChanges(batch.results[0]) !== 1) {
+            return prjJson({ status: 'error', error: 'already-deleted' }, 409, cors);
         }
-        await prjDbRun(env, 'DELETE FROM projects WHERE project_id = ?', [projectId]);
-        await prjEvent(env, staff, 'delete', projectId, project.client_name || '');
-        return prjJson({ status: 'ok', deleted: projectId }, 200, cors);
+        return prjJson({ status: 'ok', deleted: projectId, deleted_at: now }, 200, cors);
+    }
+
+    if (path === '/api/app/clients/restore' && request.method === 'POST') {
+        if (!prjRoleAllows(staff.role, 'money')) {
+            return prjJson({ status: 'error', error: 'forbidden', detail: 'الاستعادة للمالك أو المدير.' }, 403, cors);
+        }
+        if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
+        const body = await prjReadJson(request, 2048);
+        if (body.error) return prjJson({ status: 'error', error: body.error }, 400, cors);
+        const projectId = prjClampText(body.payload.projectId, 40);
+        if (!projectId) return prjJson({ status: 'error', error: 'invalid-project' }, 422, cors);
+        const project = await prjDbFirst(env,
+            'SELECT project_id, client_name, deleted_at FROM projects WHERE project_id = ?',
+            [projectId]);
+        if (!project) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        if (!project.deleted_at) {
+            return prjJson({ status: 'error', error: 'not-deleted' }, 409, cors);
+        }
+        const now = new Date().toISOString();
+        const batch = await prjDbBatch(env, [
+            prjStatement(env,
+                'UPDATE projects SET deleted_at = NULL, delete_reason = NULL, deleted_by = NULL, updated_at = ? '
+                + 'WHERE project_id = ? AND deleted_at IS NOT NULL',
+                [now, projectId]),
+            prjStatement(env,
+                'INSERT INTO staff_events (event_id, actor_email, actor_role, action, target, detail, created_at) '
+                + 'VALUES (?, ?, ?, ?, ?, ?, ?)',
+                ['evt_' + prjRandomHex(8), staff.email, staff.role, 'restore', projectId,
+                    project.client_name || '', now])
+        ]);
+        if (!batch.ok) {
+            return prjJson({ status: 'error', error: 'restore-failed',
+                detail: 'تعذر استعادة الملف.' }, 500, cors);
+        }
+        if (prjChanges(batch.results[0]) !== 1) {
+            return prjJson({ status: 'error', error: 'not-deleted' }, 409, cors);
+        }
+        return prjJson({ status: 'ok', restored: projectId, restored_at: now }, 200, cors);
     }
 
     if (path === '/api/app/plans/delete' && request.method === 'POST') {
@@ -10059,15 +10234,34 @@ if (path === '/api/app/clients/merge' && request.method === 'POST') {
                 detail: 'اكتب كلمة DELETE للتأكيد.' }, 409, cors);
         }
         const draft = await prjDbFirst(env,
-            'SELECT draft_id, project_id, total_cents FROM proforma_drafts WHERE draft_id = ?', [draftId]);
+            'SELECT draft_id, project_id, total_cents, status FROM proforma_drafts WHERE draft_id = ?',
+            [draftId]);
         if (!draft) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
-        await prjDbRun(env, 'DELETE FROM proforma_shares WHERE draft_id = ?', [draftId]);
-        await prjDbRun(env, 'DELETE FROM proforma_drafts WHERE draft_id = ?', [draftId]);
-        await prjEvent(env, staff, 'plan-delete', draft.project_id, prjEuro(Number(draft.total_cents) || 0));
+        if (draft.status !== 'draft' && draft.status !== 'reviewed') {
+            return prjJson({ status: 'error', error: 'plan-not-deletable',
+                detail: 'لا يمكن حذف خطة معتمدة أو مُسوّاة؛ استخدم الإلغاء/التسوية.' }, 409, cors);
+        }
+        const now = new Date().toISOString();
+        const batch = await prjDbBatch(env, [
+            prjStatement(env, 'DELETE FROM proforma_shares WHERE draft_id = ?', [draftId]),
+            prjStatement(env, 'DELETE FROM proforma_drafts WHERE draft_id = ?', [draftId]),
+            prjStatement(env,
+                'INSERT INTO staff_events (event_id, actor_email, actor_role, action, target, detail, created_at) '
+                + 'VALUES (?, ?, ?, ?, ?, ?, ?)',
+                ['evt_' + prjRandomHex(8), staff.email, staff.role, 'plan-delete', draft.project_id,
+                    prjEuro(Number(draft.total_cents) || 0), now])
+        ]);
+        if (!batch.ok) {
+            return prjJson({ status: 'error', error: 'plan-delete-failed',
+                detail: 'تعذر تنفيذ حذف الخطة.' }, 500, cors);
+        }
+        if (prjChanges(batch.results[1]) !== 1) {
+            return prjJson({ status: 'error', error: 'not-found' }, 404, cors);
+        }
         return prjJson({ status: 'ok', deleted: draftId }, 200, cors);
     }
 
-    if (path === '/api/app/security/totp/start' && request.method === 'POST') {
+if (path === '/api/app/security/totp/start' && request.method === 'POST') {
         if (prjCrossOrigin(request)) return prjJson({ status: 'error', error: 'cross-origin' }, 403, cors);
         const account = await prjStaffByEmail(env, staff.email);
         if (!account) return prjJson({ status: 'error', error: 'not-found' }, 404, cors);

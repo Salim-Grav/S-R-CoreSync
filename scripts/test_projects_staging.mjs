@@ -3785,16 +3785,28 @@ async function main() {
         'merge.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 1000,
         'clean', 'cf-access', 'owner@example.com', new Date().toISOString());
 
+    const mergeRequestId = 'merge-test-' + Date.now();
     const mergeResult = await worker.fetch(request('/api/app/clients/merge', {
         method: 'POST', headers: twoStepAuth,
-        ...jsonBody({ fromId: otherBody.projectId, toId: firstBody.projectId })
+        ...jsonBody({ fromId: otherBody.projectId, toId: firstBody.projectId, requestId: mergeRequestId })
     }), env, {});
     const movedFile = env.__db.prepare('SELECT project_id FROM project_files WHERE file_id = ?').get('fl_merge');
-    const goneFolder = env.__db.prepare('SELECT project_id FROM projects WHERE project_id = ?')
+    const goneFolder = env.__db.prepare('SELECT project_id, deleted_at, delete_reason FROM projects WHERE project_id = ?')
         .get(otherBody.projectId);
-    check('merging moves the files into the chosen folder and removes the empty one',
-        mergeResult.status === 200 && !goneFolder && movedFile && movedFile.project_id === firstBody.projectId,
-        `${mergeResult.status} ${JSON.stringify(movedFile)}`);
+    check('merging moves the files into the chosen folder and marks the source deleted',
+        mergeResult.status === 200 && goneFolder && goneFolder.deleted_at
+        && movedFile && movedFile.project_id === firstBody.projectId,
+        `${mergeResult.status} ${JSON.stringify(goneFolder)}`);
+
+    const mergeAgain = await worker.fetch(request('/api/app/clients/merge', {
+        method: 'POST', headers: twoStepAuth,
+        ...jsonBody({ fromId: otherBody.projectId, toId: firstBody.projectId, requestId: mergeRequestId })
+    }), env, {});
+    const mergeAgainBody = await mergeAgain.json();
+    check('a repeated merge with the same requestId is idempotent',
+        mergeAgain.status === 200 && mergeAgainBody.idempotent === true
+        && mergeAgainBody.projectId === firstBody.projectId,
+        `${mergeAgain.status} ${JSON.stringify(mergeAgainBody)}`);
 
     const badConfirm = await worker.fetch(request('/api/app/clients/delete', {
         method: 'POST', headers: twoStepAuth, ...jsonBody({ projectId: firstBody.projectId })
@@ -3813,13 +3825,29 @@ async function main() {
     }), env, {});
     const leftOver = env.__db.prepare('SELECT COUNT(*) AS n FROM project_files WHERE project_id = ?')
         .get(firstBody.projectId);
-    const noProject = env.__db.prepare('SELECT project_id FROM projects WHERE project_id = ?')
+    const noProject = env.__db.prepare('SELECT project_id, deleted_at, delete_reason FROM projects WHERE project_id = ?')
         .get(firstBody.projectId);
-    check('the owner deletes a client and its files go with it',
-        deleted.status === 200 && !noProject && Number(leftOver && leftOver.n) === 0,
-        `${deleted.status} ${JSON.stringify(leftOver)}`);
+    check('the owner deletes a client softly and keeps its files for recovery',
+        deleted.status === 200 && noProject && noProject.deleted_at
+        && Number(leftOver && leftOver.n) > 0,
+        `${deleted.status} ${JSON.stringify(leftOver)} ${JSON.stringify(noProject)}`);
 
-    const anyDraft = env.__db.prepare('SELECT draft_id FROM proforma_drafts LIMIT 1').get();
+    const restored = await worker.fetch(request('/api/app/clients/restore', {
+        method: 'POST', headers: twoStepAuth,
+        ...jsonBody({ projectId: firstBody.projectId })
+    }), env, {});
+    const restoredRow = env.__db.prepare('SELECT project_id, deleted_at FROM projects WHERE project_id = ?')
+        .get(firstBody.projectId);
+    const restoredFile = env.__db.prepare('SELECT project_id FROM project_files WHERE file_id = ?')
+        .get('fl_merge');
+    check('an owner restores the deleted client and its files',
+        restored.status === 200 && restoredRow && !restoredRow.deleted_at
+        && restoredFile && restoredFile.project_id === firstBody.projectId,
+        `${restored.status} ${JSON.stringify(restoredRow)} ${JSON.stringify(restoredFile)}`);
+
+    const anyDraft = env.__db.prepare(
+        "SELECT draft_id FROM proforma_drafts WHERE status IN ('draft','reviewed') ORDER BY created_at DESC LIMIT 1"
+    ).get();
     if (anyDraft) {
         const planDelete = await worker.fetch(request('/api/app/plans/delete', {
             method: 'POST', headers: twoStepAuth,
