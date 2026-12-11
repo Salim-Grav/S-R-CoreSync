@@ -33,10 +33,10 @@ The report groups missing IDs by family and flags locales whose section list
 or section order differs from the root. The strict form fails when a locale is
 missing a required ID, the manifest is stale, or sections/order differ.
 
-Current baseline (2026-12-11, after the founders lightbox toolbar and the
-Studio Peek/benchmark dynamic-ID allowance): 28 translated locales report
-73 missing IDs; `en` reports 77 because it lacks four software-hub tab IDs;
-`ckb` reports 2. The 26 non-`ckb`/non-`en` locales and `en` now carry the
+Current baseline (2026-12-11, after the founders lightbox toolbar, Studio
+Peek/benchmark dynamic IDs, and the shared executive modal injector):
+28 translated locales report 28–31 missing IDs (28 for most, 30 for
+de/fr/no/sv, 31 for it/ku/tr); `en` reports 32; `ckb` reports 2. The 26 non-`ckb`/non-`en` locales and `en` now carry the
 4K/HD/QR toolbar, and the QR label is in all content maps. The 13 Studio
 Peek IDs are injected by `js/sr-studio-peek.js`, so they are marked
 `dynamic_injected` in the manifest. The remaining families are 14 core,
@@ -47,11 +47,11 @@ and 7/8 checkout. The root anchors, newsletter `En` aliases and
 An ID alone is not a finished feature. `scripts/check_locale_behavior_parity.py`
 checks the 64 root controls that carry a direct hook (`onclick`,
 `data-sr-call`, `data-sr-event`, `data-sr-on`) and fails on a missing ID or a
-present-but-dead element. Current baseline: 11 missing interactive IDs in
-each of 27 locales (cinema controls, booking advisor/form/audio; the
-founders QR button is ported and the Studio Peek overlay/benchmark controls
-are dynamically injected). `ckb` is clean at this layer. There are zero
-dead-but-present IDs.
+present-but-dead element. Current baseline: 0 missing/dead interactive IDs in every locale. The
+founders QR button is ported, Studio Peek/benchmark controls are dynamically
+injected, and `js/sr-exec-modals.js` clones the root `#founderCinemaModal` and
+`#executiveBookingModal` (including the advisor buttons and booking form) into
+locale pages. There are zero dead-but-present IDs.
 The next layer is runtime/interaction verification: booking advisor selection
 and submit, cinema play/switch/sound/fullscreen, founder lightbox, newsletter
 submit, and the benchmark/peek controls.

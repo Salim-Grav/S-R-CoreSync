@@ -161,6 +161,10 @@ async function check(url) {
                 qr: document.getElementById('foundersLbQrBtn')?.textContent.trim() || null,
                 qrFn: typeof window.openQrFromFoundersLightbox,
                 qrModal: !!document.getElementById('foundersQrModal'),
+                cinemaModal: !!document.getElementById('founderCinemaModal'),
+                bookingModal: !!document.getElementById('executiveBookingModal'),
+                bookingForm: !!document.getElementById('executiveBookingForm'),
+                advisorBtns: ['advisorBtnSalim', 'advisorBtnRaed', 'advisorBtnBoth'].map((id) => !!document.getElementById(id)),
                 qrOpens: (() => {
                     try {
                         window.openQrFromFoundersLightbox?.();
@@ -184,6 +188,10 @@ async function check(url) {
         if (!data.toolbar) problems.push('founders lightbox toolbar missing');
         if (!data.qr) problems.push('QR toolbar button missing');
         if (!data.qrOpens) problems.push('QR button/modal did not open');
+        if (!data.cinemaModal) problems.push('founder cinema modal missing at runtime');
+        if (!data.bookingModal) problems.push('executive booking modal missing at runtime');
+        if (!data.bookingForm) problems.push('executive booking form missing at runtime');
+        if (data.advisorBtns.some((v) => !v)) problems.push('advisor buttons missing at runtime');
         else if (locale === 'en' && data.qr !== 'Smart QR Code 📲') problems.push(`QR not English: ${data.qr}`);
         else if (locale !== 'en' && data.qr === 'Smart QR Code 📲') problems.push(`QR not localized: ${data.qr}`);
         if (ctx.errors.length) problems.push(`console: ${ctx.errors.slice(0, 3).join(' | ')}`);
