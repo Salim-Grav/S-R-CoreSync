@@ -438,4 +438,67 @@
                 </div>
 
             </div>
+        <div id="leadership" data-section class="section-scroll-anchor" aria-hidden="true"></div>
+        <!-- نافذة تكبير وفحص بانرات المؤسسين الفاخرة Lightbox -->
+    <div id="foundersLightboxModal" class="founders-lightbox-modal" data-sr-call="closeFoundersLightbox">
+        <button type="button" class="founders-lightbox-close" data-sr-call="closeFoundersLightbox"
+            title="إغلاق">&times;</button>
+        <div class="founders-lightbox-box" data-sr-stop="1">
+            <img id="foundersLightboxImg" alt="" class="founders-lightbox-img" loading="lazy" decoding="async">
+            <div class="founders-lightbox-toolbar" id="foundersLightboxToolbar">
+                <a id="foundersLb4k" href="#" download="" class="founders-lightbox-tool-btn sr-btn-gold"
+                    title="تحميل بأعلى دقة 4K فائقة">
+                    <span>تحميل الشعار بدقة فائقة الجودة (4K) 🌟</span>
+                </a>
+                <a id="foundersLbHd" href="#" download="" class="founders-lightbox-tool-btn"
+                    title="تحميل دقة الويب المعتمدة">
+                    <span>تحميل نسخة الويب عالية الدقة 📥</span>
+                </a>
+                <button type="button" id="foundersLbQrBtn" class="founders-lightbox-tool-btn"
+                    data-sr-call="openQrFromFoundersLightbox" title="عرض بطاقة الاتصال الرقمية">
+                    <span>بطاقة الاتصال الرقمية الذكية 📲</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة البطاقة الرقمية الذكية (Smart vCard & QR Modal) -->
+    <div id="foundersQrModal" class="founders-qr-modal" data-sr-call="closeFoundersQrModal">
+        <div class="founders-qr-card" data-sr-stop="1">
+            <button type="button" class="founders-qr-close" data-sr-call="closeFoundersQrModal"
+                title="إغلاق">&times;</button>
+
+            <div class="founders-qr-header">
+                <div class="founders-qr-badge">👑 بطاقة الاتصال الرقمية المعتمدة</div>
+                <h3 class="founders-qr-title" id="foundersQrName">م. محمد سليم عزيزة</h3>
+                <p class="founders-qr-role" id="foundersQrRole">المسؤول التقني وكبير مهندسي السحابة والذكاء الاصطناعي
+                </p>
+            </div>
+
+            <div class="founders-qr-frame">
+                <img id="foundersQrImg" src="../assets/qr-founder-salim.png" alt="Smart QR Code" class="founders-qr-image"
+                    loading="lazy" decoding="async">
+                <div class="founders-qr-scan-hint">
+                    <span>📸 امسح الرمز بكاميرا هاتفك لحفظ جهة الاتصال فوراً</span>
+                </div>
+            </div>
+
+            <div class="founders-qr-actions">
+                <a id="foundersQrVcf" href="../assets/salim-aziza.vcf" download="Mohammad-Salim-Aziza-CoreSync.vcf"
+                    class="founders-qr-btn founders-qr-btn-primary">
+                    <span>📇 حفظ جهة الاتصال بالهاتف مباشرة</span>
+                </a>
+                <a id="foundersQrDl" href="../assets/qr-founder-salim.png" download="SR-CoreSync-QR-Salim-Aziza.png"
+                    class="founders-qr-btn founders-qr-btn-outline">
+                    <span>📥 تحميل رمز الـ QR عالي الدقة</span>
+                </a>
+                <a href="https://wa.me/31618111116" target="_blank" rel="noopener noreferrer"
+                    class="founders-qr-btn founders-qr-btn-whatsapp">
+                    <span>💬 محادثة واتساب فورية</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    
         </section>

@@ -2881,7 +2881,8 @@ html[dir="ltr"] .srf{direction:ltr}
                     </div>
                 </div>
                 </div>
-            </section>
+            <div id="services-section" data-section class="section-scroll-anchor" aria-hidden="true"></div>
+        </section>
         <section class="flat-spacing" id="start-intake" data-section>
             <div class="container">
                 <div style="display:flex;flex-wrap:wrap;gap:26px;align-items:center;justify-content:space-between;border:1px solid rgba(201,162,39,.35);border-radius:22px;padding:30px 34px;background:radial-gradient(120% 140% at 100% 0%,rgba(201,162,39,.14),rgba(255,255,255,0) 60%)">
@@ -4155,6 +4156,7 @@ html[dir="ltr"] .srf{direction:ltr}
     
                 
             
+        <div id="pricing-section" data-section class="section-scroll-anchor" aria-hidden="true"></div>
         </section><section class="flat-spacing section-software-hub" id="software-hub" data-section>
             <div class="container">
                 <div class="s-header text-center mb-4">
@@ -4762,8 +4764,8 @@ html[dir="ltr"] .srf{direction:ltr}
 
 
                     <!-- ===== منصات S&R العامة القابلة للLisans (Genel Lisanslanabilir White-Label Platformlar) ===== --></div></div>
-            </section><div id="leadership" data-section class="section-scroll-anchor" aria-hidden="true"></div>
-<section class="section-about-me flat-spacing" id="about" data-section>
+            <div id="store-section" data-section class="section-scroll-anchor" aria-hidden="true"></div>
+        </section><section class="section-about-me flat-spacing" id="about" data-section>
             <div class="s-img-bg">
                 <img loading="lazy" decoding="async" width="1440" height="906" src="../assets/bg-about.webp" alt="Backdrop">
             </div>
@@ -4900,8 +4902,7 @@ html[dir="ltr"] .srf{direction:ltr}
                     </div>
                 </div>
             </div>
-        </section><div id="hero-idea-banner" aria-hidden="true" style="display:none;"></div>
-<section class="section-founders-showcase flat-spacing" id="founders-showcase" data-section>
+        </section><section class="section-founders-showcase flat-spacing" id="founders-showcase" data-section>
             <div class="showcase-container">
                 
                 <!-- Section Header -->
@@ -5343,6 +5344,69 @@ html[dir="ltr"] .srf{direction:ltr}
                 </div>
 
             </div>
+        <!-- نافذة تكبير وفحص بانرات المؤسسين الفاخرة Lightbox -->
+    <div id="foundersLightboxModal" class="founders-lightbox-modal" data-sr-call="closeFoundersLightbox">
+        <button type="button" class="founders-lightbox-close" data-sr-call="closeFoundersLightbox"
+            title="إغلاق">&times;</button>
+        <div class="founders-lightbox-box" data-sr-stop="1">
+            <img id="foundersLightboxImg" alt="" class="founders-lightbox-img" loading="lazy" decoding="async">
+            <div class="founders-lightbox-toolbar" id="foundersLightboxToolbar">
+                <a id="foundersLb4k" href="#" download="" class="founders-lightbox-tool-btn sr-btn-gold"
+                    title="تحميل بأعلى دقة 4K فائقة">
+                    <span>تحميل الشعار بدقة فائقة الجودة (4K) 🌟</span>
+                </a>
+                <a id="foundersLbHd" href="#" download="" class="founders-lightbox-tool-btn"
+                    title="تحميل دقة الويب المعتمدة">
+                    <span>تحميل نسخة الويب عالية الدقة 📥</span>
+                </a>
+                <button type="button" id="foundersLbQrBtn" class="founders-lightbox-tool-btn"
+                    data-sr-call="openQrFromFoundersLightbox" title="عرض بطاقة الاتصال الرقمية">
+                    <span>بطاقة الاتصال الرقمية الذكية 📲</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة البطاقة الرقمية الذكية (Smart vCard & QR Modal) -->
+    <div id="foundersQrModal" class="founders-qr-modal" data-sr-call="closeFoundersQrModal">
+        <div class="founders-qr-card" data-sr-stop="1">
+            <button type="button" class="founders-qr-close" data-sr-call="closeFoundersQrModal"
+                title="إغلاق">&times;</button>
+
+            <div class="founders-qr-header">
+                <div class="founders-qr-badge">👑 بطاقة الاتصال الرقمية المعتمدة</div>
+                <h3 class="founders-qr-title" id="foundersQrName">م. محمد سليم عزيزة</h3>
+                <p class="founders-qr-role" id="foundersQrRole">المسؤول التقني وكبير مهندسي السحابة والذكاء الاصطناعي
+                </p>
+            </div>
+
+            <div class="founders-qr-frame">
+                <img id="foundersQrImg" src="../assets/qr-founder-salim.png" alt="Smart QR Code" class="founders-qr-image"
+                    loading="lazy" decoding="async">
+                <div class="founders-qr-scan-hint">
+                    <span>📸 امسح الرمز بكاميرا هاتفك لحفظ جهة الاتصال فوراً</span>
+                </div>
+            </div>
+
+            <div class="founders-qr-actions">
+                <a id="foundersQrVcf" href="../assets/salim-aziza.vcf" download="Mohammad-Salim-Aziza-CoreSync.vcf"
+                    class="founders-qr-btn founders-qr-btn-primary">
+                    <span>📇 حفظ جهة الاتصال بالهاتف مباشرة</span>
+                </a>
+                <a id="foundersQrDl" href="../assets/qr-founder-salim.png" download="SR-CoreSync-QR-Salim-Aziza.png"
+                    class="founders-qr-btn founders-qr-btn-outline">
+                    <span>📥 تحميل رمز الـ QR عالي الدقة</span>
+                </a>
+                <a href="https://wa.me/31618111116" target="_blank" rel="noopener noreferrer"
+                    class="founders-qr-btn founders-qr-btn-whatsapp">
+                    <span>💬 محادثة واتساب فورية</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    
+        <div id="leadership" data-section class="section-scroll-anchor" aria-hidden="true"></div>
         </section>
 <section id="trust-band" class="trust-band" data-section><div class="trust-band-inner"><div class="trust-band-viewport"><div class="trust-band-track"><div class="trust-band-half"><span class="trust-band-chip">LogiTrans B.V. — Amsterdam</span><span class="trust-band-chip">OmniVenture GmbH — Frankfurt</span><span class="trust-band-chip">Boutique Aurum — Rotterdam</span><span class="trust-band-chip">Aurelia Luxury Atelier — Den Haag</span><span class="trust-band-badge">ISO 27001</span><span class="trust-band-badge">SOC 2</span><span class="trust-band-badge">GDPR</span><span class="trust-band-badge">PSD2</span><span class="trust-band-badge">SLA 99.9%</span></div><div class="trust-band-half" aria-hidden="true"><span class="trust-band-chip">LogiTrans B.V. — Amsterdam</span><span class="trust-band-chip">OmniVenture GmbH — Frankfurt</span><span class="trust-band-chip">Boutique Aurum — Rotterdam</span><span class="trust-band-chip">Aurelia Luxury Atelier — Den Haag</span><span class="trust-band-badge">ISO 27001</span><span class="trust-band-badge">SOC 2</span><span class="trust-band-badge">GDPR</span><span class="trust-band-badge">PSD2</span><span class="trust-band-badge">SLA 99.9%</span></div></div></div></div>
                         <p class="founders-link"><a href="#founders-showcase">Eng. Mohammad Salim Aziza · Mr. Mohammad Raed Kaaka<span aria-hidden="true">←</span></a></p>
@@ -5362,7 +5426,6 @@ html[dir="ltr"] .srf{direction:ltr}
 
         <!-- 2.5 Executive Leadership & Cloud ERP Stage -->
         
-<div id="services-section" data-section class="section-scroll-anchor" aria-hidden="true"></div>
 <section id="portals" class="section-portals" aria-label="S&amp;R CoreSync Portalları"><div class="hero-quick-portals-strip hero-quick-portals-strip--quiet">
                                         <a href="../developer-portal.html" class="hero-quick-portal-link">Geliştirici Portalı ⚡</a>
                                         <span class="hero-portal-sep">•</span>
@@ -6345,7 +6408,6 @@ html[dir="ltr"] .srf{direction:ltr}
 
         <!-- 7. قسم Pricing Packages والباقات (Section Pricing - 1:1 Replica) -->
         
-<div id="pricing-section" data-section class="section-scroll-anchor" aria-hidden="true"></div>
 <section class="flat-spacing" id="guarantees" data-section><div class="sr-block"><div class="sr-block__head"><span class="sr-block__eyebrow">Yazılı garantiler</span><h2 class="sr-block__title">Sunumda değil, sözleşmede dört taahhüt</h2><p class="sr-block__sub">Buradaki her garanti, şartlar veya uyum dosyasında bir maddeye karşılık gelir.</p></div><ol class="sr-pledges"><li><span class="sr-steps__num">1</span><span class="sr-steps__meta">Mülkiyet</span><h3 class="sr-pledges__title">Kod sizin</h3><p class="sr-pledges__body">Kaynak kodu ve fikri mülkiyet son ödemede size geçer, sözleşmede belgelenir.</p></li><li><span class="sr-steps__num">2</span><span class="sr-steps__meta">Çıkış</span><h3 class="sr-pledges__title">Kilitlenme yok</h3><p class="sr-pledges__body">Talep üzerine tam devir: teslimattan sonra sunucularımıza veya lisansımıza bağımlılık yok.</p></li><li><span class="sr-steps__num">3</span><span class="sr-steps__meta">Hizmet</span><h3 class="sr-pledges__title">%99,9 SLA</h3><p class="sr-pledges__body">Barındırılan platformlar için, aşımda yazılı hizmet kredisi.</p></li><li><span class="sr-steps__num">4</span><span class="sr-steps__meta">Veri</span><h3 class="sr-pledges__title">Yalnızca Amsterdam</h3><p class="sr-pledges__body">Veriler AB içinde kalır, onayınız olmadan yurt dışına aktarılmaz.</p></li></ol></div></section>
 
         
@@ -6356,8 +6418,7 @@ html[dir="ltr"] .srf{direction:ltr}
         <!-- -----------------------------------------------------=== -->
         
         
-        <div id="store-section" data-section class="section-scroll-anchor" aria-hidden="true"></div>
-<section class="section-faq flat-spacing" id="faq" data-section>
+        <section class="section-faq flat-spacing" id="faq" data-section>
             <div class="container">
                 <div class="s-header d-block">
                     <h2 class="text-display-2 letter-space--3 text-center effectFade fadeUp">
@@ -8130,7 +8191,7 @@ html[dir="ltr"] .srf{direction:ltr}
                     </div>
                     <div class="es-quote-meta">
                         <span class="es-quote-ref" id="roiPdfRef">REF-CS-ROI-2026-8942</span>
-                        <div><strong>Issue Tarih:</strong> <span id="roiPdfTarih"></span></div>
+                        <div><strong>Issue Tarih:</strong> <span id="roiPdfDate"></span></div>
                         <div class="roi-pdf-meta-status">Official Feasibility Study</div>
                     </div>
                 </div>
@@ -9789,12 +9850,6 @@ function applyRoiToConsultation() {
         <button type="button" class="founders-lightbox-close" data-sr-call="closeFoundersLightbox" title="Kapat">&times;</button>
         <div class="founders-lightbox-box" data-sr-stop="1">
             <img id="foundersLightboxImg" alt="" class="founders-lightbox-img">
-<div class="founders-lightbox-toolbar" id="foundersLightboxToolbar">
-                <a id="foundersLb4k" href="#" download="" class="founders-lightbox-tool-btn sr-btn-gold"><span>Download 4K 🌟</span></a>
-                <a id="foundersLbHd" href="#" download="" class="founders-lightbox-tool-btn"><span>Download HD 📥</span></a>
-                <button type="button" id="foundersLbQrBtn" class="founders-lightbox-tool-btn" data-sr-call="openQrFromFoundersLightbox"><span>Smart QR Code 📲</span></button>
-            </div>
-
         </div>
     </div>
 
@@ -10717,7 +10772,6 @@ try{(function(){window.addEventListener('scroll',function(){var winScroll=docume
 </script>
 
     <script src="../js/sr-inline-13eaa28e.js?v=20261102-p0-matrix" defer></script>
-    <script src="../js/sr-founder-cinema.js" defer></script>
 <div class="sr-exec-modal" id="aiVoicePlannerModal" role="dialog" aria-modal="true" aria-labelledby="voicePlannerModalTitle">
         <div class="sr-exec-modal-backdrop" data-sr-call="closeAiVoicePlannerModal"></div>
         <div class="sr-exec-modal-container sr-voice-modal-container">
@@ -11517,10 +11571,8 @@ if (typeof window.openPublishSoftwareModal !== 'function') {
     };
 }
 </script>
-<script src="../js/sr-anchor-jump.js?v=20261206" defer></script>
+  <script src="../js/sr-founder-cinema.js" defer></script>
   <script src="../js/sr-exec-modals.js" defer></script>
-</body>
-</html>
 <script id="hv2-dom-order">
 (function () {
     'use strict';
@@ -11610,3 +11662,6 @@ if (typeof window.openPublishSoftwareModal !== 'function') {
     }
 })();
 </script>
+<div id="hero-idea-banner" aria-hidden="true" style="display:none;"></div>
+</body>
+</html>

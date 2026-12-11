@@ -3977,11 +3977,11 @@ html[dir="ltr"] .srf{direction:ltr}
 
                 <!-- Category Filtering Bar -->
                 <div class="software-filter-bar">
-                    <button type="button" class="software-filter-pill active" data-sr-call="filterSoftwareMarketplace" data-sr-args='["all"]' data-sr-this="last">
+                    <button type="button" id="sp-tab-store" class="software-filter-pill active" data-sr-call="filterSoftwareMarketplace" data-sr-args='["all"]' data-sr-this="last">
                         <span>🗂️ All Software &amp; Systems</span>
                         <span class="pill-count">6 Products</span>
                     </button>
-                    <button type="button" class="software-filter-pill software-filter-pill--platforms" data-sr-call="filterSoftwareMarketplace" data-sr-args='["platforms"]' data-sr-this="last">
+                    <button type="button" id="sp-tab-wl" class="software-filter-pill software-filter-pill--platforms" data-sr-call="filterSoftwareMarketplace" data-sr-args='["platforms"]' data-sr-this="last">
                         <span>🏛️ White-Label Platforms</span>
                         <span class="pill-count">3 platforms</span>
                     </button>
@@ -3993,14 +3993,14 @@ html[dir="ltr"] .srf{direction:ltr}
                         <span>💻 Developer Tools &amp; Cloud SDK</span>
                         <span class="pill-count">3 Tools</span>
                     </button>
-                    <button type="button" class="software-filter-pill" data-sr-call="filterSoftwareMarketplace" data-sr-args='["lab"]' data-sr-this="last">
+                    <button type="button" id="sp-tab-lab" class="software-filter-pill" data-sr-call="filterSoftwareMarketplace" data-sr-args='["lab"]' data-sr-this="last">
                         <span>🚀 Founder Eng. Salim's Lab</span>
                         <span class="pill-count">Exclusive</span>
                     </button>
                 </div>
 
                 <!-- Structured 3x2 Product Grid -->
-                <div class="row g-4 mb-4" id="softwareGridContainer">
+                <div class="row g-4 mb-4" id="softwareGridContainer" data-sr-panel="store"><span id="sp-panel-store" class="visually-hidden">Software store panel</span></span>
                     
                     <!-- 1. S&R TaxSync Desktop -->
                     <div class="col-lg-4 col-md-6 software-grid-item" data-category="accounting">

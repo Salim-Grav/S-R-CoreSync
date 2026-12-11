@@ -192,6 +192,36 @@ async function check(url) {
                         window.closeFoundersQrModal?.();
                         return open;
                     } catch { return false; }
+                })(),
+                legacyModal: !!document.getElementById('legacyBookingModal'),
+                legacyForm: !!document.getElementById('legacyExecutiveBookingForm'),
+                checkoutModal: !!document.getElementById('srCheckoutModal'),
+                checkoutForm: !!document.getElementById('srCheckoutForm'),
+                checkoutSubmit: !!document.getElementById('srLiveCheckoutSubmitBtn'),
+                checkoutOpens: (() => {
+                    try {
+                        window.openExecutiveCheckoutModal?.('test', 890);
+                        const modal = document.getElementById('srCheckoutModal');
+                        const open = !!modal?.classList.contains('active');
+                        window.closeExecutiveCheckoutModal?.();
+                        return open;
+                    } catch (err) { return String(err && err.message || err); }
+                })(),
+                projectKpi: !!document.getElementById('projectModalKpiBox'),
+                projectTech: !!document.getElementById('projectModalTechPills'),
+                projectKpiInModal: !!document.querySelector('#projectModal #projectModalKpiBox'),
+                projectTechInModal: !!document.querySelector('#projectModal #projectModalTechPills'),
+                complianceInAbout: !!document.querySelector('#about #srEuropeanComplianceRibbon'),
+                demoBanner: !!document.getElementById('demo-sync-banner'),
+                voiceStatusInModal: !!document.querySelector('#aiVoicePlannerModal #voicePlannerStatus'),
+                roiDate: (() => {
+                    try {
+                        window.openRoiPdfModal?.();
+                        const el = document.getElementById('roiPdfDate');
+                        const open = !!document.getElementById('roiPdfModal')?.classList.contains('active');
+                        window.closeRoiPdfModal?.();
+                        return open && !!el && el.textContent.trim();
+                    } catch (err) { return false; }
                 })()
             };
         })()`);
@@ -216,6 +246,20 @@ async function check(url) {
         if (!data.bookingOpens) problems.push('booking modal did not open at runtime');
         else if (locale === 'en' && data.qr !== 'Smart QR Code 📲') problems.push(`QR not English: ${data.qr}`);
         else if (locale !== 'en' && data.qr === 'Smart QR Code 📲') problems.push(`QR not localized: ${data.qr}`);
+        if (!data.legacyModal) problems.push('legacy booking modal missing at runtime');
+        if (!data.legacyForm) problems.push('legacy booking form missing at runtime');
+        if (!data.checkoutModal) problems.push('live checkout modal missing at runtime');
+        if (!data.checkoutForm) problems.push('live checkout form missing at runtime');
+        if (!data.checkoutSubmit) problems.push('live checkout submit button missing at runtime');
+        if (data.checkoutOpens !== true) problems.push(`live checkout modal did not open (${data.checkoutOpens})`);
+        if (!data.projectKpi) problems.push('project KPI box missing at runtime');
+        if (!data.projectTech) problems.push('project tech pills missing at runtime');
+        if (!data.projectKpiInModal) problems.push('project KPI box outside #projectModal');
+        if (!data.projectTechInModal) problems.push('project tech pills outside #projectModal');
+        if (!data.complianceInAbout) problems.push('compliance ribbon missing inside #about');
+        if (!data.demoBanner) problems.push('demo sync banner missing at runtime');
+        if (!data.voiceStatusInModal) problems.push('voice planner status missing inside #aiVoicePlannerModal');
+        if (!data.roiDate) problems.push('ROI PDF date did not populate');
         if (ctx.errors.length) problems.push(`console: ${ctx.errors.slice(0, 3).join(' | ')}`);
         return { url, data, problems };
     } finally {
@@ -230,7 +274,7 @@ let browser;
 let failed = 0;
 try {
     browser = await launch(profile);
-    for (const locale of process.env.SR_HEADER_LOCALES?.split(',') || ['tr', 'de', 'fr', 'es', 'en']) {
+    for (const locale of process.env.SR_HEADER_LOCALES?.split(',') || ['tr', 'de', 'fr', 'es', 'en', 'nl', 'ckb']) {
         const result = await check(`http://127.0.0.1:${PORT}/${locale}/`);
         if (result.problems.length) {
             failed++;
