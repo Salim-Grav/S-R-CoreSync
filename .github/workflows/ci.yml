@@ -183,6 +183,12 @@ jobs:
       - name: Runtime Header Order Audit
         run: node scripts/check_header_runtime.mjs
 
+      # Advisory until the 92-ID-per-locale feature gap is closed. It prints
+      # the exact missing IDs and flips to blocking without continue-on-error.
+      - name: Locale Skeleton Parity Report (advisory)
+        continue-on-error: true
+        run: python scripts/check_locale_skeleton_parity.py --strict
+
       # The id-level parity check above cannot see that 26 languages lost the
       # plan card, four FAQ answers and the estimator. This one measures content
       # and only reports until every language is repaired (then flip --strict).
