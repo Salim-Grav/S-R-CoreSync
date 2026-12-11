@@ -1,0 +1,179 @@
+/**
+ * Responsive overflow guard for the locale portals.
+ * Checks document/body overflow at desktop widths and a phone width, and
+ * reports the widest visible offenders so a layout regression is actionable.
+ *
+ * Usage: node scripts/check_responsive_runtime.mjs
+ */
+import { spawn } from 'node:child_process';
+import { existsSync, mkdtempSync, createReadStream } from 'node:fs';
+import { resolve, join } from 'node:path';
+import { tmpdir } from 'node:os';
+import http from 'node:http';
+import net from 'node:net';
+import { setTimeout as sleep } from 'node:timers/promises';
+
+const SITE = resolve(process.env.SR_SITE_DIR || process.cwd(), '_site');
+const BROWSER_CANDIDATES = [
+    process.env.SR_BROWSER,
+    '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser',
+    '/usr/bin/microsoft-edge', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+    'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
+    'C:/Program Files/Google/Chrome/Application/chrome.exe',
+].filter(Boolean);
+const BROWSER = BROWSER_CANDIDATES.find((p) => existsSync(p));
+if (!BROWSER) { console.log('SKIPPED - no browser found'); process.exit(0); }
+
+const MIME = {
+    '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+    '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8',
+    '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg',
+    '.webp': 'image/webp', '.ico': 'image/x-icon', '.woff': 'font/woff',
+    '.woff2': 'font/woff2', '.txt': 'text/plain',
+};
+
+function startServer(port) {
+    const server = http.createServer((req, res) => {
+        let p = decodeURIComponent((req.url || '/').split('?')[0]);
+        if (p.endsWith('/')) p += 'index.html';
+        const file = resolve(SITE, '.' + p);
+        if (!file.startsWith(SITE) || !existsSync(file)) {
+            res.writeHead(404, { 'Content-Type': 'text/plain' }); res.end('not found'); return;
+        }
+        res.writeHead(200, { 'Content-Type': MIME[file.slice(file.lastIndexOf('.')).toLowerCase()] || 'application/octet-stream' });
+        createReadStream(file).pipe(res);
+    });
+    return new Promise((r) => server.listen(port, '127.0.0.1', () => r(server)));
+}
+
+async function freePort(preferred) {
+    for (const p of [preferred, 0]) {
+        const ok = await new Promise((r) => {
+            const s = net.createServer();
+            s.once('error', () => r(false));
+            s.listen(p, '127.0.0.1', () => s.close(() => r(true)));
+        });
+        if (ok) return p;
+    }
+    throw new Error('no free port');
+}
+
+async function json(path) {
+    const r = await fetch(`http://[::1]:${PORT}${path}`);
+    if (!r.ok) throw new Error(`${path} -> ${r.status}`);
+    return r.json();
+}
+
+async function launch(profile) {
+    const child = spawn(BROWSER, [
+        '--headless=new', '--remote-debugging-address=127.0.0.1', '--disable-gpu', '--no-sandbox',
+        '--disable-dev-shm-usage', '--no-first-run', '--no-default-browser-check', '--disable-extensions',
+        '--disable-background-networking', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, 'about:blank',
+    ], { stdio: ['ignore', 'pipe', 'pipe'] });
+    for (let i = 0; i < 60; i++) {
+        try { await json('/json/version'); return child; } catch { await sleep(250); }
+    }
+    child.kill(); throw new Error('browser did not start');
+}
+
+async function openPage(url) {
+    const target = await fetch(`http://[::1]:${PORT}/json/new?${encodeURIComponent(url)}`, { method: 'PUT' }).then((r) => r.json());
+    const ws = new WebSocket(target.webSocketDebuggerUrl);
+    let id = 0; const pending = new Map();
+    const send = (method, params = {}) => new Promise((res) => {
+        const msgId = ++id; pending.set(msgId, res); ws.send(JSON.stringify({ id: msgId, method, params }));
+    });
+    await new Promise((res) => ws.addEventListener('open', res, { once: true }));
+    ws.addEventListener('message', (ev) => {
+        const msg = JSON.parse(ev.data);
+        if (msg.id && pending.has(msg.id)) { pending.get(msg.id)(msg.result); pending.delete(msg.id); }
+    });
+    await send('Runtime.enable'); await send('Page.enable');
+    const errors = [];
+    ws.addEventListener('message', (ev) => {
+        const msg = JSON.parse(ev.data);
+        if (msg.method === 'Runtime.exceptionThrown') errors.push(msg.params.exceptionDetails?.exception?.description || msg.params.exceptionDetails?.text || 'exception');
+        if (msg.method === 'Runtime.consoleAPICalled' && msg.params.type === 'error') errors.push(msg.params.args?.map((a) => a.value || a.description).join(' ') || 'console error');
+    });
+    await send('Page.navigate', { url });
+    for (let i = 0; i < 50; i++) {
+        await sleep(400);
+        try { const r = await send('Runtime.evaluate', { expression: 'document.readyState', returnByValue: true }); if (r?.result?.value === 'complete') break; } catch {}
+    }
+    await sleep(2500);
+    return { ws, send, errors };
+}
+
+async function evalJs(send, expression) {
+    const r = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+    if (r?.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || 'evaluate failed');
+    return r?.result?.value;
+}
+
+const WIDTHS = [1366, 1920, 2560, 390];
+
+const MEASURE = `(() => {
+    const vw = window.innerWidth;
+    const doc = document.documentElement;
+    const body = document.body;
+    const over = [];
+    const all = document.querySelectorAll('body *');
+    for (const el of all) {
+        const cs = getComputedStyle(el);
+        if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+        const r = el.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0) continue;
+        if (r.right > vw + 2 || r.left < -2) {
+            const fixed = cs.position === 'fixed' || cs.position === 'sticky';
+            if (!fixed) over.push({ tag: el.tagName?.toLowerCase(), id: el.id || '', cls: (el.className?.toString?.().slice(0, 80) || ''), right: Math.round(r.right), left: Math.round(r.left), text: (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 50), parent: el.parentElement?.className?.toString?.().slice(0, 60) || '' });
+        }
+        if (over.length >= 8) break;
+    }
+    return {
+        vw,
+        docScroll: doc.scrollWidth,
+        bodyScroll: body.scrollWidth,
+        overflowX: doc.scrollWidth > vw + 1 || body.scrollWidth > vw + 1,
+        over: over.slice(0, 8),
+    };
+})()`;
+
+async function check(url) {
+    const ctx = await openPage(url);
+    try {
+        const problems = [];
+        const seen = new Set();
+        for (const width of WIDTHS) {
+            await ctx.send('Emulation.setDeviceMetricsOverride', { width, height: width === 390 ? 844 : 1080, deviceScaleFactor: 1, mobile: width === 390 });
+            await sleep(1200);
+            const m = await evalJs(ctx.send, MEASURE);
+            const key = `${width}:${m.overflowX ? m.docScroll : 0}`;
+            if (m.overflowX && !seen.has(key)) {
+                seen.add(key);
+                problems.push(`${width}px overflow doc=${m.docScroll} body=${m.bodyScroll} ${JSON.stringify(m.over.slice(0, 3))}`);
+            }
+        }
+        if (ctx.errors.length) problems.push(`console: ${ctx.errors.slice(0, 2).join(' | ')}`);
+        return { url, problems };
+    } finally { ctx.ws.close(); }
+}
+
+const PORT = await freePort(9557);
+const server = await startServer(PORT);
+const profile = mkdtempSync(join(tmpdir(), 'sr-responsive-'));
+let browser; let failed = 0;
+try {
+    browser = await launch(profile);
+    for (const locale of process.env.SR_RESPONSIVE_LOCALES?.split(',') || ['tr', 'en', 'de', 'nl', 'ckb']) {
+        const result = await check(`http://127.0.0.1:${PORT}/${locale}/`);
+        if (result.problems.length) {
+            failed++; console.log(`FAIL  ${result.url}`);
+            for (const p of result.problems) console.log('        ! ' + p);
+        } else {
+            console.log(`PASS  ${result.url}  widths=${WIDTHS.join('/')}`);
+        }
+    }
+} finally {
+    if (browser) browser.kill(); server.close();
+}
+process.exit(failed ? 1 : 0);

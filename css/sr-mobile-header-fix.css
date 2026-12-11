@@ -1,0 +1,184 @@
+/* =============================================================================
+   S&R CoreSync - mobile header containment (390–640px)
+   Keeps the logo and the header pills inside the viewport when the five-item
+   desktop menu cannot share the row. Loaded after the locale stylesheets so
+   these rules are not overridden by later bundles.
+   ============================================================================= */
+
+@media (max-width: 640px) {
+    html body .tf-header .header-inner .header-row-layout {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) auto !important;
+    }
+
+    html body .tf-header .header-inner .header-col-brand {
+        grid-column: 1;
+        grid-row: 1;
+        min-width: 0;
+    }
+
+    html body .tf-header .header-inner .header-col-nav {
+        display: none !important;
+    }
+
+    html body .tf-header .header-inner .header-col-actions {
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: end;
+        max-width: calc(100vw - 24px);
+        gap: 4px !important;
+        padding: 3px 5px !important;
+    }
+
+    html body .tf-header .header-inner .header-col-actions > .btn-pwa-header > span,
+    html body .tf-header .header-inner .header-col-actions > .header-support-dropdown-wrap > .btn-support-tools-header > span {
+        display: none !important;
+    }
+
+    html body .tf-header .header-inner .header-col-actions > * {
+        flex: 0 0 auto !important;
+    }
+
+    html body .sr-jump {
+        display: none !important;
+    }
+
+    html body .cinematic-emblem-img {
+        display: none !important;
+    }
+
+    html body .cinematic-emblem-picture {
+        overflow: hidden !important;
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    html body .cinematic-emblem-picture img,
+    html body .cinematic-emblem-img {
+        max-width: 100% !important;
+    }
+
+    html body .dana-card-top-row {
+        min-width: 0;
+    }
+
+    html body .dana-card-title-wrap {
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+
+    html body .dana-card-icon {
+        flex: 0 0 auto;
+    }
+
+    html body .dana-signature-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+    html body .dana-signature-card {
+        min-width: 0 !important;
+        max-width: 100% !important;
+    }
+
+    html body .dana-card-title-wrap {
+        min-width: 0 !important;
+        overflow: hidden !important;
+    }
+
+    html body .cinematic-viewport {
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow: hidden !important;
+    }
+
+    html body .dana-card-actions-row {
+        flex-wrap: wrap !important;
+    }
+
+    html body .software-card-consult-bar {
+        flex-wrap: wrap !important;
+    }
+
+    html body .software-card-consult-bar > * {
+        flex: 1 1 100% !important;
+        width: 100% !important;
+    }
+
+    html body .btn-live-preview {
+        position: static !important;
+        left: auto !important;
+        right: auto !important;
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    html body .software-architect-lab .row {
+        flex-wrap: wrap !important;
+    }
+
+    html body .software-architect-lab .col-lg-5 {
+        flex: 0 0 100% !important;
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    html body .tf-btn-tab {
+        overflow: hidden !important;
+    }
+
+    html body .tf-btn-tab svg {
+        max-width: 100% !important;
+    }
+
+    html body .showcase-slider-timeline {
+        flex-wrap: wrap !important;
+    }
+
+    html body .showcase-dots-group {
+        flex-wrap: wrap !important;
+        justify-content: flex-start !important;
+        max-width: 100% !important;
+    }
+
+    html body .showcase-dot-item {
+        max-width: 100% !important;
+    }
+
+    html body .hero-quick-portals-strip {
+        flex-wrap: wrap !important;
+        max-width: 100% !important;
+    }
+
+    html body .hero-quick-portal-btn,
+    html body .hero-sound-toggle-btn {
+        max-width: 100% !important;
+    }
+
+    html body table {
+        max-width: 100% !important;
+    }
+
+    html body .cost-estimator-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+    html body .cost-estimator-summary,
+    html body .estimator-summary-card {
+        position: static !important;
+        left: auto !important;
+        right: auto !important;
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    html body .dana-card-actions-row > * {
+        flex: 1 1 100% !important;
+        width: 100% !important;
+    }
+}
+
+@media (max-width: 480px) {
+    html body {
+        overflow-x: hidden !important;
+    }
+}

@@ -283,6 +283,50 @@ html[dir="ltr"] .support-menu-item:hover {
     }
 }
 
+/* 390–480px: the five-item main menu and both header pills cannot sit on
+   one row beside the logo. Collapse the nav and turn the pills into
+   icon-only controls so the header stays inside the viewport. */
+@media (max-width: 640px) {
+    .tf-header .header-row-layout {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .tf-header .header-col-brand {
+        grid-column: 1;
+        grid-row: 1;
+        min-width: 0;
+    }
+
+    .tf-header .header-col-nav {
+        display: none !important;
+    }
+
+    .tf-header .header-col-actions {
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: end;
+        max-width: calc(100vw - 24px);
+        gap: 4px !important;
+        padding: 3px 5px !important;
+    }
+
+    .tf-header .header-col-actions > .btn-pwa-header > span,
+    .tf-header .header-col-actions > .header-support-dropdown-wrap > .btn-support-tools-header > span {
+        display: none !important;
+    }
+
+    .tf-header .header-col-actions > * {
+        flex: 0 0 auto !important;
+    }
+}
+
+@media (max-width: 480px) {
+    html,
+    body {
+        overflow-x: hidden !important;
+    }
+}
+
 /* ==============================================================================
    Pulsing Glow & Interactive Luxury Styling for Header Tools
    ============================================================================== */
