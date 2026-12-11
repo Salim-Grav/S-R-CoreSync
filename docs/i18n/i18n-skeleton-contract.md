@@ -40,9 +40,14 @@ it lacks four software-hub tab IDs; `ckb` reports 17. The root anchors and
 newsletter `En` aliases are already ported; `cost-estimator` is an optional
 wrapper because behavior uses `.cost-estimator-grid`.
 
-An ID alone is not a finished feature. The next layer is runtime/interaction
-verification: booking advisor selection and submit, checkout payment method
-and status, cinema play/switch/sound/fullscreen, founder lightbox, newsletter
+An ID alone is not a finished feature. `scripts/check_locale_behavior_parity.py`
+checks the 64 root controls that carry a direct hook (`onclick`,
+`data-sr-call`, `data-sr-event`, `data-sr-on`) and fails on a missing ID or a
+present-but-dead element. Current baseline: 14 missing interactive IDs in
+each of 27 locales and 2 in `ckb` (the booking modal, cinema controls,
+founders QR and peek overlay/benchmark). There are zero dead-but-present IDs.
+The next layer is runtime/interaction verification: booking advisor selection
+and submit, cinema play/switch/sound/fullscreen, founder lightbox, newsletter
 submit, and the benchmark/peek controls.
 
 ## CI/preflight policy
