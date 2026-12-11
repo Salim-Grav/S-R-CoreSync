@@ -474,7 +474,9 @@
       "srPeekDesc",
       "srPeekTags",
       "srPeekBenchmarkBox",
-      "srPeekBtnGo"
+      "srPeekBtnGo",
+      "srBenchmarkToggleBtn",
+      "srBenchmarkArrow"
     ],
     "legacy_obsolete": [
       "legacyBookingModal",

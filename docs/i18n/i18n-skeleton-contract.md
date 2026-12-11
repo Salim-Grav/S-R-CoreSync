@@ -34,9 +34,9 @@ or section order differs from the root. The strict form fails when a locale is
 missing a required ID, the manifest is stale, or sections/order differ.
 
 Current baseline (2026-12-11, after the founders lightbox toolbar and the
-Studio Peek dynamic-ID allowance): 28 translated locales report 75 missing
-IDs; `en` reports 79 because it lacks four software-hub tab IDs; `ckb`
-reports 4. The 26 non-`ckb`/non-`en` locales and `en` now carry the
+Studio Peek/benchmark dynamic-ID allowance): 28 translated locales report
+73 missing IDs; `en` reports 77 because it lacks four software-hub tab IDs;
+`ckb` reports 2. The 26 non-`ckb`/non-`en` locales and `en` now carry the
 4K/HD/QR toolbar, and the QR label is in all content maps. The 13 Studio
 Peek IDs are injected by `js/sr-studio-peek.js`, so they are marked
 `dynamic_injected` in the manifest. The remaining families are 14 core,
@@ -47,10 +47,10 @@ and 7/8 checkout. The root anchors, newsletter `En` aliases and
 An ID alone is not a finished feature. `scripts/check_locale_behavior_parity.py`
 checks the 64 root controls that carry a direct hook (`onclick`,
 `data-sr-call`, `data-sr-event`, `data-sr-on`) and fails on a missing ID or a
-present-but-dead element. Current baseline: 12 missing interactive IDs in
-each of 27 locales and 1 in `ckb` (cinema controls, booking advisor/form/
-audio, and the benchmark toggle; the founders QR button is ported and the
-Studio Peek overlay is dynamically injected). There are zero
+present-but-dead element. Current baseline: 11 missing interactive IDs in
+each of 27 locales (cinema controls, booking advisor/form/audio; the
+founders QR button is ported and the Studio Peek overlay/benchmark controls
+are dynamically injected). `ckb` is clean at this layer. There are zero
 dead-but-present IDs.
 The next layer is runtime/interaction verification: booking advisor selection
 and submit, cinema play/switch/sound/fullscreen, founder lightbox, newsletter
