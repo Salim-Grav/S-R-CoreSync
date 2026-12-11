@@ -929,5 +929,19 @@
     "The root is the structural master. Locales must keep the same sections, IDs and required behavior hooks; only text, lang/dir, hreflang and localized links may differ.",
     "An ID is not complete by itself: the implementation and interaction smoke tests must exist for booking, checkout, cinema, advisors, modals and forms.",
     "If the root gains a new ID or section, update this manifest before merging; the parity check fails on unmanifested root additions."
-  ]
+  ],
+  "id_aliases": {
+    "newsletterHeading": [
+      "newsletterHeadingEn"
+    ],
+    "newsletterForm": [
+      "newsletterFormEn"
+    ],
+    "subscriberEmail": [
+      "subscriberEmailEn"
+    ],
+    "newsletterBtnSubmit": [
+      "newsletterBtnSubmitEn"
+    ]
+  }
 }

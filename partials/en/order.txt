@@ -7,7 +7,9 @@
 03-gap
 22-pricing
 23-store
+05-gap
 24-about
+06-gap
 25-leadership
 07-gap
 30-footer

@@ -132,6 +132,7 @@ def main() -> int:
     required = manifest["required_ids"]
     allowed = set(manifest.get("allowed_static_absence", {}).get("dynamic_injected", []))
     allowed.update(manifest.get("allowed_static_absence", {}).get("legacy_obsolete", []))
+    aliases = manifest.get("id_aliases", {})
 
     root_ids = set(root_parser.ids)
     unmanifested = sorted(root_ids - allowed - set(required))
@@ -157,7 +158,12 @@ def main() -> int:
             issues.append(f"{code}: index.html is missing")
             continue
         parsed = parse(index)
-        missing = [identifier for identifier in required if identifier not in set(parsed.ids)]
+        present_ids = set(parsed.ids)
+        missing = [
+            identifier for identifier in required
+            if identifier not in present_ids
+            and not any(alias in present_ids for alias in aliases.get(identifier, []))
+        ]
         if missing:
             missing_by_locale[code] = missing
         if parsed.sections != required_sections:
