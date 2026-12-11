@@ -156,7 +156,20 @@ async function check(url) {
                 pwaRight: right('#srPwaFloatingWidget'),
                 heroMin: hero ? getComputedStyle(hero).minHeight : null,
                 lang: document.documentElement.lang,
-                title: document.title
+                title: document.title,
+                toolbar: !!document.getElementById('foundersLightboxToolbar'),
+                qr: document.getElementById('foundersLbQrBtn')?.textContent.trim() || null,
+                qrFn: typeof window.openQrFromFoundersLightbox,
+                qrModal: !!document.getElementById('foundersQrModal'),
+                qrOpens: (() => {
+                    try {
+                        window.openQrFromFoundersLightbox?.();
+                        const modal = document.getElementById('foundersQrModal');
+                        const open = !!modal?.classList.contains('active');
+                        window.closeFoundersQrModal?.();
+                        return open;
+                    } catch { return false; }
+                })()
             };
         })()`);
         const problems = [];
@@ -167,6 +180,12 @@ async function check(url) {
         if (data.railRight !== '14px') problems.push(`rail right=${data.railRight}`);
         if (data.pwaRight !== '24px') problems.push(`pwa right=${data.pwaRight}`);
         if (!data.heroMin || data.heroMin === 'auto') problems.push(`hero min-height=${data.heroMin}`);
+        const locale = new URL(url).pathname.split('/')[1] || 'root';
+        if (!data.toolbar) problems.push('founders lightbox toolbar missing');
+        if (!data.qr) problems.push('QR toolbar button missing');
+        if (!data.qrOpens) problems.push('QR button/modal did not open');
+        else if (locale === 'en' && data.qr !== 'Smart QR Code 📲') problems.push(`QR not English: ${data.qr}`);
+        else if (locale !== 'en' && data.qr === 'Smart QR Code 📲') problems.push(`QR not localized: ${data.qr}`);
         if (ctx.errors.length) problems.push(`console: ${ctx.errors.slice(0, 3).join(' | ')}`);
         return { url, data, problems };
     } finally {

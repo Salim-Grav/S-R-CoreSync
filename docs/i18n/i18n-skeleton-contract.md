@@ -33,19 +33,22 @@ The report groups missing IDs by family and flags locales whose section list
 or section order differs from the root. The strict form fails when a locale is
 missing a required ID, the manifest is stale, or sections/order differ.
 
-Current baseline (2026-12-11): 28 translated locales report 92 missing IDs
-(14 core + 3 demo + 5 project-modal + 7/8 voice-vip + 18 cinema + 18 booking
-+ 3 advisor + 4 founders + 7/8 checkout + 13 peek); `en` reports 96 because
-it lacks four software-hub tab IDs; `ckb` reports 17. The root anchors and
-newsletter `En` aliases are already ported; `cost-estimator` is an optional
-wrapper because behavior uses `.cost-estimator-grid`.
+Current baseline (2026-12-11, after the founders lightbox toolbar): 28
+translated locales report 88 missing IDs; `en` reports 92 because it lacks
+four software-hub tab IDs; `ckb` reports 17. The 26 non-`ckb`/non-`en`
+locales and `en` now carry the 4K/HD/QR toolbar, and the QR label is in all
+content maps. The remaining families are 14 core, 3 demo, 5 project-modal,
+7/8 voice-vip, 18 cinema, 18 booking, 3 advisor, 7/8 checkout and 13 peek.
+The root anchors, newsletter `En` aliases and `cost-estimator` optional
+wrapper are already handled.
 
 An ID alone is not a finished feature. `scripts/check_locale_behavior_parity.py`
 checks the 64 root controls that carry a direct hook (`onclick`,
 `data-sr-call`, `data-sr-event`, `data-sr-on`) and fails on a missing ID or a
-present-but-dead element. Current baseline: 14 missing interactive IDs in
-each of 27 locales and 2 in `ckb` (the booking modal, cinema controls,
-founders QR and peek overlay/benchmark). There are zero dead-but-present IDs.
+present-but-dead element. Current baseline: 13 missing interactive IDs in
+each of 27 locales and 2 in `ckb` (the booking modal, cinema controls and
+peek overlay/benchmark; the founders QR button is now ported). There are zero
+dead-but-present IDs.
 The next layer is runtime/interaction verification: booking advisor selection
 and submit, cinema play/switch/sound/fullscreen, founder lightbox, newsletter
 submit, and the benchmark/peek controls.
