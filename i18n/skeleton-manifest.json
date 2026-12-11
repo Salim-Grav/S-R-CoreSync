@@ -461,7 +461,20 @@
     "dynamic_injected": [
       "hv2-css",
       "hv2-fixes",
-      "hv2-order"
+      "hv2-order",
+      "srStudioPeekOverlay",
+      "srStudioPeekCard",
+      "srPeekIcon",
+      "srPeekBadge",
+      "srPeekTabs",
+      "srPeekVisualBox",
+      "srPeekImg",
+      "srPeekKpi",
+      "srPeekTitle",
+      "srPeekDesc",
+      "srPeekTags",
+      "srPeekBenchmarkBox",
+      "srPeekBtnGo"
     ],
     "legacy_obsolete": [
       "legacyBookingModal",
