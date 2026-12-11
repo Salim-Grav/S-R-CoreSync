@@ -111,7 +111,7 @@ async function openPage(url) {
     const errors = [];
     ws.addEventListener('message', (ev) => {
         const msg = JSON.parse(ev.data);
-        if (msg.method === 'Runtime.exceptionThrown') errors.push(msg.params.exceptionDetails?.text || 'exception');
+        if (msg.method === 'Runtime.exceptionThrown') errors.push(msg.params.exceptionDetails?.exception?.description || msg.params.exceptionDetails?.text || 'exception');
         if (msg.method === 'Runtime.consoleAPICalled' && msg.params.type === 'error') {
             errors.push(msg.params.args?.map((a) => a.value || a.description).join(' ') || 'console error');
         }
@@ -165,6 +165,25 @@ async function check(url) {
                 bookingModal: !!document.getElementById('executiveBookingModal'),
                 bookingForm: !!document.getElementById('executiveBookingForm'),
                 advisorBtns: ['advisorBtnSalim', 'advisorBtnRaed', 'advisorBtnBoth'].map((id) => !!document.getElementById(id)),
+                cinemaFn: typeof window.openFounderCinema,
+                cinemaOpens: (() => {
+                    try {
+                        window.openFounderCinema?.('salim');
+                        const modal = document.getElementById('founderCinemaModal');
+                        const open = !!modal?.classList.contains('active');
+                        window.closeFounderCinema?.();
+                        return open;
+                    } catch (err) { return String(err && err.message || err); }
+                })(),
+                bookingOpens: (() => {
+                    try {
+                        window.openExecutiveBookingModal?.();
+                        const modal = document.getElementById('executiveBookingModal');
+                        const open = !!modal?.classList.contains('active');
+                        window.closeExecutiveBookingModal?.();
+                        return open;
+                    } catch { return false; }
+                })(),
                 qrOpens: (() => {
                     try {
                         window.openQrFromFoundersLightbox?.();
@@ -189,9 +208,12 @@ async function check(url) {
         if (!data.qr) problems.push('QR toolbar button missing');
         if (!data.qrOpens) problems.push('QR button/modal did not open');
         if (!data.cinemaModal) problems.push('founder cinema modal missing at runtime');
+        if (data.cinemaFn !== 'function') problems.push(`openFounderCinema missing (${data.cinemaFn})`);
         if (!data.bookingModal) problems.push('executive booking modal missing at runtime');
         if (!data.bookingForm) problems.push('executive booking form missing at runtime');
         if (data.advisorBtns.some((v) => !v)) problems.push('advisor buttons missing at runtime');
+        if (data.cinemaOpens !== true) problems.push(`cinema modal did not open (${data.cinemaOpens})`);
+        if (!data.bookingOpens) problems.push('booking modal did not open at runtime');
         else if (locale === 'en' && data.qr !== 'Smart QR Code 📲') problems.push(`QR not English: ${data.qr}`);
         else if (locale !== 'en' && data.qr === 'Smart QR Code 📲') problems.push(`QR not localized: ${data.qr}`);
         if (ctx.errors.length) problems.push(`console: ${ctx.errors.slice(0, 3).join(' | ')}`);
