@@ -189,6 +189,12 @@ jobs:
         continue-on-error: true
         run: python scripts/check_locale_skeleton_parity.py --strict
 
+      # Behavior layer: a present ID without a direct hook is a dead control.
+      # Advisory until the booking/cinema/peek modal content is localized.
+      - name: Locale Behavior Parity Report (advisory)
+        continue-on-error: true
+        run: python scripts/check_locale_behavior_parity.py --strict
+
       # The id-level parity check above cannot see that 26 languages lost the
       # plan card, four FAQ answers and the estimator. This one measures content
       # and only reports until every language is repaired (then flip --strict).
