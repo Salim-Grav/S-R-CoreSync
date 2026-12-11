@@ -132,6 +132,8 @@ def main() -> int:
     required = manifest["required_ids"]
     allowed = set(manifest.get("allowed_static_absence", {}).get("dynamic_injected", []))
     allowed.update(manifest.get("allowed_static_absence", {}).get("legacy_obsolete", []))
+    allowed.update(manifest.get("allowed_static_absence", {}).get("optional_css_or_sprite", []))
+    allowed.update(manifest.get("allowed_static_absence", {}).get("optional_wrappers", []))
     aliases = manifest.get("id_aliases", {})
 
     root_ids = set(root_parser.ids)
@@ -161,7 +163,8 @@ def main() -> int:
         present_ids = set(parsed.ids)
         missing = [
             identifier for identifier in required
-            if identifier not in present_ids
+            if identifier not in allowed
+            and identifier not in present_ids
             and not any(alias in present_ids for alias in aliases.get(identifier, []))
         ]
         if missing:

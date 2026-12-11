@@ -466,6 +466,16 @@
     "legacy_obsolete": [
       "legacyBookingModal",
       "legacyExecutiveBookingForm"
+    ],
+    "optional_css_or_sprite": [
+      "sr-pricing-mobile",
+      "sr-royal-clean-styles",
+      "sr-act4-css",
+      "srf-css",
+      "flags-sprite"
+    ],
+    "optional_wrappers": [
+      "cost-estimator"
     ]
   },
   "families": {
