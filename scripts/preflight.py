@@ -44,6 +44,7 @@ CHECK = [
     ('i18n project audit', ['scripts/i18n_project_audit.py']),
     ('script-tag sync', ['scripts/check_script_tags.py']),
     ('local hero order', ['scripts/check_locale_header_order.py']),
+    ('form interactions', ['node', 'scripts/check_form_runtime.mjs']),
 ]
 
 FULL = [
@@ -61,7 +62,8 @@ CSP_MANIFEST = ('CSP hash manifest', ['scripts/build_csp.py', '--check'])
 
 
 def run(label, args, quiet=True):
-    proc = subprocess.run([sys.executable] + args, cwd=ROOT,
+    cmd = args if str(args[0]).endswith('.mjs') or args[0] == 'node' else [sys.executable] + args
+    proc = subprocess.run(cmd, cwd=ROOT,
                           capture_output=True, text=True, encoding='utf-8', errors='replace')
     ok = proc.returncode == 0
     tail = ''
