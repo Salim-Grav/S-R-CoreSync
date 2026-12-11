@@ -33,6 +33,13 @@ The report groups missing IDs by family and flags locales whose section list
 or section order differs from the root. The strict form fails when a locale is
 missing a required ID, the manifest is stale, or sections/order differ.
 
+Current baseline (2026-12-11): 28 translated locales report 92 missing IDs
+(14 core + 3 demo + 5 project-modal + 7/8 voice-vip + 18 cinema + 18 booking
++ 3 advisor + 4 founders + 7/8 checkout + 13 peek); `en` reports 96 because
+it lacks four software-hub tab IDs; `ckb` reports 17. The root anchors and
+newsletter `En` aliases are already ported; `cost-estimator` is an optional
+wrapper because behavior uses `.cost-estimator-grid`.
+
 An ID alone is not a finished feature. The next layer is runtime/interaction
 verification: booking advisor selection and submit, checkout payment method
 and status, cinema play/switch/sound/fullscreen, founder lightbox, newsletter
