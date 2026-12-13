@@ -13,13 +13,32 @@
     "en",
     "de",
     "nl",
-    "ckb"
+    "ckb",
+    "fr",
+    "es",
+    "it",
+    "pt",
+    "pl"
   ],
   "responsive": [
     "tr",
     "en",
     "de",
     "nl",
-    "ckb"
-  ]
+    "ckb",
+    "fr",
+    "es",
+    "it",
+    "pt",
+    "pl"
+  ],
+  "batches": {
+    "1": [
+      "fr",
+      "es",
+      "it",
+      "pt",
+      "pl"
+    ]
+  }
 }
