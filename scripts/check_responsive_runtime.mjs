@@ -138,6 +138,17 @@ const MEASURE = `(() => {
     };
 })()`;
 
+const DOCK_OVERLAP = `(() => {
+        const dock = document.getElementById('srQuickDockContainer');
+        const card = document.querySelector('.founder-editorial-card');
+        if (!dock || !card) return { ok: false, why: 'dock or founders card missing' };
+        const dr = dock.getBoundingClientRect();
+        const cr = card.getBoundingClientRect();
+        const ox = Math.max(0, Math.min(dr.right, cr.right) - Math.max(dr.left, cr.left));
+        const oy = Math.max(0, Math.min(dr.bottom, cr.bottom) - Math.max(dr.top, cr.top));
+        return { ok: true, overlap: ox * oy, dock: { x: Math.round(dr.x), y: Math.round(dr.y), w: Math.round(dr.width), h: Math.round(dr.height) }, card: { x: Math.round(cr.x), y: Math.round(cr.y), w: Math.round(cr.width), h: Math.round(cr.height) } };
+    })()`;
+
 async function check(url) {
     const ctx = await openPage(url);
     try {
@@ -146,11 +157,20 @@ async function check(url) {
         for (const width of WIDTHS) {
             await ctx.send('Emulation.setDeviceMetricsOverride', { width, height: width === 390 ? 844 : 1080, deviceScaleFactor: 1, mobile: width === 390 });
             await sleep(1200);
+            await evalJs(ctx.send, 'window.scrollTo(0, 0)');
+            await sleep(250);
             const m = await evalJs(ctx.send, MEASURE);
             const key = `${width}:${m.overflowX ? m.docScroll : 0}`;
             if (m.overflowX && !seen.has(key)) {
                 seen.add(key);
                 problems.push(`${width}px overflow doc=${m.docScroll} body=${m.bodyScroll} ${JSON.stringify(m.over.slice(0, 3))}`);
+            }
+            if (width > 900) {
+                await evalJs(ctx.send, `window.scrollTo(0, document.getElementById('founders-showcase')?.offsetTop || 0)`);
+                await sleep(1400);
+                const d = await evalJs(ctx.send, DOCK_OVERLAP);
+                if (d.ok && d.overlap > 0) problems.push(`${width}px dock/founder overlap=${Math.round(d.overlap)} dock=${JSON.stringify(d.dock)} card=${JSON.stringify(d.card)}`);
+                await evalJs(ctx.send, 'window.scrollTo(0, 0)');
             }
         }
         if (ctx.errors.length) problems.push(`console: ${ctx.errors.slice(0, 2).join(' | ')}`);
