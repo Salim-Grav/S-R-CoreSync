@@ -268,12 +268,20 @@ async function check(url) {
     }
 }
 
-async function checkWithRetry(url, attempts = 2) {
-    let last = await check(url);
+async function checkAttempt(url) {
+    try {
+        return await check(url);
+    } catch (e) {
+        return { url, problems: [`exception: ${e.message}`] };
+    }
+}
+
+async function checkWithRetry(url, attempts = 3) {
+    let last = await checkAttempt(url);
     for (let attempt = 1; attempt < attempts && last.problems.length; attempt++) {
         console.log(`RETRY ${url} (attempt ${attempt + 1}) after: ${last.problems.slice(0, 2).join(' | ')}`);
         await sleep(2000);
-        last = await check(url);
+        last = await checkAttempt(url);
     }
     return last;
 }
@@ -287,14 +295,21 @@ try {
     browser = await launch(profile);
     const locales = process.env.SR_HEADER_LOCALES?.split(',') || LOCALES.header;
     console.log(`LOCALES header (${locales.length}): ${locales.join(',')}`);
+    const results = [];
     for (const locale of locales) {
         const result = await checkWithRetry(`http://127.0.0.1:${PORT}/${locale}/`);
+        results.push({ locale, url: result.url, problems: result.problems });
         if (result.problems.length) {
             failed++;
             console.log(`FAIL  ${result.url}`);
             for (const p of result.problems) console.log('        ! ' + p);
         } else {
             console.log(`PASS  ${result.url}  order=${result.data.brand}/${result.data.nav}/${result.data.actions}  rail=${result.data.railRight}  pwa=${result.data.pwaRight}`);
+        }
+    }
+    if (failed) {
+        for (const r of results) {
+            if (r.problems.length) console.log(`::error::Header audit ${r.locale}: ${r.problems.join(' | ')}`);
         }
     }
 } finally {
