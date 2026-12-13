@@ -34,6 +34,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import glob
 
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
@@ -115,6 +116,35 @@ def precompress():
     return cache
 
 
+def find_chrome():
+    """Locate a Chrome/Chromium binary; Playwright's build counts too."""
+    candidates = []
+    for env_name in ('CHROME_PATH', 'CHROME_BINARY', 'LH_CHROME_PATH'):
+        value = os.environ.get(env_name)
+        if value:
+            candidates.append(value)
+    candidates.extend([
+        r'C:\Program Files\Google\Chrome\Application\chrome.exe',
+        r'C:\Program Files (x86)\Google\Chrome\Application\chrome.exe',
+        r'C:\Program Files\Chromium\Application\chrome.exe',
+        '/usr/bin/google-chrome',
+        '/usr/bin/google-chrome-stable',
+        '/usr/bin/chromium',
+        '/usr/bin/chromium-browser',
+    ])
+    local = os.environ.get('LOCALAPPDATA') or os.environ.get('APPDATA')
+    if local:
+        candidates.extend(sorted(
+            glob.glob(os.path.join(local, 'ms-playwright', 'chromium-*',
+                                  'chrome-win64', 'chrome.exe')),
+            reverse=True,
+        ))
+    for path in candidates:
+        if path and os.path.isfile(path):
+            return path
+    return None
+
+
 def main():
     if not os.path.isdir(SITE):
         print('No build found - run scripts/prepare_publish_set.py first.')
@@ -134,11 +164,19 @@ def main():
     print('=' * 70)
     print('target: %s  (%d compressed files cached)' % (url, len(Handler.gz)))
 
+    cmd = ['npx', '--yes', 'lighthouse@12', url,
+           '--only-categories=performance',
+           '--output=json', '--output-path=' + out,
+           '--chrome-flags=--headless=new --no-sandbox', '--quiet']
+    chrome = find_chrome()
+    if chrome:
+        os.environ['CHROME_PATH'] = chrome
+        cmd += ['--chrome-path', chrome]
+        print('chrome: %s' % chrome)
+    else:
+        print('No Chrome/Chromium found; relying on the system default.')
+
     try:
-        cmd = ['npx', '--yes', 'lighthouse@12', url,
-               '--only-categories=performance',
-               '--output=json', '--output-path=' + out,
-               '--chrome-flags=--headless=new --no-sandbox', '--quiet']
         run = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True,
                              shell=(os.name == 'nt'))
     finally:
