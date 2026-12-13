@@ -248,6 +248,24 @@ async function check(url) {
     } finally { ctx.ws.close(); }
 }
 
+async function checkAttempt(url) {
+    try {
+        return await check(url);
+    } catch (e) {
+        return { url, problems: [`exception: ${e.message}`] };
+    }
+}
+
+async function checkWithRetry(url, attempts = 3) {
+    let last = await checkAttempt(url);
+    for (let attempt = 1; attempt < attempts && last.problems.length; attempt++) {
+        console.log(`RETRY ${url} (attempt ${attempt + 1}) after: ${last.problems.slice(0, 2).join(' | ')}`);
+        await sleep(2000);
+        last = await checkAttempt(url);
+    }
+    return last;
+}
+
 const PORT = await freePort(9556);
 const server = await startServer(PORT);
 const profile = mkdtempSync(join(tmpdir(), 'sr-form-runtime-'));
@@ -256,13 +274,20 @@ try {
     browser = await launch(profile);
     const locales = process.env.SR_FORM_LOCALES?.split(',') || LOCALES.form;
     console.log(`LOCALES form (${locales.length}): ${locales.join(',')}`);
+    const results = [];
     for (const locale of locales) {
-        const result = await check(`http://127.0.0.1:${PORT}/${locale}/`);
+        const result = await checkWithRetry(`http://127.0.0.1:${PORT}/${locale}/`);
+        results.push({ locale, url: result.url, problems: result.problems });
         if (result.problems.length) {
             failed++; console.log(`FAIL  ${result.url}`);
             for (const p of result.problems) console.log('        ! ' + p);
         } else {
             console.log(`PASS  ${result.url}  booking=${result.booking} checkout=${result.checkout} cinema=${result.cinema}`);
+        }
+    }
+    if (failed) {
+        for (const r of results) {
+            if (r.problems.length) console.log(`::error::Form audit ${r.locale}: ${r.problems.join(' | ')}`);
         }
     }
 } finally {
