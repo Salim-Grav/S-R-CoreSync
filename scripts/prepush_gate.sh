@@ -71,6 +71,10 @@ steps=(
   # الفحص القديم كان يقرأ href/src فقط، فمرّت 55 صورة مكسورة (مسارات لغات +
   # srcset مسطّح) دون أن يراها أحد. الآن يُبنى العرف الكامل ويُفحص كل مرشّح srcset.
   "$PY scripts/prepare_publish_set.py"
+  # [2026-12-13] performance budget is a blocker: payload + request count are
+  # deterministic, and _site is built immediately before this step.
+  # Requires Chrome/Chromium; check_perf_budget.py auto-detects it.
+  "$PY scripts/check_perf_budget.py"
   # [2026-12-07 — البند 25ب] حارس الاتجاه: قاعدة فيزيائية بلا انعكاس rtl
   # تنحرف بصمت على صفحات ar/ckb/ku. لا يطالب بالوصول إلى صفر (٣١٤ عنصراً
   # معروفاً في خط الأساس، أغلبها حزم جاهزة) بل يمنع النمو. لا نظير له في
