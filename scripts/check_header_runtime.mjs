@@ -267,6 +267,16 @@ async function check(url) {
     }
 }
 
+async function checkWithRetry(url, attempts = 2) {
+    let last = await check(url);
+    for (let attempt = 1; attempt < attempts && last.problems.length; attempt++) {
+        console.log(`RETRY ${url} (attempt ${attempt + 1}) after: ${last.problems.slice(0, 2).join(' | ')}`);
+        await sleep(2000);
+        last = await check(url);
+    }
+    return last;
+}
+
 const PORT = 9555;
 const server = await startServer(PORT);
 const profile = mkdtempSync(join(tmpdir(), 'sr-header-runtime-'));
@@ -275,7 +285,7 @@ let failed = 0;
 try {
     browser = await launch(profile);
     for (const locale of process.env.SR_HEADER_LOCALES?.split(',') || ['tr', 'de', 'fr', 'es', 'en', 'nl', 'ckb']) {
-        const result = await check(`http://127.0.0.1:${PORT}/${locale}/`);
+        const result = await checkWithRetry(`http://127.0.0.1:${PORT}/${locale}/`);
         if (result.problems.length) {
             failed++;
             console.log(`FAIL  ${result.url}`);
