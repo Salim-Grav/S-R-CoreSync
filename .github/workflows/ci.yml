@@ -178,6 +178,15 @@ jobs:
       - name: Audit Local Hero Order Parity
         run: python scripts/check_locale_header_order.py
 
+      # Runtime audits read _site, which is not tracked in git. Build the publish
+      # tree before the browser gates so they test the real artifact, not an
+      # empty/stale directory.
+      - name: Build the local site for runtime audits
+        run: python3 scripts/prepare_publish_set.py
+
+      - name: Verify the artifact (tracked files only, required files present)
+        run: python3 scripts/check_publish_set_integrity.py
+
       # Same choreography in a real browser: header order, rail/PWA edge and
       # hero budget must actually apply, not only exist in the markup.
       - name: Runtime Header Order Audit
@@ -229,14 +238,6 @@ jobs:
 
       - name: Validate GitHub Pages Publish Set
         run: python scripts/validate_publish_set.py
-
-      - name: Build the publish artifact
-        run: python scripts/prepare_publish_set.py
-
-      # The artefact is assembled from the working tree, so any file the app
-      # wrote there is copied into the public bundle.
-      - name: Verify the artifact (tracked files only, required files present)
-        run: python scripts/check_publish_set_integrity.py
 
       - name: Build & Verify Transactional E-mails
         run: python scripts/build_email_templates.py
