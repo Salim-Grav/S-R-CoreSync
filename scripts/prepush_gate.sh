@@ -75,6 +75,10 @@ steps=(
   # deterministic, and _site is built immediately before this step.
   # Requires Chrome/Chromium; check_perf_budget.py auto-detects it.
   "$PY scripts/check_perf_budget.py"
+  # [2026-12-13] the root booking modal is cloned into locale pages, where its
+  # ./assets URLs resolve under /locale/assets/. This guard opens the modal and
+  # requires the avatar image to load in every tested locale.
+  "node scripts/check_form_runtime.mjs"
   # [2026-12-07 — البند 25ب] حارس الاتجاه: قاعدة فيزيائية بلا انعكاس rtl
   # تنحرف بصمت على صفحات ar/ckb/ku. لا يطالب بالوصول إلى صفر (٣١٤ عنصراً
   # معروفاً في خط الأساس، أغلبها حزم جاهزة) بل يمنع النمو. لا نظير له في
