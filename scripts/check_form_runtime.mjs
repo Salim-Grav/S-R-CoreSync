@@ -112,6 +112,19 @@ async function evalJs(send, expression) {
     return r?.result?.value;
 }
 
+async function waitForAvatar(send, attempts = 40) {
+    let last = null;
+    for (let i = 0; i < attempts; i++) {
+        last = await evalJs(send, `(() => {
+            const img = document.querySelector('#executiveBookingModal img[src*="founder-salim.webp"]');
+            return img ? { complete: img.complete, nw: img.naturalWidth, src: img.currentSrc || img.getAttribute('src') } : null;
+        })()`);
+        if (last && last.complete && last.nw) return last;
+        await sleep(100);
+    }
+    return last;
+}
+
 const STUB = `(() => {
     window.__lead = null; window.__open = null; window.__alert = null;
     window.alert = (m) => { window.__alert = String(m); };
@@ -206,11 +219,7 @@ async function check(url) {
         }))()`);
 
         await evalJs(ctx.send, `window.closeFounderCinema?.(); window.openExecutiveBookingModal?.();`);
-        await sleep(700);
-        const avatar = await evalJs(ctx.send, `(() => {
-            const img = document.querySelector('#executiveBookingModal img[src*="founder-salim.webp"]');
-            return img ? { complete: img.complete, nw: img.naturalWidth, src: img.currentSrc || img.getAttribute('src') } : null;
-        })()`);
+        const avatar = await waitForAvatar(ctx.send);
         const problems = [];
         if (!avatar) problems.push('booking avatar missing in modal');
         else if (!avatar.complete || !avatar.nw) problems.push(`booking avatar failed to load: ${avatar.src} nw=${avatar.nw}`);

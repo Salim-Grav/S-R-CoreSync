@@ -194,10 +194,11 @@ jobs:
 
       # Form and responsive guards use the same scripts/runtime_locales.json
       # source as the pre-push gate, so CI and local cannot silently diverge.
-      - name: Runtime Form & Responsive Audits
-        run: |
-          node scripts/check_form_runtime.mjs
-          node scripts/check_responsive_runtime.mjs
+      - name: Runtime Form Audit
+        run: node scripts/check_form_runtime.mjs
+
+      - name: Runtime Responsive Audit
+        run: node scripts/check_responsive_runtime.mjs
 
       # Advisory until the 92-ID-per-locale feature gap is closed. It prints
       # the exact missing IDs and flips to blocking without continue-on-error.

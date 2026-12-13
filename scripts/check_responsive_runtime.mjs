@@ -167,13 +167,15 @@ async function check(url) {
                 problems.push(`${width}px overflow doc=${m.docScroll} body=${m.bodyScroll} ${JSON.stringify(m.over.slice(0, 3))}`);
             }
             if (width > 900) {
-                await evalJs(ctx.send, `window.scrollTo(0, document.getElementById('founders-showcase')?.offsetTop || 0)`);
-                await sleep(1400);
-                const d = await evalJs(ctx.send, DOCK_OVERLAP);
-                if (d.ok && d.overlap > 0) problems.push(`${width}px dock/founder overlap=${Math.round(d.overlap)} dock=${JSON.stringify(d.dock)} card=${JSON.stringify(d.card)}`);
-                await evalJs(ctx.send, 'window.scrollTo(0, 0)');
-            }
-        }
+                            await evalJs(ctx.send, 'document.fonts ? document.fonts.ready.then(() => true) : true');
+                            await sleep(300);
+                            await evalJs(ctx.send, `window.scrollTo(0, document.getElementById('founders-showcase')?.offsetTop || 0)`);
+                            await sleep(2200);
+                            const d = await evalJs(ctx.send, DOCK_OVERLAP);
+                            if (d.ok && d.overlap > 0) problems.push(`${width}px dock/founder overlap=${Math.round(d.overlap)} dock=${JSON.stringify(d.dock)} card=${JSON.stringify(d.card)}`);
+                            await evalJs(ctx.send, 'window.scrollTo(0, 0)');
+                        }
+                    }
         if (ctx.errors.length) problems.push(`console: ${ctx.errors.slice(0, 2).join(' | ')}`);
         return { url, problems };
     } finally { ctx.ws.close(); }
