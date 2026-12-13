@@ -165,7 +165,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <title>S&R CoreSync Intelligent Solutions - Connected Systems | Enterprise-Software, Cloud-ERP & KI-Architektur</title>
+    <title>S&amp;R CoreSync | Interaktive Cloud-ERP-Demonstration</title>
     <link rel="icon" type="image/png" sizes="256x256" href="../assets/i18n/intl/sr-core-emblem-256.png?v=sovereign2026_fixed">
     <link rel="icon" type="image/svg+xml" href="../assets/i18n/intl/sr-core-emblem.svg?v=sovereign2026_fixed">
     <link rel="alternate icon" type="image/png" href="../assets/favicon-96.png">
@@ -234,7 +234,7 @@
         <aside class="portal-sidebar">
             <div class="nav-item active" id="tourNav-overview" data-sr-call="switchPortalTab" data-sr-args='["overview"]' data-sr-this="last">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
-                <span>Executive Dashboard</span>
+                <span>Geschäftsführungs-Dashboard</span>
             </div>
             <div class="nav-item" id="tourNav-erp" data-sr-call="switchPortalTab" data-sr-args='["erp"]' data-sr-this="last">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
@@ -263,7 +263,7 @@
 
             <div class="nav-item" id="tourNav-roi" data-sr-call="switchPortalTab" data-sr-args='["roi"]' data-sr-this="last">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v12M15 9.5H9.5a2.5 2.5 0 0 0 0 5h5a2.5 2.5 0 0 1 0 5H9"></path></svg>
-                <span>Smart ROI Calculator</span>
+                <span>Intelligenter ROI-Rechner</span>
             </div>
 
 
@@ -319,9 +319,9 @@
                             <span class="cur-label">Steuermodell:</span>
                             <select id="globalVatSelector" onchange="setGlobalVat(this.value)" class="cur-select-vat" title="Select financial tax regime" aria-label="Select financial tax regime">
                                 <option value="0.21" selected>🇳🇱 Deutsche MwSt (19%)</option>
-                                <option value="0.09">🇳🇱 Reduced BTW (9%)</option>
-                                <option value="0.15">🇸🇦 GCC VAT (15%)</option>
-                                <option value="0.00">🌐 Tax Exempt (0%)</option>
+                                <option value="0.09">🇳🇱 Ermäßigter MwSt.-Satz (9%)</option>
+                                <option value="0.15">🇸🇦 GCC-Mehrwertsteuer (15%)</option>
+                                <option value="0.00">🌐 Steuerbefreit (0%)</option>
                             </select>
                         </div>
                         <div class="cur-summary-chip">
@@ -2022,7 +2022,7 @@
                     document.exitFullscreen().catch(() => {});
                 }
                 btn.classList.remove('active');
-                btn.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path></svg> <span>Client View [P]</span>`;
+                btn.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path></svg> <span>Kundenansicht [P]</span>`;
             }
         }
 
