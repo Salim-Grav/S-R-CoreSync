@@ -14,6 +14,7 @@ Any future section insertion, removal, reorder or strip edit that breaks
 parity fails CI before it can reach main.
 """
 import sys
+from html.parser import HTMLParser
 from pathlib import Path
 
 sys.stdout.reconfigure(encoding='utf-8')
@@ -46,6 +47,47 @@ def ordered_sections(doc):
     return [s.get('id') for s in doc.xpath('//section') if s.get('id')]
 
 
+class _SectionTree(HTMLParser):
+    """Section order/parents using explicit </section> tags only.
+
+    lxml's HTML parser can leave a section open when a large table/foreign
+    construct confuses its recovery, which produced a false
+    '#pricing contains a nested section' on portals. The browser DOM is the
+    authority; this tree follows the explicit section tags and ignores
+    non-section elements, so structural parity checks the markup that
+    actually defines the page skeleton.
+    """
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.order = []
+        self.parents = {}
+        self.stack = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() != 'section':
+            return
+        sid = dict(attrs).get('id')
+        parent = self.stack[-1] if self.stack else None
+        if sid:
+            self.order.append(sid)
+            self.parents[sid] = parent
+        self.stack.append(sid)
+
+    def handle_endtag(self, tag):
+        if tag.lower() != 'section':
+            return
+        if self.stack:
+            self.stack.pop()
+
+
+def section_parents(raw):
+    parser = _SectionTree()
+    parser.feed(raw)
+    parser.close()
+    return parser.parents
+
+
 def check_root(doc, faults):
     order = ordered_sections(doc)
     if not order:
@@ -68,7 +110,7 @@ def check_root(doc, faults):
     return order
 
 
-def check_portal(lang, doc, root_order, faults):
+def check_portal(lang, doc, raw, root_order, faults):
     # 1) ordered skeleton parity, no nesting
     order = ordered_sections(doc)
     if order != root_order:
@@ -76,11 +118,10 @@ def check_portal(lang, doc, root_order, faults):
         return
     # [2026-11-27] #trust-metrics moved inside the hero's centre stage (under the
     # System-Setup bar) by owner request, so it is the one permitted nested section.
-    for parent in doc.xpath('//section[.//section]'):
-        nested = [s for s in parent.xpath('.//section')
-                  if s.get('id') != 'trust-metrics']
-        if nested:
-            faults.append(f'{lang}: section #{parent.get("id")} contains a nested section')
+    parents = section_parents(raw)
+    for sid, parent in parents.items():
+        if parent is not None and sid != 'trust-metrics':
+            faults.append(f'{lang}: section #{sid} is nested inside #{parent}')
 
     # 2) trust-metrics strip
     tm = doc.xpath('//section[@id="trust-metrics"]')
@@ -152,7 +193,8 @@ def main():
             faults.append(f'{lang}: index.html missing')
             continue
         doc = LH.fromstring(p.read_text(encoding='utf-8', errors='replace'))
-        check_portal(lang, doc, root_order, faults)
+        check_portal(lang, doc, p.read_text(encoding='utf-8', errors='replace'),
+                    root_order, faults)
         checked.append(lang)
 
     if faults:
