@@ -1,0 +1,25 @@
+{
+  "header": [
+    "tr",
+    "de",
+    "fr",
+    "es",
+    "en",
+    "nl",
+    "ckb"
+  ],
+  "form": [
+    "tr",
+    "en",
+    "de",
+    "nl",
+    "ckb"
+  ],
+  "responsive": [
+    "tr",
+    "en",
+    "de",
+    "nl",
+    "ckb"
+  ]
+}

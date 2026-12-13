@@ -79,8 +79,10 @@ steps=(
   # ./assets URLs resolve under /locale/assets/. This guard opens the modal and
   # requires the avatar image to load in every tested locale.
   "node scripts/check_form_runtime.mjs"
-  # Runtime guards for the global header and 28-locale responsive matrix; these
-  # catch drift that static build parity cannot see (order, rail/PWA sizes, 390px).
+  # Runtime guards for the global header and responsive matrix, using the
+  # shared scripts/runtime_locales.json list (the same source as CI).
+  # They catch drift that static build parity cannot see (order, rail/PWA sizes,
+  # 390px, and the dock/founder overlap).
   "node scripts/check_header_runtime.mjs"
   "node scripts/check_responsive_runtime.mjs"
   # [2026-12-07 — البند 25ب] حارس الاتجاه: قاعدة فيزيائية بلا انعكاس rtl

@@ -6,7 +6,7 @@
  * Usage: node scripts/check_responsive_runtime.mjs
  */
 import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, createReadStream } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, createReadStream } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import http from 'node:http';
@@ -14,6 +14,7 @@ import net from 'node:net';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const SITE = resolve(process.env.SR_SITE_DIR || process.cwd(), '_site');
+const LOCALES = JSON.parse(readFileSync(new URL('./runtime_locales.json', import.meta.url), 'utf8'));
 const BROWSER_CANDIDATES = [
     process.env.SR_BROWSER,
     '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser',
@@ -184,15 +185,17 @@ const profile = mkdtempSync(join(tmpdir(), 'sr-responsive-'));
 let browser; let failed = 0;
 try {
     browser = await launch(profile);
-    for (const locale of process.env.SR_RESPONSIVE_LOCALES?.split(',') || ['tr', 'en', 'de', 'nl', 'ckb']) {
-        const result = await check(`http://127.0.0.1:${PORT}/${locale}/`);
-        if (result.problems.length) {
-            failed++; console.log(`FAIL  ${result.url}`);
-            for (const p of result.problems) console.log('        ! ' + p);
-        } else {
-            console.log(`PASS  ${result.url}  widths=${WIDTHS.join('/')}`);
+    const locales = process.env.SR_RESPONSIVE_LOCALES?.split(',') || LOCALES.responsive;
+        console.log(`LOCALES responsive (${locales.length}): ${locales.join(',')}`);
+        for (const locale of locales) {
+            const result = await check(`http://127.0.0.1:${PORT}/${locale}/`);
+            if (result.problems.length) {
+                failed++; console.log(`FAIL  ${result.url}`);
+                for (const p of result.problems) console.log('        ! ' + p);
+            } else {
+                console.log(`PASS  ${result.url}  widths=${WIDTHS.join('/')}`);
+            }
         }
-    }
 } finally {
     if (browser) browser.kill(); server.close();
 }
