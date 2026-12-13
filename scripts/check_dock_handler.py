@@ -33,13 +33,13 @@ Exit 0 = invariant holds, 1 = drift detected.
 """
 import os
 import re
-import subprocess
 import sys
 
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from gitutil import git
 
 CALL_RE = re.compile(r'on\s*=\s*["\'][^"\']*toggleAppleDockLaunchpad\s*\(', re.I)
 DEFINE_RE = re.compile(
@@ -48,8 +48,8 @@ DEFINE_RE = re.compile(
 
 
 def tracked_html():
-    out = subprocess.run(
-        ['git', 'ls-files', '*.html'], cwd=ROOT, capture_output=True,
+    out = git(
+        'ls-files', '*.html', cwd=ROOT, capture_output=True,
         text=True, check=True).stdout.splitlines()
     # Landing + demo pages only (top level or one language folder deep);
     # skip the _site/dist build mirrors and nested product pages.

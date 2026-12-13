@@ -221,7 +221,7 @@ async function check(url) {
         if (!checkoutClosed) problems.push('checkout modal did not close after settlement');
         if (!cinemaState.ok) problems.push(`cinema setup: ${JSON.stringify(cinemaState)}`);
         else {
-            if (!/Raed|رائد/i.test(cinemaState.name || '')) problems.push(`cinema did not switch to Raed: ${cinemaState.name}`);
+            if (!/Raed|رائد|Раед/i.test(cinemaState.name || '')) problems.push(`cinema did not switch to Raed: ${cinemaState.name}`);
             if (!cinemaState.active) problems.push('cinema modal closed unexpectedly');
             if (typeof cinemaState.videoPaused !== 'boolean') problems.push('cinema video state unavailable');
         }

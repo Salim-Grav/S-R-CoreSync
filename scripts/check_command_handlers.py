@@ -34,13 +34,13 @@ Exit 0 = invariant holds, 1 = undefined handler found.
 """
 import os
 import re
-import subprocess
 import sys
 
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from gitutil import git
 
 HANDLER_ATTR_RE = re.compile(
     r'''\son[a-z]+\s*=\s*(?:"([^"]*)"|'([^']*)')''', re.I)
@@ -71,8 +71,8 @@ BUILTINS = {
 
 
 def tracked_pages():
-    out = subprocess.run(
-        ['git', 'ls-files', '*.html'], cwd=ROOT, capture_output=True,
+    out = git(
+        'ls-files', '*.html', cwd=ROOT, capture_output=True,
         text=True, check=True).stdout.splitlines()
     keep = []
     for rel in out:
