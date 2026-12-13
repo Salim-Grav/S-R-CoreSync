@@ -14,6 +14,7 @@ counts is 2, which absorbs translation-driven differences.
 import argparse
 import json
 import pathlib
+import re
 import sys
 
 from lxml import html as LH
@@ -33,22 +34,68 @@ BLOCKING_METRICS = ("li", "tr", "h2h3")
 ADVISORY_METRICS = ("cards", "btn")
 
 
+SECTION_OPEN = re.compile(r"<section\b[^>]*>", re.IGNORECASE)
+SECTION_CLOSE = re.compile(r"</section\s*>", re.IGNORECASE)
+SECTION_ID = re.compile(r"\bid=[\"']([^\"']+)[\"']", re.IGNORECASE)
+
+
+def section_spans(raw):
+    """Map section id -> (start, end) using explicit <section>/</section> tags.
+
+    lxml's HTML recovery can leave #pricing open across the whole page in some
+    locales, which makes its descendant counts absorb every later section. The
+    browser DOM is the authority; this span map follows the explicit tags and
+    keeps each section's metrics scoped to its own markup.
+    """
+    events = []
+    for m in SECTION_OPEN.finditer(raw):
+        idm = SECTION_ID.search(m.group(0))
+        events.append((m.start(), 0, idm.group(1) if idm else None, m.start()))
+    for m in SECTION_CLOSE.finditer(raw):
+        events.append((m.start(), 1, None, m.end()))
+    events.sort(key=lambda item: (item[0], item[1]))
+
+    spans = {}
+    stack = []
+    for pos, kind, key, end in events:
+        if kind == 0:
+            stack.append((key, pos))
+        elif stack:
+            key, start = stack.pop()
+            spans[key] = (start, end)
+    return spans
+
+
 def fingerprint(path):
     raw = pathlib.Path(path).read_text(encoding="utf-8", errors="replace")
     doc = LH.fromstring(raw)
     body = doc.body if doc.body is not None else doc
     sections = []
+    spans = section_spans(raw)
     for el in body.iter("section"):
         key = el.get("id") or (el.get("class") or "").split(" ")[0] or el.tag
-        sections.append({
-            "key": key,
-            "cards": len(el.xpath(".//*[contains(@class,'card')]")),
-            "li": len(el.xpath(".//li")),
-            "tr": len(el.xpath(".//tr")),
-            "h2h3": len(el.xpath(".//h2|.//h3")),
-            "btn": len(el.xpath(".//button|.//a[contains(@class,'btn')]")),
-            "words": len(" ".join(el.itertext()).split()),
-        })
+        span = spans.get(key)
+        if span:
+            frag = LH.fromstring(raw[span[0]:span[1]])
+            sections.append({
+                "key": key,
+                "cards": len(frag.xpath(".//*[contains(@class,'card')]")),
+                "li": len(frag.xpath(".//li")),
+                "tr": len(frag.xpath(".//tr")),
+                "h2h3": len(frag.xpath(".//h2|.//h3")),
+                "btn": len(frag.xpath(".//button|.//a[contains(@class,'btn')]")),
+                "words": len(" ".join(frag.itertext()).split()),
+            })
+        else:
+            sections.append({
+                "key": key,
+                "cards": len(el.xpath(".//*[contains(@class,'card')]")),
+                "li": len(el.xpath(".//li")),
+                "tr": len(el.xpath(".//tr")),
+                "h2h3": len(el.xpath(".//h2|.//h3")),
+                "btn": len(el.xpath(".//button|.//a[contains(@class,'btn')]")),
+                "words": len(" ".join(el.itertext()).split()),
+            })
     footers = len(body.xpath(".//footer"))
     return {"sections": sections, "footers": footers, "bytes": len(raw)}
 
