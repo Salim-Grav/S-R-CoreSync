@@ -115,7 +115,10 @@ warn_total=0
 for step in "${steps[@]}"; do
   # [2026-11-27] 300s كانت تضيّق على السنتينل على ويندوز تحت حِمل (قِيس 396s
   # مقابل 128s في تشغيل هادئ) فيسقط بمهلة 124 لا بفشل حقيقي. المهلة liveness لا صحّة.
-  out=$(timeout 600 $step 2>&1)
+  # [2026-12-13] 20-locale runtime matrices exceed the old 600s per-step
+  # cap (they fail with 124, not a real assertion failure). Give the whole
+  # matrix 1200s so a slow-but-passing browser run cannot look red.
+  out=$(timeout 1200 $step 2>&1)
   code=$?
   last_line=$(printf '%s\n' "$out" | tail -1)
   if [ $code -eq 0 ]; then
