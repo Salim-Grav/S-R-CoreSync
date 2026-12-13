@@ -12,6 +12,23 @@
   var BLOCK_IDS = ['projectModalKpiBox', 'projectModalTechPills', 'srEuropeanComplianceRibbon', 'demo-sync-banner', 'voicePlannerStatus'];
   var INLINE_IDS = ['socialCheckoutItemTitle'];
 
+  // Root-owned modals are cloned into locale pages. Their `./assets/...` URLs
+  // resolve against the locale document (e.g. /de/assets/...), so rewrite them
+  // to the root document URL before insertion.
+  function rewriteAssets(node, baseUrl) {
+    if (!node) { return; }
+    var selector = 'img[src], source[src], video[poster], audio[src]';
+    node.querySelectorAll(selector).forEach(function (el) {
+      ['src', 'poster'].forEach(function (attr) {
+        var value = el.getAttribute(attr);
+        if (!value || /^(https?:|mailto:|tel:|#|data:|blob:|\/)/.test(value)) { return; }
+        if (value.indexOf('./assets/') === 0 || value.indexOf('assets/') === 0) {
+          el.setAttribute(attr, new URL(value, baseUrl).href);
+        }
+      });
+    });
+  }
+
   function inject() {
     if (!script) { return; }
     var rootUrl = new URL('../../index.html', script.src).href;
@@ -26,7 +43,9 @@
           if (document.getElementById(id)) { return; }
           var source = rootDoc.getElementById(id);
           if (!source) { return; }
-          document.body.appendChild(source.cloneNode(true));
+          var node = source.cloneNode(true);
+          rewriteAssets(node, rootUrl);
+          document.body.appendChild(node);
         });
 
         function placeBlock(id, node) {
@@ -62,6 +81,7 @@
             var box = source.closest('.project-tech-box');
             if (box) { node = box.cloneNode(true); }
           }
+          rewriteAssets(node, rootUrl);
           placeBlock(id, node);
         });
 

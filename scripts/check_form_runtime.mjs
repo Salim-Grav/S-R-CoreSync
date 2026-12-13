@@ -204,7 +204,15 @@ async function check(url) {
             soundMuted: document.getElementById('cinemaVideoSalim')?.muted,
         }))()`);
 
+        await evalJs(ctx.send, `window.closeFounderCinema?.(); window.openExecutiveBookingModal?.();`);
+        await sleep(700);
+        const avatar = await evalJs(ctx.send, `(() => {
+            const img = document.querySelector('#executiveBookingModal img[src*="founder-salim.webp"]');
+            return img ? { complete: img.complete, nw: img.naturalWidth, src: img.currentSrc || img.getAttribute('src') } : null;
+        })()`);
         const problems = [];
+        if (!avatar) problems.push('booking avatar missing in modal');
+        else if (!avatar.complete || !avatar.nw) problems.push(`booking avatar failed to load: ${avatar.src} nw=${avatar.nw}`);
         if (!booking.ok) problems.push(`booking setup: ${booking.why || 'failed'}`);
         else {
             if (!bookingState.lead) problems.push('booking did not dispatch a lead');
