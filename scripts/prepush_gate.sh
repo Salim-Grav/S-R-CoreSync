@@ -80,7 +80,8 @@ steps=(
   # requires the avatar image to load in every tested locale.
   "node scripts/check_form_runtime.mjs"
   # Runtime guards for the global header and responsive matrix, using the
-  # shared scripts/runtime_locales.json list (the same source as CI).
+  # shared scripts/runtime_locales.json list. The gate runs the full 28;
+  # default CI uses a 10-locale smoke, and runtime-expanded.yml runs 28.
   # They catch drift that static build parity cannot see (order, rail/PWA sizes,
   # 390px, and the dock/founder overlap).
   "node scripts/check_header_runtime.mjs"

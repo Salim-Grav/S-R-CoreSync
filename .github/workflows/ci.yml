@@ -187,18 +187,19 @@ jobs:
       - name: Verify the artifact (tracked files only, required files present)
         run: python3 scripts/check_publish_set_integrity.py
 
-      # Same choreography in a real browser: header order, rail/PWA edge and
-      # hero budget must actually apply, not only exist in the markup.
+      # Default CI keeps a fast smoke: header 7 + form/responsive batch 1 (10).
+      # The full 28-locale matrix runs in .github/workflows/runtime-expanded.yml
+      # (manual/weekly), so a normal push stays fast while coverage remains complete.
       - name: Runtime Header Order Audit
         run: node scripts/check_header_runtime.mjs
 
-      # Form and responsive guards use the same scripts/runtime_locales.json
-      # source as the pre-push gate, so CI and local cannot silently diverge.
-      - name: Runtime Form Audit
-        run: node scripts/check_form_runtime.mjs
-
-      - name: Runtime Responsive Audit
-        run: node scripts/check_responsive_runtime.mjs
+      - name: Runtime Form & Responsive Smoke (batch 1)
+        env:
+          SR_FORM_LOCALES: tr,en,de,nl,ckb,fr,es,it,pt,pl
+          SR_RESPONSIVE_LOCALES: tr,en,de,nl,ckb,fr,es,it,pt,pl
+        run: |
+          node scripts/check_form_runtime.mjs
+          node scripts/check_responsive_runtime.mjs
 
       # Advisory until the 92-ID-per-locale feature gap is closed. It prints
       # the exact missing IDs and flips to blocking without continue-on-error.
