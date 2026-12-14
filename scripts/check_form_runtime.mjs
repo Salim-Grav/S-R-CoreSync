@@ -50,12 +50,16 @@ function startServer(port) {
 
 async function freePort(preferred) {
     for (const p of [preferred, 0]) {
+        let assigned = p;
         const ok = await new Promise((r) => {
             const s = net.createServer();
             s.once('error', () => r(false));
-            s.listen(p, '127.0.0.1', () => s.close(() => r(true)));
+            s.listen(p, '127.0.0.1', () => {
+                assigned = s.address().port;
+                s.close(() => r(true));
+            });
         });
-        if (ok) return p;
+        if (ok) return assigned;
     }
     throw new Error('no free port');
 }

@@ -187,16 +187,16 @@ jobs:
       - name: Verify the artifact (tracked files only, required files present)
         run: python3 scripts/check_publish_set_integrity.py
 
-      # Default CI keeps a fast smoke: header 7 + form/responsive batch 1 (10).
+      # Default CI keeps a fast smoke: header 7 + form/responsive 5.
       # The full 28-locale matrix runs in .github/workflows/runtime-expanded.yml
       # (manual/weekly), so a normal push stays fast while coverage remains complete.
       - name: Runtime Header Order Audit
         run: node scripts/check_header_runtime.mjs
 
-      - name: Runtime Form & Responsive Smoke (batch 1)
+      - name: Runtime Form & Responsive Smoke (5)
         env:
-          SR_FORM_LOCALES: tr,en,de,nl,ckb,fr,es,it,pt,pl
-          SR_RESPONSIVE_LOCALES: tr,en,de,nl,ckb,fr,es,it,pt,pl
+          SR_FORM_LOCALES: tr,en,de,nl,ckb
+          SR_RESPONSIVE_LOCALES: tr,en,de,nl,ckb
         run: |
           node scripts/check_form_runtime.mjs
           node scripts/check_responsive_runtime.mjs
