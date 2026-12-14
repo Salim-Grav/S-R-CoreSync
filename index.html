@@ -2819,7 +2819,7 @@
         <button type="button" class="floating-follow__link floating-follow__link--chat floating-follow__chat-bottom"
             id="floatingFollowChatBtn" aria-label="المساعد الذكي والمحادثة المباشرة"
             title="المساعد الذكي المؤسسي | المحادثة الفورية" data-sr-call="toggleAiChat"
-            onclick="window.toggleAiChat && window.toggleAiChat()">
+            data-sr-call="toggleAiChat">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
                 <path
                     d="M12 2a9 9 0 0 1 9 9c0 3.1-1.6 5.9-4 7.5V21a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-2.5A9 9 0 0 1 3 11a9 9 0 0 1 9-9z" />
@@ -2833,7 +2833,7 @@
 
     <!-- زر العودة للأعلى (Floating Back-to-Top) -->
     <div class="floating-actions">
-        <button id="goTop" aria-label="العودة إلى الأعلى" onclick="window.scrollTo({top: 0, behavior: 'smooth'});">
+        <button id="goTop" aria-label="العودة إلى الأعلى" data-sr-chain="['__scrollToTop__']">
             <span class="border-progress"></span>
             <span class="ic-wrap">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -2905,7 +2905,7 @@
                                         <li class="menu-item nav-more-dropdown" id="navMoreDropdown">
                                             <button type="button" class="item-link link text-caption nav-more-btn"
                                                 id="navMoreBtn" aria-expanded="false" aria-haspopup="true"
-                                                onclick="toggleNavMore(event)" aria-label="المزيد من الروابط والأقسام">
+                                                data-sr-call="toggleNavMore" data-sr-event aria-label="المزيد من الروابط والأقسام">
                                                 <span class="gold-accent">05+ /</span>
                                                 <span>المصادر و ROI</span>
                                                 <svg class="nav-more-chevron" viewBox="0 0 24 24" width="10" height="10"
@@ -2938,7 +2938,7 @@
                             <!-- 3. أدوات الاتصال السريع وتغيير اللغة وقائمة الهاتف (مرتبة LTR بأناقة مطلقة) -->
                             <div class="header-col-actions">
                                 <button type="button" class="btn-pwa-header" data-sr-pwa-install
-                                    onclick="srPromptPwaInstall()"
+                                    data-sr-call="srPromptPwaInstall"
                                     title="تثبيت S&amp;R CoreSync كتطبيق مستقل على جهازك"><svg viewBox="0 0 24 24"
                                         width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"
                                         aria-hidden="true">
@@ -5835,7 +5835,7 @@
                                             data-sr-args='["civicsync"]' title="تشغيل فوري تفاعلي في المتصفح">
                                             <span>⚡ تشغيل فوري</span>
                                         </button>
-                                        <a href="#work" onclick="navigateToPlatformWork('civicsync'); return false;"
+                                        <a href="#work" data-sr-call="navigateToPlatformWork" data-sr-args='["civicsync"]' data-sr-prevent
                                             class="btn-live-preview software-btn-sim" title="استعراض دراسة الحالة الكاملة">
                                             <span>📄 دراسة الحالة</span>
                                         </a>
@@ -5904,7 +5904,7 @@
                                             data-sr-args='["healthbridge"]' title="تشغيل فوري تفاعلي في المتصفح">
                                             <span>⚡ تشغيل فوري</span>
                                         </button>
-                                        <a href="#work" onclick="navigateToPlatformWork('healthbridge'); return false;"
+                                        <a href="#work" data-sr-call="navigateToPlatformWork" data-sr-args='["healthbridge"]' data-sr-prevent
                                             class="btn-live-preview software-btn-sim" title="استعراض دراسة الحالة الكاملة">
                                             <span>📄 دراسة الحالة</span>
                                         </a>
@@ -5973,7 +5973,7 @@
                                             data-sr-args='["omnibakery"]' title="تشغيل فوري تفاعلي في المتصفح">
                                             <span>⚡ تشغيل فوري</span>
                                         </button>
-                                        <a href="#work" onclick="navigateToPlatformWork('omnibakery'); return false;"
+                                        <a href="#work" data-sr-call="navigateToPlatformWork" data-sr-args='["omnibakery"]' data-sr-prevent
                                             class="btn-live-preview software-btn-sim" title="استعراض دراسة الحالة الكاملة">
                                             <span>📄 دراسة الحالة</span>
                                         </a>
@@ -6964,7 +6964,7 @@
                 <button type="button" class="hero-quick-portal-btn" data-sr-call="openExecutiveBookingModal">حجز استشارة
                     خاصة 👔</button>
                 <span class="hero-portal-sep">•</span>
-                <button type="button" class="hero-sound-toggle-btn" id="srSoundToggleBtn" onclick="toggleSoundMute()"
+                <button type="button" class="hero-sound-toggle-btn" id="srSoundToggleBtn" data-sr-call="toggleSoundMute"
                     title="تبديل المؤثرات الصوتية اللمسية">🔊 صوت الواجهة</button>
             </div>
         </section>
@@ -7743,14 +7743,14 @@
 
                 <!-- أزرار التنقل والترقيم -->
                 <div class="group-btn-slider">
-                    <div class="nav-prev-swiper lh-1 cs-pointer" onclick="testimonialSwiper.slidePrev()">
+                    <div class="nav-prev-swiper lh-1 cs-pointer" data-sr-chain="__swiper_prev__">
                         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
                             stroke-width="2.5">
                             <path d="M15 19l-7-7 7-7" />
                         </svg>
                     </div>
                     <div class="sw-dot-default tf-sw-pagination"></div>
-                    <div class="nav-next-swiper lh-1 cs-pointer" onclick="testimonialSwiper.slideNext()">
+                    <div class="nav-next-swiper lh-1 cs-pointer" data-sr-chain="__swiper_next__">
                         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
                             stroke-width="2.5">
                             <path d="M9 5l7 7-7 7" />
@@ -8798,7 +8798,7 @@
                                     اخترته في الجلسة التجريبية.</p>
                             </div>
                             <button type="button" class="demo-sync-close"
-                                onclick="document.getElementById('demo-sync-banner').style.display='none'"
+                                data-sr-chain="['__hideBanner__:demo-sync-banner']"
                                 aria-label="إغلاق">✕</button>
                         </div>
                         <form class="form-cta" data-sr-call="submitContactForm" data-sr-event="1" data-sr-on="submit"
@@ -9302,7 +9302,7 @@
     <!-- القائمة الجانبية الفاخرة للجوال والأجهزة اللوحية (Luxury Off-Canvas Mobile Menu) -->
     <div class="offcanvas-menu" id="mobileMenu" aria-hidden="true" role="dialog" aria-modal="true">
         <div class="offcanvas-menu-header">
-            <div class="brand-logo-site brand-logo-preview-trigger" onclick="closeMobileMenu(); openLogoLightbox(event)"
+            <div class="brand-logo-site brand-logo-preview-trigger" data-sr-chain="['closeMobileMenu', 'openLogoLightbox:__EVENT__']"
                 role="button" tabindex="0"
                 title="S&amp;R CoreSync - انقر لعرض الشعار بالكامل">
                 <img src="./assets/sr-badge-official-192w.webp"
@@ -9437,11 +9437,11 @@
         </div>
         <div class="offcanvas-actions-footer">
             <button type="button" class="tf-btn btn-vip-header w-100 justify-content-center py-2"
-                onclick="closeMobileMenu(); openExecutiveBookingModal();">
+                data-sr-chain="['closeMobileMenu', 'openExecutiveBookingModal']">
                 <span>حجز استشارة تنفيذية خاصة 👔</span>
             </button>
             <button type="button" class="tf-btn btn-portal-header w-100 justify-content-center py-2"
-                onclick="closeMobileMenu(); openClientPortalModal();">
+                data-sr-chain="['closeMobileMenu', 'openClientPortalModal']">
                 <span>بوابة العملاء الآمنة 🔐</span>
             </button>
             <a href="https://wa.me/31618111116" target="_blank" rel="noopener noreferrer"
@@ -10529,7 +10529,7 @@
                     <span>دخول بيئة النظام التجريبي التفاعلي الكامل</span>
                 </a>
                 <button type="button" class="sr-exec-btn exec-stage-btn-glass sr-demo-modal-custom-tour-btn"
-                    onclick="closeLiveDemoQuickModal(); openExecutiveBookingModal('both');">
+                    data-sr-chain="['closeLiveDemoQuickModal', 'openExecutiveBookingModal:both']">
                     <span>طلب جولة حية مخصصة لشركتك</span>
                 </button>
             </div>
@@ -10933,7 +10933,7 @@
                         <div class="sw-key-box sw-key-box--nomargin">
                             <span id="checkoutSuccessKey" class="sw-key-code">SRTX-PRO-2026-PAID-98A1</span>
                             <button type="button" class="sw-btn-copy-key"
-                                onclick="navigator.clipboard.writeText(document.getElementById('checkoutSuccessKey').textContent); alert('📋 تم نسخ مفتاحك بنجاح!');">نسخ
+                                data-sr-chain="['__copyCheckoutKey__']">نسخ
                                 المفتاح 📋</button>
                         </div>
                     </div>
@@ -10941,7 +10941,7 @@
 
                 <div class="sw-action-row sw-action-row--nomargin">
                     <button type="button" class="sw-btn-exe-dl"
-                        onclick="closeSoftwareCheckoutModal(); openSoftwareLiveApp('taxsync');">
+                        data-sr-chain="['closeSoftwareCheckoutModal', 'openSoftwareLiveApp:taxsync']">
                         <span>⚡ تشغيل فوري في المتصفح</span>
                     </button>
                     <a id="checkoutSuccessZipBtn" href="downloads/SR-TaxSync-Web-App.html"
@@ -10952,7 +10952,7 @@
 
                 <div class="checkout-success-action-wrap">
                     <button type="button" class="sw-btn-sec-sim sw-btn-sec-sim--full"
-                        onclick="alert('📄 تم إرسال نسخة الفاتورة الضريبية PDF ومفتاح الترخيص إلى بريدك الإلكتروني بنجاح!'); closeSoftwareCheckoutModal();">
+                        data-sr-chain="['__invoiceSentClose__']">
                         <span>إرسال نسخة الفاتورة الضريبية PDF إلى بريدي الإلكتروني 📧</span>
                     </button>
                 </div>
@@ -11145,6 +11145,7 @@
     <script src="./js/sr-tier-matrix.js" defer></script>
     <script>window.submitContactForm = function (e) { e && e.preventDefault && e.preventDefault(); }; "function" != typeof window.openPublishSoftwareModal && (window.openPublishSoftwareModal = function () { "function" == typeof window.sendDirectInfoEmail ? window.sendDirectInfoEmail("نشر البرمجيات عبر S&R CoreSync") : window.location.href = "mailto:info@sr-coresync.com?subject=" + encodeURIComponent("Publish software with S&R CoreSync") });</script>
     <script src="./js/sr-events.js" defer></script>
+    <script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
     <script src="./js/services-enhancements.js" defer></script>
     <script src="./js/sr-testimonials.js" defer></script>
     <!-- SRX:BEGIN:srx_behavior -->
@@ -11344,7 +11345,7 @@
     <!-- ======================================================================= -->
     <div class="sr-exec-modal" id="srCheckoutModal" role="dialog" aria-modal="true"
         aria-labelledby="srCheckoutModalTitle">
-        <div class="sr-exec-modal-backdrop" onclick="closeExecutiveCheckoutModal()"></div>
+        <div class="sr-exec-modal-backdrop" data-sr-call="closeExecutiveCheckoutModal"></div>
         <div class="sr-exec-modal-container sr-checkout-modal-container">
             <div class="sr-exec-modal-header">
                 <div>
@@ -11360,7 +11361,7 @@
                     <p class="sr-exec-modal-subtitle">امتثال مصرفي لمعايير PCI-DSS وتشفير AES-256 مع تسوية فورية عبر
                         بنوك هولندا وبطاقات الدفع الأوروبية.</p>
                 </div>
-                <button type="button" class="sr-exec-modal-close" onclick="closeExecutiveCheckoutModal()"
+                <button type="button" class="sr-exec-modal-close" data-sr-call="closeExecutiveCheckoutModal"
                     aria-label="إغلاق">&times;</button>
             </div>
 
@@ -11384,19 +11385,19 @@
             <div class="sr-checkout-methods-heading">اختر وسيلة الدفع المفضلة:</div>
             <div class="sr-checkout-methods">
                 <button type="button" class="sr-checkout-method-btn active"
-                    onclick="selectPaymentMethod(this, 'ideal')">
+                    data-sr-call="selectPaymentMethod" data-sr-args='["__THIS__","ideal"]' data-sr-this="self">
                     <span class="sr-checkout-method-icon">🏦</span>
                     <span>iDEAL (هولندا)</span>
                 </button>
-                <button type="button" class="sr-checkout-method-btn" onclick="selectPaymentMethod(this, 'card')">
+                <button type="button" class="sr-checkout-method-btn" data-sr-call="selectPaymentMethod" data-sr-args='["__THIS__","card"]' data-sr-this="self">
                     <span class="sr-checkout-method-icon">💳</span>
                     <span>بطاقة ائتمان / Stripe</span>
                 </button>
-                <button type="button" class="sr-checkout-method-btn" onclick="selectPaymentMethod(this, 'bancontact')">
+                <button type="button" class="sr-checkout-method-btn" data-sr-call="selectPaymentMethod" data-sr-args='["__THIS__","bancontact"]' data-sr-this="self">
                     <span class="sr-checkout-method-icon">🇧🇪</span>
                     <span>Bancontact</span>
                 </button>
-                <button type="button" class="sr-checkout-method-btn" onclick="selectPaymentMethod(this, 'wire')">
+                <button type="button" class="sr-checkout-method-btn" data-sr-call="selectPaymentMethod" data-sr-args='["__THIS__","wire"]' data-sr-this="self">
                     <span class="sr-checkout-method-icon">📄</span>
                     <span>فاتورة BTW رسمية</span>
                 </button>
@@ -11434,7 +11435,7 @@
                         </svg>
                         <span id="checkoutSubmitBtnLabel">تأكيد الدفع والتسوية الفورية 🔒</span>
                     </button>
-                    <button type="button" class="sr-voice-btn-glass" onclick="closeExecutiveCheckoutModal()">
+                    <button type="button" class="sr-voice-btn-glass" data-sr-call="closeExecutiveCheckoutModal">
                         <span>إلغاء</span>
                     </button>
                 </div>
@@ -11493,7 +11494,7 @@
 
     <!-- Studio Peek Modal — Instant Preview Overlay (Phase 157 & 158 Visual Live Cards) -->
     <div id="srStudioPeekOverlay" role="dialog" aria-modal="true" aria-label="معاينة الاستوديو التفاعلية"
-        onclick="if(event.target===this)closeStudioPeek()">
+        data-sr-backdrop-call="closeStudioPeek">
         <div class="sr-studio-peek-card" id="srStudioPeekCard">
             <!-- الهيدر العلوي: الأيقونة والوسم وزر الإغلاق السريع -->
             <div class="sr-peek-top-bar">
@@ -11501,18 +11502,18 @@
                     <span class="sr-peek-icon" id="srPeekIcon">💡</span>
                     <span class="sr-peek-badge" id="srPeekBadge">استوديو S&amp;R CoreSync</span>
                 </div>
-                <button type="button" class="sr-peek-close-corner" onclick="closeStudioPeek()"
+                <button type="button" class="sr-peek-close-corner" data-sr-call="closeStudioPeek"
                     aria-label="إغلاق النافذة">✕</button>
             </div>
 
             <!-- معرض التبويبات المصغر للمعاينة الثلاثية (Mini Gallery Tabs - Phase 159) -->
             <div class="sr-peek-tabs-row" id="srPeekTabs" role="tablist" aria-label="أوضاع المعاينة للمنظومة">
                 <button type="button" class="sr-peek-tab-btn active" data-tab="dashboard"
-                    onclick="switchStudioPeekTab('dashboard')">🖥️ لوحة الإدارة</button>
+                    data-sr-call="switchStudioPeekTab" data-sr-args='["dashboard"]'>🖥️ لوحة الإدارة</button>
                 <button type="button" class="sr-peek-tab-btn" data-tab="analytics"
-                    onclick="switchStudioPeekTab('analytics')">📊 التقارير والامتثال</button>
+                    data-sr-call="switchStudioPeekTab" data-sr-args='["analytics"]'>📊 التقارير والامتثال</button>
                 <button type="button" class="sr-peek-tab-btn" data-tab="mobile"
-                    onclick="switchStudioPeekTab('mobile')">📱 تطبيق الجوال</button>
+                    data-sr-call="switchStudioPeekTab" data-sr-args='["mobile"]'>📱 تطبيق الجوال</button>
             </div>
 
             <!-- بطاقة المعاينة المرئية الحية (Live Visual Showcase Card) -->
@@ -11535,7 +11536,7 @@
             <!-- شريط المقارنة التفاعلي قبل/بعد (Phase 160 Before/After Benchmark) -->
             <div class="sr-peek-benchmark-section">
                 <button type="button" class="sr-peek-benchmark-toggle-btn" id="srBenchmarkToggleBtn"
-                    onclick="toggleBenchmarkView()">
+                    data-sr-call="toggleBenchmarkView">
                     <span>⚖️ مقارنة الأداء: الأنظمة القديمة vs CoreSync</span>
                     <span class="sr-toggle-arrow" id="srBenchmarkArrow">▾</span>
                 </button>
@@ -11566,14 +11567,14 @@
             <!-- أزرار الإجراءات التفاعلية -->
             <div class="sr-peek-actions">
                 <button class="sr-peek-btn-go" id="srPeekBtnGo">🚀 استعراض الاستوديو بالكامل</button>
-                <button class="sr-peek-btn-close" onclick="closeStudioPeek()">إغلاق</button>
+                <button class="sr-peek-btn-close" data-sr-call="closeStudioPeek">إغلاق</button>
             </div>
         </div>
     </div>
 
     <!-- AI Scope & Timeline Estimator Modal — حاسبة التقدير الذكي والنطاق المعماري (Phase 159) -->
     <div id="srAiEstimateModal" role="dialog" aria-modal="true" aria-label="تقدير مشروع الذكاء الاصطناعي"
-        onclick="if(event.target===this)closeAiEstimateModal()">
+        data-sr-backdrop-call="closeAiEstimateModal">
         <div class="sr-ai-estimate-card" id="srAiEstimateCard">
             <div class="sr-estimate-header">
                 <div class="d-flex align-items-center gap-2">
@@ -11583,7 +11584,7 @@
                         <h2 class="sr-estimate-title" id="srEstTitle">تحليل النطاق المعماري والجدول الزمني</h2>
                     </div>
                 </div>
-                <button type="button" class="sr-peek-close-corner" onclick="closeAiEstimateModal()"
+                <button type="button" class="sr-peek-close-corner" data-sr-call="closeAiEstimateModal"
                     aria-label="إغلاق التقدير">✕</button>
             </div>
 
@@ -11611,12 +11612,12 @@
                         <div class="sr-est-currency-toggles" style="display:flex; gap:4px;"
                             aria-label="تبديل عرض العملة">
                             <button type="button" class="sr-curr-btn active"
-                                onclick="switchEstimateCurrency('all', this)"
+                                data-sr-call="switchEstimateCurrency" data-sr-args='["all","__THIS__"]' data-sr-this="last"
                                 style="padding:2px 7px; font-size:0.68rem; border-radius:5px; border:1px solid rgba(var(--sr-gold-rgb, 212, 175, 55),0.4); background:rgba(var(--sr-gold-rgb, 212, 175, 55),0.25); color:#fff; cursor:pointer; font-weight:700;">الكل</button>
-                            <button type="button" class="sr-curr-btn" onclick="switchEstimateCurrency('eur', this)"
+                            <button type="button" class="sr-curr-btn" data-sr-call="switchEstimateCurrency" data-sr-args='["eur","__THIS__"]' data-sr-this="last"
                                 style="padding:2px 7px; font-size:0.68rem; border-radius:5px; border:1px solid rgba(255,255,255,0.15); background:transparent; color:#f3dfba; cursor:pointer; font-weight:700;">EUR
                                 €</button>
-                            <button type="button" class="sr-curr-btn" onclick="switchEstimateCurrency('sar', this)"
+                            <button type="button" class="sr-curr-btn" data-sr-call="switchEstimateCurrency" data-sr-args='["sar","__THIS__"]' data-sr-this="last"
                                 style="padding:2px 7px; font-size:0.68rem; border-radius:5px; border:1px solid rgba(255,255,255,0.15); background:transparent; color:#f3dfba; cursor:pointer; font-weight:700;">SAR
                                 ر.س</button>
                         </div>
@@ -11655,10 +11656,10 @@
 
             <!-- أزرار الإجراءات التنفيذية مع تصدير وثيقة المشروع PDF والمشاركة المباشرة عبر WhatsApp -->
             <div class="sr-estimate-actions">
-                <button type="button" class="sr-peek-btn-pdf" id="srBtnExportPdf" onclick="exportAiEstimatePdf()">📄
+                <button type="button" class="sr-peek-btn-pdf" id="srBtnExportPdf" data-sr-call="exportAiEstimatePdf">📄
                     تصدير وثيقة المشروع (PDF)</button>
                 <button type="button" class="sr-peek-btn-wa" id="srBtnEstimateWhatsApp"
-                    onclick="sendEstimateViaWhatsApp()"
+                    data-sr-call="sendEstimateViaWhatsApp"
                     style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color:#ffffff; border:1px solid #34d399; font-weight:800; padding:11px 18px; border-radius:12px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; box-shadow:0 4px 15px rgba(16,185,129,0.35); font-size:0.86rem; transition:transform 0.2s ease;">
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
                         <path
@@ -11667,9 +11668,9 @@
                     <span>مشاركة عبر WhatsApp 💬</span>
                 </button>
                 <button type="button" class="sr-peek-btn-go"
-                    onclick="closeAiEstimateModal(); window.location.href='#services-section';">👔 حجز جلسة استشارية
+                    data-sr-chain="['closeAiEstimateModal', '__scrollTo__:services-section']">👔 حجز جلسة استشارية
                     خاصة</button>
-                <a href="demo.html" class="sr-peek-btn-secondary" onclick="closeAiEstimateModal()">⚡ تجربة النظام
+                <a href="demo.html" class="sr-peek-btn-secondary" data-sr-call="closeAiEstimateModal">⚡ تجربة النظام
                     السحابي</a>
             </div>
         </div>
@@ -11677,9 +11678,9 @@
 
     <!-- AI Idea Analyzer Royal Modal — نافذة تحليل أفكار المشاريع الفاخرة (Option 1 - Royal Clean) -->
     <div id="srIdeaPromptModal" role="dialog" aria-modal="true" aria-labelledby="srIdeaModalTitle"
-        onclick="if(event.target===this)closeIdeaModal()">
+        data-sr-backdrop-call="closeIdeaModal">
         <div class="sr-idea-modal-card">
-            <button type="button" class="sr-idea-modal-close" onclick="closeIdeaModal()"
+            <button type="button" class="sr-idea-modal-close" data-sr-call="closeIdeaModal"
                 aria-label="إغلاق النافذة">✕</button>
             <div class="sr-idea-modal-badge">✨ S&amp;R CoreSync Sovereign AI Architecture</div>
             <h2 class="sr-idea-modal-title" id="srIdeaModalTitle">حوّل فكرتك إلى واقع تقني ذكي</h2>
@@ -11690,12 +11691,12 @@
                 <input type="text" id="userIdeaInput" class="sr-idea-input-field"
                     placeholder="اكتب فكرة مشروعك هنا (مثلاً: أريد بناء متجر إلكتروني ذكي أو منصة ERP)..."
                     onkeydown="if(event.key==='Enter'){submitIdeaAnalysis();}" />
-                <button type="button" id="srVoiceDictateBtn" onclick="toggleHeroVoiceDictation()"
+                <button type="button" id="srVoiceDictateBtn" data-sr-call="toggleHeroVoiceDictation"
                     class="sr-idea-mic-btn" title="إملاء فكرتك صوتياً" aria-label="إملاء صوتي">🎙️</button>
             </div>
 
             <div class="sr-idea-modal-actions">
-                <button type="button" onclick="submitIdeaAnalysis()" class="sr-idea-submit-btn">
+                <button type="button" data-sr-call="submitIdeaAnalysis" class="sr-idea-submit-btn">
                     <span>✨ حلل فكرتي بالذكاء الاصطناعي فوراً</span>
                 </button>
             </div>
@@ -11704,14 +11705,14 @@
             <div class="sr-idea-quick-prompts">
                 <span class="sr-idea-quick-prompts-label">أفكار وتجارب سريعة:</span>
                 <button type="button" class="sr-idea-prompt-chip"
-                    onclick="setAndSubmitPrompt('أريد بناء منصة تجارة إلكترونية فاخرة متكاملة')">🛒 متجر إلكتروني
+                    data-sr-call="setAndSubmitPrompt" data-sr-args='["أريد بناء منصة تجارة إلكترونية فاخرة متكاملة"]'>🛒 متجر إلكتروني
                     فاخر</button>
                 <button type="button" class="sr-idea-prompt-chip"
-                    onclick="setAndSubmitPrompt('تطوير منظومة ERP مالية وإدارية مؤسسية')">🏢 منظومة ERP مؤسسية</button>
+                    data-sr-call="setAndSubmitPrompt" data-sr-args='["تطوير منظومة ERP مالية وإدارية مؤسسية"]'>🏢 منظومة ERP مؤسسية</button>
                 <button type="button" class="sr-idea-prompt-chip"
-                    onclick="setAndSubmitPrompt('بناء شبكة وكلاء ذكاء اصطناعي وأتمتة')">🤖 وكلاء AI وأتمتة</button>
+                    data-sr-call="setAndSubmitPrompt" data-sr-args='["بناء شبكة وكلاء ذكاء اصطناعي وأتمتة"]'>🤖 وكلاء AI وأتمتة</button>
                 <button type="button" class="sr-idea-prompt-chip"
-                    onclick="setAndSubmitPrompt('هندسة تطبيق جوال ومنصة سحابية متقدمة')">📱 تطبيق ومنصة سحابية</button>
+                    data-sr-call="setAndSubmitPrompt" data-sr-args='["هندسة تطبيق جوال ومنصة سحابية متقدمة"]'>📱 تطبيق ومنصة سحابية</button>
             </div>
         </div>
     </div>
@@ -11810,44 +11811,44 @@
         translate="no">
         <div class="apple-macos-dock" id="appleMacosDock">
             <a href="./de/index.html" class="apple-dock-item"
-                onclick="try{localStorage.setItem('sr_lang_pref','de');}catch(e){}" data-tooltip="Deutsch (German)"
+                data-sr-lang="de" data-tooltip="Deutsch (German)"
                 aria-label="Deutsch (German)" hreflang="de" lang="de">
                 <span class="apple-dock-flag apple-dock-flag--de" role="img" aria-label="DE"></span>
                 <span class="apple-dock-dot"></span>
             </a>
             <a href="./fr/index.html" class="apple-dock-item"
-                onclick="try{localStorage.setItem('sr_lang_pref','fr');}catch(e){}" data-tooltip="Français (French)"
+                data-sr-lang="fr" data-tooltip="Français (French)"
                 aria-label="Français (French)" hreflang="fr" lang="fr">
                 <span class="apple-dock-flag apple-dock-flag--fr" role="img" aria-label="FR"></span>
                 <span class="apple-dock-dot"></span>
             </a>
             <a href="./nl/index.html" class="apple-dock-item"
-                onclick="try{localStorage.setItem('sr_lang_pref','nl');}catch(e){}" data-tooltip="Nederlands (Dutch)"
+                data-sr-lang="nl" data-tooltip="Nederlands (Dutch)"
                 aria-label="Nederlands (Dutch)" hreflang="nl" lang="nl">
                 <span class="apple-dock-flag apple-dock-flag--nl" role="img" aria-label="NL"></span>
                 <span class="apple-dock-dot"></span>
             </a>
             <a href="./en/index.html" class="apple-dock-item"
-                onclick="try{localStorage.setItem('sr_lang_pref','en');}catch(e){}" data-tooltip="English (English)"
+                data-sr-lang="en" data-tooltip="English (English)"
                 aria-label="English (English)" hreflang="en" lang="en">
                 <span class="apple-dock-flag apple-dock-flag--gb" role="img" aria-label="GB"></span>
                 <span class="apple-dock-dot"></span>
             </a>
             <a href="./es/index.html" class="apple-dock-item"
-                onclick="try{localStorage.setItem('sr_lang_pref','es');}catch(e){}" data-tooltip="Español (Spanish)"
+                data-sr-lang="es" data-tooltip="Español (Spanish)"
                 aria-label="Español (Spanish)" hreflang="es" lang="es">
                 <span class="apple-dock-flag apple-dock-flag--es" role="img" aria-label="ES"></span>
                 <span class="apple-dock-dot"></span>
             </a>
             <a href="./index.html" class="apple-dock-item active"
-                onclick="try{localStorage.setItem('sr_lang_pref','ar');}catch(e){}"
+                data-sr-lang="ar"
                 data-tooltip="العربية (Arabic (HQ Master))" aria-label="العربية (Arabic (HQ Master))" hreflang="ar"
                 lang="ar" aria-current="page">
                 <span class="apple-dock-flag apple-dock-flag--sa" role="img" aria-label="SA"></span>
                 <span class="apple-dock-dot"></span>
             </a>
             <a href="./tr/index.html" class="apple-dock-item"
-                onclick="try{localStorage.setItem('sr_lang_pref','tr');}catch(e){}" data-tooltip="Türkçe (Turkish)"
+                data-sr-lang="tr" data-tooltip="Türkçe (Turkish)"
                 aria-label="Türkçe (Turkish)" hreflang="tr" lang="tr">
                 <span class="apple-dock-flag apple-dock-flag--tr" role="img" aria-label="TR"></span>
                 <span class="apple-dock-dot"></span>
@@ -11855,7 +11856,7 @@
             <div class="apple-dock-separator"></div>
             <button type="button" class="apple-dock-item apple-dock-launchpad-btn" id="appleDockLaunchpadBtn"
                 data-tooltip="جميع اللغات الـ 29 (Launchpad)" aria-label="Open Full 29 Languages Menu"
-                onclick="toggleAppleDockLaunchpad(event)">
+                data-sr-call="toggleAppleDockLaunchpad" data-sr-event>
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"
                     stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="10"></circle>
@@ -11871,19 +11872,19 @@
     <!-- Apple macOS Launchpad Modal (29 Sovereign Languages Grid) -->
     <div class="apple-launchpad-overlay" id="appleMacosLaunchpadOverlay" aria-modal="true" role="dialog"
         aria-label="Apple Launchpad - All 29 Languages">
-        <div class="apple-launchpad-backdrop" onclick="toggleAppleDockLaunchpad(event)"></div>
+        <div class="apple-launchpad-backdrop" data-sr-call="toggleAppleDockLaunchpad" data-sr-event></div>
         <div class="apple-launchpad-window">
             <div class="apple-launchpad-header">
                 <div class="apple-launchpad-title-wrap">
                     <div class="apple-launchpad-dots">
-                        <span class="apple-dot apple-dot-red" onclick="toggleAppleDockLaunchpad(event)"
+                        <span class="apple-dot apple-dot-red" data-sr-call="toggleAppleDockLaunchpad" data-sr-event
                             title="Close"></span>
                         <span class="apple-dot apple-dot-yellow"></span>
                         <span class="apple-dot apple-dot-green"></span>
                     </div>
                     <h3 class="apple-launchpad-title">🌐 اللغات السيادية المعتمدة (29 لغة ونظاماً ضريبياً)</h3>
                 </div>
-                <button type="button" class="apple-launchpad-close-btn" onclick="toggleAppleDockLaunchpad(event)"
+                <button type="button" class="apple-launchpad-close-btn" data-sr-call="toggleAppleDockLaunchpad" data-sr-event
                     aria-label="Close">✕</button>
             </div>
             <div class="apple-launchpad-search-wrap">
@@ -11898,7 +11899,7 @@
             <div class="apple-launchpad-body">
                 <div class="apple-launchpad-grid" id="appleLaunchpadGrid">
                     <a href="./de/index.html" class="apple-launchpad-card" data-code="de" data-name="deutsch german"
-                        onclick="try{localStorage.setItem('sr_lang_pref','de');}catch(e){}">
+                        data-sr-lang="de">
                         <div class="apple-launchpad-card-left">
                             <img src="./assets/flags/de.png" alt="DE" class="apple-launchpad-flag" width="28"
                                 height="19">
@@ -11910,7 +11911,7 @@
                         <span class="apple-launchpad-vat">MwSt 19%</span>
                     </a>
                     <a href="./fr/index.html" class="apple-launchpad-card" data-code="fr" data-name="français french"
-                        onclick="try{localStorage.setItem('sr_lang_pref','fr');}catch(e){}">
+                        data-sr-lang="fr">
                         <div class="apple-launchpad-card-left">
                             <img src="./assets/flags/fr.png" alt="FR" class="apple-launchpad-flag" width="28"
                                 height="19">
@@ -11922,7 +11923,7 @@
                         <span class="apple-launchpad-vat">TVA 20%</span>
                     </a>
                     <a href="./nl/index.html" class="apple-launchpad-card" data-code="nl" data-name="nederlands dutch"
-                        onclick="try{localStorage.setItem('sr_lang_pref','nl');}catch(e){}">
+                        data-sr-lang="nl">
                         <div class="apple-launchpad-card-left">
                             <img src="./assets/flags/nl.png" alt="NL" class="apple-launchpad-flag" width="28"
                                 height="19">
@@ -11934,7 +11935,7 @@
                         <span class="apple-launchpad-vat">BTW 21%</span>
                     </a>
                     <a href="./en/index.html" class="apple-launchpad-card" data-code="en" data-name="english english"
-                        onclick="try{localStorage.setItem('sr_lang_pref','en');}catch(e){}">
+                        data-sr-lang="en">
                         <div class="apple-launchpad-card-left">
                             <img src="./assets/flags/gb.png" alt="EN" class="apple-launchpad-flag" width="28"
                                 height="19">
@@ -11946,7 +11947,7 @@
                         <span class="apple-launchpad-vat">VAT 20%</span>
                     </a>
                     <a href="./es/index.html" class="apple-launchpad-card" data-code="es" data-name="español spanish"
-                        onclick="try{localStorage.setItem('sr_lang_pref','es');}catch(e){}">
+                        data-sr-lang="es">
                         <div class="apple-launchpad-card-left">
                             <img src="./assets/flags/es.png" alt="ES" class="apple-launchpad-flag" width="28"
                                 height="19">
@@ -11958,7 +11959,7 @@
                         <span class="apple-launchpad-vat">IVA 21%</span>
                     </a>
                     <a href="./it/index.html" class="apple-launchpad-card" data-code="it" data-name="italiano italian"
-                        onclick="try{localStorage.setItem('sr_lang_pref','it');}catch(e){}">
+                        data-sr-lang="it">
                         <div class="apple-launchpad-card-left">
                             <img src="./assets/flags/it.png" alt="IT" class="apple-launchpad-flag" width="28"
                                 height="19">
@@ -11970,7 +11971,7 @@
                         <span class="apple-launchpad-vat">IVA 22%</span>
                     </a>
                     <a href="./sv/index.html" class="apple-launchpad-card" data-code="sv" data-name="svenska swedish"
-                        onclick="try{localStorage.setItem('sr_lang_pref','sv');}catch(e){}">
+                        data-sr-lang="sv">
                         <div class="apple-launchpad-card-left">
                             <img src="./assets/flags/se.png" alt="SV" class="apple-launchpad-flag" width="28"
                                 height="19">
@@ -11982,7 +11983,7 @@
                         <span class="apple-launchpad-vat">MOMS 25%</span>
                     </a>
                     <a href="./no/index.html" class="apple-launchpad-card" data-code="no" data-name="norsk norwegian"
-                        onclick="try{localStorage.setItem('sr_lang_pref','no');}catch(e){}">
+                        data-sr-lang="no">
                         <div class="apple-launchpad-card-left">
                             <img src="./assets/flags/no.png" alt="NO" class="apple-launchpad-flag" width="28"
                                 height="19">
@@ -11994,7 +11995,7 @@
                         <span class="apple-launchpad-vat">MVA 25%</span>
                     </a>
                     <a href="./da/index.html" class="apple-launchpad-card" data-code="da" data-name="dansk danish"
-                        onclick="try{localStorage.setItem('sr_lang_pref','da');}catch(e){}">
+                        data-sr-lang="da">
                         <div class="apple-launchpad-card-left">
                             <img src="./assets/flags/dk.png" alt="DA" class="apple-launchpad-flag" width="28"
                                 height="19">
@@ -12006,7 +12007,7 @@
                         <span class="apple-launchpad-vat">MOMS 25%</span>
                     </a>
                     <a href="./fi/index.html" class="apple-launchpad-card" data-code="fi" data-name="suomi finnish"
-                        onclick="try{localStorage.setItem('sr_lang_pref','fi');}catch(e){}">
+                        data-sr-lang="fi">
                         <div class="apple-launchpad-card-left">
                             <img src="./assets/flags/fi.png" alt="FI" class="apple-launchpad-flag" width="28"
                                 height="19">
@@ -12018,7 +12019,7 @@
                         <span class="apple-launchpad-vat">ALV 25.5%</span>
                     </a>
                     <a href="./pl/index.html" class="apple-launchpad-card" data-code="pl" data-name="polski polish"
-                        onclick="try{localStorage.setItem('sr_lang_pref','pl');}catch(e){}">
+                        data-sr-lang="pl">
                         <div class="apple-launchpad-card-left">
                             <img src="./assets/flags/pl.png" alt="PL" class="apple-launchpad-flag" width="28"
                                 height="19">
@@ -12031,7 +12032,7 @@
                     </a>
                     <a href="./pt/index.html" class="apple-launchpad-card" data-code="pt"
                         data-name="português portuguese"
-                        onclick="try{localStorage.setItem('sr_lang_pref','pt');}catch(e){}">
+                        data-sr-lang="pt">
                         <div class="apple-launchpad-card-left">
                             <img src="./assets/flags/pt.png" alt="PT" class="apple-launchpad-flag" width="28"
                                 height="19">
@@ -12043,7 +12044,7 @@
                         <span class="apple-launchpad-vat">IVA 23%</span>
                     </a>
                     <a href="./el/index.html" class="apple-launchpad-card" data-code="el" data-name="ελληνικά greek"
-                        onclick="try{localStorage.setItem('sr_lang_pref','el');}catch(e){}">
+                        data-sr-lang="el">
                         <div class="apple-launchpad-card-left">
                             <img src="./assets/flags/gr.png" alt="EL" class="apple-launchpad-flag" width="28"
                                 height="19">
@@ -12055,7 +12056,7 @@
                         <span class="apple-launchpad-vat">ΦΠΑ 24%</span>
                     </a>
                     <a href="./cs/index.html" class="apple-launchpad-card" data-code="cs" data-name="čeština czech"
-                        onclick="try{localStorage.setItem('sr_lang_pref','cs');}catch(e){}">
+                        data-sr-lang="cs">
                         <div class="apple-launchpad-card-left">
                             <img src="./assets/flags/cz.png" alt="CS" class="apple-launchpad-flag" width="28"
                                 height="19">
@@ -12067,7 +12068,7 @@
                         <span class="apple-launchpad-vat">DPH 21%</span>
                     </a>
                     <a href="./ro/index.html" class="apple-launchpad-card" data-code="ro" data-name="română romanian"
-                        onclick="try{localStorage.setItem('sr_lang_pref','ro');}catch(e){}">
+                        data-sr-lang="ro">
                         <div class="apple-launchpad-card-left">
                             <img src="./assets/flags/ro.png" alt="RO" class="apple-launchpad-flag" width="28"
                                 height="19">
@@ -12079,7 +12080,7 @@
                         <span class="apple-launchpad-vat">TVA 19%</span>
                     </a>
                     <a href="./hu/index.html" class="apple-launchpad-card" data-code="hu" data-name="magyar hungarian"
-                        onclick="try{localStorage.setItem('sr_lang_pref','hu');}catch(e){}">
+                        data-sr-lang="hu">
                         <div class="apple-launchpad-card-left">
                             <img src="./assets/flags/hu.png" alt="HU" class="apple-launchpad-flag" width="28"
                                 height="19">
@@ -12092,7 +12093,7 @@
                     </a>
                     <a href="./bg/index.html" class="apple-launchpad-card" data-code="bg"
                         data-name="български bulgarian"
-                        onclick="try{localStorage.setItem('sr_lang_pref','bg');}catch(e){}">
+                        data-sr-lang="bg">
                         <div class="apple-launchpad-card-left">
                             <img src="./assets/flags/bg.png" alt="BG" class="apple-launchpad-flag" width="28"
                                 height="19">
@@ -12104,7 +12105,7 @@
                         <span class="apple-launchpad-vat">ДДС 20%</span>
                     </a>
                     <a href="./sk/index.html" class="apple-launchpad-card" data-code="sk" data-name="slovenčina slovak"
-                        onclick="try{localStorage.setItem('sr_lang_pref','sk');}catch(e){}">
+                        data-sr-lang="sk">
                         <div class="apple-launchpad-card-left">
                             <img src="./assets/flags/sk.png" alt="SK" class="apple-launchpad-flag" width="28"
                                 height="19">
@@ -12116,7 +12117,7 @@
                         <span class="apple-launchpad-vat">DPH 20%</span>
                     </a>
                     <a href="./hr/index.html" class="apple-launchpad-card" data-code="hr" data-name="hrvatski croatian"
-                        onclick="try{localStorage.setItem('sr_lang_pref','hr');}catch(e){}">
+                        data-sr-lang="hr">
                         <div class="apple-launchpad-card-left">
                             <img src="./assets/flags/hr.png" alt="HR" class="apple-launchpad-flag" width="28"
                                 height="19">
@@ -12129,7 +12130,7 @@
                     </a>
                     <a href="./lt/index.html" class="apple-launchpad-card" data-code="lt"
                         data-name="lietuvių lithuanian"
-                        onclick="try{localStorage.setItem('sr_lang_pref','lt');}catch(e){}">
+                        data-sr-lang="lt">
                         <div class="apple-launchpad-card-left">
                             <img src="./assets/flags/lt.png" alt="LT" class="apple-launchpad-flag" width="28"
                                 height="19">
@@ -12142,7 +12143,7 @@
                     </a>
                     <a href="./sl/index.html" class="apple-launchpad-card" data-code="sl"
                         data-name="slovenščina slovenian"
-                        onclick="try{localStorage.setItem('sr_lang_pref','sl');}catch(e){}">
+                        data-sr-lang="sl">
                         <div class="apple-launchpad-card-left">
                             <img src="./assets/flags/si.png" alt="SL" class="apple-launchpad-flag" width="28"
                                 height="19">
@@ -12154,7 +12155,7 @@
                         <span class="apple-launchpad-vat">DDV 22%</span>
                     </a>
                     <a href="./lv/index.html" class="apple-launchpad-card" data-code="lv" data-name="latviešu latvian"
-                        onclick="try{localStorage.setItem('sr_lang_pref','lv');}catch(e){}">
+                        data-sr-lang="lv">
                         <div class="apple-launchpad-card-left">
                             <img src="./assets/flags/lv.png" alt="LV" class="apple-launchpad-flag" width="28"
                                 height="19">
@@ -12166,7 +12167,7 @@
                         <span class="apple-launchpad-vat">PVN 21%</span>
                     </a>
                     <a href="./et/index.html" class="apple-launchpad-card" data-code="et" data-name="eesti estonian"
-                        onclick="try{localStorage.setItem('sr_lang_pref','et');}catch(e){}">
+                        data-sr-lang="et">
                         <div class="apple-launchpad-card-left">
                             <img src="./assets/flags/ee.png" alt="ET" class="apple-launchpad-flag" width="28"
                                 height="19">
@@ -12178,7 +12179,7 @@
                         <span class="apple-launchpad-vat">KM 22%</span>
                     </a>
                     <a href="./ga/index.html" class="apple-launchpad-card" data-code="ga" data-name="gaeilge irish"
-                        onclick="try{localStorage.setItem('sr_lang_pref','ga');}catch(e){}">
+                        data-sr-lang="ga">
                         <div class="apple-launchpad-card-left">
                             <img src="./assets/flags/ie.png" alt="GA" class="apple-launchpad-flag" width="28"
                                 height="19">
@@ -12190,7 +12191,7 @@
                         <span class="apple-launchpad-vat">CBL 23%</span>
                     </a>
                     <a href="./mt/index.html" class="apple-launchpad-card" data-code="mt" data-name="malti maltese"
-                        onclick="try{localStorage.setItem('sr_lang_pref','mt');}catch(e){}">
+                        data-sr-lang="mt">
                         <div class="apple-launchpad-card-left">
                             <img src="./assets/flags/mt.png" alt="MT" class="apple-launchpad-flag" width="28"
                                 height="19">
@@ -12203,7 +12204,7 @@
                     </a>
                     <a href="./index.html" class="apple-launchpad-card active" data-code="ar"
                         data-name="العربية arabic (hq master)"
-                        onclick="try{localStorage.setItem('sr_lang_pref','ar');}catch(e){}">
+                        data-sr-lang="ar">
                         <div class="apple-launchpad-card-left">
                             <img src="./assets/flags/sa.png" alt="AR" class="apple-launchpad-flag" width="28"
                                 height="19">
@@ -12215,7 +12216,7 @@
                         <span class="apple-launchpad-vat">VAT 15%</span>
                     </a>
                     <a href="./tr/index.html" class="apple-launchpad-card" data-code="tr" data-name="türkçe turkish"
-                        onclick="try{localStorage.setItem('sr_lang_pref','tr');}catch(e){}">
+                        data-sr-lang="tr">
                         <div class="apple-launchpad-card-left">
                             <img src="./assets/flags/tr.png" alt="TR" class="apple-launchpad-flag" width="28"
                                 height="19">
@@ -12228,7 +12229,7 @@
                     </a>
                     <a href="./ku/index.html" class="apple-launchpad-card" data-code="ku"
                         data-name="kurdî (kurmancî) kurdish (kurmanji)"
-                        onclick="try{localStorage.setItem('sr_lang_pref','ku');}catch(e){}">
+                        data-sr-lang="ku">
                         <div class="apple-launchpad-card-left">
                             <img src="./assets/flags/iq.png" alt="KU" class="apple-launchpad-flag" width="28"
                                 height="19">
@@ -12241,7 +12242,7 @@
                     </a>
                     <a href="./ckb/index.html" class="apple-launchpad-card" data-code="ckb"
                         data-name="کوردی (سۆرانی) kurdish (sorani)"
-                        onclick="try{localStorage.setItem('sr_lang_pref','ckb');}catch(e){}">
+                        data-sr-lang="ckb">
                         <div class="apple-launchpad-card-left">
                             <img src="./assets/flags/iq.png" alt="CKB" class="apple-launchpad-flag" width="28"
                                 height="19">
