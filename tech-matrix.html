@@ -374,12 +374,12 @@
                     <option value="mid">شركات نامية ومتوسطة (Business)</option>
                     <option value="enterprise">مؤسسات وهيئات سيادية (Enterprise)</option>
                 </select>
-                <button type="button" class="btn-toggle-diff" id="btnDiff" onclick="TechMatrix.toggleDiff()">🔍 تمييز الفروقات فقط</button>
-                <button type="button" class="btn-toggle-diff" onclick="TechMatrix.openSocialCard()">📢 بطاقة المشاركة الاجتماعية</button>
-                <button type="button" class="btn-toggle-diff" style="background:rgba(16, 185, 129, 0.15); border:1px solid #10b981; color:#10b981; font-weight:800;" onclick="TechMatrix.openAdvisor()">🤖 مستشار الـ AI للباقات</button>
+                <button type="button" class="btn-toggle-diff" id="btnDiff" data-sr-chain="__method__:TechMatrix.toggleDiff">🔍 تمييز الفروقات فقط</button>
+                <button type="button" class="btn-toggle-diff" data-sr-chain="__method__:TechMatrix.openSocialCard">📢 بطاقة المشاركة الاجتماعية</button>
+                <button type="button" class="btn-toggle-diff" style="background:rgba(16, 185, 129, 0.15); border:1px solid #10b981; color:#10b981; font-weight:800;" data-sr-chain="__method__:TechMatrix.openAdvisor">🤖 مستشار الـ AI للباقات</button>
             </div>
             <div>
-                <button type="button" class="btn-export-matrix" onclick="TechMatrix.exportPDF()">📄 تصدير تقرير المقارنة كـ PDF</button>
+                <button type="button" class="btn-export-matrix" data-sr-chain="__method__:TechMatrix.exportPDF">📄 تصدير تقرير المقارنة كـ PDF</button>
             </div>
         </section>
 
@@ -410,26 +410,26 @@
                             مستشار الذكاء الاصطناعي لاختيار الباقة الأمثل
                         </h3>
                     </div>
-                    <button type="button" class="sr-social-close-btn" onclick="TechMatrix.closeAdvisor()">✕</button>
+                    <button type="button" class="sr-social-close-btn" data-sr-chain="__method__:TechMatrix.closeAdvisor">✕</button>
                 </div>
                 <div class="sr-advisor-body">
                     <div>
                         <div class="advisor-step-title">1. ما هو حجم مؤسستكم وعدد المستخدمين؟</div>
                         <div class="advisor-options-grid">
-                            <button type="button" class="advisor-option-btn selected" data-type="size" data-val="startup" onclick="TechMatrix.selectAdvisorOption(this)">🚀 ناشئة (1 - 10 مستخدمين)</button>
-                            <button type="button" class="advisor-option-btn" data-type="size" data-val="mid" onclick="TechMatrix.selectAdvisorOption(this)">🏢 متوسطة (10 - 50 مستخدماً)</button>
-                            <button type="button" class="advisor-option-btn" data-type="size" data-val="enterprise" onclick="TechMatrix.selectAdvisorOption(this)">🏛️ سيادية (50+ مستخدماً)</button>
+                            <button type="button" class="advisor-option-btn selected" data-type="size" data-val="startup" data-sr-chain="__method__:TechMatrix.selectAdvisorOption|this">🚀 ناشئة (1 - 10 مستخدمين)</button>
+                            <button type="button" class="advisor-option-btn" data-type="size" data-val="mid" data-sr-chain="__method__:TechMatrix.selectAdvisorOption|this">🏢 متوسطة (10 - 50 مستخدماً)</button>
+                            <button type="button" class="advisor-option-btn" data-type="size" data-val="enterprise" data-sr-chain="__method__:TechMatrix.selectAdvisorOption|this">🏛️ سيادية (50+ مستخدماً)</button>
                         </div>
                     </div>
                     <div>
                         <div class="advisor-step-title">2. ما هي الأولوية الهندسية الأكثر أهمية لمشروعكم؟</div>
                         <div class="advisor-options-grid">
-                            <button type="button" class="advisor-option-btn selected" data-type="priority" data-val="cloud" onclick="TechMatrix.selectAdvisorOption(this)">☁️ تحكم وإدارة سحابية</button>
-                            <button type="button" class="advisor-option-btn" data-type="priority" data-val="ai" onclick="TechMatrix.selectAdvisorOption(this)">🧠 محركات الـ AI المتقدمة</button>
-                            <button type="button" class="advisor-option-btn" data-type="priority" data-val="erp" onclick="TechMatrix.selectAdvisorOption(this)">📊 تكامل ERP ومحاسبة كاملة</button>
+                            <button type="button" class="advisor-option-btn selected" data-type="priority" data-val="cloud" data-sr-chain="__method__:TechMatrix.selectAdvisorOption|this">☁️ تحكم وإدارة سحابية</button>
+                            <button type="button" class="advisor-option-btn" data-type="priority" data-val="ai" data-sr-chain="__method__:TechMatrix.selectAdvisorOption|this">🧠 محركات الـ AI المتقدمة</button>
+                            <button type="button" class="advisor-option-btn" data-type="priority" data-val="erp" data-sr-chain="__method__:TechMatrix.selectAdvisorOption|this">📊 تكامل ERP ومحاسبة كاملة</button>
                         </div>
                     </div>
-                    <button type="button" class="btn-export-matrix" style="width:100%; justify-content:center;" onclick="TechMatrix.calcRecommendation()">
+                    <button type="button" class="btn-export-matrix" style="width:100%; justify-content:center;" data-sr-chain="__method__:TechMatrix.calcRecommendation">
                         ✨ تحليل وتوليد التوصية الذكية الفورية
                     </button>
                     <div id="advisorResultCard" class="advisor-result-card">
@@ -440,7 +440,7 @@
                         <p id="advisorRecReason" style="font-size:0.86rem; color:#cbd5e1; margin:4px 0;"></p>
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
                             <span id="advisorRecSavings" style="font-size:0.85rem; color:var(--sr-gold-light); font-weight:bold;"></span>
-                            <button type="button" class="btn-toggle-diff active" style="font-size:0.82rem; padding:6px 14px;" onclick="TechMatrix.applyAdvisorPlan()">✓ اعتماد وتحديد هذه الباقة</button>
+                            <button type="button" class="btn-toggle-diff active" style="font-size:0.82rem; padding:6px 14px;" data-sr-chain="__method__:TechMatrix.applyAdvisorPlan">✓ اعتماد وتحديد هذه الباقة</button>
                         </div>
                     </div>
                 </div>
@@ -455,5 +455,7 @@
     <!-- Sovereign Master Shell Engine (MSE) -->
     <script src="./js/sr-master-shell.js"></script>
 <script src="js/sr-ar-numerals.js?v=20261120" defer></script>
+<script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
 </body>
 </html>

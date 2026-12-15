@@ -287,14 +287,14 @@
 
     <div class="step"><div class="num">3</div><div class="step-body">
       <div class="step-title">انتقل إلى جذر المستودع (الأمر الأول — انسخه والصقه ثم Enter)</div>
-      <div class="cmd"><button class="copy" onclick="cp(this)">📋 نسخ</button>cd "D:\I-Ai\App\S&R CoreSync\Project"</div>
+      <div class="cmd"><button class="copy" data-sr-call="cp" data-sr-this="first">📋 نسخ</button>cd "D:\I-Ai\App\S&R CoreSync\Project"</div>
       <p class="what"><b>ماذا يفعل؟</b> <b>cd</b> تعني Change Directory — «انقلني إلى هذا المجلد». علامات الاقتباس ضرورية لأن المسار يحوي مسافات.</p>
       <p class="what"><b>مخرَج النجاح:</b> يتغير الموجه ليصبح <span class="kbd">PS D:\I-Ai\App\S&R CoreSync\Project&gt;</span> — أي أنك الآن «تنفّذ من الجذر».</p>
     </div></div>
 
     <div class="step"><div class="num">4</div><div class="step-body">
       <div class="step-title">شغّل سكربت الاستعادة (الأمر الثاني — انسخه والصقه ثم Enter)</div>
-      <div class="cmd"><button class="copy" onclick="cp(this)">📋 نسخ</button>python scripts\restore_root_ai_bar.py</div>
+      <div class="cmd"><button class="copy" data-sr-call="cp" data-sr-this="first">📋 نسخ</button>python scripts\restore_root_ai_bar.py</div>
       <p class="what"><b>ماذا يفعل؟</b> يشغّل بايثون على السكربت الذي وضعته في scripts — السكربت يفحص السلامة ثم يُعيد الشريط إلى index.html.</p>
       <p class="what"><b>ملاحظة:</b> إن ظهر «python غير معروف» جرّب البديل: <code>py scripts\restore_root_ai_bar.py</code></p>
     </div></div>
@@ -320,7 +320,7 @@
 
     <div class="step"><div class="num">7</div><div class="step-body">
       <div class="step-title">ادفع التحديث إلى GitHub</div>
-      <div class="cmd"><button class="copy" onclick="cp(this)">📋 نسخ</button>git add -A; git commit -m "feat: restore Hero AI Idea Prompt Bar to root index (Achievement 162)"; git push origin main</div>
+      <div class="cmd"><button class="copy" data-sr-call="cp" data-sr-this="first">📋 نسخ</button>git add -A; git commit -m "feat: restore Hero AI Idea Prompt Bar to root index (Achievement 162)"; git push origin main</div>
       <p class="what"><b>ماذا يفعل؟</b> يسجل التغيير ويرفعه لمحور GitHub — <b>أو الأسرع:</b> شغّل <b>مزامنة_المشروع_مع_GitHub.bat</b> بنقرة مزدوجة واختر [2].</p>
     </div></div>
   </div>
@@ -375,5 +375,7 @@ function cp(btn){
   setTimeout(function(){ btn.textContent = '📋 نسخ'; }, 1600);
 }
 </script>
+<script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
 </body>
 </html>

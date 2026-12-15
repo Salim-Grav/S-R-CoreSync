@@ -467,7 +467,7 @@
                 <a href="social-campaign-hub.html" class="nav-btn">
                     <span>منصة الحملات 🚀</span>
                 </a>
-                <button type="button" class="nav-btn nav-btn-primary" onclick="openOnboardModal()">
+                <button type="button" class="nav-btn nav-btn-primary" data-sr-call="openOnboardModal">
                     <span>إضافة عميل محاسبي جديد ➕</span>
                 </button>
             </div>
@@ -581,7 +581,7 @@
                 <div id="waPreviewText" class="wa-preview-body"></div>
             </div>
 
-            <button type="button" class="nav-btn nav-btn-primary btn-dispatch-wa" onclick="dispatchWhatsAppNotification()">
+            <button type="button" class="nav-btn nav-btn-primary btn-dispatch-wa" data-sr-call="dispatchWhatsAppNotification">
                 <span>📱 إرسال الإشعار لمدير الحسابات عبر WhatsApp API</span>
             </button>
         </section>
@@ -619,7 +619,7 @@
                         <td class="tenant-rev-col">€312.50</td>
                         <td><span class="status-badge status-active">مطابق ومسدد ✓</span></td>
                         <td>
-                            <button type="button" class="btn-action-sm btn-whatsapp-sm" onclick="sendDirectTenantAlert('Rotterdam Port Logistics B.V.', '€1,250.00')">واتساب 📱</button>
+                            <button type="button" class="btn-action-sm btn-whatsapp-sm" data-sr-call="sendDirectTenantAlert" data-sr-args="[&quot;Rotterdam Port Logistics B.V.&quot;, &quot;€1,250.00&quot;]">واتساب 📱</button>
                         </td>
                     </tr>
                     <tr>
@@ -630,7 +630,7 @@
                         <td class="tenant-rev-col">€222.50</td>
                         <td><span class="status-badge status-sync">مزامنة دفتر الأستاذ ✓</span></td>
                         <td>
-                            <button type="button" class="btn-action-sm btn-whatsapp-sm" onclick="sendDirectTenantAlert('De Vries BioTech Solutions', '€890.00')">واتساب 📱</button>
+                            <button type="button" class="btn-action-sm btn-whatsapp-sm" data-sr-call="sendDirectTenantAlert" data-sr-args="[&quot;De Vries BioTech Solutions&quot;, &quot;€890.00&quot;]">واتساب 📱</button>
                         </td>
                     </tr>
                     <tr>
@@ -641,7 +641,7 @@
                         <td class="tenant-rev-col">€362.50</td>
                         <td><span class="status-badge status-active">جاهز لإقرار BTW Q3 ✓</span></td>
                         <td>
-                            <button type="button" class="btn-action-sm btn-whatsapp-sm" onclick="sendDirectTenantAlert('Nordic Cloud Media Group', '€1,450.00')">واتساب 📱</button>
+                            <button type="button" class="btn-action-sm btn-whatsapp-sm" data-sr-call="sendDirectTenantAlert" data-sr-args="[&quot;Nordic Cloud Media Group&quot;, &quot;€1,450.00&quot;]">واتساب 📱</button>
                         </td>
                     </tr>
                     <tr>
@@ -652,7 +652,7 @@
                         <td class="tenant-rev-col">€162.50</td>
                         <td><span class="status-badge status-pending">قيد مراجعة الضرائب ⏳</span></td>
                         <td>
-                            <button type="button" class="btn-action-sm btn-whatsapp-sm" onclick="sendDirectTenantAlert('Utrecht Clean Energy V.O.F.', '€650.00')">واتساب 📱</button>
+                            <button type="button" class="btn-action-sm btn-whatsapp-sm" data-sr-call="sendDirectTenantAlert" data-sr-args="[&quot;Utrecht Clean Energy V.O.F.&quot;, &quot;€650.00&quot;]">واتساب 📱</button>
                         </td>
                     </tr>
                 </tbody>
@@ -745,6 +745,8 @@
     <!-- Sovereign Master Shell Engine (MSE) -->
     <script src="./js/sr-master-shell.js"></script>
 <script src="js/sr-ar-numerals.js?v=20261120" defer></script>
+<script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
 </body>
 </html>
 

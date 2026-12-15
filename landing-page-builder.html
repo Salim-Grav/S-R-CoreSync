@@ -461,9 +461,9 @@
             <div class="form-group">
                 <label class="form-label">النمط البصري (Theme):</label>
                 <div class="theme-buttons-grid">
-                    <button type="button" class="theme-btn active" onclick="setTheme('gold')">الذهب السيادي</button>
-                    <button type="button" class="theme-btn" onclick="setTheme('emerald')">الزمرد الأخضر</button>
-                    <button type="button" class="theme-btn" onclick="setTheme('cyan')">السيان السيبراني</button>
+                    <button type="button" class="theme-btn active" data-sr-call="setTheme" data-sr-args="[&quot;gold&quot;]">الذهب السيادي</button>
+                    <button type="button" class="theme-btn" data-sr-call="setTheme" data-sr-args="[&quot;emerald&quot;]">الزمرد الأخضر</button>
+                    <button type="button" class="theme-btn" data-sr-call="setTheme" data-sr-args="[&quot;cyan&quot;]">السيان السيبراني</button>
                 </div>
             </div>
 
@@ -487,7 +487,7 @@
                 <input type="text" class="form-input" id="whatsappInput" value="+31 618111116" dir="ltr" placeholder="+31618111116">
             </div>
 
-            <button type="button" class="btn-export sr-magnetic-btn" onclick="exportPageCode()">
+            <button type="button" class="btn-export sr-magnetic-btn" data-sr-call="exportPageCode">
                 <span>📋 تصدير كود الصفحة (HTML/CSS جاهز)</span>
             </button>
         </div>
@@ -549,7 +549,7 @@
                             <div class="pricing-plan-price">€ 2,400</div>
                             <p style="font-size:0.8rem; color:#94a3b8; margin-bottom:12px;">مثالية للشركات الناشئة لتدشين منظومة رقمية متكاملة.</p>
                         </div>
-                        <button class="landing-cta-btn" style="width:100%; justify-content:center; padding:8px;" onclick="selectPlan('الانطلاق')">اختيار الباقة</button>
+                        <button class="landing-cta-btn" style="width:100%; justify-content:center; padding:8px;" data-sr-call="selectPlan" data-sr-args="[&quot;الانطلاق&quot;]">اختيار الباقة</button>
                     </div>
 
                     <div class="pricing-card featured">
@@ -559,7 +559,7 @@
                             <div class="pricing-plan-price">€ 6,800</div>
                             <p style="font-size:0.8rem; color:#cbd5e1; margin-bottom:12px;">نظام ERP متكامل + بوابة دفع وفواتير + أمان عالي.</p>
                         </div>
-                        <button class="landing-cta-btn" style="width:100%; justify-content:center; padding:8px;" onclick="selectPlan('السيادية المؤسسية')">اختيار الباقة</button>
+                        <button class="landing-cta-btn" style="width:100%; justify-content:center; padding:8px;" data-sr-call="selectPlan" data-sr-args="[&quot;السيادية المؤسسية&quot;]">اختيار الباقة</button>
                     </div>
                 </div>
 
@@ -575,7 +575,7 @@
                         <input type="text" class="form-input" id="clientPhoneInput" placeholder="رقم هاتفك مع الرمز">
                     </div>
 
-                    <button type="button" class="btn-export sr-magnetic-btn" onclick="sendWhatsAppBooking()">
+                    <button type="button" class="btn-export sr-magnetic-btn" data-sr-call="sendWhatsAppBooking">
                         <span>💬 إرسال الطلب وحجز الموعد عبر WhatsApp</span>
                     </button>
                 </div>
@@ -652,6 +652,8 @@
     <!-- Sovereign Master Shell Engine (MSE) -->
     <script src="./js/sr-master-shell.js"></script>
 <script src="js/sr-ar-numerals.js?v=20261120" defer></script>
+<script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
 </body>
 </html>
 

@@ -1337,7 +1337,7 @@
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 8"/></svg>
                     <span>دخول بيئة النظام التجريبي التفاعلي الكامل (Full Sandbox)</span>
                 </a>
-                <button type="button" class="sr-exec-btn exec-stage-btn-glass sr-demo-btn-custom" onclick="closeLiveDemoQuickModal(); openExecutiveBookingModal('both');">
+                <button type="button" class="sr-exec-btn exec-stage-btn-glass sr-demo-btn-custom" data-sr-chain="closeLiveDemoQuickModal, openExecutiveBookingModal:both">
                     <span>طلب جولة حية مخصصة لشركتك</span>
                 </button>
             </div>
@@ -1709,6 +1709,7 @@ function applyRoiToConsultation() {
 <!-- Sovereign Master Shell Engine (MSE) -->
 <script src="./js/sr-master-shell.js"></script>
 <script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
 <script src="js/sr-ar-numerals.js?v=20261120" defer></script>
 </body>
 </html>

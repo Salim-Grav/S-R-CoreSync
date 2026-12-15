@@ -45,7 +45,7 @@
         <h1>لا يوجد اتصال بالإنترنت</h1>
         <p>يبدو أنك غير متصل حالياً. الصفحات التي زرتها سابقاً ما تزال متاحة من الذاكرة المؤقتة، ويمكنك إعادة المحاولة الآن.</p>
         <div class="offline-actions">
-            <button type="button" onclick="location.reload()" class="sr-blog-cta" style="border:0;cursor:pointer;">🔄 إعادة المحاولة</button>
+            <button type="button" data-sr-chain="__reload__" class="sr-blog-cta" style="border:0;cursor:pointer;">🔄 إعادة المحاولة</button>
             <a href="./index.html" class="sr-btn-ghost">الصفحة الرئيسية</a>
             <a href="https://wa.me/31618111116" target="_blank" rel="noopener noreferrer" class="sr-btn-ghost">واتساب 💬</a>
         </div>
@@ -57,5 +57,7 @@
     <!-- Sovereign Master Shell Engine (MSE) -->
     <script src="./js/sr-master-shell.js"></script>
 <script src="js/sr-ar-numerals.js?v=20261120" defer></script>
+<script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
 </body>
 </html>

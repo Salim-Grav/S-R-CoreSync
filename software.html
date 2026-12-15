@@ -1215,7 +1215,7 @@
                 <a id="swDlDirectBtn" href="downloads/SR-TaxSync-Web-App.html" download="SR-TaxSync-Web-App.html" class="sw-btn-primary-dl">
                     <span>📥 تحميل أوفلاين (Single HTML App)</span>
                 </a>
-                <button type="button" id="swDlCheckoutBtn" class="sw-btn-sec-sim sw-dl-checkout-btn" onclick="closeSoftwareDownloadModal(); openSoftwareCheckoutModal('taxsync')">
+                <button type="button" id="swDlCheckoutBtn" class="sw-btn-sec-sim sw-dl-checkout-btn" data-sr-chain="closeSoftwareDownloadModal, openSoftwareCheckoutModal:taxsync">
                     <span>💳 شراء وترخيص فوري عبر iDEAL</span>
                 </button>
                 <a id="swDlSandboxBtn" href="demo.html#software" class="sw-btn-sec-sim">
@@ -1462,13 +1462,13 @@
                         <div class="checkout-success-key-lbl">مفتاح الترخيص الرقمي الأصلي المخصص لك:</div>
                         <div class="sw-key-box sw-key-box--nomargin">
                             <span id="checkoutSuccessKey" class="sw-key-code">SRTX-PRO-2026-PAID-98A1</span>
-                            <button type="button" class="sw-btn-copy-key" onclick="navigator.clipboard.writeText(document.getElementById('checkoutSuccessKey').textContent); alert('📋 تم نسخ مفتاحك بنجاح!');">نسخ المفتاح 📋</button>
+                            <button type="button" class="sw-btn-copy-key" data-sr-chain="__copyText__:checkoutSuccessKey, __alert__:%F0%9F%93%8B%20%D8%AA%D9%85%20%D9%86%D8%B3%D8%AE%20%D9%85%D9%81%D8%AA%D8%A7%D8%AD%D9%83%20%D8%A8%D9%86%D8%AC%D8%A7%D8%AD%21">نسخ المفتاح 📋</button>
                         </div>
                     </div>
                 </div>
 
                 <div class="sw-action-row sw-action-row--nomargin">
-                    <button type="button" class="sw-btn-exe-dl" onclick="closeSoftwareCheckoutModal(); openSoftwareLiveApp('taxsync');">
+                    <button type="button" class="sw-btn-exe-dl" data-sr-chain="closeSoftwareCheckoutModal, openSoftwareLiveApp:taxsync">
                         <span>⚡ تشغيل فوري في المتصفح</span>
                     </button>
                     <a id="checkoutSuccessZipBtn" href="downloads/SR-TaxSync-Web-App.html" download="SR-TaxSync-Web-App.html" class="sw-btn-primary-dl">
@@ -1477,7 +1477,7 @@
                 </div>
 
                 <div class="checkout-success-action-wrap">
-                    <button type="button" class="sw-btn-sec-sim sw-btn-sec-sim--full" onclick="alert('📄 تم إرسال نسخة الفاتورة الضريبية PDF ومفتاح الترخيص إلى بريدك الإلكتروني بنجاح!'); closeSoftwareCheckoutModal();">
+                    <button type="button" class="sw-btn-sec-sim sw-btn-sec-sim--full" data-sr-chain="__alert__:%F0%9F%93%84%20%D8%AA%D9%85%20%D8%A5%D8%B1%D8%B3%D8%A7%D9%84%20%D9%86%D8%B3%D8%AE%D8%A9%20%D8%A7%D9%84%D9%81%D8%A7%D8%AA%D9%88%D8%B1%D8%A9%20%D8%A7%D9%84%D8%B6%D8%B1%D9%8A%D8%A8%D9%8A%D8%A9%20PDF%20%D9%88%D9%85%D9%81%D8%AA%D8%A7%D8%AD%20%D8%A7%D9%84%D8%AA%D8%B1%D8%AE%D9%8A%D8%B5%20%D8%A5%D9%84%D9%89%20%D8%A8%D8%B1%D9%8A%D8%AF%D9%83%20%D8%A7%D9%84%D8%A5%D9%84%D9%83%D8%AA%D8%B1%D9%88%D9%86%D9%8A%20%D8%A8%D9%86%D8%AC%D8%A7%D8%AD%21, closeSoftwareCheckoutModal">
                         <span>إرسال نسخة الفاتورة الضريبية PDF إلى بريدي الإلكتروني 📧</span>
                     </button>
                 </div>
@@ -1732,6 +1732,7 @@
     <!-- S&R CoreSync Sovereign Geo-Language Detection Banner -->
     <script src="./js/sr-geo-lang.js?v=20261210a" defer></script>
 <script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
 <script src="./js/sr-agent-widget.js?v=20261102-p0-matrix" defer></script>
     <!-- Sovereign Master Shell Engine (MSE) -->
     <script src="./js/sr-master-shell.js"></script>

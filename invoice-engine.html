@@ -496,13 +496,13 @@
                             <td><input class="item-desc" placeholder="تطوير منصة ذكاء اصطناعي سيادية"></td>
                             <td><input class="item-qty" type="number" value="1" min="1"></td>
                             <td><input class="item-price" type="number" value="12500" min="0"></td>
-                            <td><button class="btn-delete-row" onclick="deleteRow(this)">🗑</button></td>
+                            <td><button class="btn-delete-row" data-sr-call="deleteRow" data-sr-this="first">🗑</button></td>
                         </tr>
                     </tbody>
                 </table>
-                <button class="btn-add-row" onclick="addRow()">+ إضافة بند خدمة</button>
+                <button class="btn-add-row" data-sr-call="addRow">+ إضافة بند خدمة</button>
 
-                <button class="btn-generate sr-magnetic-btn" onclick="generateInvoice()">
+                <button class="btn-generate sr-magnetic-btn" data-sr-call="generateInvoice">
                     ⚡ توليد الفاتورة الضريبية الرقمية مع QR Code الآن
                 </button>
             </div>
@@ -512,9 +512,9 @@
         <div class="invoice-preview-wrap">
             <!-- شريط الإجراءات -->
             <div class="invoice-action-bar">
-                <button class="btn-preview-action primary" onclick="printInvoice()">🖨️ طباعة / تصدير PDF</button>
-                <button class="btn-preview-action" onclick="copyInvoiceNumber()">📋 نسخ رقم الفاتورة</button>
-                <button class="btn-preview-action" onclick="downloadJSON()">⬇️ تنزيل JSON (Peppol)</button>
+                <button class="btn-preview-action primary" data-sr-call="printInvoice">🖨️ طباعة / تصدير PDF</button>
+                <button class="btn-preview-action" data-sr-call="copyInvoiceNumber">📋 نسخ رقم الفاتورة</button>
+                <button class="btn-preview-action" data-sr-call="downloadJSON">⬇️ تنزيل JSON (Peppol)</button>
             </div>
 
             <!-- ورقة الفاتورة -->
@@ -816,6 +816,8 @@
 <!-- Sovereign Master Shell Engine (MSE) -->
 <script src="./js/sr-master-shell.js"></script>
 <script src="js/sr-ar-numerals.js?v=20261120" defer></script>
+<script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
 </body>
 </html>
 

@@ -793,7 +793,7 @@
                 <a href="social-8k-studio.html" class="nav-btn">
                     <span>استوديو 8K 🎨</span>
                 </a>
-                <button type="button" class="nav-btn nav-btn-primary" onclick="generateApiKey()">
+                <button type="button" class="nav-btn nav-btn-primary" data-sr-call="generateApiKey">
                     <span>مفتاح API تجريبي 🔑</span>
                 </button>
             </div>
@@ -901,15 +901,15 @@
                     </div>
 
                     <div class="avatar-controls">
-                        <button type="button" class="avatar-btn" id="avatarPlayBtn" onclick="toggleAvatarSpeech()">
+                        <button type="button" class="avatar-btn" id="avatarPlayBtn" data-sr-call="toggleAvatarSpeech">
                             <span id="avatarPlayIcon">▶️</span>
                             <span id="avatarPlayText">استمع لترحيب المهندس سليم الرقمي</span>
                         </button>
                         
                         <div class="avatar-lang-switch">
-                            <button type="button" class="lang-btn active" onclick="switchAvatarLang('ar')">العربية</button>
-                            <button type="button" class="lang-btn" onclick="switchAvatarLang('en')">English</button>
-                            <button type="button" class="lang-btn" onclick="switchAvatarLang('nl')">Nederlands</button>
+                            <button type="button" class="lang-btn active" data-sr-call="switchAvatarLang" data-sr-args="[&quot;ar&quot;]">العربية</button>
+                            <button type="button" class="lang-btn" data-sr-call="switchAvatarLang" data-sr-args="[&quot;en&quot;]">English</button>
+                            <button type="button" class="lang-btn" data-sr-call="switchAvatarLang" data-sr-args="[&quot;nl&quot;]">Nederlands</button>
                         </div>
                     </div>
                 </div>
@@ -929,11 +929,11 @@
                 </div>
 
                 <div class="sdk-tabs">
-                    <button type="button" class="sdk-tab-btn active" id="tabBtnPython" onclick="switchSdkTab('python')">
+                    <button type="button" class="sdk-tab-btn active" id="tabBtnPython" data-sr-call="switchSdkTab" data-sr-args="[&quot;python&quot;]">
                         <span>🐍 Python SDK</span>
                         <span class="sdk-pkg-hint">(coresync-python)</span>
                     </button>
-                    <button type="button" class="sdk-tab-btn" id="tabBtnNode" onclick="switchSdkTab('node')">
+                    <button type="button" class="sdk-tab-btn" id="tabBtnNode" data-sr-call="switchSdkTab" data-sr-args="[&quot;node&quot;]">
                         <span>🟢 Node.js SDK</span>
                         <span class="sdk-pkg-hint">(@coresync/sdk)</span>
                     </button>
@@ -943,7 +943,7 @@
                 <div class="sdk-content-panel active" id="panelPython">
                     <div class="sdk-install-box">
                         <span class="sdk-install-cmd" id="pythonInstallCmd">pip install coresync-python</span>
-                        <button type="button" class="sdk-copy-btn" onclick="copySdkCmd('pythonInstallCmd', this)">نسخ الأمر 📋</button>
+                        <button type="button" class="sdk-copy-btn" data-sr-call="copySdkCmd" data-sr-args="[&quot;pythonInstallCmd&quot;]" data-sr-this="last">نسخ الأمر 📋</button>
                     </div>
                     <div class="code-box">
                         <div class="code-box-header">
@@ -979,7 +979,7 @@ print("حالة إشعار الواتساب:", notify["message"])</pre>
                 <div class="sdk-content-panel" id="panelNode">
                     <div class="sdk-install-box">
                         <span class="sdk-install-cmd" id="nodeInstallCmd">npm install @coresync/sdk</span>
-                        <button type="button" class="sdk-copy-btn" onclick="copySdkCmd('nodeInstallCmd', this)">نسخ الأمر 📋</button>
+                        <button type="button" class="sdk-copy-btn" data-sr-call="copySdkCmd" data-sr-args="[&quot;nodeInstallCmd&quot;]" data-sr-this="last">نسخ الأمر 📋</button>
                     </div>
                     <div class="code-box">
                         <div class="code-box-header">
@@ -1040,7 +1040,7 @@ console.log('WhatsApp Status:', notify.message);</pre>
   "btw_rate": 0.21,
   "currency": "EUR"
 }</textarea>
-                        <button type="button" class="btn-send-req" onclick="testInvoiceApi()">
+                        <button type="button" class="btn-send-req" data-sr-call="testInvoiceApi">
                             <span>⚡ تجربة الإرسال الحي (Send Request)</span>
                         </button>
                     </div>
@@ -1081,7 +1081,7 @@ console.log('WhatsApp Status:', notify.message);</pre>
                     <label for="simAmount" class="sim-ctrl-label">المبلغ المسدد:</label>
                     <input type="number" id="simAmount" value="890.00" title="المبلغ المسدد" class="sim-input" />
 
-                    <button type="button" class="btn-send-req" onclick="simulatePsd2Webhook()">
+                    <button type="button" class="btn-send-req" data-sr-call="simulatePsd2Webhook">
                         <span>⚡ إرسال إشعار Webhook وتوليد القيد المحاسبي</span>
                     </button>
                 </div>
@@ -1380,6 +1380,8 @@ console.log('WhatsApp Status:', notify.message);</pre>
     <!-- Sovereign Master Shell Engine (MSE) -->
     <script src="./js/sr-master-shell.js"></script>
 <script src="js/sr-ar-numerals.js?v=20261120" defer></script>
+<script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
 </body>
 </html>
 

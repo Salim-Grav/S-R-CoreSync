@@ -407,27 +407,27 @@
             <div class="form-group">
                 <label class="form-label">الشكل والرمز الرئيسي:</label>
                 <div class="shape-selector-grid">
-                    <button type="button" class="shape-btn active" onclick="setShape('🛡️', 'SOVEREIGN')">
+                    <button type="button" class="shape-btn active" data-sr-call="setShape" data-sr-args="[&quot;🛡️&quot;, &quot;SOVEREIGN&quot;]">
                         <span class="shape-icon">🛡️</span>
                         <span class="shape-name">درع الأمان</span>
                     </button>
-                    <button type="button" class="shape-btn" onclick="setShape('⚡', 'AI CLOUD')">
+                    <button type="button" class="shape-btn" data-sr-call="setShape" data-sr-args="[&quot;⚡&quot;, &quot;AI CLOUD&quot;]">
                         <span class="shape-icon">⚡</span>
                         <span class="shape-name">الطاقة السحابية</span>
                     </button>
-                    <button type="button" class="shape-btn" onclick="setShape('👑', 'ROYAL SUITE')">
+                    <button type="button" class="shape-btn" data-sr-call="setShape" data-sr-args="[&quot;👑&quot;, &quot;ROYAL SUITE&quot;]">
                         <span class="shape-icon">👑</span>
                         <span class="shape-name">التاج الملكي</span>
                     </button>
-                    <button type="button" class="shape-btn" onclick="setShape('💎', 'PREMIUM')">
+                    <button type="button" class="shape-btn" data-sr-call="setShape" data-sr-args="[&quot;💎&quot;, &quot;PREMIUM&quot;]">
                         <span class="shape-icon">💎</span>
                         <span class="shape-name">الماسة الفاخرة</span>
                     </button>
-                    <button type="button" class="shape-btn" onclick="setShape('🔒', 'VAULT SECURE')">
+                    <button type="button" class="shape-btn" data-sr-call="setShape" data-sr-args="[&quot;🔒&quot;, &quot;VAULT SECURE&quot;]">
                         <span class="shape-icon">🔒</span>
                         <span class="shape-name">خزينة التشفير</span>
                     </button>
-                    <button type="button" class="shape-btn" onclick="setShape('🌐', 'GLOBAL NET')">
+                    <button type="button" class="shape-btn" data-sr-call="setShape" data-sr-args="[&quot;🌐&quot;, &quot;GLOBAL NET&quot;]">
                         <span class="shape-icon">🌐</span>
                         <span class="shape-name">الشبكة الدولية</span>
                     </button>
@@ -437,19 +437,19 @@
             <div class="form-group">
                 <label class="form-label">الخامة واللون السطحي (Material):</label>
                 <div class="material-selector-grid">
-                    <button type="button" class="mat-btn active" onclick="setMaterial('mat-gold')">
+                    <button type="button" class="mat-btn active" data-sr-call="setMaterial" data-sr-args="[&quot;mat-gold&quot;]">
                         <span class="mat-dot" style="background:#d4af37;"></span>
                         <span style="font-size:0.85rem; font-weight:700; color:#ffffff;">الذهب السيادي</span>
                     </button>
-                    <button type="button" class="mat-btn" onclick="setMaterial('mat-platinum')">
+                    <button type="button" class="mat-btn" data-sr-call="setMaterial" data-sr-args="[&quot;mat-platinum&quot;]">
                         <span class="mat-dot" style="background:#e2e8f0;"></span>
                         <span style="font-size:0.85rem; font-weight:700; color:#ffffff;">البلاتين اللامع</span>
                     </button>
-                    <button type="button" class="mat-btn" onclick="setMaterial('mat-emerald')">
+                    <button type="button" class="mat-btn" data-sr-call="setMaterial" data-sr-args="[&quot;mat-emerald&quot;]">
                         <span class="mat-dot" style="background:#10b981;"></span>
                         <span style="font-size:0.85rem; font-weight:700; color:#ffffff;">الزمرد السيادي</span>
                     </button>
-                    <button type="button" class="mat-btn" onclick="setMaterial('mat-obsidian')">
+                    <button type="button" class="mat-btn" data-sr-call="setMaterial" data-sr-args="[&quot;mat-obsidian&quot;]">
                         <span class="mat-dot" style="background:#0f172a; border:1px solid #d4af37;"></span>
                         <span style="font-size:0.85rem; font-weight:700; color:#ffffff;">الأوبسيديان الملكي</span>
                     </button>
@@ -461,7 +461,7 @@
                 <input type="text" class="form-input" id="badgeLabelInput" value="SOVEREIGN" oninput="updateBadgeText()">
             </div>
 
-            <button type="button" class="btn-action-primary sr-magnetic-btn" onclick="exportBadgeSVG()">
+            <button type="button" class="btn-action-primary sr-magnetic-btn" data-sr-call="exportBadgeSVG">
                 <span>⬇️ تصدير الشارة كـ SVG و WebP فائق النقاء</span>
             </button>
         </div>
@@ -483,10 +483,10 @@
             <div class="export-actions-bar">
                 <div style="font-size:0.85rem; color:#cbd5e1;">كود التضمين التفاعلي لصفحات الويب:</div>
                 <div style="display:flex; gap:10px;">
-                    <button type="button" class="shape-btn" style="padding:8px 16px; margin:0;" onclick="copyBadgeEmbedCode()">
+                    <button type="button" class="shape-btn" style="padding:8px 16px; margin:0;" data-sr-call="copyBadgeEmbedCode">
                         <span>📋 نسخ كود HTML/CSS</span>
                     </button>
-                    <button type="button" class="shape-btn" style="padding:8px 16px; margin:0; border-color:var(--sr-gold); background:rgba(var(--sr-gold-rgb, 212, 175, 55), 0.2);" onclick="exportBadgeSVG()">
+                    <button type="button" class="shape-btn" style="padding:8px 16px; margin:0; border-color:var(--sr-gold); background:rgba(var(--sr-gold-rgb, 212, 175, 55), 0.2);" data-sr-call="exportBadgeSVG">
                         <span>تحميل الأيقونة 8K ⚡</span>
                     </button>
                 </div>
@@ -562,6 +562,8 @@
     <!-- Sovereign Master Shell Engine (MSE) -->
     <script src="./js/sr-master-shell.js"></script>
 <script src="js/sr-ar-numerals.js?v=20261120" defer></script>
+<script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
 </body>
 </html>
 

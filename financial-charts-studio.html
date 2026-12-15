@@ -347,9 +347,9 @@
                 <div class="form-group">
                     <label class="form-label">نوع المخطط المالي (Chart Type):</label>
                     <div class="type-selector-grid">
-                        <button type="button" class="type-btn active" onclick="setChartType('area')">مساحي انسيابي</button>
-                        <button type="button" class="type-btn" onclick="setChartType('bar')">أعمدة نمو</button>
-                        <button type="button" class="type-btn" onclick="setChartType('line')">خط أداء نقي</button>
+                        <button type="button" class="type-btn active" data-sr-call="setChartType" data-sr-args="[&quot;area&quot;]">مساحي انسيابي</button>
+                        <button type="button" class="type-btn" data-sr-call="setChartType" data-sr-args="[&quot;bar&quot;]">أعمدة نمو</button>
+                        <button type="button" class="type-btn" data-sr-call="setChartType" data-sr-args="[&quot;line&quot;]">خط أداء نقي</button>
                     </div>
                 </div>
 
@@ -372,7 +372,7 @@
                     </select>
                 </div>
 
-                <button type="button" class="btn-action-primary sr-magnetic-btn" onclick="exportChartCode()">
+                <button type="button" class="btn-action-primary sr-magnetic-btn" data-sr-call="exportChartCode">
                     <span>📋 نسخ كود المخطط (Pure Canvas / JS)</span>
                 </button>
             </div>
@@ -616,6 +616,8 @@
     <!-- Sovereign Master Shell Engine (MSE) -->
     <script src="./js/sr-master-shell.js"></script>
 <script src="js/sr-ar-numerals.js?v=20261120" defer></script>
+<script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
 </body>
 </html>
 

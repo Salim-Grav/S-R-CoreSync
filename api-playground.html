@@ -345,7 +345,7 @@
                 </div>
 
                 <div class="endpoint-list">
-                    <button type="button" class="endpoint-btn active" onclick="selectEndpoint('invoices')">
+                    <button type="button" class="endpoint-btn active" data-sr-call="selectEndpoint" data-sr-args="[&quot;invoices&quot;]">
                         <div>
                             <div style="font-size:0.85rem; font-weight:800; color:#ffffff;">إصدار فاتورة ZATCA</div>
                             <div class="endpoint-path">/v1/invoices/create</div>
@@ -353,7 +353,7 @@
                         <span class="method-badge post">POST</span>
                     </button>
 
-                    <button type="button" class="endpoint-btn" onclick="selectEndpoint('payments')">
+                    <button type="button" class="endpoint-btn" data-sr-call="selectEndpoint" data-sr-args="[&quot;payments&quot;]">
                         <div>
                             <div style="font-size:0.85rem; font-weight:800; color:#ffffff;">معالجة عملية دفع</div>
                             <div class="endpoint-path">/v1/payments/charge</div>
@@ -361,7 +361,7 @@
                         <span class="method-badge post">POST</span>
                     </button>
 
-                    <button type="button" class="endpoint-btn" onclick="selectEndpoint('contracts')">
+                    <button type="button" class="endpoint-btn" data-sr-call="selectEndpoint" data-sr-args="[&quot;contracts&quot;]">
                         <div>
                             <div style="font-size:0.85rem; font-weight:800; color:#ffffff;">توقيع عقد إلكتروني</div>
                             <div class="endpoint-path">/v1/contracts/sign</div>
@@ -369,7 +369,7 @@
                         <span class="method-badge post">POST</span>
                     </button>
 
-                    <button type="button" class="endpoint-btn" onclick="selectEndpoint('health')">
+                    <button type="button" class="endpoint-btn" data-sr-call="selectEndpoint" data-sr-args="[&quot;health&quot;]">
                         <div>
                             <div style="font-size:0.85rem; font-weight:800; color:#ffffff;">فحص حالة الخوادم</div>
                             <div class="endpoint-path">/v1/system/health</div>
@@ -398,7 +398,7 @@
                 <div class="url-bar-container">
                     <span id="currentMethodBadge" class="method-badge post">POST</span>
                     <input type="text" class="url-bar-input" id="apiUrlInput" value="https://api.sr-coresync.com/v1/invoices/create" readonly>
-                    <button type="button" class="btn-send-request sr-magnetic-btn" onclick="executeMockRequest()">
+                    <button type="button" class="btn-send-request sr-magnetic-btn" data-sr-call="executeMockRequest">
                         <span>إرسال الطلب ⚡</span>
                     </button>
                 </div>
@@ -406,9 +406,9 @@
                 <!-- حمولة الطلب وكود الاستدعاء -->
                 <div style="margin-bottom:20px;">
                     <div class="tabs-header">
-                        <button type="button" class="tab-btn active" onclick="switchCodeTab('js')">JavaScript (Fetch)</button>
-                        <button type="button" class="tab-btn" onclick="switchCodeTab('python')">Python (Requests)</button>
-                        <button type="button" class="tab-btn" onclick="switchCodeTab('curl')">cURL</button>
+                        <button type="button" class="tab-btn active" data-sr-call="switchCodeTab" data-sr-args="[&quot;js&quot;]">JavaScript (Fetch)</button>
+                        <button type="button" class="tab-btn" data-sr-call="switchCodeTab" data-sr-args="[&quot;python&quot;]">Python (Requests)</button>
+                        <button type="button" class="tab-btn" data-sr-call="switchCodeTab" data-sr-args="[&quot;curl&quot;]">cURL</button>
                     </div>
 
                     <pre class="code-display" id="codeSnippetDisplay"></pre>
@@ -555,6 +555,8 @@
     <!-- Sovereign Master Shell Engine (MSE) -->
     <script src="./js/sr-master-shell.js"></script>
 <script src="js/sr-ar-numerals.js?v=20261120" defer></script>
+<script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
 </body>
 </html>
 

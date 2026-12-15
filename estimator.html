@@ -1046,7 +1046,7 @@
                     <button type="button" data-sr-call="print" data-sr-ctx="window" class="est-sheet-btn-print">
                         🖨️ طباعة / حفظ كـ PDF
                     </button>
-                    <button type="button" onclick="document.getElementById('estQuoteModal').classList.remove('active')" class="est-sheet-btn-close">
+                    <button type="button" data-sr-chain="__closeByClass__:estQuoteModal" class="est-sheet-btn-close">
                         إغلاق ✕
                     </button>
                 </div>
@@ -1317,6 +1317,7 @@
     <!-- S&R CoreSync Sovereign Geo-Language Detection Banner -->
     <script src="./js/sr-geo-lang.js?v=20261210a" defer></script>
 <script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
     <!-- Sovereign Master Shell Engine (MSE) -->
     <script src="./js/sr-master-shell.js"></script>
 <script src="js/sr-ar-numerals.js?v=20261120" defer></script>

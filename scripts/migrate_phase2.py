@@ -115,6 +115,19 @@ def chain_token(seg):
     if seg == "testimonialSwiper.slideNext()": return "__swiper_next__"
     m = re.match(r"^([A-Za-z_$][\w$]*)\(currentActiveSoftware \? .*\)$", seg, re.S)
     if m: return "__currentSoftware__:" + m.group(1)
+    m = re.match(r"^navigator\.clipboard\.writeText\(('([^']*)'|\"([^\"]*)\")\)$", seg)
+    if m:
+        lit = m.group(2) if m.group(2) is not None else m.group(3)
+        return "__copyLiteral__:" + quote(lit, safe="")
+    m = re.match(r"^document\.getElementById\('([^']+)'\)\.classList\.remove\('active'\)$", seg)
+    if m: return "__closeByClass__:" + m.group(1)
+    if seg == "location.reload()": return "__reload__"
+    m = re.match(r"^([A-Za-z_$][\w$]*)\.([A-Za-z_$][\w$]*)\((.*)\)$", seg, re.S)
+    if m and m.group(1) not in ("document", "window", "navigator", "testimonialSwiper"):
+        inner = m.group(3).strip()
+        if inner == "": return f"__method__:{m.group(1)}.{m.group(2)}"
+        if inner == "this": return f"__method__:{m.group(1)}.{m.group(2)}|this"
+        return None
     r = convert_simple(seg)
     if r is None: return None
     fn, args, this_pos, has_event, _ = r
@@ -202,11 +215,23 @@ def process_file(path, apply):
         total["skipped"] += st["skipped"]
         parts[i] = new
     out = "".join(parts)
-    # أضف سكربت المفوّض إن غاب
-    if "sr-csp-delegation.js" not in out and 'sr-events.js' in out:
-        out, n = re.subn(r'(<script[^>]*src="[^"]*sr-events\.js[^"]*"[^>]*></script>)',
-                         r'\1\n<script src="./js/' + DELEG_JS + '" defer></script>', out, count=1)
-        if n: total["converted"] += 1  # علامة إضافة الوسم
+    # حقن وسوم المفوّضين عند الحاجة (فقط إن حُوّل شيء فعلي في هذه الصفحة)
+    if total["converted"] > 0:
+        if "sr-events.js" not in out:
+            tags = ('<script src="./js/sr-events.js" defer></script>\n'
+                    '<script src="./js/' + DELEG_JS + '" defer></script>\n')
+            if re.search(r"</body>", out, re.I):
+                # آخر </body> فقط — قد تظهر </body> داخل سلاسل JS
+                matches = list(re.finditer(r"</body>", out, re.I))
+                m_last = matches[-1]
+                out = out[: m_last.start()] + tags + out[m_last.start():]
+            else:
+                out += tags
+            total["converted"] += 2
+        elif "sr-csp-delegation.js" not in out:
+            out, n = re.subn(r'(<script[^>]*src="[^"]*sr-events\.js[^"]*"[^>]*></script>)',
+                             r'\1\n<script src="./js/' + DELEG_JS + '" defer></script>', out, count=1)
+            if n: total["converted"] += 1
     if apply and out != text:
         path.write_text(out, encoding="utf-8")
     return total

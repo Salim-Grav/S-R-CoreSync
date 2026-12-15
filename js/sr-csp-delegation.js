@@ -62,6 +62,29 @@
             ? (window.currentActiveSoftware.id || "taxsync") : "taxsync";
           callByName(step.arg, [sid]);
           break;
+        case "__copyLiteral__":
+          if (navigator.clipboard) {
+            try { navigator.clipboard.writeText(decodeURIComponent(step.arg || "")); }
+            catch (e) { navigator.clipboard.writeText(step.arg || ""); }
+          }
+          break;
+        case "__closeByClass__":
+          var cb = document.getElementById(step.arg);
+          if (cb) cb.classList.remove("active");
+          break;
+        case "__reload__":
+          window.location.reload();
+          break;
+        case "__method__":
+          var mp = (step.arg || "").split("|");
+          var parts = mp[0].split(".");
+          var obj = parts.length === 2 ? window[parts[0]] : null;
+          if (obj && typeof obj[parts[1]] === "function") {
+            obj[parts[1]].apply(obj, mp[1] === "this" ? [el] : []);
+          } else if (window.console && console.warn) {
+            console.warn("[SRDelegation] missing method:", step.arg);
+          }
+          break;
         case "__invoiceSentClose__":
           alert("📄 تم إرسال نسخة الفاتورة الضريبية PDF ومفتاح الترخيص إلى بريدك الإلكتروني بنجاح!");
           callByName("closeSoftwareCheckoutModal", []);

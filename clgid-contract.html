@@ -381,7 +381,7 @@
             <a href="https://wa.me/31683709854" target="_blank" rel="noopener noreferrer" class="contract-btn btn-whatsapp">
                 <span>📱 إرسال للأستاذ محمود الناصر (واتساب)</span>
             </a>
-            <button type="button" class="contract-btn btn-print" onclick="window.print()">
+            <button type="button" class="contract-btn btn-print" data-sr-call="print">
                 <span>🖨️ طباعة وحفظ الاتفاقية الرسمية (PDF)</span>
             </button>
         </div>
@@ -567,7 +567,7 @@
                 <div class="signature-placeholder" id="clientSignPlaceholder">
                     <span id="clientSignText">بانتظار التوقيع الإلكتروني للعميل</span>
                 </div>
-                <button type="button" class="contract-btn btn-print" id="clientSignBtn" onclick="confirmClientElectronicSignature()" style="width:100%; justify-content:center; padding:6px 12px; font-size:0.75rem;">
+                <button type="button" class="contract-btn btn-print" id="clientSignBtn" data-sr-call="confirmClientElectronicSignature" style="width:100%; justify-content:center; padding:6px 12px; font-size:0.75rem;">
                     <span>✍️ اعتماد وتثبيت التوقيع الإلكتروني المباشر</span>
                 </button>
             </div>
@@ -602,10 +602,10 @@
                 <div>• الحالة: <span style="color:#059669; font-weight:700;">APPROVED & LEGALLY BINDING</span></div>
             </div>
             <div style="display:flex; gap:10px;">
-                <button type="button" onclick="window.print();" style="flex:1; background:#0f172a; color:#ffffff; border:none; padding:12px 16px; border-radius:10px; font-weight:700; font-size:0.85rem; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px;">
+                <button type="button" data-sr-call="print" style="flex:1; background:#0f172a; color:#ffffff; border:none; padding:12px 16px; border-radius:10px; font-weight:700; font-size:0.85rem; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px;">
                     <span>🖨️ حفظ كـ PDF</span>
                 </button>
-                <button type="button" onclick="document.getElementById('srContractSignModal').style.display='none';" style="background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; padding:12px 18px; border-radius:10px; font-weight:600; font-size:0.85rem; cursor:pointer;">
+                <button type="button" data-sr-chain="__hideBanner__:srContractSignModal" style="background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; padding:12px 18px; border-radius:10px; font-weight:600; font-size:0.85rem; cursor:pointer;">
                     إغلاق
                 </button>
             </div>
@@ -617,5 +617,7 @@
     <!-- Sovereign Master Shell Engine (MSE) -->
     <script src="./js/sr-master-shell.js"></script>
 <script src="js/sr-ar-numerals.js?v=20261120" defer></script>
+<script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
 </body>
 </html>

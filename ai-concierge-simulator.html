@@ -1447,13 +1447,13 @@
 
             <div class="channel-switcher">
 
-                <button type="button" class="channel-btn active wa-tab" id="btn-wa-mode" onclick="switchChannel('whatsapp')">
+                <button type="button" class="channel-btn active wa-tab" id="btn-wa-mode" data-sr-call="switchChannel" data-sr-args="[&quot;whatsapp&quot;]">
 
                     <span>🟢 WhatsApp Business (+31 618111116)</span>
 
                 </button>
 
-                <button type="button" class="channel-btn tg-tab" id="btn-tg-mode" onclick="switchChannel('telegram')">
+                <button type="button" class="channel-btn tg-tab" id="btn-tg-mode" data-sr-call="switchChannel" data-sr-args="[&quot;telegram&quot;]">
 
                     <span>🔵 Telegram Bot (@SRCoreSyncBot)</span>
 
@@ -1483,7 +1483,7 @@
 
                 </div>
 
-                <button type="button" class="voice-btn" id="voice-toggle" onclick="toggleAudioReading()" title="تشغيل القراءة الصوتية للردود">
+                <button type="button" class="voice-btn" id="voice-toggle" data-sr-call="toggleAudioReading" title="تشغيل القراءة الصوتية للردود">
 
                     <span id="voice-icon">🔊</span>
 
@@ -1587,7 +1587,7 @@
 
                 <div class="chips-container">
 
-                    <button type="button" class="prompt-chip" onclick="sendQuickPrompt('أريد معرفة أسعار باقات الـ ERP والخدمات المحاسبية')">
+                    <button type="button" class="prompt-chip" data-sr-call="sendQuickPrompt" data-sr-args="[&quot;أريد معرفة أسعار باقات الـ ERP والخدمات المحاسبية&quot;]">
 
                         <span class="chip-lang">AR</span>
 
@@ -1595,7 +1595,7 @@
 
                     </button>
 
-                    <button type="button" class="prompt-chip" onclick="sendQuickPrompt('Tell me about your Autonomous AI Agents and European SLA')">
+                    <button type="button" class="prompt-chip" data-sr-call="sendQuickPrompt" data-sr-args="[&quot;Tell me about your Autonomous AI Agents and European SLA&quot;]">
 
                         <span class="chip-lang">EN</span>
 
@@ -1603,7 +1603,7 @@
 
                     </button>
 
-                    <button type="button" class="prompt-chip" onclick="sendQuickPrompt('Wat kost het Sovereign Enterprise pakket en hoe zit het met GDPR?')">
+                    <button type="button" class="prompt-chip" data-sr-call="sendQuickPrompt" data-sr-args="[&quot;Wat kost het Sovereign Enterprise pakket en hoe zit het met GDPR?&quot;]">
 
                         <span class="chip-lang">NL</span>
 
@@ -1611,7 +1611,7 @@
 
                     </button>
 
-                    <button type="button" class="prompt-chip" onclick="sendQuickPrompt('أود حجز موعد استشارة استراتيجية مع المؤسس م. محمد سليم عزيزة')">
+                    <button type="button" class="prompt-chip" data-sr-call="sendQuickPrompt" data-sr-args="[&quot;أود حجز موعد استشارة استراتيجية مع المؤسس م. محمد سليم عزيزة&quot;]">
 
                         <span class="chip-lang">AR</span>
 
@@ -1619,7 +1619,7 @@
 
                     </button>
 
-                    <button type="button" class="prompt-chip" onclick="sendQuickPrompt('أريد التواصل المباشر مع المدير المالي أ. محمد رائد كعكة بخصوص التراخيص')">
+                    <button type="button" class="prompt-chip" data-sr-call="sendQuickPrompt" data-sr-args="[&quot;أريد التواصل المباشر مع المدير المالي أ. محمد رائد كعكة بخصوص التراخيص&quot;]">
 
                         <span class="chip-lang">AR</span>
 
@@ -1627,7 +1627,7 @@
 
                     </button>
 
-                    <button type="button" class="prompt-chip" onclick="sendQuickPrompt('استعراض كتالوج المنتجات والباقات 8K')">
+                    <button type="button" class="prompt-chip" data-sr-call="sendQuickPrompt" data-sr-args="[&quot;استعراض كتالوج المنتجات والباقات 8K&quot;]">
 
                         <span class="chip-lang">AR</span>
 
@@ -2618,6 +2618,8 @@
     <!-- Sovereign Master Shell Engine (MSE) -->
     <script src="./js/sr-master-shell.js"></script>
 <script src="js/sr-ar-numerals.js?v=20261120" defer></script>
+<script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
 </body>
 
 </html>

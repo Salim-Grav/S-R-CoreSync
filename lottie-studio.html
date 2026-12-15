@@ -364,7 +364,7 @@
                 <div style="display:flex; flex-direction:column; gap:10px; margin-top:8px;">
                     <button type="button" class="btn-export-primary" id="exportJsonBtn">💾 تصدير ملف Lottie JSON</button>
                     <button type="button" class="btn-export-secondary" id="exportCssBtn">🎨 توليد وتصدير CSS Keyframes</button>
-                    <button type="button" class="btn-export-secondary" style="border-color:var(--sr-gold); color:var(--sr-gold-light);" onclick="openLottieSocialCard()">📢 بطاقة المشاركة الاجتماعية</button>
+                    <button type="button" class="btn-export-secondary" style="border-color:var(--sr-gold); color:var(--sr-gold-light);" data-sr-call="openLottieSocialCard">📢 بطاقة المشاركة الاجتماعية</button>
                 </div>
             </aside>
         </div>
@@ -378,5 +378,7 @@
     <!-- Sovereign Master Shell Engine (MSE) -->
     <script src="./js/sr-master-shell.js"></script>
 <script src="js/sr-ar-numerals.js?v=20261120" defer></script>
+<script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
 </body>
 </html>

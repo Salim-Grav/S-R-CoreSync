@@ -934,19 +934,19 @@
         </div>
 
         <nav class="preview-tabs" aria-label="خيارات التصميم">
-            <button type="button" class="preview-tab-btn active" onclick="switchConcept(1)" id="btn-tab-1">
+            <button type="button" class="preview-tab-btn active" data-sr-call="switchConcept" data-sr-args="[1]" id="btn-tab-1">
                 <span>🌟 الخيار 1: الواجهة السحابية الحية (Linear / Vercel)</span>
             </button>
-            <button type="button" class="preview-tab-btn" onclick="switchConcept(2)" id="btn-tab-2">
+            <button type="button" class="preview-tab-btn" data-sr-call="switchConcept" data-sr-args="[2]" id="btn-tab-2">
                 <span>🎨 الخيار 2: السينمائي المركزي (Apple / Stripe)</span>
             </button>
-            <button type="button" class="preview-tab-btn" onclick="switchConcept(3)" id="btn-tab-3">
+            <button type="button" class="preview-tab-btn" data-sr-call="switchConcept" data-sr-args="[3]" id="btn-tab-3">
                 <span>⚡ الخيار 3: قمرة القيادة والتوأم الرقمي (Cockpit)</span>
             </button>
         </nav>
 
         <div class="preview-actions">
-            <button type="button" class="preview-btn-cta" onclick="confirmSelection()">
+            <button type="button" class="preview-btn-cta" data-sr-call="confirmSelection">
                 <span>اعتماد هذا الخيار للتطبيق ✦</span>
             </button>
         </div>
@@ -1418,6 +1418,8 @@
             alert('تم اختيار الخيار رقم (' + activeIndex + '). أرسل الرقم في المحادثة وسنقوم فوراً بتطبيقه على الموقع الحي وكافة اللغات الـ 28.');
         }
     </script>
+<script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
 </body>
 </html>
 

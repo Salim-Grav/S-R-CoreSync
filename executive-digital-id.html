@@ -638,10 +638,10 @@
             <div class="form-group">
                 <label class="form-label">الخامة والسمة البصرية للبطاقة:</label>
                 <div class="mat-grid">
-                    <button type="button" class="mat-btn active" onclick="setMaterial('theme-gold')">ذهب سيادي</button>
-                    <button type="button" class="mat-btn" onclick="setMaterial('theme-obsidian')">أوبسيديان</button>
-                    <button type="button" class="mat-btn" onclick="setMaterial('theme-emerald')">زمرد ملكي</button>
-                    <button type="button" class="mat-btn" onclick="setMaterial('theme-platinum')">بلاتين</button>
+                    <button type="button" class="mat-btn active" data-sr-call="setMaterial" data-sr-args="[&quot;theme-gold&quot;]">ذهب سيادي</button>
+                    <button type="button" class="mat-btn" data-sr-call="setMaterial" data-sr-args="[&quot;theme-obsidian&quot;]">أوبسيديان</button>
+                    <button type="button" class="mat-btn" data-sr-call="setMaterial" data-sr-args="[&quot;theme-emerald&quot;]">زمرد ملكي</button>
+                    <button type="button" class="mat-btn" data-sr-call="setMaterial" data-sr-args="[&quot;theme-platinum&quot;]">بلاتين</button>
                 </div>
             </div>
 
@@ -698,18 +698,18 @@
             <!-- شريط الأدوات -->
             <div class="stage-toolbar">
                 <div style="display:flex; align-items:center; gap:8px;">
-                    <button type="button" class="btn-act btn-flip" onclick="toggleFlip()">
+                    <button type="button" class="btn-act btn-flip" data-sr-call="toggleFlip">
                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
                         قلب البطاقة (3D Flip)
                     </button>
                     <span style="font-size:0.78rem; color:#94a3b8;">أو انقر مباشرة على البطاقة</span>
                 </div>
                 <div style="display:flex; gap:8px;">
-                    <button type="button" class="btn-act btn-vcard" onclick="downloadVCard()">
+                    <button type="button" class="btn-act btn-vcard" data-sr-call="downloadVCard">
                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                         تنزيل ملف vCard
                     </button>
-                    <button type="button" class="btn-act btn-dl" onclick="exportCardPng()">
+                    <button type="button" class="btn-act btn-dl" data-sr-call="exportCardPng">
                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 8 8 12 12 16"/><line x1="16" y1="12" x2="8" y2="12"/></svg>
                         تصدير البطاقة HD
                     </button>
@@ -718,7 +718,7 @@
 
             <!-- بطاقة الهوية 3D -->
             <div class="card-perspective" id="cardContainer">
-                <div class="card-inner theme-gold" id="cardInner" onclick="toggleFlip()">
+                <div class="card-inner theme-gold" id="cardInner" data-sr-call="toggleFlip">
                     <!-- الوجه الأمامي (Face Front) -->
                     <div class="card-face card-front">
                         <div class="cf-header">
@@ -956,5 +956,7 @@
     <!-- Sovereign Master Shell Engine (MSE) -->
     <script src="./js/sr-master-shell.js"></script>
 <script src="js/sr-ar-numerals.js?v=20261120" defer></script>
+<script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
 </body>
 </html>

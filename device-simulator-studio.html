@@ -455,27 +455,27 @@
 
         <!-- شريط اختيار الجهاز -->
         <div class="control-strip">
-            <button class="device-btn active" id="btn-all" onclick="setDeviceView('all')">🖥️📱 جميع الأجهزة</button>
-            <button class="device-btn" id="btn-phone" onclick="setDeviceView('phone')">📱 الهاتف الذكي</button>
-            <button class="device-btn" id="btn-tablet" onclick="setDeviceView('tablet')">🖥️ الجهاز اللوحي</button>
-            <button class="device-btn" id="btn-desktop" onclick="setDeviceView('desktop')">🖥️ الشاشة العريضة</button>
+            <button class="device-btn active" id="btn-all" data-sr-call="setDeviceView" data-sr-args="[&quot;all&quot;]">🖥️📱 جميع الأجهزة</button>
+            <button class="device-btn" id="btn-phone" data-sr-call="setDeviceView" data-sr-args="[&quot;phone&quot;]">📱 الهاتف الذكي</button>
+            <button class="device-btn" id="btn-tablet" data-sr-call="setDeviceView" data-sr-args="[&quot;tablet&quot;]">🖥️ الجهاز اللوحي</button>
+            <button class="device-btn" id="btn-desktop" data-sr-call="setDeviceView" data-sr-args="[&quot;desktop&quot;]">🖥️ الشاشة العريضة</button>
         </div>
 
         <!-- شريط إدخال URL -->
         <div class="url-bar">
             <span style="color:#d4af37; font-size:0.85rem; font-weight:700; white-space:nowrap;">🔗 معاينة رابط:</span>
             <input type="text" id="urlInput" placeholder="https://sr-coresync.com أو أي رابط..." value="./index.html" dir="ltr">
-            <button class="url-go-btn" onclick="loadURL()">عرض</button>
+            <button class="url-go-btn" data-sr-call="loadURL">عرض</button>
         </div>
 
         <!-- روابط سريعة -->
         <div class="quick-links">
             <span style="color:#94a3b8; font-size:0.82rem; font-weight:700;">روابط سريعة:</span>
-            <button class="ql-btn" onclick="quickLoad('./index.html')">🏠 الرئيسية</button>
-            <button class="ql-btn" onclick="quickLoad('./demo.html')">⚡ النموذج التجريبي</button>
-            <button class="ql-btn" onclick="quickLoad('./web-showcase-studio.html')">🌐 استوديو المواقع</button>
-            <button class="ql-btn" onclick="quickLoad('./brand-identity-studio.html')">🎨 استوديو الهوية</button>
-            <button class="ql-btn" onclick="quickLoad('./voice-dictate.html')">🎙️ التخطيط الصوتي</button>
+            <button class="ql-btn" data-sr-call="quickLoad" data-sr-args="[&quot;./index.html&quot;]">🏠 الرئيسية</button>
+            <button class="ql-btn" data-sr-call="quickLoad" data-sr-args="[&quot;./demo.html&quot;]">⚡ النموذج التجريبي</button>
+            <button class="ql-btn" data-sr-call="quickLoad" data-sr-args="[&quot;./web-showcase-studio.html&quot;]">🌐 استوديو المواقع</button>
+            <button class="ql-btn" data-sr-call="quickLoad" data-sr-args="[&quot;./brand-identity-studio.html&quot;]">🎨 استوديو الهوية</button>
+            <button class="ql-btn" data-sr-call="quickLoad" data-sr-args="[&quot;./voice-dictate.html&quot;]">🎙️ التخطيط الصوتي</button>
         </div>
     </section>
 
@@ -556,6 +556,8 @@
     <!-- Sovereign Master Shell Engine (MSE) -->
     <script src="./js/sr-master-shell.js"></script>
 <script src="js/sr-ar-numerals.js?v=20261120" defer></script>
+<script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
 </body>
 </html>
 

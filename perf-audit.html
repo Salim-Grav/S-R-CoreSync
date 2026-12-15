@@ -393,7 +393,7 @@
 
         <div style="text-align: center; margin-top: 10px; display:flex; flex-wrap:wrap; justify-content:center; gap:16px;">
             <button type="button" class="btn-export-report" id="exportReportBtn">📄 تصدير تقرير التدقيق الفني المعتمد (PDF)</button>
-            <button type="button" class="btn-export-report" style="background:rgba(56, 189, 248, 0.15); border:1px solid rgba(56, 189, 248, 0.35); color:#38bdf8;" onclick="openPerfAuditSocialCard()">📢 توليد بطاقة المشاركة الاجتماعية (1200×630)</button>
+            <button type="button" class="btn-export-report" style="background:rgba(56, 189, 248, 0.15); border:1px solid rgba(56, 189, 248, 0.35); color:#38bdf8;" data-sr-call="openPerfAuditSocialCard">📢 توليد بطاقة المشاركة الاجتماعية (1200×630)</button>
         </div>
     </main>
 
@@ -405,5 +405,7 @@
     <!-- Sovereign Master Shell Engine (MSE) -->
     <script src="./js/sr-master-shell.js"></script>
 <script src="js/sr-ar-numerals.js?v=20261120" defer></script>
+<script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
 </body>
 </html>

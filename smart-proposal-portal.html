@@ -232,17 +232,17 @@
                             <td><input class="p-desc" placeholder="تصميم هوية بصرية سيادية كاملة"></td>
                             <td><input class="p-qty" type="number" value="1" min="1"></td>
                             <td><input class="p-price" type="number" value="4500" min="0"></td>
-                            <td><button class="btn-del" onclick="delPropRow(this)">🗑</button></td>
+                            <td><button class="btn-del" data-sr-call="delPropRow" data-sr-this="first">🗑</button></td>
                         </tr>
                         <tr>
                             <td><input class="p-desc" placeholder="بناء موقع إلكتروني مؤسسي فاخر + SEO"></td>
                             <td><input class="p-qty" type="number" value="1" min="1"></td>
                             <td><input class="p-price" type="number" value="8800" min="0"></td>
-                            <td><button class="btn-del" onclick="delPropRow(this)">🗑</button></td>
+                            <td><button class="btn-del" data-sr-call="delPropRow" data-sr-this="first">🗑</button></td>
                         </tr>
                     </tbody>
                 </table>
-                <button class="btn-add" onclick="addPropRow()">+ إضافة بند</button>
+                <button class="btn-add" data-sr-call="addPropRow">+ إضافة بند</button>
 
                 <label class="form-label">ملاحظات وشروط إضافية (اختياري)</label>
                 <textarea class="form-input" id="pNotes" rows="3" placeholder="مثال: يشمل العرض ضمان صيانة 12 شهراً وثلاث جلسات مراجعة..."></textarea>
@@ -250,7 +250,7 @@
                 <label class="form-label">نسبة ضريبة القيمة المضافة (%)</label>
                 <input class="form-input" id="pVAT" type="number" value="15" min="0" max="30">
 
-                <button class="btn-gen sr-magnetic-btn" onclick="generateProposal()">
+                <button class="btn-gen sr-magnetic-btn" data-sr-call="generateProposal">
                     👁️ معاينة العرض والانتقال للتوقيع
                 </button>
             </div>
@@ -260,9 +260,9 @@
         <div>
             <!-- أزرار الإجراءات -->
             <div class="action-bar">
-                <button class="btn-action primary" onclick="printProposal()">🖨️ طباعة / تصدير PDF</button>
-                <button class="btn-action" onclick="sendWhatsApp()">📱 إرسال واتساب</button>
-                <button class="btn-action" onclick="copyLink()">🔗 نسخ رابط العرض</button>
+                <button class="btn-action primary" data-sr-call="printProposal">🖨️ طباعة / تصدير PDF</button>
+                <button class="btn-action" data-sr-call="sendWhatsApp">📱 إرسال واتساب</button>
+                <button class="btn-action" data-sr-call="copyLink">🔗 نسخ رابط العرض</button>
             </div>
 
             <!-- ورقة العرض -->
@@ -324,7 +324,7 @@
                         <canvas class="sig-canvas" id="sigCanvas"></canvas>
                     </div>
                     <div class="sig-actions">
-                        <button class="btn-sig-clear" onclick="clearSig()">🗑️ مسح التوقيع</button>
+                        <button class="btn-sig-clear" data-sr-call="clearSig">🗑️ مسح التوقيع</button>
                         <span style="font-size:.78rem; color:#94a3b8; align-self:center;">تُحفظ بصمة التوقيع مشفرة وتُرسل مع العقد</span>
                     </div>
                 </div>
@@ -342,7 +342,7 @@
                 </div>
 
                 <!-- زر إرسال واعتماد العقد -->
-                <button class="btn-gen sr-magnetic-btn" style="margin-top:16px;" onclick="finalizeContract()">
+                <button class="btn-gen sr-magnetic-btn" style="margin-top:16px;" data-sr-call="finalizeContract">
                     ✅ اعتماد العقد وإرسال الإشعار للطرفين
                 </button>
 
@@ -515,6 +515,8 @@
     <!-- Sovereign Master Shell Engine (MSE) -->
     <script src="./js/sr-master-shell.js"></script>
 <script src="js/sr-ar-numerals.js?v=20261120" defer></script>
+<script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
 </body>
 </html>
 

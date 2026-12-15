@@ -202,11 +202,11 @@
     <!-- Switcher -->
     <div class="preview-switcher">
         <span style="font-size:0.75rem; color:#94a3b8; margin-left:6px; font-weight:700;">المعمل الحي:</span>
-        <button type="button" class="switcher-btn active" onclick="selectDesign(5)">الخيار 5 (المجرة + الاسم والمسمى + الأيقونات)</button>
-        <button type="button" class="switcher-btn" onclick="selectDesign(3)">الخيار 3 (المدار + السحابة + الدرع)</button>
-        <button type="button" class="switcher-btn" onclick="selectDesign(4)">الخيار 4 (الشعار الذهبي + الاسم الكامل)</button>
-        <button type="button" class="switcher-btn" onclick="selectDesign(1)">الخيار 1 (شبكة الهواتف و ERP الكونية)</button>
-        <button type="button" class="switcher-btn" onclick="selectDesign(2)">الخيار 2 (الشعار المعدني المداري)</button>
+        <button type="button" class="switcher-btn active" data-sr-call="selectDesign" data-sr-args="[5]">الخيار 5 (المجرة + الاسم والمسمى + الأيقونات)</button>
+        <button type="button" class="switcher-btn" data-sr-call="selectDesign" data-sr-args="[3]">الخيار 3 (المدار + السحابة + الدرع)</button>
+        <button type="button" class="switcher-btn" data-sr-call="selectDesign" data-sr-args="[4]">الخيار 4 (الشعار الذهبي + الاسم الكامل)</button>
+        <button type="button" class="switcher-btn" data-sr-call="selectDesign" data-sr-args="[1]">الخيار 1 (شبكة الهواتف و ERP الكونية)</button>
+        <button type="button" class="switcher-btn" data-sr-call="selectDesign" data-sr-args="[2]">الخيار 2 (الشعار المعدني المداري)</button>
     </div>
 
     <!-- Header Mock -->
@@ -299,6 +299,8 @@
             }, 200);
         }
     </script>
+<script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
 </body>
 </html>
 

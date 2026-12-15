@@ -596,15 +596,15 @@
 
         <!-- منتقي نوع العقد -->
         <div class="type-pills">
-            <button class="type-pill active" onclick="setContractType('nda')">
+            <button class="type-pill active" data-sr-call="setContractType" data-sr-args="[&quot;nda&quot;]">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                 اتفاقية عدم الإفصاح السرية (NDA)
             </button>
-            <button class="type-pill" onclick="setContractType('sla')">
+            <button class="type-pill" data-sr-call="setContractType" data-sr-args="[&quot;sla&quot;]">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
                 ترخيص البرمجيات والأنظمة (SLA)
             </button>
-            <button class="type-pill" onclick="setContractType('ip')">
+            <button class="type-pill" data-sr-call="setContractType" data-sr-args="[&quot;ip&quot;]">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
                 حماية ونقل الملكية الفكرية (IP Protection)
             </button>
@@ -667,7 +667,7 @@
                     <canvas id="sigCanvas" class="sig-canvas"></canvas>
                     <div class="sig-actions">
                         <span style="font-size:0.75rem; color:#94a3b8;">وقّع هنا باستخدام الفأرة أو اللمس</span>
-                        <button type="button" class="btn-clear" onclick="clearSignature()">مسح التوقيع</button>
+                        <button type="button" class="btn-clear" data-sr-call="clearSignature">مسح التوقيع</button>
                     </div>
                 </div>
             </div>
@@ -682,15 +682,15 @@
                     <span class="hero-badge" style="margin:0; padding:3px 12px; font-size:0.75rem; background:rgba(16,185,129,0.15); color:var(--sr-emerald);">جاهز للتوثيق والتوقيع ✅</span>
                 </div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                    <button class="btn-action btn-copy" onclick="copyContractText()">
+                    <button class="btn-action btn-copy" data-sr-call="copyContractText">
                         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
                         نسخ نص العقد
                     </button>
-                    <button class="btn-action btn-share" onclick="shareContract()">
+                    <button class="btn-action btn-share" data-sr-call="shareContract">
                         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
                         مشاركة الرابط
                     </button>
-                    <button class="btn-action btn-print" onclick="window.print()">
+                    <button class="btn-action btn-print" data-sr-call="print">
                         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
                         طباعة / حفظ PDF
                     </button>
@@ -974,5 +974,7 @@
     <!-- Sovereign Master Shell Engine (MSE) -->
     <script src="./js/sr-master-shell.js"></script>
 <script src="js/sr-ar-numerals.js?v=20261120" defer></script>
+<script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
 </body>
 </html>

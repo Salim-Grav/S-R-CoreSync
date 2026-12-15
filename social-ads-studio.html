@@ -332,19 +332,19 @@
             </div>
 
             <div class="format-buttons-grid">
-                <button type="button" class="format-btn active" onclick="setFormat('square')">
+                <button type="button" class="format-btn active" data-sr-call="setFormat" data-sr-args="[&quot;square&quot;]">
                     <div class="format-name">منشور مربع (Post)</div>
                     <div class="format-dim">1080 × 1080 px</div>
                 </button>
-                <button type="button" class="format-btn" onclick="setFormat('story')">
+                <button type="button" class="format-btn" data-sr-call="setFormat" data-sr-args="[&quot;story&quot;]">
                     <div class="format-name">قصة طولية (Story)</div>
                     <div class="format-dim">1080 × 1920 px</div>
                 </button>
-                <button type="button" class="format-btn" onclick="setFormat('banner')">
+                <button type="button" class="format-btn" data-sr-call="setFormat" data-sr-args="[&quot;banner&quot;]">
                     <div class="format-name">بانر عريض (Banner)</div>
                     <div class="format-dim">1584 × 396 px</div>
                 </button>
-                <button type="button" class="format-btn" onclick="alert('جاري إتاحة أبعاد يوتيوب قريباً!')">
+                <button type="button" class="format-btn" data-sr-chain="__alert__:%D8%AC%D8%A7%D8%B1%D9%8A%20%D8%A5%D8%AA%D8%A7%D8%AD%D8%A9%20%D8%A3%D8%A8%D8%B9%D8%A7%D8%AF%20%D9%8A%D9%88%D8%AA%D9%8A%D9%88%D8%A8%20%D9%82%D8%B1%D9%8A%D8%A8%D8%A7%D9%8B%21">
                     <div class="format-name">غلاف فيديو (Cover)</div>
                     <div class="format-dim">1280 × 720 px</div>
                 </button>
@@ -365,7 +365,7 @@
                 <input type="text" class="form-input" id="adCtaInput" value="ابدأ التعاقد الآن ⚡" oninput="updateArtboard()">
             </div>
 
-            <button type="button" class="btn-export-ad sr-magnetic-btn" onclick="exportAdAsset()">
+            <button type="button" class="btn-export-ad sr-magnetic-btn" data-sr-call="exportAdAsset">
                 <span>⬇️ تصدير التصميم الإعلاني عالي الدقة (8K)</span>
             </button>
         </div>
@@ -422,6 +422,8 @@
     <!-- Sovereign Master Shell Engine (MSE) -->
     <script src="./js/sr-master-shell.js"></script>
 <script src="js/sr-ar-numerals.js?v=20261120" defer></script>
+<script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
 </body>
 </html>
 

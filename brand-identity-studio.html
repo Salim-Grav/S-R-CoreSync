@@ -324,11 +324,11 @@
 
         <!-- أزرار تبديل الأقسام -->
         <div class="studio-tabs">
-            <button class="studio-tab-btn active" onclick="switchStudioTab('all')">جميع مكونات الهوية</button>
-            <button class="studio-tab-btn" onclick="switchStudioTab('colors')">لوحة الألوان المعتمدة</button>
-            <button class="studio-tab-btn" onclick="switchStudioTab('typography')">التسلسل الطباعي والخطوط</button>
-            <button class="studio-tab-btn" onclick="switchStudioTab('mockups')">الموك آب والمطبوعات</button>
-            <button class="studio-tab-btn" onclick="switchStudioTab('vectors')">الأصول المتجهة 8K</button>
+            <button class="studio-tab-btn active" data-sr-call="switchStudioTab" data-sr-args="[&quot;all&quot;]">جميع مكونات الهوية</button>
+            <button class="studio-tab-btn" data-sr-call="switchStudioTab" data-sr-args="[&quot;colors&quot;]">لوحة الألوان المعتمدة</button>
+            <button class="studio-tab-btn" data-sr-call="switchStudioTab" data-sr-args="[&quot;typography&quot;]">التسلسل الطباعي والخطوط</button>
+            <button class="studio-tab-btn" data-sr-call="switchStudioTab" data-sr-args="[&quot;mockups&quot;]">الموك آب والمطبوعات</button>
+            <button class="studio-tab-btn" data-sr-call="switchStudioTab" data-sr-args="[&quot;vectors&quot;]">الأصول المتجهة 8K</button>
         </div>
     </section>
 
@@ -348,28 +348,28 @@
                     انقر على أي عينة لنسخ كود الـ HEX فورياً إلى الحافظة.
                 </p>
                 <div class="color-swatch-list">
-                    <div class="color-card" onclick="copyColorCode('#d4af37')">
+                    <div class="color-card" data-sr-call="copyColorCode" data-sr-args="[&quot;#d4af37&quot;]">
                         <div class="color-preview-box" style="background:#d4af37;"></div>
                         <div>
                             <div class="color-details-name">الذهب السيادي</div>
                             <div class="color-details-hex">#d4af37</div>
                         </div>
                     </div>
-                    <div class="color-card" onclick="copyColorCode('#040806')">
+                    <div class="color-card" data-sr-call="copyColorCode" data-sr-args="[&quot;#040806&quot;]">
                         <div class="color-preview-box" style="background:#040806;"></div>
                         <div>
                             <div class="color-details-name">الزمرد الليلي</div>
                             <div class="color-details-hex">#040806</div>
                         </div>
                     </div>
-                    <div class="color-card" onclick="copyColorCode('#38bdf8')">
+                    <div class="color-card" data-sr-call="copyColorCode" data-sr-args="[&quot;#38bdf8&quot;]">
                         <div class="color-preview-box" style="background:#38bdf8;"></div>
                         <div>
                             <div class="color-details-name">السيان السيبراني</div>
                             <div class="color-details-hex">#38bdf8</div>
                         </div>
                     </div>
-                    <div class="color-card" onclick="copyColorCode('#10b981')">
+                    <div class="color-card" data-sr-call="copyColorCode" data-sr-args="[&quot;#10b981&quot;]">
                         <div class="color-preview-box" style="background:#10b981;"></div>
                         <div>
                             <div class="color-details-name">الأخضر المؤسسي</div>
@@ -380,7 +380,7 @@
 
                 <div style="margin-top:20px; padding-top:16px; border-top:1px solid rgba(255,255,255,0.06); display:flex; justify-content:space-between; align-items:center;">
                     <span style="font-size:0.85rem; color:#cbd5e1;">تصدير كود CSS Variables</span>
-                    <button class="btn-action-primary sr-magnetic-btn" style="padding:6px 14px; font-size:0.8rem;" onclick="copyCSSVars()">نسخ المتغيرات</button>
+                    <button class="btn-action-primary sr-magnetic-btn" style="padding:6px 14px; font-size:0.8rem;" data-sr-call="copyCSSVars">نسخ المتغيرات</button>
                 </div>
             </div>
 
@@ -462,15 +462,15 @@
                 </div>
 
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-                    <button class="btn-action-primary sr-magnetic-btn" onclick="downloadSVGAsset()">
+                    <button class="btn-action-primary sr-magnetic-btn" data-sr-call="downloadSVGAsset">
                         <span>تحميل كود SVG</span>
                     </button>
-                    <button class="btn-action-primary sr-magnetic-btn" style="background:rgba(255,255,255,0.08); color:#ffffff; border:1px solid var(--sr-border);" onclick="copyCSSVars()">
+                    <button class="btn-action-primary sr-magnetic-btn" style="background:rgba(255,255,255,0.08); color:#ffffff; border:1px solid var(--sr-border);" data-sr-call="copyCSSVars">
                         <span>نسخ CSS Variables</span>
                     </button>
                 </div>
                 <div style="margin-top:12px;">
-                    <button id="zipGenBtn" class="btn-action-primary sr-magnetic-btn" style="width:100%; background:linear-gradient(135deg,#d4af37,#38bdf8); color:#040806;" onclick="generateBrandAssetZip()">
+                    <button id="zipGenBtn" class="btn-action-primary sr-magnetic-btn" style="width:100%; background:linear-gradient(135deg,#d4af37,#38bdf8); color:#040806;" data-sr-call="generateBrandAssetZip">
                         <span>⬇️ تحميل الحزمة الكاملة (SVG + CSS + JSON) كـ ZIP</span>
                     </button>
                 </div>
@@ -675,6 +675,8 @@
     <!-- Sovereign Master Shell Engine (MSE) -->
     <script src="./js/sr-master-shell.js"></script>
 <script src="js/sr-ar-numerals.js?v=20261120" defer></script>
+<script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
 </body>
 </html>
 

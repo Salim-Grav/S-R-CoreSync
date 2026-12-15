@@ -497,15 +497,15 @@
             </div>
 
             <div class="stage-controls">
-                <button type="button" class="stage-ctrl-btn active" id="btnAutoRot" onclick="toggleAutoRotate()">
+                <button type="button" class="stage-ctrl-btn active" id="btnAutoRot" data-sr-call="toggleAutoRotate">
                     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
                     دوران تلقائي
                 </button>
-                <button type="button" class="stage-ctrl-btn" onclick="resetAngles()">
+                <button type="button" class="stage-ctrl-btn" data-sr-call="resetAngles">
                     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
                     إعادة ضبط الزاوية
                 </button>
-                <button type="button" class="stage-ctrl-btn" onclick="takeSnapshot()">
+                <button type="button" class="stage-ctrl-btn" data-sr-call="takeSnapshot">
                     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 4h-3.5l-2-2h-3l-2 2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/></svg>
                     لقطة 3D
                 </button>
@@ -526,19 +526,19 @@
                     <span class="val" id="dispCaseMat">ذهب سيادي 24K</span>
                 </div>
                 <div class="swatches-grid">
-                    <button type="button" class="swatch-btn active" onclick="setCaseMaterial('gold', 'ذهب سيادي 24K', 3500)">
+                    <button type="button" class="swatch-btn active" data-sr-call="setCaseMaterial" data-sr-args="[&quot;gold&quot;, &quot;ذهب سيادي 24K&quot;, 3500]">
                         <span class="swatch-color-dot" style="background: linear-gradient(135deg, #fce09b, #b38b34);"></span>
                         <span class="swatch-text">ذهب 24K</span>
                     </button>
-                    <button type="button" class="swatch-btn" onclick="setCaseMaterial('titanium', 'تيتانيوم مصقول', 2800)">
+                    <button type="button" class="swatch-btn" data-sr-call="setCaseMaterial" data-sr-args="[&quot;titanium&quot;, &quot;تيتانيوم مصقول&quot;, 2800]">
                         <span class="swatch-color-dot" style="background: linear-gradient(135deg, #e2e8f0, #64748b);"></span>
                         <span class="swatch-text">تيتانيوم</span>
                     </button>
-                    <button type="button" class="swatch-btn" onclick="setCaseMaterial('obsidian', 'أوبسيديان سيراميك', 3100)">
+                    <button type="button" class="swatch-btn" data-sr-call="setCaseMaterial" data-sr-args="[&quot;obsidian&quot;, &quot;أوبسيديان سيراميك&quot;, 3100]">
                         <span class="swatch-color-dot" style="background: linear-gradient(135deg, #1e293b, #020617);"></span>
                         <span class="swatch-text">أوبسيديان</span>
                     </button>
-                    <button type="button" class="swatch-btn" onclick="setCaseMaterial('emerald', 'زمرد ملكي', 3900)">
+                    <button type="button" class="swatch-btn" data-sr-call="setCaseMaterial" data-sr-args="[&quot;emerald&quot;, &quot;زمرد ملكي&quot;, 3900]">
                         <span class="swatch-color-dot" style="background: linear-gradient(135deg, #34d399, #064e3b);"></span>
                         <span class="swatch-text">زمرد ملكي</span>
                     </button>
@@ -552,19 +552,19 @@
                     <span class="val" id="dispStrapMat">جلد التمساح الإيطالي</span>
                 </div>
                 <div class="swatches-grid">
-                    <button type="button" class="swatch-btn active" onclick="setStrapMaterial('leather', 'جلد التمساح الإيطالي', 850)">
+                    <button type="button" class="swatch-btn active" data-sr-call="setStrapMaterial" data-sr-args="[&quot;leather&quot;, &quot;جلد التمساح الإيطالي&quot;, 850]">
                         <span class="swatch-color-dot" style="background: #3e2723;"></span>
                         <span class="swatch-text">جلد تمساح</span>
                     </button>
-                    <button type="button" class="swatch-btn" onclick="setStrapMaterial('metal', 'سوار معدني مطابق', 1200)">
+                    <button type="button" class="swatch-btn" data-sr-call="setStrapMaterial" data-sr-args="[&quot;metal&quot;, &quot;سوار معدني مطابق&quot;, 1200]">
                         <span class="swatch-color-dot" style="background: #94a3b8;"></span>
                         <span class="swatch-text">سوار مطابق</span>
                     </button>
-                    <button type="button" class="swatch-btn" onclick="setStrapMaterial('rubber', 'سيليكون سيبراني', 450)">
+                    <button type="button" class="swatch-btn" data-sr-call="setStrapMaterial" data-sr-args="[&quot;rubber&quot;, &quot;سيليكون سيبراني&quot;, 450]">
                         <span class="swatch-color-dot" style="background: #0f172a;"></span>
                         <span class="swatch-text">سيليكون</span>
                     </button>
-                    <button type="button" class="swatch-btn" onclick="setStrapMaterial('emerald_leather', 'جلد زمردي فاخر', 950)">
+                    <button type="button" class="swatch-btn" data-sr-call="setStrapMaterial" data-sr-args="[&quot;emerald_leather&quot;, &quot;جلد زمردي فاخر&quot;, 950]">
                         <span class="swatch-color-dot" style="background: #064e3b;"></span>
                         <span class="swatch-text">جلد زمردي</span>
                     </button>
@@ -600,17 +600,17 @@
                 </div>
             </div>
 
-            <button type="button" class="btn-order" onclick="orderProduct()">
+            <button type="button" class="btn-order" data-sr-call="orderProduct">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
                 طلب المنتج بالمواصفات المختارة
             </button>
 
             <div class="btn-sec-row">
-                <button type="button" class="btn-sec" onclick="copyEmbedCode()">
+                <button type="button" class="btn-sec" data-sr-call="copyEmbedCode">
                     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
                     تضمين في المتجر
                 </button>
-                <button type="button" class="btn-sec" onclick="shareConfig()">
+                <button type="button" class="btn-sec" data-sr-call="shareConfig">
                     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
                     مشاركة التخصيص
                 </button>
@@ -963,5 +963,7 @@
     <!-- Sovereign Master Shell Engine (MSE) -->
     <script src="./js/sr-master-shell.js"></script>
 <script src="js/sr-ar-numerals.js?v=20261120" defer></script>
+<script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
 </body>
 </html>

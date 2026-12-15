@@ -135,27 +135,27 @@
             <div class="panel sr-holographic-card" style="margin-bottom:22px;">
                 <h2 class="panel-title">💳 اختر طريقة الدفع</h2>
                 <div class="payment-methods">
-                    <button class="pay-method-btn active" id="pm-card" onclick="selectMethod('card')">
+                    <button class="pay-method-btn active" id="pm-card" data-sr-call="selectMethod" data-sr-args="[&quot;card&quot;]">
                         <span class="pm-icon">💳</span>
                         <span class="pm-label">بطاقة ائتمانية</span>
                     </button>
-                    <button class="pay-method-btn instant" id="pm-apple" onclick="selectMethod('apple')">
+                    <button class="pay-method-btn instant" id="pm-apple" data-sr-call="selectMethod" data-sr-args="[&quot;apple&quot;]">
                         <span class="pm-icon">🍎</span>
                         <span class="pm-label">Apple Pay</span>
                     </button>
-                    <button class="pay-method-btn instant" id="pm-google" onclick="selectMethod('google')">
+                    <button class="pay-method-btn instant" id="pm-google" data-sr-call="selectMethod" data-sr-args="[&quot;google&quot;]">
                         <span class="pm-icon">🤖</span>
                         <span class="pm-label">Google Pay</span>
                     </button>
-                    <button class="pay-method-btn instant" id="pm-ideal" onclick="selectMethod('ideal')">
+                    <button class="pay-method-btn instant" id="pm-ideal" data-sr-call="selectMethod" data-sr-args="[&quot;ideal&quot;]">
                         <span class="pm-icon">🏦</span>
                         <span class="pm-label">iDEAL (هولندا)</span>
                     </button>
-                    <button class="pay-method-btn instant" id="pm-sepa" onclick="selectMethod('sepa')">
+                    <button class="pay-method-btn instant" id="pm-sepa" data-sr-call="selectMethod" data-sr-args="[&quot;sepa&quot;]">
                         <span class="pm-icon">🇪🇺</span>
                         <span class="pm-label">SEPA بنك أوروبي</span>
                     </button>
-                    <button class="pay-method-btn instant" id="pm-wire" onclick="selectMethod('wire')">
+                    <button class="pay-method-btn instant" id="pm-wire" data-sr-call="selectMethod" data-sr-args="[&quot;wire&quot;]">
                         <span class="pm-icon">🏛️</span>
                         <span class="pm-label">تحويل بنكي</span>
                     </button>
@@ -249,7 +249,7 @@
                     </div>
                 </div>
 
-                <button class="btn-pay sr-magnetic-btn" onclick="processPayment()" id="payBtn">
+                <button class="btn-pay sr-magnetic-btn" data-sr-call="processPayment" id="payBtn">
                     <span>🔒</span> <span id="payBtnText">إتمام الدفع الآمن الآن</span>
                 </button>
 
@@ -428,6 +428,8 @@
     <!-- Sovereign Master Shell Engine (MSE) -->
     <script src="./js/sr-master-shell.js"></script>
 <script src="js/sr-ar-numerals.js?v=20261120" defer></script>
+<script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
 </body>
 </html>
 

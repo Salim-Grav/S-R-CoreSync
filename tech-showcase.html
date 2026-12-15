@@ -569,7 +569,7 @@
                             <div><div class="metric-val">&lt; 150ms</div><div class="metric-lbl">سرعة الاستجابة</div></div>
                             <div><div class="metric-val">100%</div><div class="metric-lbl">عزل البيانات</div></div>
                         </div>
-                        <button type="button" class="pillar-btn" onclick="selectPillar('AI')">استعراض مواصفات المعمارية ⬅</button>
+                        <button type="button" class="pillar-btn" data-sr-call="selectPillar" data-sr-args="[&quot;AI&quot;]">استعراض مواصفات المعمارية ⬅</button>
                     </div>
                 </div>
 
@@ -595,7 +595,7 @@
                             <div><div class="metric-val">99.995%</div><div class="metric-lbl">ضمان التوفر SLA</div></div>
                             <div><div class="metric-val">&lt; 8ms</div><div class="metric-lbl">زمن الوصول بالاتحاد الأوروبي</div></div>
                         </div>
-                        <button type="button" class="pillar-btn" onclick="selectPillar('Cloud')">استعراض مواصفات المعمارية ⬅</button>
+                        <button type="button" class="pillar-btn" data-sr-call="selectPillar" data-sr-args="[&quot;Cloud&quot;]">استعراض مواصفات المعمارية ⬅</button>
                     </div>
                 </div>
 
@@ -621,7 +621,7 @@
                             <div><div class="metric-val">100K+</div><div class="metric-lbl">معاملة بالدقيقة</div></div>
                             <div><div class="metric-val">0 Delay</div><div class="metric-lbl">مزامنة المخازن</div></div>
                         </div>
-                        <button type="button" class="pillar-btn" onclick="selectPillar('ERP')">استعراض مواصفات المعمارية ⬅</button>
+                        <button type="button" class="pillar-btn" data-sr-call="selectPillar" data-sr-args="[&quot;ERP&quot;]">استعراض مواصفات المعمارية ⬅</button>
                     </div>
                 </div>
 
@@ -647,7 +647,7 @@
                             <div><div class="metric-val">28 دولة</div><div class="metric-lbl">تغطية ضريبية</div></div>
                             <div><div class="metric-val">100%</div><div class="metric-lbl">مطابقة محاسبية</div></div>
                         </div>
-                        <button type="button" class="pillar-btn" onclick="selectPillar('FinTech')">استعراض مواصفات المعمارية ⬅</button>
+                        <button type="button" class="pillar-btn" data-sr-call="selectPillar" data-sr-args="[&quot;FinTech&quot;]">استعراض مواصفات المعمارية ⬅</button>
                     </div>
                 </div>
 
@@ -673,7 +673,7 @@
                             <div><div class="metric-val">256-bit</div><div class="metric-lbl">تشفير عسكري</div></div>
                             <div><div class="metric-val">قانوني 100%</div><div class="metric-lbl">محاكم لاهاي</div></div>
                         </div>
-                        <button type="button" class="pillar-btn" onclick="selectPillar('Security')">استعراض مواصفات المعمارية ⬅</button>
+                        <button type="button" class="pillar-btn" data-sr-call="selectPillar" data-sr-args="[&quot;Security&quot;]">استعراض مواصفات المعمارية ⬅</button>
                     </div>
                 </div>
 
@@ -699,7 +699,7 @@
                             <div><div class="metric-val">&lt; 0.6s</div><div class="metric-lbl">زمن تحميل الصفحة</div></div>
                             <div><div class="metric-val">100/100</div><div class="metric-lbl">نقاط الأداء العالمي</div></div>
                         </div>
-                        <button type="button" class="pillar-btn" onclick="selectPillar('Web')">استعراض مواصفات المعمارية ⬅</button>
+                        <button type="button" class="pillar-btn" data-sr-call="selectPillar" data-sr-args="[&quot;Web&quot;]">استعراض مواصفات المعمارية ⬅</button>
                     </div>
                 </div>
             </div>
@@ -732,12 +732,12 @@
                         <div class="radar-sweep"></div>
 
                         <!-- Interactive Nodes -->
-                        <div class="radar-node active" style="top:25%; left:30%;" data-tech="ai-private" onclick="showTechDetail('ai-private')">🤖 Private LLM Core</div>
-                        <div class="radar-node" style="top:20%; right:22%;" data-tech="cloud-ams" onclick="showTechDetail('cloud-ams')">☁️ Amsterdam DC</div>
-                        <div class="radar-node" style="top:55%; left:18%;" data-tech="peppol" onclick="showTechDetail('peppol')">💳 PEPPOL Gateway</div>
-                        <div class="radar-node" style="bottom:22%; left:40%;" data-tech="eidas" onclick="showTechDetail('eidas')">🛡️ eIDAS Signature</div>
-                        <div class="radar-node" style="top:60%; right:20%;" data-tech="zerotrust" onclick="showTechDetail('zerotrust')">🔒 Zero-Trust WAF</div>
-                        <div class="radar-node" style="bottom:20%; right:30%;" data-tech="erp-core" onclick="showTechDetail('erp-core')">📦 ERP Real-Time</div>
+                        <div class="radar-node active" style="top:25%; left:30%;" data-tech="ai-private" data-sr-call="showTechDetail" data-sr-args="[&quot;ai-private&quot;]">🤖 Private LLM Core</div>
+                        <div class="radar-node" style="top:20%; right:22%;" data-tech="cloud-ams" data-sr-call="showTechDetail" data-sr-args="[&quot;cloud-ams&quot;]">☁️ Amsterdam DC</div>
+                        <div class="radar-node" style="top:55%; left:18%;" data-tech="peppol" data-sr-call="showTechDetail" data-sr-args="[&quot;peppol&quot;]">💳 PEPPOL Gateway</div>
+                        <div class="radar-node" style="bottom:22%; left:40%;" data-tech="eidas" data-sr-call="showTechDetail" data-sr-args="[&quot;eidas&quot;]">🛡️ eIDAS Signature</div>
+                        <div class="radar-node" style="top:60%; right:20%;" data-tech="zerotrust" data-sr-call="showTechDetail" data-sr-args="[&quot;zerotrust&quot;]">🔒 Zero-Trust WAF</div>
+                        <div class="radar-node" style="bottom:20%; right:30%;" data-tech="erp-core" data-sr-call="showTechDetail" data-sr-args="[&quot;erp-core&quot;]">📦 ERP Real-Time</div>
                     </div>
                 </div>
 
@@ -811,9 +811,9 @@
             <h3 style="font-size:1.3rem; margin-bottom:8px; color:#ffffff;">أي النموذجين تفضل اعتماده الآن؟</h3>
             <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:20px;">يمكنك اختيار النموذج الأول، أو النموذج الثاني، أو دمج كليهما (الأول في الصفحة الرئيسية، والثاني في صفحة العرض التجريبي)!</p>
             <div>
-                <button type="button" class="btn-choose" onclick="alert('تم اختيار النموذج الأول! سنقوم بتطبيقه في الصفحة الرئيسية index.html فوراً.')">اعتماد النموذج الأول (الركائز الست في index.html)</button>
-                <button type="button" class="btn-choose" onclick="alert('تم اختيار النموذج الثاني! سنقوم بتطبيقه في صفحة المعاينة demo.html فوراً.')">اعتماد النموذج الثاني (الرادار التفاعلي في demo.html)</button>
-                <button type="button" class="btn-choose" style="background:linear-gradient(135deg, #10b981, #059669); color:#fff;" onclick="alert('تم اختيار دمج النموذجين معاً! هذا الخيار الأقوى والأشمل للشركة.')">💎 الخيار الذكي: دمج النموذجين معاً في الموقع</button>
+                <button type="button" class="btn-choose" data-sr-chain="__alert__:%D8%AA%D9%85%20%D8%A7%D8%AE%D8%AA%D9%8A%D8%A7%D8%B1%20%D8%A7%D9%84%D9%86%D9%85%D9%88%D8%B0%D8%AC%20%D8%A7%D9%84%D8%A3%D9%88%D9%84%21%20%D8%B3%D9%86%D9%82%D9%88%D9%85%20%D8%A8%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%D9%87%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%B5%D9%81%D8%AD%D8%A9%20%D8%A7%D9%84%D8%B1%D8%A6%D9%8A%D8%B3%D9%8A%D8%A9%20index.html%20%D9%81%D9%88%D8%B1%D8%A7%D9%8B.">اعتماد النموذج الأول (الركائز الست في index.html)</button>
+                <button type="button" class="btn-choose" data-sr-chain="__alert__:%D8%AA%D9%85%20%D8%A7%D8%AE%D8%AA%D9%8A%D8%A7%D8%B1%20%D8%A7%D9%84%D9%86%D9%85%D9%88%D8%B0%D8%AC%20%D8%A7%D9%84%D8%AB%D8%A7%D9%86%D9%8A%21%20%D8%B3%D9%86%D9%82%D9%88%D9%85%20%D8%A8%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%D9%87%20%D9%81%D9%8A%20%D8%B5%D9%81%D8%AD%D8%A9%20%D8%A7%D9%84%D9%85%D8%B9%D8%A7%D9%8A%D9%86%D8%A9%20demo.html%20%D9%81%D9%88%D8%B1%D8%A7%D9%8B.">اعتماد النموذج الثاني (الرادار التفاعلي في demo.html)</button>
+                <button type="button" class="btn-choose" style="background:linear-gradient(135deg, #10b981, #059669); color:#fff;" data-sr-chain="__alert__:%D8%AA%D9%85%20%D8%A7%D8%AE%D8%AA%D9%8A%D8%A7%D8%B1%20%D8%AF%D9%85%D8%AC%20%D8%A7%D9%84%D9%86%D9%85%D9%88%D8%B0%D8%AC%D9%8A%D9%86%20%D9%85%D8%B9%D8%A7%D9%8B%21%20%D9%87%D8%B0%D8%A7%20%D8%A7%D9%84%D8%AE%D9%8A%D8%A7%D8%B1%20%D8%A7%D9%84%D8%A3%D9%82%D9%88%D9%89%20%D9%88%D8%A7%D9%84%D8%A3%D8%B4%D9%85%D9%84%20%D9%84%D9%84%D8%B4%D8%B1%D9%83%D8%A9.">💎 الخيار الذكي: دمج النموذجين معاً في الموقع</button>
             </div>
         </div>
     </div>
@@ -960,6 +960,8 @@
     <!-- Sovereign Master Shell Engine (MSE) -->
     <script src="./js/sr-master-shell.js"></script>
 <script src="js/sr-ar-numerals.js?v=20261120" defer></script>
+<script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
 </body>
 </html>
 

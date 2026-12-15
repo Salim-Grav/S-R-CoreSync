@@ -365,7 +365,7 @@
                     </div>
                 </div>
 
-                <button type="button" class="btn-action-primary sr-magnetic-btn" onclick="dispatchTestWebhook()">
+                <button type="button" class="btn-action-primary sr-magnetic-btn" data-sr-call="dispatchTestWebhook">
                     <span>🚀 إرسال حدث تجريبي فوري (Trigger Webhook)</span>
                 </button>
             </div>
@@ -410,21 +410,21 @@ function verifyWebhook(payload, signature, secret) {
                             <td><span class="status-badge success">200 OK</span></td>
                             <td><span style="font-family:monospace;">84ms</span></td>
                             <td>07:53:46 ص</td>
-                            <td><button class="btn-replay" onclick="replayEvent('evt_20261107_01')">إعادة إرسال ↻</button></td>
+                            <td><button class="btn-replay" data-sr-call="replayEvent" data-sr-args="[&quot;evt_20261107_01&quot;]">إعادة إرسال ↻</button></td>
                         </tr>
                         <tr>
                             <td><strong style="color:#ffffff;">contract.signed</strong><br><span style="font-size:0.75rem; color:#94a3b8; font-family:monospace;">evt_20261107_02</span></td>
                             <td><span class="status-badge success">201 Created</span></td>
                             <td><span style="font-family:monospace;">112ms</span></td>
                             <td>07:50:12 ص</td>
-                            <td><button class="btn-replay" onclick="replayEvent('evt_20261107_02')">إعادة إرسال ↻</button></td>
+                            <td><button class="btn-replay" data-sr-call="replayEvent" data-sr-args="[&quot;evt_20261107_02&quot;]">إعادة إرسال ↻</button></td>
                         </tr>
                         <tr>
                             <td><strong style="color:#ffffff;">order.created</strong><br><span style="font-size:0.75rem; color:#94a3b8; font-family:monospace;">evt_20261107_03</span></td>
                             <td><span class="status-badge success">200 OK</span></td>
                             <td><span style="font-family:monospace;">95ms</span></td>
                             <td>07:44:28 ص</td>
-                            <td><button class="btn-replay" onclick="replayEvent('evt_20261107_03')">إعادة إرسال ↻</button></td>
+                            <td><button class="btn-replay" data-sr-call="replayEvent" data-sr-args="[&quot;evt_20261107_03&quot;]">إعادة إرسال ↻</button></td>
                         </tr>
                     </tbody>
                 </table>
@@ -539,6 +539,8 @@ function verifyWebhook(payload, signature, secret) {
     <!-- Sovereign Master Shell Engine (MSE) -->
     <script src="./js/sr-master-shell.js"></script>
 <script src="js/sr-ar-numerals.js?v=20261120" defer></script>
+<script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
 </body>
 </html>
 

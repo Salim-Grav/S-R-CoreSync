@@ -486,15 +486,15 @@
         </div>
 
         <div class="studio-options-tabs">
-            <button class="opt-btn is-active" id="btnOpt1" onclick="setStudioOption(1)">
+            <button class="opt-btn is-active" id="btnOpt1" data-sr-call="setStudioOption" data-sr-args="[1]">
                 <span>⚡</span>
                 <span>الخيار 1: التحويل التلقائي بلمسة واحدة</span>
             </button>
-            <button class="opt-btn" id="btnOpt2" onclick="setStudioOption(2)">
+            <button class="opt-btn" id="btnOpt2" data-sr-call="setStudioOption" data-sr-args="[2]">
                 <span>🔍</span>
                 <span>الخيار 2: المعاينة الذكية بالمرور (Hover HUD)</span>
             </button>
-            <button class="opt-btn" id="btnOpt3" onclick="setStudioOption(3)">
+            <button class="opt-btn" id="btnOpt3" data-sr-call="setStudioOption" data-sr-args="[3]">
                 <span>📊</span>
                 <span>الخيار 3: الشريط الزجاجي السفلي العائم</span>
             </button>
@@ -617,7 +617,7 @@
                     <span class="entity-chip">فرع أجنبي</span>
                 </div>
 
-                <button type="button" class="quick-switch-action-btn" onclick="simulateSwitch()">
+                <button type="button" class="quick-switch-action-btn" data-sr-call="simulateSwitch">
                     <span>التحويل التلقائي للغة ➔</span>
                 </button>
             </div>
@@ -989,5 +989,7 @@
             handlePinClick('iq');
         });
     </script>
+<script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
 </body>
 </html>

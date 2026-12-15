@@ -484,19 +484,19 @@
 
         <!-- أزرار تبديل نمط الكود -->
         <div class="mode-tabs">
-            <button class="mode-tab active" onclick="setMode('url')">
+            <button class="mode-tab active" data-sr-call="setMode" data-sr-args="[&quot;url&quot;]">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
                 رابط موقع / متجر (URL)
             </button>
-            <button class="mode-tab" onclick="setMode('zatca')">
+            <button class="mode-tab" data-sr-call="setMode" data-sr-args="[&quot;zatca&quot;]">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
                 فاتورة ضريبية ZATCA
             </button>
-            <button class="mode-tab" onclick="setMode('vcard')">
+            <button class="mode-tab" data-sr-call="setMode" data-sr-args="[&quot;vcard&quot;]">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                 بطاقة اتصال (vCard)
             </button>
-            <button class="mode-tab" onclick="setMode('wifi')">
+            <button class="mode-tab" data-sr-call="setMode" data-sr-args="[&quot;wifi&quot;]">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
                 شبكة Wi-Fi ذكية
             </button>
@@ -530,19 +530,19 @@
             <div class="form-group">
                 <label class="form-label">السمة اللونية للرمز:</label>
                 <div class="color-palette-row">
-                    <button type="button" class="palette-btn active" onclick="setTheme('#0f172a', '#d4af37')">
+                    <button type="button" class="palette-btn active" data-sr-call="setTheme" data-sr-args="[&quot;#0f172a&quot;, &quot;#d4af37&quot;]">
                         <span class="palette-dot" style="background:#d4af37;"></span>
                         <span>ذهب سيادي</span>
                     </button>
-                    <button type="button" class="palette-btn" onclick="setTheme('#022c22', '#10b981')">
+                    <button type="button" class="palette-btn" data-sr-call="setTheme" data-sr-args="[&quot;#022c22&quot;, &quot;#10b981&quot;]">
                         <span class="palette-dot" style="background:#10b981;"></span>
                         <span>زمرد ملكي</span>
                     </button>
-                    <button type="button" class="palette-btn" onclick="setTheme('#082f49', '#38bdf8')">
+                    <button type="button" class="palette-btn" data-sr-call="setTheme" data-sr-args="[&quot;#082f49&quot;, &quot;#38bdf8&quot;]">
                         <span class="palette-dot" style="background:#38bdf8;"></span>
                         <span>سيبراني</span>
                     </button>
-                    <button type="button" class="palette-btn" onclick="setTheme('#000000', '#0f172a')">
+                    <button type="button" class="palette-btn" data-sr-call="setTheme" data-sr-args="[&quot;#000000&quot;, &quot;#0f172a&quot;]">
                         <span class="palette-dot" style="background:#0f172a;"></span>
                         <span>كلاسيك</span>
                     </button>
@@ -567,11 +567,11 @@
                     <span class="hero-badge" style="margin:0; padding:3px 12px; font-size:0.75rem; background:rgba(16,185,129,0.15); color:var(--sr-emerald);">مشفر وجاهز للمسح ✅</span>
                 </div>
                 <div style="display:flex; gap:8px;">
-                    <button type="button" class="btn-act btn-svg" onclick="exportSvg()">
+                    <button type="button" class="btn-act btn-svg" data-sr-call="exportSvg">
                         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                         تصدير SVG متجه
                     </button>
-                    <button type="button" class="btn-act btn-png" onclick="exportPng()">
+                    <button type="button" class="btn-act btn-png" data-sr-call="exportPng">
                         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 8 8 12 12 16"/><line x1="16" y1="12" x2="8" y2="12"/></svg>
                         تنزيل PNG عالي الدقة
                     </button>
@@ -605,7 +605,7 @@
                         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#10b981" stroke-width="2"><path d="M4 19h16"/><path d="M7 15l5-10 5 10"/><path d="M9 11h6"/></svg>
                         <span style="font-weight:800; color:var(--sr-gold-light); font-size:0.95rem;">محاكي الفحص والقراءة اللحظي (QR Decoder)</span>
                     </div>
-                    <button type="button" class="btn-act btn-svg" style="padding:6px 14px; font-size:0.78rem;" onclick="testScan()">
+                    <button type="button" class="btn-act btn-svg" style="padding:6px 14px; font-size:0.78rem;" data-sr-call="testScan">
                         فحص واختبار الرمز الآن
                     </button>
                 </div>
@@ -834,5 +834,7 @@
     <!-- Sovereign Master Shell Engine (MSE) -->
     <script src="./js/sr-master-shell.js"></script>
 <script src="js/sr-ar-numerals.js?v=20261120" defer></script>
+<script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
 </body>
 </html>

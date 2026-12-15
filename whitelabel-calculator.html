@@ -1366,7 +1366,7 @@
                 <div class="wl-sheet-toolbar-title">📜 عرض سعر تراخيص White-Label رسمي • S&R CoreSync</div>
                 <div class="wl-sheet-toolbar-actions">
                     <button type="button" data-sr-call="print" data-sr-ctx="window" class="wl-sheet-btn-print">🖨️ طباعة / حفظ PDF</button>
-                    <button type="button" onclick="document.getElementById('wlQuoteModal').classList.remove('active')" class="wl-sheet-btn-close">إغلاق ✕</button>
+                    <button type="button" data-sr-chain="__closeByClass__:wlQuoteModal" class="wl-sheet-btn-close">إغلاق ✕</button>
                 </div>
             </div>
 
@@ -1799,6 +1799,7 @@
     <!-- S&R CoreSync Sovereign Geo-Language Detection Banner -->
     <script src="./js/sr-geo-lang.js?v=20261210a" defer></script>
 <script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
     <!-- Sovereign Master Shell Engine (MSE) -->
     <script src="./js/sr-master-shell.js"></script>
 <script src="js/sr-ar-numerals.js?v=20261120" defer></script>

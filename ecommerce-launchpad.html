@@ -419,15 +419,15 @@
             <div class="form-group">
                 <label class="form-label">نوع المنتجات والنشاط:</label>
                 <div class="type-selector-grid">
-                    <button type="button" class="type-card-btn active" onclick="setStoreType('digital')">
+                    <button type="button" class="type-card-btn active" data-sr-call="setStoreType" data-sr-args="[&quot;digital&quot;]">
                         <span class="type-icon">💻</span>
                         <span class="type-title">رقمية وسوفتوير</span>
                     </button>
-                    <button type="button" class="type-card-btn" onclick="setStoreType('luxury')">
+                    <button type="button" class="type-card-btn" data-sr-call="setStoreType" data-sr-args="[&quot;luxury&quot;]">
                         <span class="type-icon">👑</span>
                         <span class="type-title">سلع فاخرة</span>
                     </button>
-                    <button type="button" class="type-card-btn" onclick="setStoreType('services')">
+                    <button type="button" class="type-card-btn" data-sr-call="setStoreType" data-sr-args="[&quot;services&quot;]">
                         <span class="type-icon">💼</span>
                         <span class="type-title">خدمات واستشارات</span>
                     </button>
@@ -463,7 +463,7 @@
                 </select>
             </div>
 
-            <button type="button" class="btn-launch sr-magnetic-btn" onclick="launchStore()">
+            <button type="button" class="btn-launch sr-magnetic-btn" data-sr-call="launchStore">
                 <span>⚡ إطلاق المتجر وتصدير كود التشغيل</span>
             </button>
         </div>
@@ -583,6 +583,8 @@
     <!-- Sovereign Master Shell Engine (MSE) -->
     <script src="./js/sr-master-shell.js"></script>
 <script src="js/sr-ar-numerals.js?v=20261120" defer></script>
+<script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
 </body>
 </html>
 
