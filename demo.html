@@ -2356,8 +2356,8 @@
                 <td class="font-num tx-amount-highlight">€ ${total.toLocaleString()}</td>
                 <td><span class="status-badge status-processing" id="status-badge-${invNum}">جديدة - تستحق السداد</span></td>
                 <td>
-                    <button type="button" class="table-action-btn pay-action-btn" id="btn-pay-${invNum}" onclick="openIdealSimulatorModal('${invNum}', '${client}', ${total})">سداد iDEAL</button>
-                    <button type="button" class="table-action-btn" onclick="previewInvoiceModal('${invNum}', '${client}', ${netAmount}, ${vatAmount}, ${total}, 'قيد الانتظار', '${dateStr}', '${taxLabel}')">معاينة</button>
+                    <button type="button" class="table-action-btn pay-action-btn" id="btn-pay-${invNum}" data-sr-call="openIdealSimulatorModal" data-sr-args='["${invNum}", "${client}", ${total}]'>سداد iDEAL</button>
+                    <button type="button" class="table-action-btn" data-sr-call="previewInvoiceModal" data-sr-args='["${invNum}", "${client}", ${netAmount}, ${vatAmount}, ${total}, "قيد الانتظار", "${dateStr}", "${taxLabel}"]'>معاينة</button>
                 </td>
             `;
 
@@ -3219,8 +3219,8 @@
                         <span class="software-price-unit">ترخيص تجاري</span>
                     </div>
                     <div class="software-btn-group">
-                        <button type="button" class="btn-software-trial" onclick="openSoftwareModal('${id}', 'trial')">تجربة</button>
-                        <button type="button" class="btn-software-buy" onclick="openSoftwareModal('${id}', 'buy')">شراء</button>
+                        <button type="button" class="btn-software-trial" data-sr-call="openSoftwareModal" data-sr-args='["${id}", "trial"]'>تجربة</button>
+                        <button type="button" class="btn-software-buy" data-sr-call="openSoftwareModal" data-sr-args='["${id}", "buy"]'>شراء</button>
                     </div>
                 </div>
             `;
@@ -3480,7 +3480,7 @@ STATUS: DEMO — SAMPLE XML GENERATED FOR REVIEW; NOT VERIFIED BY BELASTINGDIENS
                         <td class="font-num tx-amount-highlight">€ ${total.toLocaleString()}</td>
                         <td><span class="status-badge status-completed">مدفوعة عبر ${gwLabel}</span></td>
                         <td>
-                            <button type="button" class="table-action-btn" onclick="previewInvoiceModal('${invNum}', '${clientName}', ${netPrice}, ${vat}, ${total}, 'مدفوعة عبر ${gwLabel}', '2026-10-06', 'BTW 21%')">معاينة الفاتورة</button>
+                            <button type="button" class="table-action-btn" data-sr-call="previewInvoiceModal" data-sr-args='["${invNum}", "${clientName}", ${netPrice}, ${vat}, ${total}, "مدفوعة عبر ${gwLabel}", "2026-10-06", "BTW 21%"]'>معاينة الفاتورة</button>
                         </td>
                     `;
                     tbody.insertBefore(tr, tbody.firstChild);
@@ -5087,36 +5087,36 @@ function exportTechnicalContractWord() {
     <!-- Apple macOS Sovereign Language & Flags Dock -->
 <aside class="apple-macos-dock-wrapper" id="appleMacosDockWrapper" aria-label="Sovereign Language Quick Dock">
     <div class="apple-macos-dock" id="appleMacosDock">
-        <a href="./de/demo.html" class="apple-dock-item" onclick="try{localStorage.setItem('sr_lang_pref','de');}catch(e){}" data-tooltip="Deutsch (German)" aria-label="Deutsch (German)">
+        <a href="./de/demo.html" class="apple-dock-item" data-sr-lang="de" data-tooltip="Deutsch (German)" aria-label="Deutsch (German)">
             <img src="./assets/flags/de.png" alt="DE" class="apple-dock-flag" width="28" height="19">
             <span class="apple-dock-dot"></span>
         </a>
-        <a href="./fr/demo.html" class="apple-dock-item" onclick="try{localStorage.setItem('sr_lang_pref','fr');}catch(e){}" data-tooltip="Français (French)" aria-label="Français (French)">
+        <a href="./fr/demo.html" class="apple-dock-item" data-sr-lang="fr" data-tooltip="Français (French)" aria-label="Français (French)">
             <img src="./assets/flags/fr.png" alt="FR" class="apple-dock-flag" width="28" height="19">
             <span class="apple-dock-dot"></span>
         </a>
-        <a href="./nl/demo.html" class="apple-dock-item" onclick="try{localStorage.setItem('sr_lang_pref','nl');}catch(e){}" data-tooltip="Nederlands (Dutch)" aria-label="Nederlands (Dutch)">
+        <a href="./nl/demo.html" class="apple-dock-item" data-sr-lang="nl" data-tooltip="Nederlands (Dutch)" aria-label="Nederlands (Dutch)">
             <img src="./assets/flags/nl.png" alt="NL" class="apple-dock-flag" width="28" height="19">
             <span class="apple-dock-dot"></span>
         </a>
-        <a href="./en/demo.html" class="apple-dock-item" onclick="try{localStorage.setItem('sr_lang_pref','en');}catch(e){}" data-tooltip="English (English)" aria-label="English (English)">
+        <a href="./en/demo.html" class="apple-dock-item" data-sr-lang="en" data-tooltip="English (English)" aria-label="English (English)">
             <img src="./assets/flags/gb.png" alt="EN" class="apple-dock-flag" width="28" height="19">
             <span class="apple-dock-dot"></span>
         </a>
-        <a href="./es/demo.html" class="apple-dock-item" onclick="try{localStorage.setItem('sr_lang_pref','es');}catch(e){}" data-tooltip="Español (Spanish)" aria-label="Español (Spanish)">
+        <a href="./es/demo.html" class="apple-dock-item" data-sr-lang="es" data-tooltip="Español (Spanish)" aria-label="Español (Spanish)">
             <img src="./assets/flags/es.png" alt="ES" class="apple-dock-flag" width="28" height="19">
             <span class="apple-dock-dot"></span>
         </a>
-        <a href="./demo.html" class="apple-dock-item active" onclick="try{localStorage.setItem('sr_lang_pref','ar');}catch(e){}" data-tooltip="العربية (Arabic (HQ Master))" aria-label="العربية (Arabic (HQ Master))">
+        <a href="./demo.html" class="apple-dock-item active" data-sr-lang="ar" data-tooltip="العربية (Arabic (HQ Master))" aria-label="العربية (Arabic (HQ Master))">
             <img src="./assets/flags/sa.png" alt="AR" class="apple-dock-flag" width="28" height="19">
             <span class="apple-dock-dot"></span>
         </a>
-        <a href="./tr/demo.html" class="apple-dock-item" onclick="try{localStorage.setItem('sr_lang_pref','tr');}catch(e){}" data-tooltip="Türkçe (Turkish)" aria-label="Türkçe (Turkish)">
+        <a href="./tr/demo.html" class="apple-dock-item" data-sr-lang="tr" data-tooltip="Türkçe (Turkish)" aria-label="Türkçe (Turkish)">
             <img src="./assets/flags/tr.png" alt="TR" class="apple-dock-flag" width="28" height="19">
             <span class="apple-dock-dot"></span>
         </a>
         <div class="apple-dock-separator"></div>
-        <button type="button" class="apple-dock-item apple-dock-launchpad-btn" id="appleDockLaunchpadBtn" data-tooltip="جميع اللغات الـ 29 (Launchpad)" aria-label="Open Full 29 Languages Menu" onclick="toggleAppleDockLaunchpad(event)">
+        <button type="button" class="apple-dock-item apple-dock-launchpad-btn" id="appleDockLaunchpadBtn" data-tooltip="جميع اللغات الـ 29 (Launchpad)" aria-label="Open Full 29 Languages Menu" data-sr-call="toggleAppleDockLaunchpad" data-sr-event>
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="10"></circle>
                 <line x1="2" y1="12" x2="22" y2="12"></line>
@@ -5128,18 +5128,18 @@ function exportTechnicalContractWord() {
 </aside>
 <!-- Apple macOS Launchpad Modal (29 Sovereign Languages Grid) -->
 <div class="apple-launchpad-overlay" id="appleMacosLaunchpadOverlay" aria-modal="true" role="dialog" aria-label="Apple Launchpad - All 29 Languages">
-    <div class="apple-launchpad-backdrop" onclick="toggleAppleDockLaunchpad(event)"></div>
+    <div class="apple-launchpad-backdrop" data-sr-call="toggleAppleDockLaunchpad" data-sr-event></div>
     <div class="apple-launchpad-window">
         <div class="apple-launchpad-header">
             <div class="apple-launchpad-title-wrap">
                 <div class="apple-launchpad-dots">
-                    <span class="apple-dot apple-dot-red" onclick="toggleAppleDockLaunchpad(event)" title="Close"></span>
+                    <span class="apple-dot apple-dot-red" data-sr-call="toggleAppleDockLaunchpad" data-sr-event title="Close"></span>
                     <span class="apple-dot apple-dot-yellow"></span>
                     <span class="apple-dot apple-dot-green"></span>
                 </div>
                 <h3 class="apple-launchpad-title">🌐 اللغات السيادية المعتمدة (29 لغة ونظاماً ضريبياً)</h3>
             </div>
-            <button type="button" class="apple-launchpad-close-btn" onclick="toggleAppleDockLaunchpad(event)" aria-label="Close">✕</button>
+            <button type="button" class="apple-launchpad-close-btn" data-sr-call="toggleAppleDockLaunchpad" data-sr-event aria-label="Close">✕</button>
         </div>
         <div class="apple-launchpad-search-wrap">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
@@ -5147,7 +5147,7 @@ function exportTechnicalContractWord() {
         </div>
         <div class="apple-launchpad-body">
             <div class="apple-launchpad-grid" id="appleLaunchpadGrid">
-                <a href="./de/demo.html" class="apple-launchpad-card" data-code="de" data-name="deutsch german" onclick="try{localStorage.setItem('sr_lang_pref','de');}catch(e){}">
+                <a href="./de/demo.html" class="apple-launchpad-card" data-code="de" data-name="deutsch german" data-sr-lang="de">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/de.png" alt="DE" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5157,7 +5157,7 @@ function exportTechnicalContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">MwSt 19%</span>
                 </a>
-                <a href="./fr/demo.html" class="apple-launchpad-card" data-code="fr" data-name="français french" onclick="try{localStorage.setItem('sr_lang_pref','fr');}catch(e){}">
+                <a href="./fr/demo.html" class="apple-launchpad-card" data-code="fr" data-name="français french" data-sr-lang="fr">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/fr.png" alt="FR" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5167,7 +5167,7 @@ function exportTechnicalContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">TVA 20%</span>
                 </a>
-                <a href="./nl/demo.html" class="apple-launchpad-card" data-code="nl" data-name="nederlands dutch" onclick="try{localStorage.setItem('sr_lang_pref','nl');}catch(e){}">
+                <a href="./nl/demo.html" class="apple-launchpad-card" data-code="nl" data-name="nederlands dutch" data-sr-lang="nl">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/nl.png" alt="NL" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5177,7 +5177,7 @@ function exportTechnicalContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">BTW 21%</span>
                 </a>
-                <a href="./en/demo.html" class="apple-launchpad-card" data-code="en" data-name="english english" onclick="try{localStorage.setItem('sr_lang_pref','en');}catch(e){}">
+                <a href="./en/demo.html" class="apple-launchpad-card" data-code="en" data-name="english english" data-sr-lang="en">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/gb.png" alt="EN" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5187,7 +5187,7 @@ function exportTechnicalContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">VAT 20%</span>
                 </a>
-                <a href="./es/demo.html" class="apple-launchpad-card" data-code="es" data-name="español spanish" onclick="try{localStorage.setItem('sr_lang_pref','es');}catch(e){}">
+                <a href="./es/demo.html" class="apple-launchpad-card" data-code="es" data-name="español spanish" data-sr-lang="es">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/es.png" alt="ES" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5197,7 +5197,7 @@ function exportTechnicalContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">IVA 21%</span>
                 </a>
-                <a href="./it/demo.html" class="apple-launchpad-card" data-code="it" data-name="italiano italian" onclick="try{localStorage.setItem('sr_lang_pref','it');}catch(e){}">
+                <a href="./it/demo.html" class="apple-launchpad-card" data-code="it" data-name="italiano italian" data-sr-lang="it">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/it.png" alt="IT" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5207,7 +5207,7 @@ function exportTechnicalContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">IVA 22%</span>
                 </a>
-                <a href="./sv/demo.html" class="apple-launchpad-card" data-code="sv" data-name="svenska swedish" onclick="try{localStorage.setItem('sr_lang_pref','sv');}catch(e){}">
+                <a href="./sv/demo.html" class="apple-launchpad-card" data-code="sv" data-name="svenska swedish" data-sr-lang="sv">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/se.png" alt="SV" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5217,7 +5217,7 @@ function exportTechnicalContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">MOMS 25%</span>
                 </a>
-                <a href="./no/demo.html" class="apple-launchpad-card" data-code="no" data-name="norsk norwegian" onclick="try{localStorage.setItem('sr_lang_pref','no');}catch(e){}">
+                <a href="./no/demo.html" class="apple-launchpad-card" data-code="no" data-name="norsk norwegian" data-sr-lang="no">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/no.png" alt="NO" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5227,7 +5227,7 @@ function exportTechnicalContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">MVA 25%</span>
                 </a>
-                <a href="./da/demo.html" class="apple-launchpad-card" data-code="da" data-name="dansk danish" onclick="try{localStorage.setItem('sr_lang_pref','da');}catch(e){}">
+                <a href="./da/demo.html" class="apple-launchpad-card" data-code="da" data-name="dansk danish" data-sr-lang="da">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/dk.png" alt="DA" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5237,7 +5237,7 @@ function exportTechnicalContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">MOMS 25%</span>
                 </a>
-                <a href="./fi/demo.html" class="apple-launchpad-card" data-code="fi" data-name="suomi finnish" onclick="try{localStorage.setItem('sr_lang_pref','fi');}catch(e){}">
+                <a href="./fi/demo.html" class="apple-launchpad-card" data-code="fi" data-name="suomi finnish" data-sr-lang="fi">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/fi.png" alt="FI" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5247,7 +5247,7 @@ function exportTechnicalContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">ALV 25.5%</span>
                 </a>
-                <a href="./pl/demo.html" class="apple-launchpad-card" data-code="pl" data-name="polski polish" onclick="try{localStorage.setItem('sr_lang_pref','pl');}catch(e){}">
+                <a href="./pl/demo.html" class="apple-launchpad-card" data-code="pl" data-name="polski polish" data-sr-lang="pl">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/pl.png" alt="PL" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5257,7 +5257,7 @@ function exportTechnicalContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">VAT 23%</span>
                 </a>
-                <a href="./pt/demo.html" class="apple-launchpad-card" data-code="pt" data-name="português portuguese" onclick="try{localStorage.setItem('sr_lang_pref','pt');}catch(e){}">
+                <a href="./pt/demo.html" class="apple-launchpad-card" data-code="pt" data-name="português portuguese" data-sr-lang="pt">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/pt.png" alt="PT" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5267,7 +5267,7 @@ function exportTechnicalContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">IVA 23%</span>
                 </a>
-                <a href="./el/demo.html" class="apple-launchpad-card" data-code="el" data-name="ελληνικά greek" onclick="try{localStorage.setItem('sr_lang_pref','el');}catch(e){}">
+                <a href="./el/demo.html" class="apple-launchpad-card" data-code="el" data-name="ελληνικά greek" data-sr-lang="el">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/gr.png" alt="EL" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5277,7 +5277,7 @@ function exportTechnicalContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">ΦΠΑ 24%</span>
                 </a>
-                <a href="./cs/demo.html" class="apple-launchpad-card" data-code="cs" data-name="čeština czech" onclick="try{localStorage.setItem('sr_lang_pref','cs');}catch(e){}">
+                <a href="./cs/demo.html" class="apple-launchpad-card" data-code="cs" data-name="čeština czech" data-sr-lang="cs">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/cz.png" alt="CS" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5287,7 +5287,7 @@ function exportTechnicalContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">DPH 21%</span>
                 </a>
-                <a href="./ro/demo.html" class="apple-launchpad-card" data-code="ro" data-name="română romanian" onclick="try{localStorage.setItem('sr_lang_pref','ro');}catch(e){}">
+                <a href="./ro/demo.html" class="apple-launchpad-card" data-code="ro" data-name="română romanian" data-sr-lang="ro">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/ro.png" alt="RO" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5297,7 +5297,7 @@ function exportTechnicalContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">TVA 19%</span>
                 </a>
-                <a href="./hu/demo.html" class="apple-launchpad-card" data-code="hu" data-name="magyar hungarian" onclick="try{localStorage.setItem('sr_lang_pref','hu');}catch(e){}">
+                <a href="./hu/demo.html" class="apple-launchpad-card" data-code="hu" data-name="magyar hungarian" data-sr-lang="hu">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/hu.png" alt="HU" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5307,7 +5307,7 @@ function exportTechnicalContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">ÁFA 27%</span>
                 </a>
-                <a href="./bg/demo.html" class="apple-launchpad-card" data-code="bg" data-name="български bulgarian" onclick="try{localStorage.setItem('sr_lang_pref','bg');}catch(e){}">
+                <a href="./bg/demo.html" class="apple-launchpad-card" data-code="bg" data-name="български bulgarian" data-sr-lang="bg">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/bg.png" alt="BG" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5317,7 +5317,7 @@ function exportTechnicalContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">ДДС 20%</span>
                 </a>
-                <a href="./sk/demo.html" class="apple-launchpad-card" data-code="sk" data-name="slovenčina slovak" onclick="try{localStorage.setItem('sr_lang_pref','sk');}catch(e){}">
+                <a href="./sk/demo.html" class="apple-launchpad-card" data-code="sk" data-name="slovenčina slovak" data-sr-lang="sk">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/sk.png" alt="SK" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5327,7 +5327,7 @@ function exportTechnicalContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">DPH 20%</span>
                 </a>
-                <a href="./hr/demo.html" class="apple-launchpad-card" data-code="hr" data-name="hrvatski croatian" onclick="try{localStorage.setItem('sr_lang_pref','hr');}catch(e){}">
+                <a href="./hr/demo.html" class="apple-launchpad-card" data-code="hr" data-name="hrvatski croatian" data-sr-lang="hr">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/hr.png" alt="HR" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5337,7 +5337,7 @@ function exportTechnicalContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">PDV 25%</span>
                 </a>
-                <a href="./lt/demo.html" class="apple-launchpad-card" data-code="lt" data-name="lietuvių lithuanian" onclick="try{localStorage.setItem('sr_lang_pref','lt');}catch(e){}">
+                <a href="./lt/demo.html" class="apple-launchpad-card" data-code="lt" data-name="lietuvių lithuanian" data-sr-lang="lt">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/lt.png" alt="LT" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5347,7 +5347,7 @@ function exportTechnicalContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">PVM 21%</span>
                 </a>
-                <a href="./sl/demo.html" class="apple-launchpad-card" data-code="sl" data-name="slovenščina slovenian" onclick="try{localStorage.setItem('sr_lang_pref','sl');}catch(e){}">
+                <a href="./sl/demo.html" class="apple-launchpad-card" data-code="sl" data-name="slovenščina slovenian" data-sr-lang="sl">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/si.png" alt="SL" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5357,7 +5357,7 @@ function exportTechnicalContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">DDV 22%</span>
                 </a>
-                <a href="./lv/demo.html" class="apple-launchpad-card" data-code="lv" data-name="latviešu latvian" onclick="try{localStorage.setItem('sr_lang_pref','lv');}catch(e){}">
+                <a href="./lv/demo.html" class="apple-launchpad-card" data-code="lv" data-name="latviešu latvian" data-sr-lang="lv">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/lv.png" alt="LV" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5367,7 +5367,7 @@ function exportTechnicalContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">PVN 21%</span>
                 </a>
-                <a href="./et/demo.html" class="apple-launchpad-card" data-code="et" data-name="eesti estonian" onclick="try{localStorage.setItem('sr_lang_pref','et');}catch(e){}">
+                <a href="./et/demo.html" class="apple-launchpad-card" data-code="et" data-name="eesti estonian" data-sr-lang="et">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/ee.png" alt="ET" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5377,7 +5377,7 @@ function exportTechnicalContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">KM 22%</span>
                 </a>
-                <a href="./ga/demo.html" class="apple-launchpad-card" data-code="ga" data-name="gaeilge irish" onclick="try{localStorage.setItem('sr_lang_pref','ga');}catch(e){}">
+                <a href="./ga/demo.html" class="apple-launchpad-card" data-code="ga" data-name="gaeilge irish" data-sr-lang="ga">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/ie.png" alt="GA" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5387,7 +5387,7 @@ function exportTechnicalContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">CBL 23%</span>
                 </a>
-                <a href="./mt/demo.html" class="apple-launchpad-card" data-code="mt" data-name="malti maltese" onclick="try{localStorage.setItem('sr_lang_pref','mt');}catch(e){}">
+                <a href="./mt/demo.html" class="apple-launchpad-card" data-code="mt" data-name="malti maltese" data-sr-lang="mt">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/mt.png" alt="MT" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5397,7 +5397,7 @@ function exportTechnicalContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">VAT 18%</span>
                 </a>
-                <a href="./demo.html" class="apple-launchpad-card active" data-code="ar" data-name="العربية arabic (hq master)" onclick="try{localStorage.setItem('sr_lang_pref','ar');}catch(e){}">
+                <a href="./demo.html" class="apple-launchpad-card active" data-code="ar" data-name="العربية arabic (hq master)" data-sr-lang="ar">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/sa.png" alt="AR" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5407,7 +5407,7 @@ function exportTechnicalContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">VAT 15%</span>
                 </a>
-                <a href="./tr/demo.html" class="apple-launchpad-card" data-code="tr" data-name="türkçe turkish" onclick="try{localStorage.setItem('sr_lang_pref','tr');}catch(e){}">
+                <a href="./tr/demo.html" class="apple-launchpad-card" data-code="tr" data-name="türkçe turkish" data-sr-lang="tr">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/tr.png" alt="TR" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5417,7 +5417,7 @@ function exportTechnicalContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">KDV 20%</span>
                 </a>
-                <a href="./ku/demo.html" class="apple-launchpad-card" data-code="ku" data-name="kurdî (kurmancî) kurdish (kurmanji)" onclick="try{localStorage.setItem('sr_lang_pref','ku');}catch(e){}">
+                <a href="./ku/demo.html" class="apple-launchpad-card" data-code="ku" data-name="kurdî (kurmancî) kurdish (kurmanji)" data-sr-lang="ku">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/iq.png" alt="KU" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5427,7 +5427,7 @@ function exportTechnicalContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">Tax 5%</span>
                 </a>
-                <a href="./ckb/demo.html" class="apple-launchpad-card" data-code="ckb" data-name="کوردی (سۆرانی) kurdish (sorani)" onclick="try{localStorage.setItem('sr_lang_pref','ckb');}catch(e){}">
+                <a href="./ckb/demo.html" class="apple-launchpad-card" data-code="ckb" data-name="کوردی (سۆرانی) kurdish (sorani)" data-sr-lang="ckb">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/iq.png" alt="CKB" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5484,36 +5484,36 @@ function exportTechnicalContractExcel() {
     <style>body{font-family:Segoe UI,Arial;direction:rtl;}table{border-collapse:collapse;}th,td{border:1px solid #cbd5e1;padding:6px 10px;font-size:10pt;}</style></head><body><table>${rows}</table><!-- Apple macOS Sovereign Language & Flags Dock -->
 <aside class="apple-macos-dock-wrapper" id="appleMacosDockWrapper" aria-label="Sovereign Language Quick Dock">
     <div class="apple-macos-dock" id="appleMacosDock">
-        <a href="./de/demo.html" class="apple-dock-item" onclick="try{localStorage.setItem('sr_lang_pref','de');}catch(e){}" data-tooltip="Deutsch (German)" aria-label="Deutsch (German)">
+        <a href="./de/demo.html" class="apple-dock-item" data-sr-lang="de" data-tooltip="Deutsch (German)" aria-label="Deutsch (German)">
             <img src="./assets/flags/de.png" alt="DE" class="apple-dock-flag" width="28" height="19">
             <span class="apple-dock-dot"></span>
         </a>
-        <a href="./fr/demo.html" class="apple-dock-item" onclick="try{localStorage.setItem('sr_lang_pref','fr');}catch(e){}" data-tooltip="Français (French)" aria-label="Français (French)">
+        <a href="./fr/demo.html" class="apple-dock-item" data-sr-lang="fr" data-tooltip="Français (French)" aria-label="Français (French)">
             <img src="./assets/flags/fr.png" alt="FR" class="apple-dock-flag" width="28" height="19">
             <span class="apple-dock-dot"></span>
         </a>
-        <a href="./nl/demo.html" class="apple-dock-item" onclick="try{localStorage.setItem('sr_lang_pref','nl');}catch(e){}" data-tooltip="Nederlands (Dutch)" aria-label="Nederlands (Dutch)">
+        <a href="./nl/demo.html" class="apple-dock-item" data-sr-lang="nl" data-tooltip="Nederlands (Dutch)" aria-label="Nederlands (Dutch)">
             <img src="./assets/flags/nl.png" alt="NL" class="apple-dock-flag" width="28" height="19">
             <span class="apple-dock-dot"></span>
         </a>
-        <a href="./en/demo.html" class="apple-dock-item" onclick="try{localStorage.setItem('sr_lang_pref','en');}catch(e){}" data-tooltip="English (English)" aria-label="English (English)">
+        <a href="./en/demo.html" class="apple-dock-item" data-sr-lang="en" data-tooltip="English (English)" aria-label="English (English)">
             <img src="./assets/flags/gb.png" alt="EN" class="apple-dock-flag" width="28" height="19">
             <span class="apple-dock-dot"></span>
         </a>
-        <a href="./es/demo.html" class="apple-dock-item" onclick="try{localStorage.setItem('sr_lang_pref','es');}catch(e){}" data-tooltip="Español (Spanish)" aria-label="Español (Spanish)">
+        <a href="./es/demo.html" class="apple-dock-item" data-sr-lang="es" data-tooltip="Español (Spanish)" aria-label="Español (Spanish)">
             <img src="./assets/flags/es.png" alt="ES" class="apple-dock-flag" width="28" height="19">
             <span class="apple-dock-dot"></span>
         </a>
-        <a href="./demo.html" class="apple-dock-item active" onclick="try{localStorage.setItem('sr_lang_pref','ar');}catch(e){}" data-tooltip="العربية (Arabic (HQ Master))" aria-label="العربية (Arabic (HQ Master))">
+        <a href="./demo.html" class="apple-dock-item active" data-sr-lang="ar" data-tooltip="العربية (Arabic (HQ Master))" aria-label="العربية (Arabic (HQ Master))">
             <img src="./assets/flags/sa.png" alt="AR" class="apple-dock-flag" width="28" height="19">
             <span class="apple-dock-dot"></span>
         </a>
-        <a href="./tr/demo.html" class="apple-dock-item" onclick="try{localStorage.setItem('sr_lang_pref','tr');}catch(e){}" data-tooltip="Türkçe (Turkish)" aria-label="Türkçe (Turkish)">
+        <a href="./tr/demo.html" class="apple-dock-item" data-sr-lang="tr" data-tooltip="Türkçe (Turkish)" aria-label="Türkçe (Turkish)">
             <img src="./assets/flags/tr.png" alt="TR" class="apple-dock-flag" width="28" height="19">
             <span class="apple-dock-dot"></span>
         </a>
         <div class="apple-dock-separator"></div>
-        <button type="button" class="apple-dock-item apple-dock-launchpad-btn" id="appleDockLaunchpadBtn" data-tooltip="جميع اللغات الـ 29 (Launchpad)" aria-label="Open Full 29 Languages Menu" onclick="toggleAppleDockLaunchpad(event)">
+        <button type="button" class="apple-dock-item apple-dock-launchpad-btn" id="appleDockLaunchpadBtn" data-tooltip="جميع اللغات الـ 29 (Launchpad)" aria-label="Open Full 29 Languages Menu" data-sr-call="toggleAppleDockLaunchpad" data-sr-event>
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="10"></circle>
                 <line x1="2" y1="12" x2="22" y2="12"></line>
@@ -5525,18 +5525,18 @@ function exportTechnicalContractExcel() {
 </aside>
 <!-- Apple macOS Launchpad Modal (29 Sovereign Languages Grid) -->
 <div class="apple-launchpad-overlay" id="appleMacosLaunchpadOverlay" aria-modal="true" role="dialog" aria-label="Apple Launchpad - All 29 Languages">
-    <div class="apple-launchpad-backdrop" onclick="toggleAppleDockLaunchpad(event)"></div>
+    <div class="apple-launchpad-backdrop" data-sr-call="toggleAppleDockLaunchpad" data-sr-event></div>
     <div class="apple-launchpad-window">
         <div class="apple-launchpad-header">
             <div class="apple-launchpad-title-wrap">
                 <div class="apple-launchpad-dots">
-                    <span class="apple-dot apple-dot-red" onclick="toggleAppleDockLaunchpad(event)" title="Close"></span>
+                    <span class="apple-dot apple-dot-red" data-sr-call="toggleAppleDockLaunchpad" data-sr-event title="Close"></span>
                     <span class="apple-dot apple-dot-yellow"></span>
                     <span class="apple-dot apple-dot-green"></span>
                 </div>
                 <h3 class="apple-launchpad-title">🌐 اللغات السيادية المعتمدة (29 لغة ونظاماً ضريبياً)</h3>
             </div>
-            <button type="button" class="apple-launchpad-close-btn" onclick="toggleAppleDockLaunchpad(event)" aria-label="Close">✕</button>
+            <button type="button" class="apple-launchpad-close-btn" data-sr-call="toggleAppleDockLaunchpad" data-sr-event aria-label="Close">✕</button>
         </div>
         <div class="apple-launchpad-search-wrap">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
@@ -5544,7 +5544,7 @@ function exportTechnicalContractExcel() {
         </div>
         <div class="apple-launchpad-body">
             <div class="apple-launchpad-grid" id="appleLaunchpadGrid">
-                <a href="./de/demo.html" class="apple-launchpad-card" data-code="de" data-name="deutsch german" onclick="try{localStorage.setItem('sr_lang_pref','de');}catch(e){}">
+                <a href="./de/demo.html" class="apple-launchpad-card" data-code="de" data-name="deutsch german" data-sr-lang="de">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/de.png" alt="DE" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5554,7 +5554,7 @@ function exportTechnicalContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">MwSt 19%</span>
                 </a>
-                <a href="./fr/demo.html" class="apple-launchpad-card" data-code="fr" data-name="français french" onclick="try{localStorage.setItem('sr_lang_pref','fr');}catch(e){}">
+                <a href="./fr/demo.html" class="apple-launchpad-card" data-code="fr" data-name="français french" data-sr-lang="fr">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/fr.png" alt="FR" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5564,7 +5564,7 @@ function exportTechnicalContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">TVA 20%</span>
                 </a>
-                <a href="./nl/demo.html" class="apple-launchpad-card" data-code="nl" data-name="nederlands dutch" onclick="try{localStorage.setItem('sr_lang_pref','nl');}catch(e){}">
+                <a href="./nl/demo.html" class="apple-launchpad-card" data-code="nl" data-name="nederlands dutch" data-sr-lang="nl">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/nl.png" alt="NL" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5574,7 +5574,7 @@ function exportTechnicalContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">BTW 21%</span>
                 </a>
-                <a href="./en/demo.html" class="apple-launchpad-card" data-code="en" data-name="english english" onclick="try{localStorage.setItem('sr_lang_pref','en');}catch(e){}">
+                <a href="./en/demo.html" class="apple-launchpad-card" data-code="en" data-name="english english" data-sr-lang="en">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/gb.png" alt="EN" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5584,7 +5584,7 @@ function exportTechnicalContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">VAT 20%</span>
                 </a>
-                <a href="./es/demo.html" class="apple-launchpad-card" data-code="es" data-name="español spanish" onclick="try{localStorage.setItem('sr_lang_pref','es');}catch(e){}">
+                <a href="./es/demo.html" class="apple-launchpad-card" data-code="es" data-name="español spanish" data-sr-lang="es">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/es.png" alt="ES" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5594,7 +5594,7 @@ function exportTechnicalContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">IVA 21%</span>
                 </a>
-                <a href="./it/demo.html" class="apple-launchpad-card" data-code="it" data-name="italiano italian" onclick="try{localStorage.setItem('sr_lang_pref','it');}catch(e){}">
+                <a href="./it/demo.html" class="apple-launchpad-card" data-code="it" data-name="italiano italian" data-sr-lang="it">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/it.png" alt="IT" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5604,7 +5604,7 @@ function exportTechnicalContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">IVA 22%</span>
                 </a>
-                <a href="./sv/demo.html" class="apple-launchpad-card" data-code="sv" data-name="svenska swedish" onclick="try{localStorage.setItem('sr_lang_pref','sv');}catch(e){}">
+                <a href="./sv/demo.html" class="apple-launchpad-card" data-code="sv" data-name="svenska swedish" data-sr-lang="sv">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/se.png" alt="SV" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5614,7 +5614,7 @@ function exportTechnicalContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">MOMS 25%</span>
                 </a>
-                <a href="./no/demo.html" class="apple-launchpad-card" data-code="no" data-name="norsk norwegian" onclick="try{localStorage.setItem('sr_lang_pref','no');}catch(e){}">
+                <a href="./no/demo.html" class="apple-launchpad-card" data-code="no" data-name="norsk norwegian" data-sr-lang="no">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/no.png" alt="NO" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5624,7 +5624,7 @@ function exportTechnicalContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">MVA 25%</span>
                 </a>
-                <a href="./da/demo.html" class="apple-launchpad-card" data-code="da" data-name="dansk danish" onclick="try{localStorage.setItem('sr_lang_pref','da');}catch(e){}">
+                <a href="./da/demo.html" class="apple-launchpad-card" data-code="da" data-name="dansk danish" data-sr-lang="da">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/dk.png" alt="DA" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5634,7 +5634,7 @@ function exportTechnicalContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">MOMS 25%</span>
                 </a>
-                <a href="./fi/demo.html" class="apple-launchpad-card" data-code="fi" data-name="suomi finnish" onclick="try{localStorage.setItem('sr_lang_pref','fi');}catch(e){}">
+                <a href="./fi/demo.html" class="apple-launchpad-card" data-code="fi" data-name="suomi finnish" data-sr-lang="fi">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/fi.png" alt="FI" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5644,7 +5644,7 @@ function exportTechnicalContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">ALV 25.5%</span>
                 </a>
-                <a href="./pl/demo.html" class="apple-launchpad-card" data-code="pl" data-name="polski polish" onclick="try{localStorage.setItem('sr_lang_pref','pl');}catch(e){}">
+                <a href="./pl/demo.html" class="apple-launchpad-card" data-code="pl" data-name="polski polish" data-sr-lang="pl">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/pl.png" alt="PL" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5654,7 +5654,7 @@ function exportTechnicalContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">VAT 23%</span>
                 </a>
-                <a href="./pt/demo.html" class="apple-launchpad-card" data-code="pt" data-name="português portuguese" onclick="try{localStorage.setItem('sr_lang_pref','pt');}catch(e){}">
+                <a href="./pt/demo.html" class="apple-launchpad-card" data-code="pt" data-name="português portuguese" data-sr-lang="pt">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/pt.png" alt="PT" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5664,7 +5664,7 @@ function exportTechnicalContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">IVA 23%</span>
                 </a>
-                <a href="./el/demo.html" class="apple-launchpad-card" data-code="el" data-name="ελληνικά greek" onclick="try{localStorage.setItem('sr_lang_pref','el');}catch(e){}">
+                <a href="./el/demo.html" class="apple-launchpad-card" data-code="el" data-name="ελληνικά greek" data-sr-lang="el">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/gr.png" alt="EL" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5674,7 +5674,7 @@ function exportTechnicalContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">ΦΠΑ 24%</span>
                 </a>
-                <a href="./cs/demo.html" class="apple-launchpad-card" data-code="cs" data-name="čeština czech" onclick="try{localStorage.setItem('sr_lang_pref','cs');}catch(e){}">
+                <a href="./cs/demo.html" class="apple-launchpad-card" data-code="cs" data-name="čeština czech" data-sr-lang="cs">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/cz.png" alt="CS" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5684,7 +5684,7 @@ function exportTechnicalContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">DPH 21%</span>
                 </a>
-                <a href="./ro/demo.html" class="apple-launchpad-card" data-code="ro" data-name="română romanian" onclick="try{localStorage.setItem('sr_lang_pref','ro');}catch(e){}">
+                <a href="./ro/demo.html" class="apple-launchpad-card" data-code="ro" data-name="română romanian" data-sr-lang="ro">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/ro.png" alt="RO" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5694,7 +5694,7 @@ function exportTechnicalContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">TVA 19%</span>
                 </a>
-                <a href="./hu/demo.html" class="apple-launchpad-card" data-code="hu" data-name="magyar hungarian" onclick="try{localStorage.setItem('sr_lang_pref','hu');}catch(e){}">
+                <a href="./hu/demo.html" class="apple-launchpad-card" data-code="hu" data-name="magyar hungarian" data-sr-lang="hu">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/hu.png" alt="HU" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5704,7 +5704,7 @@ function exportTechnicalContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">ÁFA 27%</span>
                 </a>
-                <a href="./bg/demo.html" class="apple-launchpad-card" data-code="bg" data-name="български bulgarian" onclick="try{localStorage.setItem('sr_lang_pref','bg');}catch(e){}">
+                <a href="./bg/demo.html" class="apple-launchpad-card" data-code="bg" data-name="български bulgarian" data-sr-lang="bg">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/bg.png" alt="BG" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5714,7 +5714,7 @@ function exportTechnicalContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">ДДС 20%</span>
                 </a>
-                <a href="./sk/demo.html" class="apple-launchpad-card" data-code="sk" data-name="slovenčina slovak" onclick="try{localStorage.setItem('sr_lang_pref','sk');}catch(e){}">
+                <a href="./sk/demo.html" class="apple-launchpad-card" data-code="sk" data-name="slovenčina slovak" data-sr-lang="sk">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/sk.png" alt="SK" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5724,7 +5724,7 @@ function exportTechnicalContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">DPH 20%</span>
                 </a>
-                <a href="./hr/demo.html" class="apple-launchpad-card" data-code="hr" data-name="hrvatski croatian" onclick="try{localStorage.setItem('sr_lang_pref','hr');}catch(e){}">
+                <a href="./hr/demo.html" class="apple-launchpad-card" data-code="hr" data-name="hrvatski croatian" data-sr-lang="hr">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/hr.png" alt="HR" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5734,7 +5734,7 @@ function exportTechnicalContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">PDV 25%</span>
                 </a>
-                <a href="./lt/demo.html" class="apple-launchpad-card" data-code="lt" data-name="lietuvių lithuanian" onclick="try{localStorage.setItem('sr_lang_pref','lt');}catch(e){}">
+                <a href="./lt/demo.html" class="apple-launchpad-card" data-code="lt" data-name="lietuvių lithuanian" data-sr-lang="lt">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/lt.png" alt="LT" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5744,7 +5744,7 @@ function exportTechnicalContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">PVM 21%</span>
                 </a>
-                <a href="./sl/demo.html" class="apple-launchpad-card" data-code="sl" data-name="slovenščina slovenian" onclick="try{localStorage.setItem('sr_lang_pref','sl');}catch(e){}">
+                <a href="./sl/demo.html" class="apple-launchpad-card" data-code="sl" data-name="slovenščina slovenian" data-sr-lang="sl">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/si.png" alt="SL" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5754,7 +5754,7 @@ function exportTechnicalContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">DDV 22%</span>
                 </a>
-                <a href="./lv/demo.html" class="apple-launchpad-card" data-code="lv" data-name="latviešu latvian" onclick="try{localStorage.setItem('sr_lang_pref','lv');}catch(e){}">
+                <a href="./lv/demo.html" class="apple-launchpad-card" data-code="lv" data-name="latviešu latvian" data-sr-lang="lv">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/lv.png" alt="LV" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5764,7 +5764,7 @@ function exportTechnicalContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">PVN 21%</span>
                 </a>
-                <a href="./et/demo.html" class="apple-launchpad-card" data-code="et" data-name="eesti estonian" onclick="try{localStorage.setItem('sr_lang_pref','et');}catch(e){}">
+                <a href="./et/demo.html" class="apple-launchpad-card" data-code="et" data-name="eesti estonian" data-sr-lang="et">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/ee.png" alt="ET" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5774,7 +5774,7 @@ function exportTechnicalContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">KM 22%</span>
                 </a>
-                <a href="./ga/demo.html" class="apple-launchpad-card" data-code="ga" data-name="gaeilge irish" onclick="try{localStorage.setItem('sr_lang_pref','ga');}catch(e){}">
+                <a href="./ga/demo.html" class="apple-launchpad-card" data-code="ga" data-name="gaeilge irish" data-sr-lang="ga">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/ie.png" alt="GA" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5784,7 +5784,7 @@ function exportTechnicalContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">CBL 23%</span>
                 </a>
-                <a href="./mt/demo.html" class="apple-launchpad-card" data-code="mt" data-name="malti maltese" onclick="try{localStorage.setItem('sr_lang_pref','mt');}catch(e){}">
+                <a href="./mt/demo.html" class="apple-launchpad-card" data-code="mt" data-name="malti maltese" data-sr-lang="mt">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/mt.png" alt="MT" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5794,7 +5794,7 @@ function exportTechnicalContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">VAT 18%</span>
                 </a>
-                <a href="./demo.html" class="apple-launchpad-card active" data-code="ar" data-name="العربية arabic (hq master)" onclick="try{localStorage.setItem('sr_lang_pref','ar');}catch(e){}">
+                <a href="./demo.html" class="apple-launchpad-card active" data-code="ar" data-name="العربية arabic (hq master)" data-sr-lang="ar">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/sa.png" alt="AR" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5804,7 +5804,7 @@ function exportTechnicalContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">VAT 15%</span>
                 </a>
-                <a href="./tr/demo.html" class="apple-launchpad-card" data-code="tr" data-name="türkçe turkish" onclick="try{localStorage.setItem('sr_lang_pref','tr');}catch(e){}">
+                <a href="./tr/demo.html" class="apple-launchpad-card" data-code="tr" data-name="türkçe turkish" data-sr-lang="tr">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/tr.png" alt="TR" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5814,7 +5814,7 @@ function exportTechnicalContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">KDV 20%</span>
                 </a>
-                <a href="./ku/demo.html" class="apple-launchpad-card" data-code="ku" data-name="kurdî (kurmancî) kurdish (kurmanji)" onclick="try{localStorage.setItem('sr_lang_pref','ku');}catch(e){}">
+                <a href="./ku/demo.html" class="apple-launchpad-card" data-code="ku" data-name="kurdî (kurmancî) kurdish (kurmanji)" data-sr-lang="ku">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/iq.png" alt="KU" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5824,7 +5824,7 @@ function exportTechnicalContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">Tax 5%</span>
                 </a>
-                <a href="./ckb/demo.html" class="apple-launchpad-card" data-code="ckb" data-name="کوردی (سۆرانی) kurdish (sorani)" onclick="try{localStorage.setItem('sr_lang_pref','ckb');}catch(e){}">
+                <a href="./ckb/demo.html" class="apple-launchpad-card" data-code="ckb" data-name="کوردی (سۆرانی) kurdish (sorani)" data-sr-lang="ckb">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/iq.png" alt="CKB" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5883,36 +5883,36 @@ function exportFinancialContractWord() {
     <!-- Apple macOS Sovereign Language & Flags Dock -->
 <aside class="apple-macos-dock-wrapper" id="appleMacosDockWrapper" aria-label="Sovereign Language Quick Dock">
     <div class="apple-macos-dock" id="appleMacosDock">
-        <a href="./de/demo.html" class="apple-dock-item" onclick="try{localStorage.setItem('sr_lang_pref','de');}catch(e){}" data-tooltip="Deutsch (German)" aria-label="Deutsch (German)">
+        <a href="./de/demo.html" class="apple-dock-item" data-sr-lang="de" data-tooltip="Deutsch (German)" aria-label="Deutsch (German)">
             <img src="./assets/flags/de.png" alt="DE" class="apple-dock-flag" width="28" height="19">
             <span class="apple-dock-dot"></span>
         </a>
-        <a href="./fr/demo.html" class="apple-dock-item" onclick="try{localStorage.setItem('sr_lang_pref','fr');}catch(e){}" data-tooltip="Français (French)" aria-label="Français (French)">
+        <a href="./fr/demo.html" class="apple-dock-item" data-sr-lang="fr" data-tooltip="Français (French)" aria-label="Français (French)">
             <img src="./assets/flags/fr.png" alt="FR" class="apple-dock-flag" width="28" height="19">
             <span class="apple-dock-dot"></span>
         </a>
-        <a href="./nl/demo.html" class="apple-dock-item" onclick="try{localStorage.setItem('sr_lang_pref','nl');}catch(e){}" data-tooltip="Nederlands (Dutch)" aria-label="Nederlands (Dutch)">
+        <a href="./nl/demo.html" class="apple-dock-item" data-sr-lang="nl" data-tooltip="Nederlands (Dutch)" aria-label="Nederlands (Dutch)">
             <img src="./assets/flags/nl.png" alt="NL" class="apple-dock-flag" width="28" height="19">
             <span class="apple-dock-dot"></span>
         </a>
-        <a href="./en/demo.html" class="apple-dock-item" onclick="try{localStorage.setItem('sr_lang_pref','en');}catch(e){}" data-tooltip="English (English)" aria-label="English (English)">
+        <a href="./en/demo.html" class="apple-dock-item" data-sr-lang="en" data-tooltip="English (English)" aria-label="English (English)">
             <img src="./assets/flags/gb.png" alt="EN" class="apple-dock-flag" width="28" height="19">
             <span class="apple-dock-dot"></span>
         </a>
-        <a href="./es/demo.html" class="apple-dock-item" onclick="try{localStorage.setItem('sr_lang_pref','es');}catch(e){}" data-tooltip="Español (Spanish)" aria-label="Español (Spanish)">
+        <a href="./es/demo.html" class="apple-dock-item" data-sr-lang="es" data-tooltip="Español (Spanish)" aria-label="Español (Spanish)">
             <img src="./assets/flags/es.png" alt="ES" class="apple-dock-flag" width="28" height="19">
             <span class="apple-dock-dot"></span>
         </a>
-        <a href="./demo.html" class="apple-dock-item active" onclick="try{localStorage.setItem('sr_lang_pref','ar');}catch(e){}" data-tooltip="العربية (Arabic (HQ Master))" aria-label="العربية (Arabic (HQ Master))">
+        <a href="./demo.html" class="apple-dock-item active" data-sr-lang="ar" data-tooltip="العربية (Arabic (HQ Master))" aria-label="العربية (Arabic (HQ Master))">
             <img src="./assets/flags/sa.png" alt="AR" class="apple-dock-flag" width="28" height="19">
             <span class="apple-dock-dot"></span>
         </a>
-        <a href="./tr/demo.html" class="apple-dock-item" onclick="try{localStorage.setItem('sr_lang_pref','tr');}catch(e){}" data-tooltip="Türkçe (Turkish)" aria-label="Türkçe (Turkish)">
+        <a href="./tr/demo.html" class="apple-dock-item" data-sr-lang="tr" data-tooltip="Türkçe (Turkish)" aria-label="Türkçe (Turkish)">
             <img src="./assets/flags/tr.png" alt="TR" class="apple-dock-flag" width="28" height="19">
             <span class="apple-dock-dot"></span>
         </a>
         <div class="apple-dock-separator"></div>
-        <button type="button" class="apple-dock-item apple-dock-launchpad-btn" id="appleDockLaunchpadBtn" data-tooltip="جميع اللغات الـ 29 (Launchpad)" aria-label="Open Full 29 Languages Menu" onclick="toggleAppleDockLaunchpad(event)">
+        <button type="button" class="apple-dock-item apple-dock-launchpad-btn" id="appleDockLaunchpadBtn" data-tooltip="جميع اللغات الـ 29 (Launchpad)" aria-label="Open Full 29 Languages Menu" data-sr-call="toggleAppleDockLaunchpad" data-sr-event>
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="10"></circle>
                 <line x1="2" y1="12" x2="22" y2="12"></line>
@@ -5924,18 +5924,18 @@ function exportFinancialContractWord() {
 </aside>
 <!-- Apple macOS Launchpad Modal (29 Sovereign Languages Grid) -->
 <div class="apple-launchpad-overlay" id="appleMacosLaunchpadOverlay" aria-modal="true" role="dialog" aria-label="Apple Launchpad - All 29 Languages">
-    <div class="apple-launchpad-backdrop" onclick="toggleAppleDockLaunchpad(event)"></div>
+    <div class="apple-launchpad-backdrop" data-sr-call="toggleAppleDockLaunchpad" data-sr-event></div>
     <div class="apple-launchpad-window">
         <div class="apple-launchpad-header">
             <div class="apple-launchpad-title-wrap">
                 <div class="apple-launchpad-dots">
-                    <span class="apple-dot apple-dot-red" onclick="toggleAppleDockLaunchpad(event)" title="Close"></span>
+                    <span class="apple-dot apple-dot-red" data-sr-call="toggleAppleDockLaunchpad" data-sr-event title="Close"></span>
                     <span class="apple-dot apple-dot-yellow"></span>
                     <span class="apple-dot apple-dot-green"></span>
                 </div>
                 <h3 class="apple-launchpad-title">🌐 اللغات السيادية المعتمدة (29 لغة ونظاماً ضريبياً)</h3>
             </div>
-            <button type="button" class="apple-launchpad-close-btn" onclick="toggleAppleDockLaunchpad(event)" aria-label="Close">✕</button>
+            <button type="button" class="apple-launchpad-close-btn" data-sr-call="toggleAppleDockLaunchpad" data-sr-event aria-label="Close">✕</button>
         </div>
         <div class="apple-launchpad-search-wrap">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
@@ -5943,7 +5943,7 @@ function exportFinancialContractWord() {
         </div>
         <div class="apple-launchpad-body">
             <div class="apple-launchpad-grid" id="appleLaunchpadGrid">
-                <a href="./de/demo.html" class="apple-launchpad-card" data-code="de" data-name="deutsch german" onclick="try{localStorage.setItem('sr_lang_pref','de');}catch(e){}">
+                <a href="./de/demo.html" class="apple-launchpad-card" data-code="de" data-name="deutsch german" data-sr-lang="de">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/de.png" alt="DE" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5953,7 +5953,7 @@ function exportFinancialContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">MwSt 19%</span>
                 </a>
-                <a href="./fr/demo.html" class="apple-launchpad-card" data-code="fr" data-name="français french" onclick="try{localStorage.setItem('sr_lang_pref','fr');}catch(e){}">
+                <a href="./fr/demo.html" class="apple-launchpad-card" data-code="fr" data-name="français french" data-sr-lang="fr">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/fr.png" alt="FR" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5963,7 +5963,7 @@ function exportFinancialContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">TVA 20%</span>
                 </a>
-                <a href="./nl/demo.html" class="apple-launchpad-card" data-code="nl" data-name="nederlands dutch" onclick="try{localStorage.setItem('sr_lang_pref','nl');}catch(e){}">
+                <a href="./nl/demo.html" class="apple-launchpad-card" data-code="nl" data-name="nederlands dutch" data-sr-lang="nl">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/nl.png" alt="NL" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5973,7 +5973,7 @@ function exportFinancialContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">BTW 21%</span>
                 </a>
-                <a href="./en/demo.html" class="apple-launchpad-card" data-code="en" data-name="english english" onclick="try{localStorage.setItem('sr_lang_pref','en');}catch(e){}">
+                <a href="./en/demo.html" class="apple-launchpad-card" data-code="en" data-name="english english" data-sr-lang="en">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/gb.png" alt="EN" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5983,7 +5983,7 @@ function exportFinancialContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">VAT 20%</span>
                 </a>
-                <a href="./es/demo.html" class="apple-launchpad-card" data-code="es" data-name="español spanish" onclick="try{localStorage.setItem('sr_lang_pref','es');}catch(e){}">
+                <a href="./es/demo.html" class="apple-launchpad-card" data-code="es" data-name="español spanish" data-sr-lang="es">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/es.png" alt="ES" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -5993,7 +5993,7 @@ function exportFinancialContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">IVA 21%</span>
                 </a>
-                <a href="./it/demo.html" class="apple-launchpad-card" data-code="it" data-name="italiano italian" onclick="try{localStorage.setItem('sr_lang_pref','it');}catch(e){}">
+                <a href="./it/demo.html" class="apple-launchpad-card" data-code="it" data-name="italiano italian" data-sr-lang="it">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/it.png" alt="IT" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6003,7 +6003,7 @@ function exportFinancialContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">IVA 22%</span>
                 </a>
-                <a href="./sv/demo.html" class="apple-launchpad-card" data-code="sv" data-name="svenska swedish" onclick="try{localStorage.setItem('sr_lang_pref','sv');}catch(e){}">
+                <a href="./sv/demo.html" class="apple-launchpad-card" data-code="sv" data-name="svenska swedish" data-sr-lang="sv">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/se.png" alt="SV" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6013,7 +6013,7 @@ function exportFinancialContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">MOMS 25%</span>
                 </a>
-                <a href="./no/demo.html" class="apple-launchpad-card" data-code="no" data-name="norsk norwegian" onclick="try{localStorage.setItem('sr_lang_pref','no');}catch(e){}">
+                <a href="./no/demo.html" class="apple-launchpad-card" data-code="no" data-name="norsk norwegian" data-sr-lang="no">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/no.png" alt="NO" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6023,7 +6023,7 @@ function exportFinancialContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">MVA 25%</span>
                 </a>
-                <a href="./da/demo.html" class="apple-launchpad-card" data-code="da" data-name="dansk danish" onclick="try{localStorage.setItem('sr_lang_pref','da');}catch(e){}">
+                <a href="./da/demo.html" class="apple-launchpad-card" data-code="da" data-name="dansk danish" data-sr-lang="da">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/dk.png" alt="DA" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6033,7 +6033,7 @@ function exportFinancialContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">MOMS 25%</span>
                 </a>
-                <a href="./fi/demo.html" class="apple-launchpad-card" data-code="fi" data-name="suomi finnish" onclick="try{localStorage.setItem('sr_lang_pref','fi');}catch(e){}">
+                <a href="./fi/demo.html" class="apple-launchpad-card" data-code="fi" data-name="suomi finnish" data-sr-lang="fi">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/fi.png" alt="FI" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6043,7 +6043,7 @@ function exportFinancialContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">ALV 25.5%</span>
                 </a>
-                <a href="./pl/demo.html" class="apple-launchpad-card" data-code="pl" data-name="polski polish" onclick="try{localStorage.setItem('sr_lang_pref','pl');}catch(e){}">
+                <a href="./pl/demo.html" class="apple-launchpad-card" data-code="pl" data-name="polski polish" data-sr-lang="pl">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/pl.png" alt="PL" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6053,7 +6053,7 @@ function exportFinancialContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">VAT 23%</span>
                 </a>
-                <a href="./pt/demo.html" class="apple-launchpad-card" data-code="pt" data-name="português portuguese" onclick="try{localStorage.setItem('sr_lang_pref','pt');}catch(e){}">
+                <a href="./pt/demo.html" class="apple-launchpad-card" data-code="pt" data-name="português portuguese" data-sr-lang="pt">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/pt.png" alt="PT" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6063,7 +6063,7 @@ function exportFinancialContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">IVA 23%</span>
                 </a>
-                <a href="./el/demo.html" class="apple-launchpad-card" data-code="el" data-name="ελληνικά greek" onclick="try{localStorage.setItem('sr_lang_pref','el');}catch(e){}">
+                <a href="./el/demo.html" class="apple-launchpad-card" data-code="el" data-name="ελληνικά greek" data-sr-lang="el">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/gr.png" alt="EL" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6073,7 +6073,7 @@ function exportFinancialContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">ΦΠΑ 24%</span>
                 </a>
-                <a href="./cs/demo.html" class="apple-launchpad-card" data-code="cs" data-name="čeština czech" onclick="try{localStorage.setItem('sr_lang_pref','cs');}catch(e){}">
+                <a href="./cs/demo.html" class="apple-launchpad-card" data-code="cs" data-name="čeština czech" data-sr-lang="cs">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/cz.png" alt="CS" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6083,7 +6083,7 @@ function exportFinancialContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">DPH 21%</span>
                 </a>
-                <a href="./ro/demo.html" class="apple-launchpad-card" data-code="ro" data-name="română romanian" onclick="try{localStorage.setItem('sr_lang_pref','ro');}catch(e){}">
+                <a href="./ro/demo.html" class="apple-launchpad-card" data-code="ro" data-name="română romanian" data-sr-lang="ro">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/ro.png" alt="RO" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6093,7 +6093,7 @@ function exportFinancialContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">TVA 19%</span>
                 </a>
-                <a href="./hu/demo.html" class="apple-launchpad-card" data-code="hu" data-name="magyar hungarian" onclick="try{localStorage.setItem('sr_lang_pref','hu');}catch(e){}">
+                <a href="./hu/demo.html" class="apple-launchpad-card" data-code="hu" data-name="magyar hungarian" data-sr-lang="hu">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/hu.png" alt="HU" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6103,7 +6103,7 @@ function exportFinancialContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">ÁFA 27%</span>
                 </a>
-                <a href="./bg/demo.html" class="apple-launchpad-card" data-code="bg" data-name="български bulgarian" onclick="try{localStorage.setItem('sr_lang_pref','bg');}catch(e){}">
+                <a href="./bg/demo.html" class="apple-launchpad-card" data-code="bg" data-name="български bulgarian" data-sr-lang="bg">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/bg.png" alt="BG" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6113,7 +6113,7 @@ function exportFinancialContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">ДДС 20%</span>
                 </a>
-                <a href="./sk/demo.html" class="apple-launchpad-card" data-code="sk" data-name="slovenčina slovak" onclick="try{localStorage.setItem('sr_lang_pref','sk');}catch(e){}">
+                <a href="./sk/demo.html" class="apple-launchpad-card" data-code="sk" data-name="slovenčina slovak" data-sr-lang="sk">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/sk.png" alt="SK" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6123,7 +6123,7 @@ function exportFinancialContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">DPH 20%</span>
                 </a>
-                <a href="./hr/demo.html" class="apple-launchpad-card" data-code="hr" data-name="hrvatski croatian" onclick="try{localStorage.setItem('sr_lang_pref','hr');}catch(e){}">
+                <a href="./hr/demo.html" class="apple-launchpad-card" data-code="hr" data-name="hrvatski croatian" data-sr-lang="hr">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/hr.png" alt="HR" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6133,7 +6133,7 @@ function exportFinancialContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">PDV 25%</span>
                 </a>
-                <a href="./lt/demo.html" class="apple-launchpad-card" data-code="lt" data-name="lietuvių lithuanian" onclick="try{localStorage.setItem('sr_lang_pref','lt');}catch(e){}">
+                <a href="./lt/demo.html" class="apple-launchpad-card" data-code="lt" data-name="lietuvių lithuanian" data-sr-lang="lt">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/lt.png" alt="LT" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6143,7 +6143,7 @@ function exportFinancialContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">PVM 21%</span>
                 </a>
-                <a href="./sl/demo.html" class="apple-launchpad-card" data-code="sl" data-name="slovenščina slovenian" onclick="try{localStorage.setItem('sr_lang_pref','sl');}catch(e){}">
+                <a href="./sl/demo.html" class="apple-launchpad-card" data-code="sl" data-name="slovenščina slovenian" data-sr-lang="sl">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/si.png" alt="SL" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6153,7 +6153,7 @@ function exportFinancialContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">DDV 22%</span>
                 </a>
-                <a href="./lv/demo.html" class="apple-launchpad-card" data-code="lv" data-name="latviešu latvian" onclick="try{localStorage.setItem('sr_lang_pref','lv');}catch(e){}">
+                <a href="./lv/demo.html" class="apple-launchpad-card" data-code="lv" data-name="latviešu latvian" data-sr-lang="lv">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/lv.png" alt="LV" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6163,7 +6163,7 @@ function exportFinancialContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">PVN 21%</span>
                 </a>
-                <a href="./et/demo.html" class="apple-launchpad-card" data-code="et" data-name="eesti estonian" onclick="try{localStorage.setItem('sr_lang_pref','et');}catch(e){}">
+                <a href="./et/demo.html" class="apple-launchpad-card" data-code="et" data-name="eesti estonian" data-sr-lang="et">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/ee.png" alt="ET" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6173,7 +6173,7 @@ function exportFinancialContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">KM 22%</span>
                 </a>
-                <a href="./ga/demo.html" class="apple-launchpad-card" data-code="ga" data-name="gaeilge irish" onclick="try{localStorage.setItem('sr_lang_pref','ga');}catch(e){}">
+                <a href="./ga/demo.html" class="apple-launchpad-card" data-code="ga" data-name="gaeilge irish" data-sr-lang="ga">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/ie.png" alt="GA" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6183,7 +6183,7 @@ function exportFinancialContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">CBL 23%</span>
                 </a>
-                <a href="./mt/demo.html" class="apple-launchpad-card" data-code="mt" data-name="malti maltese" onclick="try{localStorage.setItem('sr_lang_pref','mt');}catch(e){}">
+                <a href="./mt/demo.html" class="apple-launchpad-card" data-code="mt" data-name="malti maltese" data-sr-lang="mt">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/mt.png" alt="MT" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6193,7 +6193,7 @@ function exportFinancialContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">VAT 18%</span>
                 </a>
-                <a href="./demo.html" class="apple-launchpad-card active" data-code="ar" data-name="العربية arabic (hq master)" onclick="try{localStorage.setItem('sr_lang_pref','ar');}catch(e){}">
+                <a href="./demo.html" class="apple-launchpad-card active" data-code="ar" data-name="العربية arabic (hq master)" data-sr-lang="ar">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/sa.png" alt="AR" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6203,7 +6203,7 @@ function exportFinancialContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">VAT 15%</span>
                 </a>
-                <a href="./tr/demo.html" class="apple-launchpad-card" data-code="tr" data-name="türkçe turkish" onclick="try{localStorage.setItem('sr_lang_pref','tr');}catch(e){}">
+                <a href="./tr/demo.html" class="apple-launchpad-card" data-code="tr" data-name="türkçe turkish" data-sr-lang="tr">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/tr.png" alt="TR" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6213,7 +6213,7 @@ function exportFinancialContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">KDV 20%</span>
                 </a>
-                <a href="./ku/demo.html" class="apple-launchpad-card" data-code="ku" data-name="kurdî (kurmancî) kurdish (kurmanji)" onclick="try{localStorage.setItem('sr_lang_pref','ku');}catch(e){}">
+                <a href="./ku/demo.html" class="apple-launchpad-card" data-code="ku" data-name="kurdî (kurmancî) kurdish (kurmanji)" data-sr-lang="ku">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/iq.png" alt="KU" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6223,7 +6223,7 @@ function exportFinancialContractWord() {
                     </div>
                     <span class="apple-launchpad-vat">Tax 5%</span>
                 </a>
-                <a href="./ckb/demo.html" class="apple-launchpad-card" data-code="ckb" data-name="کوردی (سۆرانی) kurdish (sorani)" onclick="try{localStorage.setItem('sr_lang_pref','ckb');}catch(e){}">
+                <a href="./ckb/demo.html" class="apple-launchpad-card" data-code="ckb" data-name="کوردی (سۆرانی) kurdish (sorani)" data-sr-lang="ckb">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/iq.png" alt="CKB" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6269,36 +6269,36 @@ function exportFinancialContractExcel() {
     const excel = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><style>body{font-family:Segoe UI,Arial;direction:rtl;}table{border-collapse:collapse;}th,td{border:1px solid #cbd5e1;padding:6px 10px;font-size:10pt;}</style></head><body><table>${rows}</table><!-- Apple macOS Sovereign Language & Flags Dock -->
 <aside class="apple-macos-dock-wrapper" id="appleMacosDockWrapper" aria-label="Sovereign Language Quick Dock">
     <div class="apple-macos-dock" id="appleMacosDock">
-        <a href="./de/demo.html" class="apple-dock-item" onclick="try{localStorage.setItem('sr_lang_pref','de');}catch(e){}" data-tooltip="Deutsch (German)" aria-label="Deutsch (German)">
+        <a href="./de/demo.html" class="apple-dock-item" data-sr-lang="de" data-tooltip="Deutsch (German)" aria-label="Deutsch (German)">
             <img src="./assets/flags/de.png" alt="DE" class="apple-dock-flag" width="28" height="19">
             <span class="apple-dock-dot"></span>
         </a>
-        <a href="./fr/demo.html" class="apple-dock-item" onclick="try{localStorage.setItem('sr_lang_pref','fr');}catch(e){}" data-tooltip="Français (French)" aria-label="Français (French)">
+        <a href="./fr/demo.html" class="apple-dock-item" data-sr-lang="fr" data-tooltip="Français (French)" aria-label="Français (French)">
             <img src="./assets/flags/fr.png" alt="FR" class="apple-dock-flag" width="28" height="19">
             <span class="apple-dock-dot"></span>
         </a>
-        <a href="./nl/demo.html" class="apple-dock-item" onclick="try{localStorage.setItem('sr_lang_pref','nl');}catch(e){}" data-tooltip="Nederlands (Dutch)" aria-label="Nederlands (Dutch)">
+        <a href="./nl/demo.html" class="apple-dock-item" data-sr-lang="nl" data-tooltip="Nederlands (Dutch)" aria-label="Nederlands (Dutch)">
             <img src="./assets/flags/nl.png" alt="NL" class="apple-dock-flag" width="28" height="19">
             <span class="apple-dock-dot"></span>
         </a>
-        <a href="./en/demo.html" class="apple-dock-item" onclick="try{localStorage.setItem('sr_lang_pref','en');}catch(e){}" data-tooltip="English (English)" aria-label="English (English)">
+        <a href="./en/demo.html" class="apple-dock-item" data-sr-lang="en" data-tooltip="English (English)" aria-label="English (English)">
             <img src="./assets/flags/gb.png" alt="EN" class="apple-dock-flag" width="28" height="19">
             <span class="apple-dock-dot"></span>
         </a>
-        <a href="./es/demo.html" class="apple-dock-item" onclick="try{localStorage.setItem('sr_lang_pref','es');}catch(e){}" data-tooltip="Español (Spanish)" aria-label="Español (Spanish)">
+        <a href="./es/demo.html" class="apple-dock-item" data-sr-lang="es" data-tooltip="Español (Spanish)" aria-label="Español (Spanish)">
             <img src="./assets/flags/es.png" alt="ES" class="apple-dock-flag" width="28" height="19">
             <span class="apple-dock-dot"></span>
         </a>
-        <a href="./demo.html" class="apple-dock-item active" onclick="try{localStorage.setItem('sr_lang_pref','ar');}catch(e){}" data-tooltip="العربية (Arabic (HQ Master))" aria-label="العربية (Arabic (HQ Master))">
+        <a href="./demo.html" class="apple-dock-item active" data-sr-lang="ar" data-tooltip="العربية (Arabic (HQ Master))" aria-label="العربية (Arabic (HQ Master))">
             <img src="./assets/flags/sa.png" alt="AR" class="apple-dock-flag" width="28" height="19">
             <span class="apple-dock-dot"></span>
         </a>
-        <a href="./tr/demo.html" class="apple-dock-item" onclick="try{localStorage.setItem('sr_lang_pref','tr');}catch(e){}" data-tooltip="Türkçe (Turkish)" aria-label="Türkçe (Turkish)">
+        <a href="./tr/demo.html" class="apple-dock-item" data-sr-lang="tr" data-tooltip="Türkçe (Turkish)" aria-label="Türkçe (Turkish)">
             <img src="./assets/flags/tr.png" alt="TR" class="apple-dock-flag" width="28" height="19">
             <span class="apple-dock-dot"></span>
         </a>
         <div class="apple-dock-separator"></div>
-        <button type="button" class="apple-dock-item apple-dock-launchpad-btn" id="appleDockLaunchpadBtn" data-tooltip="جميع اللغات الـ 29 (Launchpad)" aria-label="Open Full 29 Languages Menu" onclick="toggleAppleDockLaunchpad(event)">
+        <button type="button" class="apple-dock-item apple-dock-launchpad-btn" id="appleDockLaunchpadBtn" data-tooltip="جميع اللغات الـ 29 (Launchpad)" aria-label="Open Full 29 Languages Menu" data-sr-call="toggleAppleDockLaunchpad" data-sr-event>
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="10"></circle>
                 <line x1="2" y1="12" x2="22" y2="12"></line>
@@ -6310,18 +6310,18 @@ function exportFinancialContractExcel() {
 </aside>
 <!-- Apple macOS Launchpad Modal (29 Sovereign Languages Grid) -->
 <div class="apple-launchpad-overlay" id="appleMacosLaunchpadOverlay" aria-modal="true" role="dialog" aria-label="Apple Launchpad - All 29 Languages">
-    <div class="apple-launchpad-backdrop" onclick="toggleAppleDockLaunchpad(event)"></div>
+    <div class="apple-launchpad-backdrop" data-sr-call="toggleAppleDockLaunchpad" data-sr-event></div>
     <div class="apple-launchpad-window">
         <div class="apple-launchpad-header">
             <div class="apple-launchpad-title-wrap">
                 <div class="apple-launchpad-dots">
-                    <span class="apple-dot apple-dot-red" onclick="toggleAppleDockLaunchpad(event)" title="Close"></span>
+                    <span class="apple-dot apple-dot-red" data-sr-call="toggleAppleDockLaunchpad" data-sr-event title="Close"></span>
                     <span class="apple-dot apple-dot-yellow"></span>
                     <span class="apple-dot apple-dot-green"></span>
                 </div>
                 <h3 class="apple-launchpad-title">🌐 اللغات السيادية المعتمدة (29 لغة ونظاماً ضريبياً)</h3>
             </div>
-            <button type="button" class="apple-launchpad-close-btn" onclick="toggleAppleDockLaunchpad(event)" aria-label="Close">✕</button>
+            <button type="button" class="apple-launchpad-close-btn" data-sr-call="toggleAppleDockLaunchpad" data-sr-event aria-label="Close">✕</button>
         </div>
         <div class="apple-launchpad-search-wrap">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
@@ -6329,7 +6329,7 @@ function exportFinancialContractExcel() {
         </div>
         <div class="apple-launchpad-body">
             <div class="apple-launchpad-grid" id="appleLaunchpadGrid">
-                <a href="./de/demo.html" class="apple-launchpad-card" data-code="de" data-name="deutsch german" onclick="try{localStorage.setItem('sr_lang_pref','de');}catch(e){}">
+                <a href="./de/demo.html" class="apple-launchpad-card" data-code="de" data-name="deutsch german" data-sr-lang="de">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/de.png" alt="DE" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6339,7 +6339,7 @@ function exportFinancialContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">MwSt 19%</span>
                 </a>
-                <a href="./fr/demo.html" class="apple-launchpad-card" data-code="fr" data-name="français french" onclick="try{localStorage.setItem('sr_lang_pref','fr');}catch(e){}">
+                <a href="./fr/demo.html" class="apple-launchpad-card" data-code="fr" data-name="français french" data-sr-lang="fr">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/fr.png" alt="FR" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6349,7 +6349,7 @@ function exportFinancialContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">TVA 20%</span>
                 </a>
-                <a href="./nl/demo.html" class="apple-launchpad-card" data-code="nl" data-name="nederlands dutch" onclick="try{localStorage.setItem('sr_lang_pref','nl');}catch(e){}">
+                <a href="./nl/demo.html" class="apple-launchpad-card" data-code="nl" data-name="nederlands dutch" data-sr-lang="nl">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/nl.png" alt="NL" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6359,7 +6359,7 @@ function exportFinancialContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">BTW 21%</span>
                 </a>
-                <a href="./en/demo.html" class="apple-launchpad-card" data-code="en" data-name="english english" onclick="try{localStorage.setItem('sr_lang_pref','en');}catch(e){}">
+                <a href="./en/demo.html" class="apple-launchpad-card" data-code="en" data-name="english english" data-sr-lang="en">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/gb.png" alt="EN" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6369,7 +6369,7 @@ function exportFinancialContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">VAT 20%</span>
                 </a>
-                <a href="./es/demo.html" class="apple-launchpad-card" data-code="es" data-name="español spanish" onclick="try{localStorage.setItem('sr_lang_pref','es');}catch(e){}">
+                <a href="./es/demo.html" class="apple-launchpad-card" data-code="es" data-name="español spanish" data-sr-lang="es">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/es.png" alt="ES" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6379,7 +6379,7 @@ function exportFinancialContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">IVA 21%</span>
                 </a>
-                <a href="./it/demo.html" class="apple-launchpad-card" data-code="it" data-name="italiano italian" onclick="try{localStorage.setItem('sr_lang_pref','it');}catch(e){}">
+                <a href="./it/demo.html" class="apple-launchpad-card" data-code="it" data-name="italiano italian" data-sr-lang="it">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/it.png" alt="IT" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6389,7 +6389,7 @@ function exportFinancialContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">IVA 22%</span>
                 </a>
-                <a href="./sv/demo.html" class="apple-launchpad-card" data-code="sv" data-name="svenska swedish" onclick="try{localStorage.setItem('sr_lang_pref','sv');}catch(e){}">
+                <a href="./sv/demo.html" class="apple-launchpad-card" data-code="sv" data-name="svenska swedish" data-sr-lang="sv">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/se.png" alt="SV" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6399,7 +6399,7 @@ function exportFinancialContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">MOMS 25%</span>
                 </a>
-                <a href="./no/demo.html" class="apple-launchpad-card" data-code="no" data-name="norsk norwegian" onclick="try{localStorage.setItem('sr_lang_pref','no');}catch(e){}">
+                <a href="./no/demo.html" class="apple-launchpad-card" data-code="no" data-name="norsk norwegian" data-sr-lang="no">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/no.png" alt="NO" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6409,7 +6409,7 @@ function exportFinancialContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">MVA 25%</span>
                 </a>
-                <a href="./da/demo.html" class="apple-launchpad-card" data-code="da" data-name="dansk danish" onclick="try{localStorage.setItem('sr_lang_pref','da');}catch(e){}">
+                <a href="./da/demo.html" class="apple-launchpad-card" data-code="da" data-name="dansk danish" data-sr-lang="da">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/dk.png" alt="DA" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6419,7 +6419,7 @@ function exportFinancialContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">MOMS 25%</span>
                 </a>
-                <a href="./fi/demo.html" class="apple-launchpad-card" data-code="fi" data-name="suomi finnish" onclick="try{localStorage.setItem('sr_lang_pref','fi');}catch(e){}">
+                <a href="./fi/demo.html" class="apple-launchpad-card" data-code="fi" data-name="suomi finnish" data-sr-lang="fi">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/fi.png" alt="FI" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6429,7 +6429,7 @@ function exportFinancialContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">ALV 25.5%</span>
                 </a>
-                <a href="./pl/demo.html" class="apple-launchpad-card" data-code="pl" data-name="polski polish" onclick="try{localStorage.setItem('sr_lang_pref','pl');}catch(e){}">
+                <a href="./pl/demo.html" class="apple-launchpad-card" data-code="pl" data-name="polski polish" data-sr-lang="pl">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/pl.png" alt="PL" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6439,7 +6439,7 @@ function exportFinancialContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">VAT 23%</span>
                 </a>
-                <a href="./pt/demo.html" class="apple-launchpad-card" data-code="pt" data-name="português portuguese" onclick="try{localStorage.setItem('sr_lang_pref','pt');}catch(e){}">
+                <a href="./pt/demo.html" class="apple-launchpad-card" data-code="pt" data-name="português portuguese" data-sr-lang="pt">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/pt.png" alt="PT" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6449,7 +6449,7 @@ function exportFinancialContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">IVA 23%</span>
                 </a>
-                <a href="./el/demo.html" class="apple-launchpad-card" data-code="el" data-name="ελληνικά greek" onclick="try{localStorage.setItem('sr_lang_pref','el');}catch(e){}">
+                <a href="./el/demo.html" class="apple-launchpad-card" data-code="el" data-name="ελληνικά greek" data-sr-lang="el">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/gr.png" alt="EL" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6459,7 +6459,7 @@ function exportFinancialContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">ΦΠΑ 24%</span>
                 </a>
-                <a href="./cs/demo.html" class="apple-launchpad-card" data-code="cs" data-name="čeština czech" onclick="try{localStorage.setItem('sr_lang_pref','cs');}catch(e){}">
+                <a href="./cs/demo.html" class="apple-launchpad-card" data-code="cs" data-name="čeština czech" data-sr-lang="cs">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/cz.png" alt="CS" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6469,7 +6469,7 @@ function exportFinancialContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">DPH 21%</span>
                 </a>
-                <a href="./ro/demo.html" class="apple-launchpad-card" data-code="ro" data-name="română romanian" onclick="try{localStorage.setItem('sr_lang_pref','ro');}catch(e){}">
+                <a href="./ro/demo.html" class="apple-launchpad-card" data-code="ro" data-name="română romanian" data-sr-lang="ro">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/ro.png" alt="RO" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6479,7 +6479,7 @@ function exportFinancialContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">TVA 19%</span>
                 </a>
-                <a href="./hu/demo.html" class="apple-launchpad-card" data-code="hu" data-name="magyar hungarian" onclick="try{localStorage.setItem('sr_lang_pref','hu');}catch(e){}">
+                <a href="./hu/demo.html" class="apple-launchpad-card" data-code="hu" data-name="magyar hungarian" data-sr-lang="hu">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/hu.png" alt="HU" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6489,7 +6489,7 @@ function exportFinancialContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">ÁFA 27%</span>
                 </a>
-                <a href="./bg/demo.html" class="apple-launchpad-card" data-code="bg" data-name="български bulgarian" onclick="try{localStorage.setItem('sr_lang_pref','bg');}catch(e){}">
+                <a href="./bg/demo.html" class="apple-launchpad-card" data-code="bg" data-name="български bulgarian" data-sr-lang="bg">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/bg.png" alt="BG" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6499,7 +6499,7 @@ function exportFinancialContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">ДДС 20%</span>
                 </a>
-                <a href="./sk/demo.html" class="apple-launchpad-card" data-code="sk" data-name="slovenčina slovak" onclick="try{localStorage.setItem('sr_lang_pref','sk');}catch(e){}">
+                <a href="./sk/demo.html" class="apple-launchpad-card" data-code="sk" data-name="slovenčina slovak" data-sr-lang="sk">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/sk.png" alt="SK" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6509,7 +6509,7 @@ function exportFinancialContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">DPH 20%</span>
                 </a>
-                <a href="./hr/demo.html" class="apple-launchpad-card" data-code="hr" data-name="hrvatski croatian" onclick="try{localStorage.setItem('sr_lang_pref','hr');}catch(e){}">
+                <a href="./hr/demo.html" class="apple-launchpad-card" data-code="hr" data-name="hrvatski croatian" data-sr-lang="hr">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/hr.png" alt="HR" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6519,7 +6519,7 @@ function exportFinancialContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">PDV 25%</span>
                 </a>
-                <a href="./lt/demo.html" class="apple-launchpad-card" data-code="lt" data-name="lietuvių lithuanian" onclick="try{localStorage.setItem('sr_lang_pref','lt');}catch(e){}">
+                <a href="./lt/demo.html" class="apple-launchpad-card" data-code="lt" data-name="lietuvių lithuanian" data-sr-lang="lt">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/lt.png" alt="LT" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6529,7 +6529,7 @@ function exportFinancialContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">PVM 21%</span>
                 </a>
-                <a href="./sl/demo.html" class="apple-launchpad-card" data-code="sl" data-name="slovenščina slovenian" onclick="try{localStorage.setItem('sr_lang_pref','sl');}catch(e){}">
+                <a href="./sl/demo.html" class="apple-launchpad-card" data-code="sl" data-name="slovenščina slovenian" data-sr-lang="sl">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/si.png" alt="SL" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6539,7 +6539,7 @@ function exportFinancialContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">DDV 22%</span>
                 </a>
-                <a href="./lv/demo.html" class="apple-launchpad-card" data-code="lv" data-name="latviešu latvian" onclick="try{localStorage.setItem('sr_lang_pref','lv');}catch(e){}">
+                <a href="./lv/demo.html" class="apple-launchpad-card" data-code="lv" data-name="latviešu latvian" data-sr-lang="lv">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/lv.png" alt="LV" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6549,7 +6549,7 @@ function exportFinancialContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">PVN 21%</span>
                 </a>
-                <a href="./et/demo.html" class="apple-launchpad-card" data-code="et" data-name="eesti estonian" onclick="try{localStorage.setItem('sr_lang_pref','et');}catch(e){}">
+                <a href="./et/demo.html" class="apple-launchpad-card" data-code="et" data-name="eesti estonian" data-sr-lang="et">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/ee.png" alt="ET" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6559,7 +6559,7 @@ function exportFinancialContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">KM 22%</span>
                 </a>
-                <a href="./ga/demo.html" class="apple-launchpad-card" data-code="ga" data-name="gaeilge irish" onclick="try{localStorage.setItem('sr_lang_pref','ga');}catch(e){}">
+                <a href="./ga/demo.html" class="apple-launchpad-card" data-code="ga" data-name="gaeilge irish" data-sr-lang="ga">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/ie.png" alt="GA" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6569,7 +6569,7 @@ function exportFinancialContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">CBL 23%</span>
                 </a>
-                <a href="./mt/demo.html" class="apple-launchpad-card" data-code="mt" data-name="malti maltese" onclick="try{localStorage.setItem('sr_lang_pref','mt');}catch(e){}">
+                <a href="./mt/demo.html" class="apple-launchpad-card" data-code="mt" data-name="malti maltese" data-sr-lang="mt">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/mt.png" alt="MT" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6579,7 +6579,7 @@ function exportFinancialContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">VAT 18%</span>
                 </a>
-                <a href="./demo.html" class="apple-launchpad-card active" data-code="ar" data-name="العربية arabic (hq master)" onclick="try{localStorage.setItem('sr_lang_pref','ar');}catch(e){}">
+                <a href="./demo.html" class="apple-launchpad-card active" data-code="ar" data-name="العربية arabic (hq master)" data-sr-lang="ar">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/sa.png" alt="AR" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6589,7 +6589,7 @@ function exportFinancialContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">VAT 15%</span>
                 </a>
-                <a href="./tr/demo.html" class="apple-launchpad-card" data-code="tr" data-name="türkçe turkish" onclick="try{localStorage.setItem('sr_lang_pref','tr');}catch(e){}">
+                <a href="./tr/demo.html" class="apple-launchpad-card" data-code="tr" data-name="türkçe turkish" data-sr-lang="tr">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/tr.png" alt="TR" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6599,7 +6599,7 @@ function exportFinancialContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">KDV 20%</span>
                 </a>
-                <a href="./ku/demo.html" class="apple-launchpad-card" data-code="ku" data-name="kurdî (kurmancî) kurdish (kurmanji)" onclick="try{localStorage.setItem('sr_lang_pref','ku');}catch(e){}">
+                <a href="./ku/demo.html" class="apple-launchpad-card" data-code="ku" data-name="kurdî (kurmancî) kurdish (kurmanji)" data-sr-lang="ku">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/iq.png" alt="KU" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6609,7 +6609,7 @@ function exportFinancialContractExcel() {
                     </div>
                     <span class="apple-launchpad-vat">Tax 5%</span>
                 </a>
-                <a href="./ckb/demo.html" class="apple-launchpad-card" data-code="ckb" data-name="کوردی (سۆرانی) kurdish (sorani)" onclick="try{localStorage.setItem('sr_lang_pref','ckb');}catch(e){}">
+                <a href="./ckb/demo.html" class="apple-launchpad-card" data-code="ckb" data-name="کوردی (سۆرانی) kurdish (sorani)" data-sr-lang="ckb">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/iq.png" alt="CKB" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
