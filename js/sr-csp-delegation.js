@@ -46,6 +46,22 @@
           if (key && navigator.clipboard) navigator.clipboard.writeText(key.textContent);
           alert("📋 تم نسخ مفتاحك بنجاح!");
           break;
+        case "__copyText__":
+          var ct = document.getElementById(step.arg);
+          if (ct && navigator.clipboard) navigator.clipboard.writeText(ct.textContent);
+          break;
+        case "__copyInner__":
+          var ci = document.getElementById(step.arg);
+          if (ci && navigator.clipboard) navigator.clipboard.writeText(ci.innerText);
+          break;
+        case "__alert__":
+          try { alert(decodeURIComponent(step.arg || "")); } catch (e) { alert(step.arg || ""); }
+          break;
+        case "__currentSoftware__":
+          var sid = window.currentActiveSoftware
+            ? (window.currentActiveSoftware.id || "taxsync") : "taxsync";
+          callByName(step.arg, [sid]);
+          break;
         case "__invoiceSentClose__":
           alert("📄 تم إرسال نسخة الفاتورة الضريبية PDF ومفتاح الترخيص إلى بريدك الإلكتروني بنجاح!");
           callByName("closeSoftwareCheckoutModal", []);

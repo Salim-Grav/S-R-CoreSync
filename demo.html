@@ -1921,7 +1921,7 @@
                         <option value="استشارات مالية وحوكمة">استشارات مالية وحوكمة</option>
                     </select>
                 </div>
-                            <button type="button" class="table-action-btn w-100 justify-content-center mb-3 ds-u26" onclick="closeSoftwareModal(); openDesktopSimulatorModal(currentActiveSoftware ? currentActiveSoftware.id || 'taxsync' : 'taxsync');">
+                            <button type="button" class="table-action-btn w-100 justify-content-center mb-3 ds-u26" data-sr-chain="closeSoftwareModal, __currentSoftware__:openDesktopSimulatorModal">
                 🖥️ تشغيل المحاكي التفاعلي داخل المتصفح (Live Desktop Sandbox)
             </button>
             <div class="modal-form-actions">
@@ -3584,7 +3584,7 @@ STATUS: DEMO — SAMPLE XML GENERATED FOR REVIEW; NOT VERIFIED BY BELASTINGDIENS
 
             <div class="modal-form-actions">
                 <button type="button" class="btn-return-main" data-sr-call="closeSoftwareModal">إغلاق</button>
-                <button type="button" class="btn-secondary-glow" onclick="closeSoftwareModal(); openSoftwareLiveApp(currentActiveSoftware ? currentActiveSoftware.id || 'taxsync' : 'taxsync');">
+                <button type="button" class="btn-secondary-glow" data-sr-chain="closeSoftwareModal, __currentSoftware__:openSoftwareLiveApp">
                     ⚡ تشغيل فوري في المتصفح
                 </button>
                 <button type="button" class="btn-secondary-glow" id="modalBtnDownload" data-sr-call="triggerSoftwareDownload">
@@ -3927,7 +3927,7 @@ STATUS: DEMO — SAMPLE XML GENERATED FOR REVIEW; NOT VERIFIED BY BELASTINGDIENS
                 </div>
                 <div class="license-key-display my-2">
                     <span id="chkSuccessKey">PRO-SR-TAXSYNC-COMMERCIAL-2026-X98B</span>
-                    <button type="button" class="table-action-btn" onclick="navigator.clipboard.writeText(document.getElementById('chkSuccessKey').innerText); showPortalToast('تم نسخ مفتاح الترخيص!');">نسخ</button>
+                    <button type="button" class="table-action-btn" data-sr-chain="__copyInner__:chkSuccessKey, showPortalToast:تم نسخ مفتاح الترخيص!">نسخ</button>
                 </div>
                 <div class="d-flex gap-2 flex-wrap mt-2">
                     <button type="button" class="action-cta-btn ds-u62" id="chkBtnViewInvoice">
@@ -6798,6 +6798,7 @@ function calcCloudSizing() {
 <script src="./js/sr-software-apps.js"></script>
 
 <script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
 
 
 
@@ -6879,36 +6880,36 @@ function calcCloudSizing() {
 <!-- Apple macOS Sovereign Language & Flags Dock -->
 <aside class="apple-macos-dock-wrapper" id="appleMacosDockWrapper" aria-label="Sovereign Language Quick Dock">
     <div class="apple-macos-dock" id="appleMacosDock">
-        <a href="./de/demo.html" class="apple-dock-item" onclick="try{localStorage.setItem('sr_lang_pref','de');}catch(e){}" data-tooltip="Deutsch (German)" aria-label="Deutsch (German)">
+        <a href="./de/demo.html" class="apple-dock-item" data-sr-lang="de" data-tooltip="Deutsch (German)" aria-label="Deutsch (German)">
             <img src="./assets/flags/de.png" alt="DE" class="apple-dock-flag" width="28" height="19">
             <span class="apple-dock-dot"></span>
         </a>
-        <a href="./fr/demo.html" class="apple-dock-item" onclick="try{localStorage.setItem('sr_lang_pref','fr');}catch(e){}" data-tooltip="Français (French)" aria-label="Français (French)">
+        <a href="./fr/demo.html" class="apple-dock-item" data-sr-lang="fr" data-tooltip="Français (French)" aria-label="Français (French)">
             <img src="./assets/flags/fr.png" alt="FR" class="apple-dock-flag" width="28" height="19">
             <span class="apple-dock-dot"></span>
         </a>
-        <a href="./nl/demo.html" class="apple-dock-item" onclick="try{localStorage.setItem('sr_lang_pref','nl');}catch(e){}" data-tooltip="Nederlands (Dutch)" aria-label="Nederlands (Dutch)">
+        <a href="./nl/demo.html" class="apple-dock-item" data-sr-lang="nl" data-tooltip="Nederlands (Dutch)" aria-label="Nederlands (Dutch)">
             <img src="./assets/flags/nl.png" alt="NL" class="apple-dock-flag" width="28" height="19">
             <span class="apple-dock-dot"></span>
         </a>
-        <a href="./en/demo.html" class="apple-dock-item" onclick="try{localStorage.setItem('sr_lang_pref','en');}catch(e){}" data-tooltip="English (English)" aria-label="English (English)">
+        <a href="./en/demo.html" class="apple-dock-item" data-sr-lang="en" data-tooltip="English (English)" aria-label="English (English)">
             <img src="./assets/flags/gb.png" alt="EN" class="apple-dock-flag" width="28" height="19">
             <span class="apple-dock-dot"></span>
         </a>
-        <a href="./es/demo.html" class="apple-dock-item" onclick="try{localStorage.setItem('sr_lang_pref','es');}catch(e){}" data-tooltip="Español (Spanish)" aria-label="Español (Spanish)">
+        <a href="./es/demo.html" class="apple-dock-item" data-sr-lang="es" data-tooltip="Español (Spanish)" aria-label="Español (Spanish)">
             <img src="./assets/flags/es.png" alt="ES" class="apple-dock-flag" width="28" height="19">
             <span class="apple-dock-dot"></span>
         </a>
-        <a href="./demo.html" class="apple-dock-item active" onclick="try{localStorage.setItem('sr_lang_pref','ar');}catch(e){}" data-tooltip="العربية (Arabic (HQ Master))" aria-label="العربية (Arabic (HQ Master))">
+        <a href="./demo.html" class="apple-dock-item active" data-sr-lang="ar" data-tooltip="العربية (Arabic (HQ Master))" aria-label="العربية (Arabic (HQ Master))">
             <img src="./assets/flags/sa.png" alt="AR" class="apple-dock-flag" width="28" height="19">
             <span class="apple-dock-dot"></span>
         </a>
-        <a href="./tr/demo.html" class="apple-dock-item" onclick="try{localStorage.setItem('sr_lang_pref','tr');}catch(e){}" data-tooltip="Türkçe (Turkish)" aria-label="Türkçe (Turkish)">
+        <a href="./tr/demo.html" class="apple-dock-item" data-sr-lang="tr" data-tooltip="Türkçe (Turkish)" aria-label="Türkçe (Turkish)">
             <img src="./assets/flags/tr.png" alt="TR" class="apple-dock-flag" width="28" height="19">
             <span class="apple-dock-dot"></span>
         </a>
         <div class="apple-dock-separator"></div>
-        <button type="button" class="apple-dock-item apple-dock-launchpad-btn" id="appleDockLaunchpadBtn" data-tooltip="جميع اللغات الـ 29 (Launchpad)" aria-label="Open Full 29 Languages Menu" onclick="toggleAppleDockLaunchpad(event)">
+        <button type="button" class="apple-dock-item apple-dock-launchpad-btn" id="appleDockLaunchpadBtn" data-tooltip="جميع اللغات الـ 29 (Launchpad)" aria-label="Open Full 29 Languages Menu" data-sr-call="toggleAppleDockLaunchpad" data-sr-event>
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="10"></circle>
                 <line x1="2" y1="12" x2="22" y2="12"></line>
@@ -6920,18 +6921,18 @@ function calcCloudSizing() {
 </aside>
 <!-- Apple macOS Launchpad Modal (29 Sovereign Languages Grid) -->
 <div class="apple-launchpad-overlay" id="appleMacosLaunchpadOverlay" aria-modal="true" role="dialog" aria-label="Apple Launchpad - All 29 Languages">
-    <div class="apple-launchpad-backdrop" onclick="toggleAppleDockLaunchpad(event)"></div>
+    <div class="apple-launchpad-backdrop" data-sr-call="toggleAppleDockLaunchpad" data-sr-event></div>
     <div class="apple-launchpad-window">
         <div class="apple-launchpad-header">
             <div class="apple-launchpad-title-wrap">
                 <div class="apple-launchpad-dots">
-                    <span class="apple-dot apple-dot-red" onclick="toggleAppleDockLaunchpad(event)" title="Close"></span>
+                    <span class="apple-dot apple-dot-red" data-sr-call="toggleAppleDockLaunchpad" data-sr-event title="Close"></span>
                     <span class="apple-dot apple-dot-yellow"></span>
                     <span class="apple-dot apple-dot-green"></span>
                 </div>
                 <h3 class="apple-launchpad-title">🌐 اللغات السيادية المعتمدة (29 لغة ونظاماً ضريبياً)</h3>
             </div>
-            <button type="button" class="apple-launchpad-close-btn" onclick="toggleAppleDockLaunchpad(event)" aria-label="Close">✕</button>
+            <button type="button" class="apple-launchpad-close-btn" data-sr-call="toggleAppleDockLaunchpad" data-sr-event aria-label="Close">✕</button>
         </div>
         <div class="apple-launchpad-search-wrap">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
@@ -6939,7 +6940,7 @@ function calcCloudSizing() {
         </div>
         <div class="apple-launchpad-body">
             <div class="apple-launchpad-grid" id="appleLaunchpadGrid">
-                <a href="./de/demo.html" class="apple-launchpad-card" data-code="de" data-name="deutsch german" onclick="try{localStorage.setItem('sr_lang_pref','de');}catch(e){}">
+                <a href="./de/demo.html" class="apple-launchpad-card" data-code="de" data-name="deutsch german" data-sr-lang="de">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/de.png" alt="DE" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6949,7 +6950,7 @@ function calcCloudSizing() {
                     </div>
                     <span class="apple-launchpad-vat">MwSt 19%</span>
                 </a>
-                <a href="./fr/demo.html" class="apple-launchpad-card" data-code="fr" data-name="français french" onclick="try{localStorage.setItem('sr_lang_pref','fr');}catch(e){}">
+                <a href="./fr/demo.html" class="apple-launchpad-card" data-code="fr" data-name="français french" data-sr-lang="fr">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/fr.png" alt="FR" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6959,7 +6960,7 @@ function calcCloudSizing() {
                     </div>
                     <span class="apple-launchpad-vat">TVA 20%</span>
                 </a>
-                <a href="./nl/demo.html" class="apple-launchpad-card" data-code="nl" data-name="nederlands dutch" onclick="try{localStorage.setItem('sr_lang_pref','nl');}catch(e){}">
+                <a href="./nl/demo.html" class="apple-launchpad-card" data-code="nl" data-name="nederlands dutch" data-sr-lang="nl">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/nl.png" alt="NL" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6969,7 +6970,7 @@ function calcCloudSizing() {
                     </div>
                     <span class="apple-launchpad-vat">BTW 21%</span>
                 </a>
-                <a href="./en/demo.html" class="apple-launchpad-card" data-code="en" data-name="english english" onclick="try{localStorage.setItem('sr_lang_pref','en');}catch(e){}">
+                <a href="./en/demo.html" class="apple-launchpad-card" data-code="en" data-name="english english" data-sr-lang="en">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/gb.png" alt="EN" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6979,7 +6980,7 @@ function calcCloudSizing() {
                     </div>
                     <span class="apple-launchpad-vat">VAT 20%</span>
                 </a>
-                <a href="./es/demo.html" class="apple-launchpad-card" data-code="es" data-name="español spanish" onclick="try{localStorage.setItem('sr_lang_pref','es');}catch(e){}">
+                <a href="./es/demo.html" class="apple-launchpad-card" data-code="es" data-name="español spanish" data-sr-lang="es">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/es.png" alt="ES" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6989,7 +6990,7 @@ function calcCloudSizing() {
                     </div>
                     <span class="apple-launchpad-vat">IVA 21%</span>
                 </a>
-                <a href="./it/demo.html" class="apple-launchpad-card" data-code="it" data-name="italiano italian" onclick="try{localStorage.setItem('sr_lang_pref','it');}catch(e){}">
+                <a href="./it/demo.html" class="apple-launchpad-card" data-code="it" data-name="italiano italian" data-sr-lang="it">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/it.png" alt="IT" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -6999,7 +7000,7 @@ function calcCloudSizing() {
                     </div>
                     <span class="apple-launchpad-vat">IVA 22%</span>
                 </a>
-                <a href="./sv/demo.html" class="apple-launchpad-card" data-code="sv" data-name="svenska swedish" onclick="try{localStorage.setItem('sr_lang_pref','sv');}catch(e){}">
+                <a href="./sv/demo.html" class="apple-launchpad-card" data-code="sv" data-name="svenska swedish" data-sr-lang="sv">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/se.png" alt="SV" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -7009,7 +7010,7 @@ function calcCloudSizing() {
                     </div>
                     <span class="apple-launchpad-vat">MOMS 25%</span>
                 </a>
-                <a href="./no/demo.html" class="apple-launchpad-card" data-code="no" data-name="norsk norwegian" onclick="try{localStorage.setItem('sr_lang_pref','no');}catch(e){}">
+                <a href="./no/demo.html" class="apple-launchpad-card" data-code="no" data-name="norsk norwegian" data-sr-lang="no">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/no.png" alt="NO" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -7019,7 +7020,7 @@ function calcCloudSizing() {
                     </div>
                     <span class="apple-launchpad-vat">MVA 25%</span>
                 </a>
-                <a href="./da/demo.html" class="apple-launchpad-card" data-code="da" data-name="dansk danish" onclick="try{localStorage.setItem('sr_lang_pref','da');}catch(e){}">
+                <a href="./da/demo.html" class="apple-launchpad-card" data-code="da" data-name="dansk danish" data-sr-lang="da">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/dk.png" alt="DA" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -7029,7 +7030,7 @@ function calcCloudSizing() {
                     </div>
                     <span class="apple-launchpad-vat">MOMS 25%</span>
                 </a>
-                <a href="./fi/demo.html" class="apple-launchpad-card" data-code="fi" data-name="suomi finnish" onclick="try{localStorage.setItem('sr_lang_pref','fi');}catch(e){}">
+                <a href="./fi/demo.html" class="apple-launchpad-card" data-code="fi" data-name="suomi finnish" data-sr-lang="fi">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/fi.png" alt="FI" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -7039,7 +7040,7 @@ function calcCloudSizing() {
                     </div>
                     <span class="apple-launchpad-vat">ALV 25.5%</span>
                 </a>
-                <a href="./pl/demo.html" class="apple-launchpad-card" data-code="pl" data-name="polski polish" onclick="try{localStorage.setItem('sr_lang_pref','pl');}catch(e){}">
+                <a href="./pl/demo.html" class="apple-launchpad-card" data-code="pl" data-name="polski polish" data-sr-lang="pl">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/pl.png" alt="PL" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -7049,7 +7050,7 @@ function calcCloudSizing() {
                     </div>
                     <span class="apple-launchpad-vat">VAT 23%</span>
                 </a>
-                <a href="./pt/demo.html" class="apple-launchpad-card" data-code="pt" data-name="português portuguese" onclick="try{localStorage.setItem('sr_lang_pref','pt');}catch(e){}">
+                <a href="./pt/demo.html" class="apple-launchpad-card" data-code="pt" data-name="português portuguese" data-sr-lang="pt">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/pt.png" alt="PT" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -7059,7 +7060,7 @@ function calcCloudSizing() {
                     </div>
                     <span class="apple-launchpad-vat">IVA 23%</span>
                 </a>
-                <a href="./el/demo.html" class="apple-launchpad-card" data-code="el" data-name="ελληνικά greek" onclick="try{localStorage.setItem('sr_lang_pref','el');}catch(e){}">
+                <a href="./el/demo.html" class="apple-launchpad-card" data-code="el" data-name="ελληνικά greek" data-sr-lang="el">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/gr.png" alt="EL" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -7069,7 +7070,7 @@ function calcCloudSizing() {
                     </div>
                     <span class="apple-launchpad-vat">ΦΠΑ 24%</span>
                 </a>
-                <a href="./cs/demo.html" class="apple-launchpad-card" data-code="cs" data-name="čeština czech" onclick="try{localStorage.setItem('sr_lang_pref','cs');}catch(e){}">
+                <a href="./cs/demo.html" class="apple-launchpad-card" data-code="cs" data-name="čeština czech" data-sr-lang="cs">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/cz.png" alt="CS" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -7079,7 +7080,7 @@ function calcCloudSizing() {
                     </div>
                     <span class="apple-launchpad-vat">DPH 21%</span>
                 </a>
-                <a href="./ro/demo.html" class="apple-launchpad-card" data-code="ro" data-name="română romanian" onclick="try{localStorage.setItem('sr_lang_pref','ro');}catch(e){}">
+                <a href="./ro/demo.html" class="apple-launchpad-card" data-code="ro" data-name="română romanian" data-sr-lang="ro">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/ro.png" alt="RO" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -7089,7 +7090,7 @@ function calcCloudSizing() {
                     </div>
                     <span class="apple-launchpad-vat">TVA 19%</span>
                 </a>
-                <a href="./hu/demo.html" class="apple-launchpad-card" data-code="hu" data-name="magyar hungarian" onclick="try{localStorage.setItem('sr_lang_pref','hu');}catch(e){}">
+                <a href="./hu/demo.html" class="apple-launchpad-card" data-code="hu" data-name="magyar hungarian" data-sr-lang="hu">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/hu.png" alt="HU" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -7099,7 +7100,7 @@ function calcCloudSizing() {
                     </div>
                     <span class="apple-launchpad-vat">ÁFA 27%</span>
                 </a>
-                <a href="./bg/demo.html" class="apple-launchpad-card" data-code="bg" data-name="български bulgarian" onclick="try{localStorage.setItem('sr_lang_pref','bg');}catch(e){}">
+                <a href="./bg/demo.html" class="apple-launchpad-card" data-code="bg" data-name="български bulgarian" data-sr-lang="bg">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/bg.png" alt="BG" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -7109,7 +7110,7 @@ function calcCloudSizing() {
                     </div>
                     <span class="apple-launchpad-vat">ДДС 20%</span>
                 </a>
-                <a href="./sk/demo.html" class="apple-launchpad-card" data-code="sk" data-name="slovenčina slovak" onclick="try{localStorage.setItem('sr_lang_pref','sk');}catch(e){}">
+                <a href="./sk/demo.html" class="apple-launchpad-card" data-code="sk" data-name="slovenčina slovak" data-sr-lang="sk">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/sk.png" alt="SK" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -7119,7 +7120,7 @@ function calcCloudSizing() {
                     </div>
                     <span class="apple-launchpad-vat">DPH 20%</span>
                 </a>
-                <a href="./hr/demo.html" class="apple-launchpad-card" data-code="hr" data-name="hrvatski croatian" onclick="try{localStorage.setItem('sr_lang_pref','hr');}catch(e){}">
+                <a href="./hr/demo.html" class="apple-launchpad-card" data-code="hr" data-name="hrvatski croatian" data-sr-lang="hr">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/hr.png" alt="HR" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -7129,7 +7130,7 @@ function calcCloudSizing() {
                     </div>
                     <span class="apple-launchpad-vat">PDV 25%</span>
                 </a>
-                <a href="./lt/demo.html" class="apple-launchpad-card" data-code="lt" data-name="lietuvių lithuanian" onclick="try{localStorage.setItem('sr_lang_pref','lt');}catch(e){}">
+                <a href="./lt/demo.html" class="apple-launchpad-card" data-code="lt" data-name="lietuvių lithuanian" data-sr-lang="lt">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/lt.png" alt="LT" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -7139,7 +7140,7 @@ function calcCloudSizing() {
                     </div>
                     <span class="apple-launchpad-vat">PVM 21%</span>
                 </a>
-                <a href="./sl/demo.html" class="apple-launchpad-card" data-code="sl" data-name="slovenščina slovenian" onclick="try{localStorage.setItem('sr_lang_pref','sl');}catch(e){}">
+                <a href="./sl/demo.html" class="apple-launchpad-card" data-code="sl" data-name="slovenščina slovenian" data-sr-lang="sl">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/si.png" alt="SL" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -7149,7 +7150,7 @@ function calcCloudSizing() {
                     </div>
                     <span class="apple-launchpad-vat">DDV 22%</span>
                 </a>
-                <a href="./lv/demo.html" class="apple-launchpad-card" data-code="lv" data-name="latviešu latvian" onclick="try{localStorage.setItem('sr_lang_pref','lv');}catch(e){}">
+                <a href="./lv/demo.html" class="apple-launchpad-card" data-code="lv" data-name="latviešu latvian" data-sr-lang="lv">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/lv.png" alt="LV" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -7159,7 +7160,7 @@ function calcCloudSizing() {
                     </div>
                     <span class="apple-launchpad-vat">PVN 21%</span>
                 </a>
-                <a href="./et/demo.html" class="apple-launchpad-card" data-code="et" data-name="eesti estonian" onclick="try{localStorage.setItem('sr_lang_pref','et');}catch(e){}">
+                <a href="./et/demo.html" class="apple-launchpad-card" data-code="et" data-name="eesti estonian" data-sr-lang="et">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/ee.png" alt="ET" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -7169,7 +7170,7 @@ function calcCloudSizing() {
                     </div>
                     <span class="apple-launchpad-vat">KM 22%</span>
                 </a>
-                <a href="./ga/demo.html" class="apple-launchpad-card" data-code="ga" data-name="gaeilge irish" onclick="try{localStorage.setItem('sr_lang_pref','ga');}catch(e){}">
+                <a href="./ga/demo.html" class="apple-launchpad-card" data-code="ga" data-name="gaeilge irish" data-sr-lang="ga">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/ie.png" alt="GA" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -7179,7 +7180,7 @@ function calcCloudSizing() {
                     </div>
                     <span class="apple-launchpad-vat">CBL 23%</span>
                 </a>
-                <a href="./mt/demo.html" class="apple-launchpad-card" data-code="mt" data-name="malti maltese" onclick="try{localStorage.setItem('sr_lang_pref','mt');}catch(e){}">
+                <a href="./mt/demo.html" class="apple-launchpad-card" data-code="mt" data-name="malti maltese" data-sr-lang="mt">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/mt.png" alt="MT" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -7189,7 +7190,7 @@ function calcCloudSizing() {
                     </div>
                     <span class="apple-launchpad-vat">VAT 18%</span>
                 </a>
-                <a href="./demo.html" class="apple-launchpad-card active" data-code="ar" data-name="العربية arabic (hq master)" onclick="try{localStorage.setItem('sr_lang_pref','ar');}catch(e){}">
+                <a href="./demo.html" class="apple-launchpad-card active" data-code="ar" data-name="العربية arabic (hq master)" data-sr-lang="ar">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/sa.png" alt="AR" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -7199,7 +7200,7 @@ function calcCloudSizing() {
                     </div>
                     <span class="apple-launchpad-vat">VAT 15%</span>
                 </a>
-                <a href="./tr/demo.html" class="apple-launchpad-card" data-code="tr" data-name="türkçe turkish" onclick="try{localStorage.setItem('sr_lang_pref','tr');}catch(e){}">
+                <a href="./tr/demo.html" class="apple-launchpad-card" data-code="tr" data-name="türkçe turkish" data-sr-lang="tr">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/tr.png" alt="TR" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -7209,7 +7210,7 @@ function calcCloudSizing() {
                     </div>
                     <span class="apple-launchpad-vat">KDV 20%</span>
                 </a>
-                <a href="./ku/demo.html" class="apple-launchpad-card" data-code="ku" data-name="kurdî (kurmancî) kurdish (kurmanji)" onclick="try{localStorage.setItem('sr_lang_pref','ku');}catch(e){}">
+                <a href="./ku/demo.html" class="apple-launchpad-card" data-code="ku" data-name="kurdî (kurmancî) kurdish (kurmanji)" data-sr-lang="ku">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/iq.png" alt="KU" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -7219,7 +7220,7 @@ function calcCloudSizing() {
                     </div>
                     <span class="apple-launchpad-vat">Tax 5%</span>
                 </a>
-                <a href="./ckb/demo.html" class="apple-launchpad-card" data-code="ckb" data-name="کوردی (سۆرانی) kurdish (sorani)" onclick="try{localStorage.setItem('sr_lang_pref','ckb');}catch(e){}">
+                <a href="./ckb/demo.html" class="apple-launchpad-card" data-code="ckb" data-name="کوردی (سۆرانی) kurdish (sorani)" data-sr-lang="ckb">
                     <div class="apple-launchpad-card-left">
                         <img src="./assets/flags/iq.png" alt="CKB" class="apple-launchpad-flag" width="28" height="19">
                         <div class="apple-launchpad-text">
@@ -7235,7 +7236,7 @@ function calcCloudSizing() {
 </div>
 
     <!-- AI Scope & Timeline Estimator Modal -->
-    <div id="srAiEstimateModal" role="dialog" aria-modal="true" aria-label="تحليل النطاق المعماري والجدول الزمني" onclick="if(event.target===this)closeAiEstimateModal()">
+    <div id="srAiEstimateModal" role="dialog" aria-modal="true" aria-label="تحليل النطاق المعماري والجدول الزمني" data-sr-backdrop-call="closeAiEstimateModal">
         <div class="sr-ai-estimate-card" id="srAiEstimateCard" style="direction:rtl; text-align:right;">
             <div class="sr-estimate-header">
                 <div class="d-flex align-items-center gap-2">
@@ -7245,7 +7246,7 @@ function calcCloudSizing() {
                         <h2 class="sr-estimate-title" id="srEstTitle">تحليل النطاق المعماري والجدول الزمني</h2>
                     </div>
                 </div>
-                <button type="button" class="sr-peek-close-corner" onclick="closeAiEstimateModal()" aria-label="Close">✕</button>
+                <button type="button" class="sr-peek-close-corner" data-sr-call="closeAiEstimateModal" aria-label="Close">✕</button>
             </div>
 
             <div class="sr-estimate-user-query">
@@ -7266,9 +7267,9 @@ function calcCloudSizing() {
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px;">
                         <span class="sr-est-lbl" style="color: #fce0ad;">الميزانية التقديرية 💳</span>
                         <div class="sr-est-currency-toggles" style="display:flex; gap:4px;" aria-label="Currency View Toggle">
-                            <button type="button" class="sr-curr-btn active" onclick="switchEstimateCurrency('all', this)" style="padding:2px 7px; font-size:0.68rem; border-radius:5px; border:1px solid rgba(var(--sr-gold-rgb, 212, 175, 55),0.4); background:rgba(var(--sr-gold-rgb, 212, 175, 55),0.25); color:#fff; cursor:pointer; font-weight:700;">الكل</button>
-                            <button type="button" class="sr-curr-btn" onclick="switchEstimateCurrency('eur', this)" style="padding:2px 7px; font-size:0.68rem; border-radius:5px; border:1px solid rgba(255,255,255,0.15); background:transparent; color:#f3dfba; cursor:pointer; font-weight:700;">EUR €</button>
-                            <button type="button" class="sr-curr-btn" onclick="switchEstimateCurrency('sar', this)" style="padding:2px 7px; font-size:0.68rem; border-radius:5px; border:1px solid rgba(255,255,255,0.15); background:transparent; color:#f3dfba; cursor:pointer; font-weight:700;">SAR ر.س</button>
+                            <button type="button" class="sr-curr-btn active" data-sr-call="switchEstimateCurrency" data-sr-args="[&quot;all&quot;]" data-sr-this="last" style="padding:2px 7px; font-size:0.68rem; border-radius:5px; border:1px solid rgba(var(--sr-gold-rgb, 212, 175, 55),0.4); background:rgba(var(--sr-gold-rgb, 212, 175, 55),0.25); color:#fff; cursor:pointer; font-weight:700;">الكل</button>
+                            <button type="button" class="sr-curr-btn" data-sr-call="switchEstimateCurrency" data-sr-args="[&quot;eur&quot;]" data-sr-this="last" style="padding:2px 7px; font-size:0.68rem; border-radius:5px; border:1px solid rgba(255,255,255,0.15); background:transparent; color:#f3dfba; cursor:pointer; font-weight:700;">EUR €</button>
+                            <button type="button" class="sr-curr-btn" data-sr-call="switchEstimateCurrency" data-sr-args="[&quot;sar&quot;]" data-sr-this="last" style="padding:2px 7px; font-size:0.68rem; border-radius:5px; border:1px solid rgba(255,255,255,0.15); background:transparent; color:#f3dfba; cursor:pointer; font-weight:700;">SAR ر.س</button>
                         </div>
                     </div>
                     <strong class="sr-est-val sr-val-gold font-num" id="srEstBudget">€4,500 - €8,900  |  18,000 - 35,600 SAR</strong>
@@ -7299,42 +7300,42 @@ function calcCloudSizing() {
             </div>
 
             <div class="sr-estimate-actions">
-                <button type="button" class="sr-peek-btn-pdf" id="srBtnExportPdf" onclick="exportAiEstimatePdf()">📄 تصدير وثيقة المشروع (PDF)</button>
-                <button type="button" class="sr-peek-btn-wa" id="srBtnEstimateWhatsApp" onclick="sendEstimateViaWhatsApp()" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color:#ffffff; border:1px solid #34d399; font-weight:800; padding:11px 18px; border-radius:12px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; box-shadow:0 4px 15px rgba(16,185,129,0.35); font-size:0.86rem; transition:transform 0.2s ease;">
+                <button type="button" class="sr-peek-btn-pdf" id="srBtnExportPdf" data-sr-call="exportAiEstimatePdf">📄 تصدير وثيقة المشروع (PDF)</button>
+                <button type="button" class="sr-peek-btn-wa" id="srBtnEstimateWhatsApp" data-sr-call="sendEstimateViaWhatsApp" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color:#ffffff; border:1px solid #34d399; font-weight:800; padding:11px 18px; border-radius:12px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; box-shadow:0 4px 15px rgba(16,185,129,0.35); font-size:0.86rem; transition:transform 0.2s ease;">
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M20.52 3.48A11.93 11.93 0 0 0 12.06 0C5.45 0 .09 5.36.09 11.97c0 2.11.55 4.17 1.6 5.98L0 24l6.23-1.63a11.9 11.9 0 0 0 5.83 1.51h.01c6.6 0 11.96-5.36 11.96-11.97 0-3.2-1.25-6.21-3.51-8.43zm-8.46 18.42h-.01a9.92 9.92 0 0 1-5.06-1.39l-.36-.22-3.76.99 1-3.66-.24-.38a9.9 9.9 0 0 1-1.52-5.27c0-5.48 4.46-9.94 9.95-9.94 2.65 0 5.15 1.03 7.02 2.91 1.88 1.88 2.91 4.38 2.91 7.03 0 5.48-4.46 9.93-9.93 9.93zm5.45-7.44c-.3-.15-1.77-.87-2.04-.97-.28-.1-.48-.15-.68.15-.2.3-.78.97-.95 1.17-.18.2-.35.23-.65.08-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.18-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.38-.03-.53-.07-.15-.68-1.63-.93-2.24-.24-.59-.49-.51-.68-.52h-.58c-.2 0-.53.08-.8.38-.28.3-1.05 1.03-1.05 2.51s1.08 2.91 1.23 3.11c.15.2 2.12 3.24 5.14 4.54.72.31 1.28.5 1.72.64.72.23 1.38.2 1.9.12.58-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.18-1.42-.08-.12-.28-.2-.58-.35z"/></svg>
                     <span>مشاركة عبر WhatsApp 💬</span>
                 </button>
-                <button type="button" class="sr-peek-btn-go" onclick="closeAiEstimateModal(); window.location.href='#services';">👔 حجز جلسة استشارية خاصة</button>
-                <a href="demo.html" class="sr-peek-btn-secondary" onclick="closeAiEstimateModal()">⚡ تجربة النظام السحابي</a>
+                <button type="button" class="sr-peek-btn-go" data-sr-chain="closeAiEstimateModal, __scrollTo__:services">👔 حجز جلسة استشارية خاصة</button>
+                <a href="demo.html" class="sr-peek-btn-secondary" data-sr-call="closeAiEstimateModal">⚡ تجربة النظام السحابي</a>
             </div>
         </div>
     </div>
 
     <!-- AI Idea Analyzer Royal Modal -->
-    <div id="srIdeaPromptModal" role="dialog" aria-modal="true" aria-labelledby="srIdeaModalTitle" onclick="if(event.target===this)closeIdeaModal()">
+    <div id="srIdeaPromptModal" role="dialog" aria-modal="true" aria-labelledby="srIdeaModalTitle" data-sr-backdrop-call="closeIdeaModal">
         <div class="sr-idea-modal-card" style="direction:rtl; text-align:right;">
-            <button type="button" class="sr-idea-modal-close" style="left: 18px;" onclick="closeIdeaModal()" aria-label="Close">✕</button>
+            <button type="button" class="sr-idea-modal-close" style="left: 18px;" data-sr-call="closeIdeaModal" aria-label="Close">✕</button>
             <div class="sr-idea-modal-badge">✨ S&R CoreSync Sovereign AI Architecture</div>
             <h2 class="sr-idea-modal-title" id="srIdeaModalTitle">حوّل فكرتك إلى واقع تقني ذكي</h2>
             <p class="sr-idea-modal-subtitle">اكتب فكرة مشروعك باختصار أو استخدم الإملاء الصوتي، وسيقوم محرك الذكاء الاصطناعي بتقدير النطاق المعماري، التقنيات المقترحة، والجدول الزمني للإطلاق فوراً.</p>
 
             <div class="sr-idea-input-wrapper">
                 <input type="text" id="userIdeaInput" class="sr-idea-input-field" style="direction:rtl; text-align:right; padding: 16px 52px 16px 16px;" placeholder="اكتب فكرة مشروعك هنا (مثلاً: أريد بناء متجر إلكتروني ذكي أو منصة ERP)..." onkeydown="if(event.key==='Enter'){submitIdeaAnalysis();}" />
-                <button type="button" id="srVoiceDictateBtn" onclick="toggleHeroVoiceDictation()" class="sr-idea-mic-btn" style="right: 12px;" title="Voice Dictate" aria-label="Voice Dictate">🎙️</button>
+                <button type="button" id="srVoiceDictateBtn" data-sr-call="toggleHeroVoiceDictation" class="sr-idea-mic-btn" style="right: 12px;" title="Voice Dictate" aria-label="Voice Dictate">🎙️</button>
             </div>
 
             <div class="sr-idea-modal-actions">
-                <button type="button" onclick="submitIdeaAnalysis()" class="sr-idea-submit-btn">
+                <button type="button" data-sr-call="submitIdeaAnalysis" class="sr-idea-submit-btn">
                     <span>✨ حلل فكرتي بالذكاء الاصطناعي فوراً</span>
                 </button>
             </div>
 
             <div class="sr-idea-quick-prompts">
                 <span class="sr-idea-quick-prompts-label">أفكار وتجارب سريعة:</span>
-                <button type="button" class="sr-idea-prompt-chip" onclick="setAndSubmitPrompt('أريد بناء منصة تجارة إلكترونية فاخرة متكاملة مع دفع متعدد العملات')">🛒 متجر إلكتروني فاخر</button>
-                <button type="button" class="sr-idea-prompt-chip" onclick="setAndSubmitPrompt('تطوير منظومة ERP مالية وإدارية مؤسسية مؤتمتة متوافقة مع لوائح الاتحاد الأوروبي')">🏢 منظومة ERP مؤسسية</button>
-                <button type="button" class="sr-idea-prompt-chip" onclick="setAndSubmitPrompt('بناء شبكة وكلاء ذكاء اصطناعي وأتمتة لخدمة العملاء والعمليات')">🤖 وكلاء AI وأتمتة</button>
-                <button type="button" class="sr-idea-prompt-chip" onclick="setAndSubmitPrompt('هندسة تطبيق جوال ومنصة سحابية متقدمة وفائقة الأمان')">📱 تطبيق ومنصة سحابية</button>
+                <button type="button" class="sr-idea-prompt-chip" data-sr-call="setAndSubmitPrompt" data-sr-args="[&quot;أريد بناء منصة تجارة إلكترونية فاخرة متكاملة مع دفع متعدد العملات&quot;]">🛒 متجر إلكتروني فاخر</button>
+                <button type="button" class="sr-idea-prompt-chip" data-sr-call="setAndSubmitPrompt" data-sr-args="[&quot;تطوير منظومة ERP مالية وإدارية مؤسسية مؤتمتة متوافقة مع لوائح الاتحاد الأوروبي&quot;]">🏢 منظومة ERP مؤسسية</button>
+                <button type="button" class="sr-idea-prompt-chip" data-sr-call="setAndSubmitPrompt" data-sr-args="[&quot;بناء شبكة وكلاء ذكاء اصطناعي وأتمتة لخدمة العملاء والعمليات&quot;]">🤖 وكلاء AI وأتمتة</button>
+                <button type="button" class="sr-idea-prompt-chip" data-sr-call="setAndSubmitPrompt" data-sr-args="[&quot;هندسة تطبيق جوال ومنصة سحابية متقدمة وفائقة الأمان&quot;]">📱 تطبيق ومنصة سحابية</button>
             </div>
         </div>
     </div>
