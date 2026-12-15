@@ -77,11 +77,11 @@
                         </div>
                     </div>
                     <div style="display:flex; gap:10px; margin-top:10px;">
-                        <button type="button" onclick="srCalculateReadiness()" style="flex:1; padding:12px; border-radius:10px; background:linear-gradient(135deg, #10b981, #059669); color:#ffffff; border:none; font-weight:800; cursor:pointer; font-family:inherit;">توليد تقرير الجاهزية الفوري ⚡</button>
+                        <button type="button" data-sr-call="srCalculateReadiness" style="flex:1; padding:12px; border-radius:10px; background:linear-gradient(135deg, #10b981, #059669); color:#ffffff; border:none; font-weight:800; cursor:pointer; font-family:inherit;">توليد تقرير الجاهزية الفوري ⚡</button>
                     </div>
                     <div id="srReadinessResult" style="display:none; padding:14px; background:rgba(212, 175, 55, 0.12); border:1px solid #d4af37; border-radius:10px; color:#f3dfba;"></div>
                     <div id="srPdfActionWrap" style="display:none; margin-top:10px;">
-                        <button type="button" onclick="srDownloadReadinessPdf()" style="width:100%; padding:12px; border-radius:10px; background:linear-gradient(135deg, #d4af37, #b89628); color:#050d09; border:none; font-weight:800; cursor:pointer; font-family:inherit; display:flex; align-items:center; justify-content:center; gap:8px;">
+                        <button type="button" data-sr-call="srDownloadReadinessPdf" style="width:100%; padding:12px; border-radius:10px; background:linear-gradient(135deg, #d4af37, #b89628); color:#050d09; border:none; font-weight:800; cursor:pointer; font-family:inherit; display:flex; align-items:center; justify-content:center; gap:8px;">
                             <span>📄</span> تحميل تقرير الجاهزية الرسمي بصيغة PDF لمجلس الإدارة
                         </button>
                     </div>
@@ -100,11 +100,11 @@
                         </select>
                     </div>
                     <div style="display:flex; gap:10px; margin-top:10px;">
-                        <button type="button" onclick="srCalculateReadiness()" style="flex:1; padding:12px; border-radius:10px; background:linear-gradient(135deg, #10b981, #059669); color:#ffffff; border:none; font-weight:800; cursor:pointer; font-family:inherit;">Generate Instant Readiness Score ⚡</button>
+                        <button type="button" data-sr-call="srCalculateReadiness" style="flex:1; padding:12px; border-radius:10px; background:linear-gradient(135deg, #10b981, #059669); color:#ffffff; border:none; font-weight:800; cursor:pointer; font-family:inherit;">Generate Instant Readiness Score ⚡</button>
                     </div>
                     <div id="srReadinessResult" style="display:none; padding:14px; background:rgba(212, 175, 55, 0.12); border:1px solid #d4af37; border-radius:10px; color:#f3dfba;"></div>
                     <div id="srPdfActionWrap" style="display:none; margin-top:10px;">
-                        <button type="button" onclick="srDownloadReadinessPdf()" style="width:100%; padding:12px; border-radius:10px; background:linear-gradient(135deg, #d4af37, #b89628); color:#050d09; border:none; font-weight:800; cursor:pointer; font-family:inherit; display:flex; align-items:center; justify-content:center; gap:8px;">
+                        <button type="button" data-sr-call="srDownloadReadinessPdf" style="width:100%; padding:12px; border-radius:10px; background:linear-gradient(135deg, #d4af37, #b89628); color:#050d09; border:none; font-weight:800; cursor:pointer; font-family:inherit; display:flex; align-items:center; justify-content:center; gap:8px;">
                             <span>📄</span> Export Official Executive PDF Report for Board of Directors
                         </button>
                     </div>
@@ -141,7 +141,7 @@
                             <option>شراكة استراتيجية واستثمارية (Strategic Partnership)</option>
                         </select>
                     </div>
-                    <button type="button" onclick="srConfirmBooking()" style="margin-top:8px; padding:12px; border-radius:10px; background:linear-gradient(135deg, #d4af37, #b89628); color:#040c09; border:none; font-weight:800; cursor:pointer; font-family:inherit; display:flex; align-items:center; justify-content:center; gap:8px;">
+                    <button type="button" data-sr-call="srConfirmBooking" style="margin-top:8px; padding:12px; border-radius:10px; background:linear-gradient(135deg, #d4af37, #b89628); color:#040c09; border:none; font-weight:800; cursor:pointer; font-family:inherit; display:flex; align-items:center; justify-content:center; gap:8px;">
                         <span>⚡</span> تأكيد موعد الجلسة الاستشارية وإرسال إشعار فوري للمؤسسين
                     </button>
                     <div id="srSchedResult" style="display:none; padding:12px; background:rgba(16, 185, 129, 0.15); border:1px solid #10b981; border-radius:10px; color:#a7f3d0;"></div>
@@ -157,7 +157,7 @@
                         <label style="display:block; font-size:0.88rem; font-weight:700; margin-bottom:6px;">Corporate Email / Phone / WhatsApp:</label>
                         <input type="text" id="srSchedContact" placeholder="corporate@company.com / +31..." style="width:100%; padding:10px; border-radius:8px; background:#0b1914; border:1px solid rgba(16, 185, 129, 0.4); color:#ffffff; font-family:inherit; box-sizing:border-box;">
                     </div>
-                    <button type="button" onclick="srConfirmBooking()" style="margin-top:8px; padding:12px; border-radius:10px; background:linear-gradient(135deg, #d4af37, #b89628); color:#040c09; border:none; font-weight:800; cursor:pointer; font-family:inherit; display:flex; align-items:center; justify-content:center; gap:8px;">
+                    <button type="button" data-sr-call="srConfirmBooking" style="margin-top:8px; padding:12px; border-radius:10px; background:linear-gradient(135deg, #d4af37, #b89628); color:#040c09; border:none; font-weight:800; cursor:pointer; font-family:inherit; display:flex; align-items:center; justify-content:center; gap:8px;">
                         <span>⚡</span> Confirm Consultation & Dispatch Instant Encrypted Alert
                     </button>
                     <div id="srSchedResult" style="display:none; padding:12px; background:rgba(16, 185, 129, 0.15); border:1px solid #10b981; border-radius:10px; color:#a7f3d0;"></div>
@@ -180,18 +180,18 @@
                     <div>
                         <label style="display:block; font-size:0.88rem; font-weight:700; margin-bottom:6px;">تقييمك لتجربة المنصة:</label>
                         <div style="display:flex; gap:8px; font-size:1.4rem; cursor:pointer;" id="srStarRating">
-                            <span onclick="srSetRating(1)">⭐</span>
-                            <span onclick="srSetRating(2)">⭐</span>
-                            <span onclick="srSetRating(3)">⭐</span>
-                            <span onclick="srSetRating(4)">⭐</span>
-                            <span onclick="srSetRating(5)">⭐</span>
+                            <span data-sr-call="srSetRating" data-sr-args="[1]">⭐</span>
+                            <span data-sr-call="srSetRating" data-sr-args="[2]">⭐</span>
+                            <span data-sr-call="srSetRating" data-sr-args="[3]">⭐</span>
+                            <span data-sr-call="srSetRating" data-sr-args="[4]">⭐</span>
+                            <span data-sr-call="srSetRating" data-sr-args="[5]">⭐</span>
                         </div>
                     </div>
                     <div>
                         <label style="display:block; font-size:0.88rem; font-weight:700; margin-bottom:6px;">ملاحظاتك أو مقترحاتك التطويرية:</label>
                         <textarea id="srFeedbackMsg" rows="3" placeholder="اكتب ملاحظاتك بحرية..." style="width:100%; padding:10px; border-radius:8px; background:#0b1914; border:1px solid rgba(16, 185, 129, 0.4); color:#ffffff; font-family:inherit; box-sizing:border-box;"></textarea>
                     </div>
-                    <button type="button" onclick="srSubmitFeedback()" style="padding:12px; border-radius:10px; background:linear-gradient(135deg, #10b981, #059669); color:#ffffff; border:none; font-weight:800; cursor:pointer; font-family:inherit; display:flex; align-items:center; justify-content:center; gap:8px;">
+                    <button type="button" data-sr-call="srSubmitFeedback" style="padding:12px; border-radius:10px; background:linear-gradient(135deg, #10b981, #059669); color:#ffffff; border:none; font-weight:800; cursor:pointer; font-family:inherit; display:flex; align-items:center; justify-content:center; gap:8px;">
                         <span>🚀</span> إرسال التقييم المباشر إلى لوحة المؤسسين
                     </button>
                     <div id="srFeedbackResult" style="display:none; padding:12px; background:rgba(16, 185, 129, 0.15); border:1px solid #10b981; border-radius:10px; color:#a7f3d0;"></div>
@@ -203,7 +203,7 @@
                         <label style="display:block; font-size:0.88rem; font-weight:700; margin-bottom:6px;">Your Rating & Comments:</label>
                         <textarea id="srFeedbackMsg" rows="3" placeholder="Share your experience or suggestions..." style="width:100%; padding:10px; border-radius:8px; background:#0b1914; border:1px solid rgba(16, 185, 129, 0.4); color:#ffffff; font-family:inherit; box-sizing:border-box;"></textarea>
                     </div>
-                    <button type="button" onclick="srSubmitFeedback()" style="padding:12px; border-radius:10px; background:linear-gradient(135deg, #10b981, #059669); color:#ffffff; border:none; font-weight:800; cursor:pointer; font-family:inherit; display:flex; align-items:center; justify-content:center; gap:8px;">
+                    <button type="button" data-sr-call="srSubmitFeedback" style="padding:12px; border-radius:10px; background:linear-gradient(135deg, #10b981, #059669); color:#ffffff; border:none; font-weight:800; cursor:pointer; font-family:inherit; display:flex; align-items:center; justify-content:center; gap:8px;">
                         <span>🚀</span> Submit Feedback to Quality Leadership
                     </button>
                     <div id="srFeedbackResult" style="display:none; padding:12px; background:rgba(16, 185, 129, 0.15); border:1px solid #10b981; border-radius:10px; color:#a7f3d0;"></div>

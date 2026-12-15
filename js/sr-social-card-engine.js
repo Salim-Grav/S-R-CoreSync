@@ -29,7 +29,7 @@
               محرك توليد بطاقات المشاركة الاجتماعية الفاخرة (1200×630)
             </h3>
           </div>
-          <button type="button" class="sr-social-close-btn" onclick="SRSocialCard.close()">✕</button>
+          <button type="button" class="sr-social-close-btn" data-sr-chain="__method__:SRSocialCard.close">✕</button>
         </div>
 
         <div class="sr-social-modal-body">
@@ -37,16 +37,16 @@
             <canvas id="srSocialCanvas" width="1200" height="630"></canvas>
           </div>
           <div class="sr-social-actions">
-            <button type="button" class="sr-social-btn sr-social-btn--gold" onclick="SRSocialCard.download()">
+            <button type="button" class="sr-social-btn sr-social-btn--gold" data-sr-chain="__method__:SRSocialCard.download">
               📥 تحميل البطاقة عالية الدقة (PNG 1200×630)
             </button>
-            <button type="button" class="sr-social-btn sr-social-btn--linkedin" onclick="SRSocialCard.shareLinkedIn()">
+            <button type="button" class="sr-social-btn sr-social-btn--linkedin" data-sr-chain="__method__:SRSocialCard.shareLinkedIn">
               💼 مشاركة مباشرة على LinkedIn
             </button>
-            <button type="button" class="sr-social-btn sr-social-btn--x" onclick="SRSocialCard.shareX()">
+            <button type="button" class="sr-social-btn sr-social-btn--x" data-sr-chain="__method__:SRSocialCard.shareX">
               🐦 مشاركة مباشرة على X (تويتر)
             </button>
-            <button type="button" class="sr-social-btn sr-social-btn--outline" onclick="SRSocialCard.copyLink()">
+            <button type="button" class="sr-social-btn sr-social-btn--outline" data-sr-chain="__method__:SRSocialCard.copyLink">
               📋 نسخ الرابط الذكي
             </button>
           </div>

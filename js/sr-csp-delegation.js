@@ -77,13 +77,43 @@
           break;
         case "__method__":
           var mp = (step.arg || "").split("|");
-          var parts = mp[0].split(".");
+          var csegs = mp[0].split(":");
+          var parts = csegs[0].split(".");
+          var margs = mp[1] === "this" ? [el] : (csegs.length > 1 ? [csegs.slice(1).join(":")] : []);
           var obj = parts.length === 2 ? window[parts[0]] : null;
           if (obj && typeof obj[parts[1]] === "function") {
-            obj[parts[1]].apply(obj, mp[1] === "this" ? [el] : []);
+            obj[parts[1]].apply(obj, margs);
           } else if (window.console && console.warn) {
             console.warn("[SRDelegation] missing method:", step.arg);
           }
+          break;
+        case "__thisCall__":
+          if (el && typeof el[step.arg] === "function") el[step.arg]();
+          break;
+        case "__clickById__":
+          var cb2 = document.getElementById(step.arg);
+          if (cb2) cb2.click();
+          break;
+        case "__stopProp__":
+          if (ev && ev.stopPropagation) ev.stopPropagation();
+          break;
+        case "__winPrint__":
+          window.print();
+          break;
+        case "__winClose__":
+          window.close();
+          break;
+        case "__closestRemoveAttr__":
+          var ca = (step.arg || "").split("|");
+          var cel = el && el.closest ? el.closest(ca[0]) : null;
+          if (cel && ca[1]) cel.removeAttribute(ca[1]);
+          break;
+        case "__liveApp__":
+          callByName("openSoftwareLiveApp", [step.arg, window.currentDeviceMode]);
+          break;
+        case "__varCall__":
+          var vc = (step.arg || "").split(":");
+          if (vc.length === 2) callByName(vc[0], [window[vc[1]]]);
           break;
         case "__invoiceSentClose__":
           alert("📄 تم إرسال نسخة الفاتورة الضريبية PDF ومفتاح الترخيص إلى بريدك الإلكتروني بنجاح!");

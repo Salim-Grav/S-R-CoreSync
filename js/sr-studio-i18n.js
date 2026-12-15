@@ -622,7 +622,7 @@
         var cfg = getLangConfig(curLang);
 
         pillWrap.innerHTML = `
-            <button type="button" class="sr-lang-pill-btn" onclick="SRStudioI18n.toggleModal()" aria-label="Switch Language / تبديل اللغة">
+            <button type="button" class="sr-lang-pill-btn" data-sr-chain="__method__:SRStudioI18n.toggleModal" aria-label="Switch Language / تبديل اللغة">
                 <span class="sr-lang-flag" id="srStudioLangFlag">${cfg.emoji}</span>
                 <span class="sr-lang-name" id="srStudioLangName">${cfg.name}</span>
                 <span class="sr-lang-arrow">▾</span>
@@ -654,7 +654,7 @@
             var activeClass = l.code === curLang ? ' active' : '';
             var current = l.code === curLang ? ' aria-current="true"' : '';
             return `
-                <div class="sr-i18n-launchpad-card${activeClass}" lang="${l.code}"${current} data-code="${l.code}" data-search="${l.name.toLowerCase()} ${l.nameEn.toLowerCase()} ${l.code}" onclick="SRStudioI18n.selectLanguage('${l.code}')">
+                <div class="sr-i18n-launchpad-card${activeClass}" lang="${l.code}"${current} data-code="${l.code}" data-search="${l.name.toLowerCase()} ${l.nameEn.toLowerCase()} ${l.code}" data-sr-chain="__method__:SRStudioI18n.selectLanguage:${l.code}">
                     <div class="sr-i18n-card-meta">
                         <span class="sr-i18n-flag">${l.emoji}</span>
                         <div>
@@ -674,7 +674,7 @@
                         <span>🌐</span>
                         <span>اللغات والأنظمة السيادية المعتمدة (29 لغة)</span>
                     </h3>
-                    <button type="button" class="sr-i18n-close-btn" onclick="SRStudioI18n.toggleModal()">✕</button>
+                    <button type="button" class="sr-i18n-close-btn" data-sr-chain="__method__:SRStudioI18n.toggleModal">✕</button>
                 </div>
                 <div class="sr-i18n-search-wrap">
                     <span style="font-size:1.1rem; opacity:0.7;">🔍</span>

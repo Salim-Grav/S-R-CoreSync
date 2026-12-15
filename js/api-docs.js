@@ -67,7 +67,7 @@ function buildLangGrid() {
         <div class="lang-card" data-code="${lang.code}" role="button" tabindex="0" aria-label="بوابة ${lang.name}">
             <span class="flag">${lang.flag}</span>
             <span class="name">${lang.name}</span>
-            <a class="portal-link" href="${lang.portal}" onclick="event.stopPropagation()">فتح البوابة ↗</a>
+            <a class="portal-link" href="${lang.portal}" data-sr-chain="__stopProp__">فتح البوابة ↗</a>
         </div>
     `).join('');
 

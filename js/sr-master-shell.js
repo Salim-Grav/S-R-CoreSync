@@ -95,16 +95,16 @@
                     <img src="/assets/sr-core-emblem.svg" alt="S&R Emblem" width="30" height="30">
                     <span style="font-weight:900; color:var(--sr-gold-light); font-size:0.95rem;">خريطة المنظومة الموحدة</span>
                 </div>
-                <button type="button" onclick="srCloseMasterDrawer()" style="background:none; border:none; color:#cbd5e1; font-size:1.4rem; cursor:pointer; line-height:1;">✕</button>
+                <button type="button" data-sr-call="srCloseMasterDrawer" style="background:none; border:none; color:#cbd5e1; font-size:1.4rem; cursor:pointer; line-height:1;">✕</button>
             </div>
             <div style="padding: 12px 24px; border-bottom: 1px solid var(--sr-border-subtle); display:flex; align-items:center; justify-content:space-between;">
                 <span style="font-size:0.78rem; color:var(--sr-text-muted);">حجم الخط والقراءة:</span>
                 <div class="sr-text-resizer-widget">
-                    <button type="button" class="sr-resizer-btn" onclick="srAdjustFontSize(-1)" title="تصغير الخط (A-)">A-</button>
-                    <button type="button" class="sr-resizer-indicator" onclick="srResetFontSize()" title="إعادة الضبط (100%)">
+                    <button type="button" class="sr-resizer-btn" data-sr-call="srAdjustFontSize" data-sr-args="[-1]" title="تصغير الخط (A-)">A-</button>
+                    <button type="button" class="sr-resizer-indicator" data-sr-call="srResetFontSize" title="إعادة الضبط (100%)">
                         <span class="sr-resizer-val">${currentScalePercent}%</span>
                     </button>
-                    <button type="button" class="sr-resizer-btn" onclick="srAdjustFontSize(1)" title="تكبير الخط (A+)">A+</button>
+                    <button type="button" class="sr-resizer-btn" data-sr-call="srAdjustFontSize" data-sr-args="[1]" title="تكبير الخط (A+)">A+</button>
                 </div>
             </div>
             <div class="sr-drawer-body">
@@ -162,13 +162,13 @@
             actionsBox.className = 'sr-master-nav-actions';
             actionsBox.innerHTML = `
                 <div class="sr-text-resizer-widget" style="display:none; @media(min-width:768px){display:inline-flex;}">
-                    <button type="button" class="sr-resizer-btn" onclick="srAdjustFontSize(-1)" title="تصغير الخط">A-</button>
-                    <button type="button" class="sr-resizer-indicator" onclick="srResetFontSize()" title="إعادة ضبط">
+                    <button type="button" class="sr-resizer-btn" data-sr-call="srAdjustFontSize" data-sr-args="[-1]" title="تصغير الخط">A-</button>
+                    <button type="button" class="sr-resizer-indicator" data-sr-call="srResetFontSize" title="إعادة ضبط">
                         <span class="sr-resizer-val">${currentScalePercent}%</span>
                     </button>
-                    <button type="button" class="sr-resizer-btn" onclick="srAdjustFontSize(1)" title="تكبير الخط">A+</button>
+                    <button type="button" class="sr-resizer-btn" data-sr-call="srAdjustFontSize" data-sr-args="[1]" title="تكبير الخط">A+</button>
                 </div>
-                <button type="button" class="sr-master-menu-toggle" onclick="srOpenMasterDrawer()">
+                <button type="button" class="sr-master-menu-toggle" data-sr-call="srOpenMasterDrawer">
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
                     <span>القائمة الشاملة</span>
                 </button>
@@ -304,7 +304,7 @@
                             <h3 style="margin: 4px 0 0; font-size: 1.18rem; color: #f8fafc; font-weight: 800;">${config.title}</h3>
                         </div>
                     </div>
-                    <button type="button" onclick="window.closeRouteCard()" style="background: none; border: none; color: #94a3b8; font-size: 1.4rem; cursor: pointer; line-height: 1; padding: 4px;">✕</button>
+                    <button type="button" data-sr-call="closeRouteCard" style="background: none; border: none; color: #94a3b8; font-size: 1.4rem; cursor: pointer; line-height: 1; padding: 4px;">✕</button>
                 </div>
 
                 <p style="font-size: 0.94rem; color: #cbd5e1; line-height: 1.7; margin: 0 0 20px; background: rgba(255, 255, 255, 0.03); padding: 12px 16px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.06);">
@@ -317,7 +317,7 @@
                         جاري التوجيه التلقائي خلال <span id="srRouteTimer" style="font-weight: 900; font-size: 1rem; color: #10b981;">${secondsLeft}</span> ثوانٍ...
                     </div>
                     <div style="display: flex; gap: 8px;">
-                        <button type="button" onclick="window.closeRouteCard()" style="padding: 10px 18px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15); color: #e2e8f0; border-radius: 8px; cursor: pointer; font-size: 0.88rem; font-weight: 700;">تعديل الفكرة</button>
+                        <button type="button" data-sr-call="closeRouteCard" style="padding: 10px 18px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15); color: #e2e8f0; border-radius: 8px; cursor: pointer; font-size: 0.88rem; font-weight: 700;">تعديل الفكرة</button>
                         <button type="button" id="srRouteConfirmBtn" style="padding: 10px 22px; background: linear-gradient(135deg, #d4af37, #d4af37); border: none; color: #020b08; border-radius: 8px; cursor: pointer; font-size: 0.88rem; font-weight: 900; display: flex; align-items: center; gap: 6px;">انتقال فوري ⚡</button>
                     </div>
                 </div>
@@ -1284,7 +1284,7 @@
         widget.id = 'srPwaFloatingWidget';
         widget.className = 'sr-pwa-floating-btn';
         widget.innerHTML = `
-            <button type="button" onclick="srPromptPwaInstall()" class="sr-pwa-btn-inner" title="تثبيت المنظومة كتطبيق مستقل">
+            <button type="button" data-sr-call="srPromptPwaInstall" class="sr-pwa-btn-inner" title="تثبيت المنظومة كتطبيق مستقل">
                 <span class="sr-pwa-icon">📲</span>
                 <span class="sr-pwa-text">تثبيت التطبيق</span>
             </button>
@@ -1372,7 +1372,7 @@
                         <span style="font-size:1.3rem;">📲</span>
                         <strong style="color:var(--sr-gold-light, #f3dfba); font-size:1.05rem;">تثبيت المنظومة السيادية كـ App</strong>
                     </div>
-                    <button type="button" class="sr-social-close-btn" onclick="document.getElementById('srPwaHelpModal').classList.remove('active')">✕</button>
+                    <button type="button" class="sr-social-close-btn" data-sr-chain="__closeByClass__:srPwaHelpModal">✕</button>
                 </div>
                 <div class="sr-social-modal-body" style="gap:16px;">
                     <p style="font-size:0.92rem; color:#f8fafc; margin:0;">
@@ -1386,7 +1386,7 @@
                         <div style="font-weight:bold; color:#38bdf8; margin-bottom:6px;">💻 لمستخدمي أجهزة الكمبيوتر (Chrome / Edge):</div>
                         <div style="font-size:0.85rem; color:#cbd5e1;">اضغط على أيقونة التثبيت في شريط العنوان أعلى المتصفح <strong>(Install App 🖥️)</strong> لتثبيت المنظومة كتطبيق سطح مكتب.</div>
                     </div>
-                    <button type="button" class="sr-social-btn sr-social-btn--gold" style="width:100%;" onclick="document.getElementById('srPwaHelpModal').classList.remove('active')">
+                    <button type="button" class="sr-social-btn sr-social-btn--gold" style="width:100%;" data-sr-chain="__closeByClass__:srPwaHelpModal">
                         ✓ فهمت، شكراً لك!
                     </button>
                 </div>
