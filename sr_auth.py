@@ -174,8 +174,13 @@ class SovereignKeyStore:
         )
 
     @staticmethod
-    def extract_key(raw_headers, query_string: bytes) -> Optional[str]:
-        """استخراج المفتاح من الترويسات أو الاستعلام (لقنوات SSE/WebSocket)."""
+    def extract_key(raw_headers, query_string: bytes, allow_query: bool = False) -> Optional[str]:
+        """استخراج المفتاح من الترويسات؛ ومن الاستعلام فقط عند allow_query.
+
+        المفتاح في الرابط يتسرب عبر السجلات وترويسة Referer، لذا لا يُقبل
+        ?api_key= افتراضيًا. الاستثناء الوحيد: قنوات لا تستطيع إرسال
+        ترويسات من المتصفح — WebSocket وSSE (/api/stream/*).
+        """
         headers = dict(raw_headers or [])
         api_key = headers.get(b"x-api-key")
         if api_key:
@@ -185,7 +190,7 @@ class SovereignKeyStore:
             value = authorization.decode("latin-1").strip()
             if value.lower().startswith("bearer "):
                 return value[7:].strip()
-        if query_string:
+        if allow_query and query_string:
             try:
                 params = parse_qs(query_string.decode("latin-1"))
                 values = params.get("api_key")
@@ -312,7 +317,8 @@ class SovereignAuthMiddleware:
             return
 
         presented = self.key_store.extract_key(
-            scope.get("headers") or [], scope.get("query_string", b"")
+            scope.get("headers") or [], scope.get("query_string", b""),
+            allow_query=is_ws or path.startswith("/api/stream/"),
         )
         principal = self.key_store.authenticate(presented or "")
         if principal is None:
@@ -429,8 +435,10 @@ class SovereignRateLimitMiddleware:
     @staticmethod
     def _presented_key(scope) -> Optional[str]:
         """استخراج المفتاح كما تفعل المصادقة، بلا أي تحقق أو تسجيل استخدام."""
+        path = scope.get("path", "") or ""
         return SovereignKeyStore.extract_key(
-            scope.get("headers") or [], scope.get("query_string", b"")
+            scope.get("headers") or [], scope.get("query_string", b""),
+            allow_query=scope.get("type") == "websocket" or path.startswith("/api/stream/"),
         )
 
     def _credential_identity(self, scope) -> Optional[str]:

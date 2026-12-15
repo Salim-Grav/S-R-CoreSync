@@ -71,12 +71,17 @@ class TestSovereignKeyStore:
         assert key == "my-bearer-token"
 
     def test_extract_key_from_query_string(self):
-        """يجب استخراج المفتاح من سلسلة الاستعلام (لـ SSE)."""
+        """يُستخرج المفتاح من الاستعلام فقط عند allow_query=True (WS/SSE)."""
         store = SovereignKeyStore()
         headers = []
         query_string = b"api_key=query-key-123"
-        key = store.extract_key(headers, query_string)
+        key = store.extract_key(headers, query_string, allow_query=True)
         assert key == "query-key-123"
+
+    def test_extract_key_rejects_query_string_by_default(self):
+        """افتراضيًا يُرفض مفتاح الرابط حتى لا يتسرب عبر السجلات/Referer."""
+        store = SovereignKeyStore()
+        assert store.extract_key([], b"api_key=query-key-123") is None
 
     def test_principal_is_admin_property(self):
         """يجب أن تعيد الخاصية is_admin القيمة الصحيحة للدور."""

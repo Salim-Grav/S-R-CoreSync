@@ -438,7 +438,7 @@ async def root():
             "websocket_chat": "/ws/chat",
         },
         "auth": {
-            "scheme": "X-API-Key | Bearer | ?api_key=",
+            "scheme": "X-API-Key | Bearer | ?api_key= (WebSocket/SSE only)",
             "permissions": "<resource>:<action> (read/write/admin)",
             "key_management": "/api/admin/keys",
         },
