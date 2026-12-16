@@ -7668,7 +7668,7 @@ html[dir="ltr"] .srf{direction:ltr}
                         <div class="checkout-success-key-lbl">Su clave de licencia digital auténtica:</div>
                         <div class="sw-key-box sw-key-box--nomargin">
                             <span id="checkoutSuccessKey" class="sw-key-code">SRTX-PRO-2026-PAID-98A1</span>
-                            <button type="button" class="sw-btn-copy-key" onclick="navigator.clipboard.writeText(document.getElementById('checkoutSuccessKey').textContent); alert('📋 Key copied to clipboard!');">Copiar Key 📋</button>
+                            <button type="button" class="sw-btn-copy-key" data-sr-call="copyElNotify" data-sr-args='["#checkoutSuccessKey", "\"📋 Key copied to clipboard!\"", "alert"]'>Copiar Key 📋</button>
                         </div>
                     </div>
                 </div>
@@ -8367,7 +8367,7 @@ html[dir="ltr"] .srf{direction:ltr}
             <p class="sr-idea-modal-subtitle">Describa su proyecto o use dictado por voz. Nuestro motor de IA calculará de inmediato el alcance técnico, la pila recomendada y la hoja de ruta.</p>
 
             <div class="sr-idea-input-wrapper">
-                <input type="text" id="userIdeaInput" class="sr-idea-input-field" style="direction:ltr; text-align:left; padding: 16px 52px 16px 16px;" placeholder="Escriba la idea de su proyecto aquí (ej. E-Commerce de lujo, Cloud ERP, Agentes de IA)..." onkeydown="if(event.key==='Enter'){submitIdeaAnalysis();}" />
+                <input type="text" id="userIdeaInput" class="sr-idea-input-field" style="direction:ltr; text-align:left; padding: 16px 52px 16px 16px;" placeholder="Escriba la idea de su proyecto aquí (ej. E-Commerce de lujo, Cloud ERP, Agentes de IA)..." data-sr-call="submitIdeaAnalysis" data-sr-ctx="window" data-sr-on="keydown" data-sr-if-key="Enter" data-sr-on="keydown" />
                 <button type="button" id="srVoiceDictateBtn" data-sr-call="toggleHeroVoiceDictation" class="sr-idea-mic-btn" style="right: 12px;" title="Voice Dictate" aria-label="Voice Dictate">🎙️</button>
             </div>
 

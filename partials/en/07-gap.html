@@ -2507,7 +2507,7 @@
                         <div class="checkout-success-key-lbl">Your Genuine Digital License Key:</div>
                         <div class="sw-key-box sw-key-box--nomargin">
                             <span id="checkoutSuccessKey" class="sw-key-code">SRTX-PRO-2026-PAID-98A1</span>
-                            <button type="button" class="sw-btn-copy-key" onclick="navigator.clipboard.writeText(document.getElementById('checkoutSuccessKey').textContent); alert('📋 Key copied to clipboard!');">Copy Key 📋</button>
+                            <button type="button" class="sw-btn-copy-key" data-sr-call="copyElNotify" data-sr-args='["#checkoutSuccessKey", "\"📋 Key copied to clipboard!\"", "alert"]'>Copy Key 📋</button>
                         </div>
                     </div>
                 </div>

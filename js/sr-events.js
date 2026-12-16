@@ -32,7 +32,36 @@
         }
     }
 
+    function copyElNotify(selector, message, mode) {
+        var el = typeof selector === "string" ? document.querySelector(selector) : selector;
+        if (!el) return;
+        var text = el.innerText || el.textContent || "";
+        var done = function () {
+            if (mode === "alert") window.alert(message);
+            else if (typeof window.showPortalToast === "function") window.showPortalToast(message);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done).catch(done);
+        } else {
+            done();
+        }
+    }
+
     function handle(el, event) {
+        if (el.hasAttribute("data-sr-if-key")) {
+            var want = (el.getAttribute("data-sr-if-key") || "").split(",");
+            var key = event && event.key ? event.key : "";
+            var matched = false;
+            for (var ki = 0; ki < want.length; ki++) if (want[ki] === key) matched = true;
+            if (!matched) return;
+        }
+
+        if (!el.hasAttribute("data-sr-call") && !el.hasAttribute("data-sr-chain")) {
+            if (el.hasAttribute("data-sr-set")) el.setAttribute(el.getAttribute("data-sr-set"), el.getAttribute("data-sr-value") || "");
+            if (el.hasAttribute("data-sr-set-style")) el.style.setProperty(el.getAttribute("data-sr-set-style"), el.getAttribute("data-sr-value") || "");
+            return;
+        }
+
         var chain = el.getAttribute("data-sr-chain");
         if (chain) {
             var steps;
@@ -93,10 +122,11 @@
     function onEvent(event) {
         var target = event.target;
         if (!target || !target.closest) return;
-        var el = target.closest('[data-sr-call],[data-sr-chain],[data-sr-stop],[data-sr-backdrop-call]');
+        var el = target.closest('[data-sr-call],[data-sr-chain],[data-sr-stop],[data-sr-backdrop-call],[data-sr-set],[data-sr-set-style]');
         if (!el) return;
         if (!el.hasAttribute("data-sr-call") && !el.hasAttribute("data-sr-chain")
-            && !el.hasAttribute("data-sr-backdrop-call")) return;
+            && !el.hasAttribute("data-sr-backdrop-call")
+            && !el.hasAttribute("data-sr-set") && !el.hasAttribute("data-sr-set-style")) return;
 
         if (el.hasAttribute("data-sr-backdrop-call")) {
             if (event.target !== el) return;

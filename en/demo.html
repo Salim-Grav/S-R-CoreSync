@@ -572,7 +572,7 @@
                     </div>
 
                     <div class="ai-chat-input-bar">
-                        <input type="text" id="aiInput" class="ai-chat-input" placeholder="Type your financial or operational inquiry here..." onkeypress="if(event.key === 'Enter') sendAiMessage()">
+                        <input type="text" id="aiInput" class="ai-chat-input" placeholder="Type your financial or operational inquiry here..." data-sr-call="sendAiMessage" data-sr-ctx="window" data-sr-on="keypress" data-sr-if-key="Enter" data-sr-on="keypress">
                         <button class="ai-send-btn" data-sr-call="sendAiMessage">Send</button>
                     </div>
                 </div>
@@ -1872,7 +1872,7 @@
                 </div>
                 <div class="license-key-display my-2">
                     <span id="chkSuccessKey">PRO-SR-TAXSYNC-COMMERCIAL-2026-X98B</span>
-                    <button type="button" class="table-action-btn" onclick="navigator.clipboard.writeText(document.getElementById('chkSuccessKey').innerText); showPortalToast('License key copied!');">Copy</button>
+                    <button type="button" class="table-action-btn" data-sr-call="copyElNotify" data-sr-args='["#chkSuccessKey", "\"License key copied!\"", "toast"]'>Copy</button>
                 </div>
                 <div class="d-flex gap-2 flex-wrap mt-2">
                     <button type="button" class="action-cta-btn ds-u62" id="chkBtnViewInvoice">
@@ -2125,7 +2125,7 @@
                 <button type="button" class="btn-modal-close-sm font-num hotline-close-btn" data-sr-call="closeRoiCertModal" aria-label="Close">✕</button>
             </div>
             <div class="roi-cert-header">
-                <img src="../assets/i18n/intl/sr-core-emblem.svg" class="roi-cert-emblem" alt="S&R CoreSync Official Emblem" onerror="this.src='../assets/i18n/intl/sr-core-emblem-official.png'">
+                <img src="../assets/i18n/intl/sr-core-emblem.svg" class="roi-cert-emblem" alt="S&R CoreSync Official Emblem" data-sr-set="src" data-sr-value='../assets/i18n/intl/sr-core-emblem-official.png'>
                 <div class="roi-cert-title" id="roiCertTitle">EXECUTIVE ROI EVALUATION CERTIFICATE</div>
                 <div class="roi-cert-subtitle">S&R CORESYNC — AMSTERDAM, NETHERLANDS</div>
             </div>
@@ -2743,7 +2743,7 @@
             <p class="sr-idea-modal-subtitle">Describe your project or use voice dictation. Our AI architecture engine will immediately calculate technical scope, recommended stack, and launch roadmap.</p>
 
             <div class="sr-idea-input-wrapper">
-                <input type="text" id="userIdeaInput" class="sr-idea-input-field" style="direction:ltr; text-align:left; padding: 16px 52px 16px 16px;" placeholder="Type your project idea here (e.g. Luxury E-Commerce, Cloud ERP, Sovereign AI Agents)..." onkeydown="if(event.key==='Enter'){submitIdeaAnalysis();}" />
+                <input type="text" id="userIdeaInput" class="sr-idea-input-field" style="direction:ltr; text-align:left; padding: 16px 52px 16px 16px;" placeholder="Type your project idea here (e.g. Luxury E-Commerce, Cloud ERP, Sovereign AI Agents)..." data-sr-call="submitIdeaAnalysis" data-sr-ctx="window" data-sr-on="keydown" data-sr-if-key="Enter" data-sr-on="keydown" />
                 <button type="button" id="srVoiceDictateBtn" data-sr-call="toggleHeroVoiceDictation" class="sr-idea-mic-btn" style="right: 12px;" title="Voice Dictate" aria-label="Voice Dictate">🎙️</button>
             </div>
 

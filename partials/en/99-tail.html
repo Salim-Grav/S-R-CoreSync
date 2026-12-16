@@ -95,7 +95,7 @@
             <p class="sr-idea-modal-subtitle">Describe your project or use voice dictation. Our AI architecture engine will immediately calculate technical scope, recommended stack, and launch roadmap.</p>
 
             <div class="sr-idea-input-wrapper">
-                <input type="text" id="userIdeaInput" class="sr-idea-input-field" style="direction:ltr; text-align:left; padding: 16px 52px 16px 16px;" placeholder="Type your project idea here (e.g. Luxury E-Commerce, Cloud ERP, Sovereign AI Agents)..." onkeydown="if(event.key==='Enter'){submitIdeaAnalysis();}" />
+                <input type="text" id="userIdeaInput" class="sr-idea-input-field" style="direction:ltr; text-align:left; padding: 16px 52px 16px 16px;" placeholder="Type your project idea here (e.g. Luxury E-Commerce, Cloud ERP, Sovereign AI Agents)..." data-sr-call="submitIdeaAnalysis" data-sr-ctx="window" data-sr-on="keydown" data-sr-if-key="Enter" data-sr-on="keydown" />
                 <button type="button" id="srVoiceDictateBtn" data-sr-call="toggleHeroVoiceDictation" class="sr-idea-mic-btn" style="right: 12px;" title="Speak your project idea with interactive voice" aria-label="Voice Dictate">🎙️</button>
             </div>
 

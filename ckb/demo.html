@@ -844,7 +844,7 @@
                     </div>
 
                     <div class="ai-chat-input-bar">
-                        <input type="text" id="aiInput" class="ai-chat-input" placeholder="اكتب استفسارك المالي أو التقني هنا..." onkeypress="if(event.key === 'Enter') sendAiMessage()">
+                        <input type="text" id="aiInput" class="ai-chat-input" placeholder="اكتب استفسارك المالي أو التقني هنا..." data-sr-call="sendAiMessage" data-sr-ctx="window" data-sr-on="keypress" data-sr-if-key="Enter" data-sr-on="keypress">
                         <button class="ai-send-btn" data-sr-call="sendAiMessage">إرسال</button>
                     </div>
                 </div>
@@ -2260,7 +2260,7 @@
                 </div>
                 <div class="license-key-display my-2">
                     <span id="chkSuccessKey">PRO-SR-TAXSYNC-COMMERCIAL-2026-X98B</span>
-                    <button type="button" class="table-action-btn" onclick="navigator.clipboard.writeText(document.getElementById('chkSuccessKey').innerText); showPortalToast('تم کۆپیکردن مفتاح الترخيص!');">کۆپیکردن</button>
+                    <button type="button" class="table-action-btn" data-sr-call="copyElNotify" data-sr-args='["#chkSuccessKey", "\"تم کۆپیکردن مفتاح الترخيص!\"", "toast"]'>کۆپیکردن</button>
                 </div>
                 <div class="d-flex gap-2 flex-wrap mt-2">
                     <button type="button" class="action-cta-btn ds-u62" id="chkBtnViewInvoice">
@@ -3161,7 +3161,7 @@
             <p class="sr-idea-modal-subtitle">بیرۆکەی پڕۆژەکەت بنووسە یان دەنگ بەکاربهێنە. بزوێنەری ژیری دەستکردمان ڕاستەوخۆ مەودای تەکنیکی و نەخشەڕێگا دیاری دەکات.</p>
 
             <div class="sr-idea-input-wrapper">
-                <input type="text" id="userIdeaInput" class="sr-idea-input-field" style="direction:rtl; text-align:right; padding: 16px 52px 16px 16px;" placeholder="بیرۆکەی پڕۆژەکەت لێرە بنووسە..." onkeydown="if(event.key==='Enter'){submitIdeaAnalysis();}" />
+                <input type="text" id="userIdeaInput" class="sr-idea-input-field" style="direction:rtl; text-align:right; padding: 16px 52px 16px 16px;" placeholder="بیرۆکەی پڕۆژەکەت لێرە بنووسە..." data-sr-call="submitIdeaAnalysis" data-sr-ctx="window" data-sr-on="keydown" data-sr-if-key="Enter" data-sr-on="keydown" />
                 <button type="button" id="srVoiceDictateBtn" data-sr-call="toggleHeroVoiceDictation" class="sr-idea-mic-btn" style="right: 12px;" title="Voice Dictate" aria-label="Voice Dictate">🎙️</button>
             </div>
 

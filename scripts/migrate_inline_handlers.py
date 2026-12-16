@@ -74,6 +74,14 @@ PREVENT_CALL = re.compile(
 )
 RETURN_FALSE = re.compile(r"^(?P<call>.*?\S)\s*;\s*return false\s*;?$", re.S)
 THIS_PROP = re.compile(r"^(?P<name>[A-Za-z_$][\w$]*)\(this\.(?P<prop>[A-Za-z_$][\w$]*)\)\s*;?$")
+EVENT_THIS = re.compile(r"^(?P<name>[A-Za-z_$][\w$]*)\(\s*event\s*,\s*this\s*\)\s*;?$")
+IF_HANDLER = re.compile(r"^if\s*\((.*?)\)\s*\{?(.*?)\}?;?\s*$", re.S)
+CLIPBOARD_CHAIN = re.compile(
+    r"^navigator\.clipboard\.writeText\(document\.getElementById\(['\"](?P<id>[^'\"]*)['\"]\)"
+    r"\.(?:innerText|textContent)\)\s*;\s*(?P<fn>showPortalToast|alert)\s*\(\s*(?P<msg>'[^']*'|\"[^\"]*\")\s*\)\s*;?\s*$",
+    re.S,
+)
+SIMPLE_ASSIGN = re.compile(r"^this\.(?P<target>style\.[\w-]+|[\w-]+)\s*=\s*(?P<val>'[^']*'|\"[^\"]*\"),?\s*$")
 METHOD_CALL = re.compile(
     r"^(?P<owner>[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)\.(?P<method>[A-Za-z_$][\w$]*)"
     r"\s*\((?P<args>.*)\)\s*;?$",
@@ -227,6 +235,14 @@ def build_attributes(event, value, safe):
     """Return the replacement attribute string, or None to leave the handler."""
     text = value.strip()
 
+    clip = CLIPBOARD_CHAIN.match(text)
+    if clip:
+        msg = clip.group("msg")[1:-1]
+        args = ["#" + clip.group("id"), json.dumps(msg, ensure_ascii=False),
+                "toast" if clip.group("fn") == "showPortalToast" else "alert"]
+        return ' data-sr-call="copyElNotify" data-sr-args=\'%s\'' % (
+            json.dumps(args, ensure_ascii=False).replace("'", "&#39;"))
+
     def emit_call(name, args_text, prevent=False):
         parsed = parse_arguments(args_text)
         if parsed is None:
@@ -281,6 +297,43 @@ def build_attributes(event, value, safe):
         if event != "click":
             out += ' data-sr-on="%s"' % event
         return out
+
+    event_this = EVENT_THIS.match(text)
+    if event_this and event_this.group("name") in safe:
+        out = ' data-sr-call="%s" data-sr-event="1" data-sr-this="last"' % event_this.group("name")
+        if event != "click":
+            out += ' data-sr-on="%s"' % event
+        return out
+
+    if_text = IF_HANDLER.match(text)
+    if if_text:
+        cond = if_text.group(1)
+        body = if_text.group(2).strip().strip("{}").strip()
+        keys = re.findall(r"event\.key\s*===\s*['\"]([^'\"]+)['\"]", cond)
+        call = CALL.match(body.rstrip().rstrip(";").strip())
+        if keys and call and call.group(1) in safe:
+            base = emit_call(call.group(1), call.group("args"))
+            if base:
+                out = base + ' data-sr-if-key="%s"' % ",".join(keys)
+                if event != "click":
+                    out += ' data-sr-on="%s"' % event
+                return out
+
+    clip = CLIPBOARD_CHAIN.match(text)
+    if clip:
+        msg = clip.group("msg")[1:-1]
+        args = ["#" + clip.group("id"), json.dumps(msg, ensure_ascii=False),
+                "toast" if clip.group("fn") == "showPortalToast" else "alert"]
+        return ' data-sr-call="copyElNotify" data-sr-args=\'%s\'' % (
+            json.dumps(args, ensure_ascii=False).replace("'", "&#39;"))
+
+    assign = SIMPLE_ASSIGN.match(text.strip())
+    if assign:
+        val = assign.group("val")[1:-1].replace("&", "&amp;").replace("'", "&#39;")
+        target = assign.group("target")
+        if target.startswith("style."):
+            return ' data-sr-set-style="%s" data-sr-value=\'%s\'' % (target[6:], val)
+        return ' data-sr-set="%s" data-sr-value=\'%s\'' % (target, val)
 
     parts = split_statements(text)
     if len(parts) == 2:

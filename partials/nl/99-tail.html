@@ -98,7 +98,7 @@
             <p class="sr-idea-modal-subtitle">Beschrijf uw project of gebruik spraakdictaat. Onze AI-architectuurmotor berekent direct de technische reikwijdte, de aanbevolen stack en de lanceringsroadmap.</p>
 
             <div class="sr-idea-input-wrapper">
-                <input type="text" id="userIdeaInput" class="sr-idea-input-field" style="direction:ltr; text-align:left; padding: 16px 52px 16px 16px;" placeholder="Typ hier uw projectidee (bijv. Luxe E-Commerce, Cloud ERP, Soevereine AI-Agents)..." onkeydown="if(event.key==='Enter'){submitIdeaAnalysis();}" />
+                <input type="text" id="userIdeaInput" class="sr-idea-input-field" style="direction:ltr; text-align:left; padding: 16px 52px 16px 16px;" placeholder="Typ hier uw projectidee (bijv. Luxe E-Commerce, Cloud ERP, Soevereine AI-Agents)..." data-sr-call="submitIdeaAnalysis" data-sr-ctx="window" data-sr-on="keydown" data-sr-if-key="Enter" data-sr-on="keydown" />
                 <button type="button" id="srVoiceDictateBtn" data-sr-call="toggleHeroVoiceDictation" class="sr-idea-mic-btn" style="right: 12px;" title="Spreek uw projectidee in met interactieve stem" aria-label="Voice Dictate">🎙️</button>
             </div>
 

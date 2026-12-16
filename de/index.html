@@ -7734,7 +7734,7 @@ html[dir="ltr"] .srf{direction:ltr}
                         <div class="checkout-success-key-lbl">Ihr echter digitaler Lizenzschlüssel:</div>
                         <div class="sw-key-box sw-key-box--nomargin">
                             <span id="checkoutSuccessKey" class="sw-key-code">SRTX-PRO-2026-PAID-98A1</span>
-                            <button type="button" class="sw-btn-copy-key" onclick="navigator.clipboard.writeText(document.getElementById('checkoutSuccessKey').textContent); alert('📋 Key copied to clipboard!');">Kopieren Key 📋</button>
+                            <button type="button" class="sw-btn-copy-key" data-sr-call="copyElNotify" data-sr-args='["#checkoutSuccessKey", "\"📋 Key copied to clipboard!\"", "alert"]'>Kopieren Key 📋</button>
                         </div>
                     </div>
                 </div>
@@ -8441,7 +8441,7 @@ html[dir="ltr"] .srf{direction:ltr}
             <p class="sr-idea-modal-subtitle">Beschreiben Sie Ihr Projekt oder nutzen Sie die Spracheingabe. Unsere KI-Architektur-Engine berechnet sofort den technischen Umfang, den empfohlenen Stack und die Einführungs-Roadmap.</p>
 
             <div class="sr-idea-input-wrapper">
-                <input type="text" id="userIdeaInput" class="sr-idea-input-field" style="direction:ltr; text-align:left; padding: 16px 52px 16px 16px;" placeholder="Geben Sie hier Ihre Projektidee ein (z. B. Luxus-E-Commerce, Cloud-ERP, souveräne KI-Agenten)..." onkeydown="if(event.key==='Enter'){submitIdeaAnalysis();}" />
+                <input type="text" id="userIdeaInput" class="sr-idea-input-field" style="direction:ltr; text-align:left; padding: 16px 52px 16px 16px;" placeholder="Geben Sie hier Ihre Projektidee ein (z. B. Luxus-E-Commerce, Cloud-ERP, souveräne KI-Agenten)..." data-sr-call="submitIdeaAnalysis" data-sr-ctx="window" data-sr-on="keydown" data-sr-if-key="Enter" data-sr-on="keydown" />
                 <button type="button" id="srVoiceDictateBtn" data-sr-call="toggleHeroVoiceDictation" class="sr-idea-mic-btn" style="right: 12px;" title="Sprechen Sie Ihre Projektidee interaktiv ein" aria-label="Voice Dictate">🎙️</button>
             </div>
 

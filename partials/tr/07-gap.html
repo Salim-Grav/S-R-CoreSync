@@ -2494,7 +2494,7 @@
                         <div class="checkout-success-key-lbl">Gerçek Dijital Lisans Anahtarınız:</div>
                         <div class="sw-key-box sw-key-box--nomargin">
                             <span id="checkoutSuccessKey" class="sw-key-code">SRTX-PRO-2026-PAID-98A1</span>
-                            <button type="button" class="sw-btn-copy-key" onclick="navigator.clipboard.writeText(document.getElementById('checkoutSuccessKey').textContent); alert('📋 Key copied to clipboard!');">Kopyala Key 📋</button>
+                            <button type="button" class="sw-btn-copy-key" data-sr-call="copyElNotify" data-sr-args='["#checkoutSuccessKey", "\"📋 Key copied to clipboard!\"", "alert"]'>Kopyala Key 📋</button>
                         </div>
                     </div>
                 </div>
@@ -3195,7 +3195,7 @@
             <p class="sr-idea-modal-subtitle">Projenizi açıklayın veya sesle yazmayı kullanın. Yapay zeka motorumuz teknik kapsamı, önerilen mimariyi ve lansman yol haritasını anında hesaplar.</p>
 
             <div class="sr-idea-input-wrapper">
-                <input type="text" id="userIdeaInput" class="sr-idea-input-field" style="direction:ltr; text-align:left; padding: 16px 52px 16px 16px;" placeholder="Proje fikrinizi buraya yazın (ör. Lüks E-Ticaret, Bulut ERP, Yapay Zeka Ajanları)..." onkeydown="if(event.key==='Enter'){submitIdeaAnalysis();}" />
+                <input type="text" id="userIdeaInput" class="sr-idea-input-field" style="direction:ltr; text-align:left; padding: 16px 52px 16px 16px;" placeholder="Proje fikrinizi buraya yazın (ör. Lüks E-Ticaret, Bulut ERP, Yapay Zeka Ajanları)..." data-sr-call="submitIdeaAnalysis" data-sr-ctx="window" data-sr-on="keydown" data-sr-if-key="Enter" data-sr-on="keydown" />
                 <button type="button" id="srVoiceDictateBtn" data-sr-call="toggleHeroVoiceDictation" class="sr-idea-mic-btn" style="right: 12px;" title="Voice Dictate" aria-label="Voice Dictate">🎙️</button>
             </div>
 
