@@ -3341,7 +3341,7 @@
                         <p class="text-caption text-white-64 mb-3">الدخول للوحة التحكم السحابية ونظام إدارة التذاكر
                             الخاص بمؤسستك.</p>
 
-                        <form onsubmit="event.preventDefault(); simulatePortalLogin();">
+                        <form data-sr-on="submit" data-sr-call="simulatePortalLogin" data-sr-prevent>
                             <div class="mb-3">
                                 <label for="portalUser" class="form-label text-caption text-white-64 mb-1">معرّف المؤسسة
                                     أو البريد</label>
@@ -5043,7 +5043,7 @@
             </div>
 
             <!-- Customer Details Form -->
-            <form id="srCheckoutForm" onsubmit="processLiveCheckout(event)">
+            <form id="srCheckoutForm" data-sr-on="submit" data-sr-call="processLiveCheckout" data-sr-event>
                 <div class="sr-checkout-form-grid">
                     <input type="text" id="checkoutClientName" class="sr-checkout-input"
                         placeholder="اسم الشركة أو العميل *" required />
@@ -5329,7 +5329,7 @@
             <div class="sr-idea-input-wrapper">
                 <input type="text" id="userIdeaInput" class="sr-idea-input-field"
                     placeholder="اكتب فكرة مشروعك هنا (مثلاً: أريد بناء متجر إلكتروني ذكي أو منصة ERP)..."
-                    onkeydown="if(event.key==='Enter'){submitIdeaAnalysis();}" />
+                    data-sr-keyenter="keydown|submitIdeaAnalysis" />
                 <button type="button" id="srVoiceDictateBtn" data-sr-call="toggleHeroVoiceDictation"
                     class="sr-idea-mic-btn" title="إملاء فكرتك صوتياً" aria-label="إملاء صوتي">🎙️</button>
             </div>

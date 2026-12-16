@@ -622,22 +622,22 @@
 
             <div class="form-group">
                 <label class="form-label">الطرف الأول (الشركة المانحة / المالكة):</label>
-                <input type="text" id="party1Name" class="form-input" value="S&R CoreSync Intelligent Solutions - Connected Systems B.V." oninput="updateSheet()">
+                <input type="text" id="party1Name" class="form-input" value="S&R CoreSync Intelligent Solutions - Connected Systems B.V." data-sr-on="input" data-sr-call="updateSheet">
             </div>
 
             <div class="form-group">
                 <label class="form-label">الطرف الثاني (المتعاقد / الشريك / العميل):</label>
-                <input type="text" id="party2Name" class="form-input" value="مؤسسة الابتكار الرقمي المتقدم" oninput="updateSheet()">
+                <input type="text" id="party2Name" class="form-input" value="مؤسسة الابتكار الرقمي المتقدم" data-sr-on="input" data-sr-call="updateSheet">
             </div>
 
             <div class="form-row">
                 <div class="form-group">
                     <label class="form-label">السجل التجاري / الرقم الوطني:</label>
-                    <input type="text" id="party2Cr" class="form-input" value="CR-1010894521" oninput="updateSheet()">
+                    <input type="text" id="party2Cr" class="form-input" value="CR-1010894521" data-sr-on="input" data-sr-call="updateSheet">
                 </div>
                 <div class="form-group">
                     <label class="form-label">مدة سريان السرية / الترخيص:</label>
-                    <select id="contractDuration" class="form-input" onchange="updateSheet()">
+                    <select id="contractDuration" class="form-input" data-sr-on="change" data-sr-call="updateSheet">
                         <option value="3 سنوات من تاريخ التوقيع">3 سنوات من تاريخ التوقيع</option>
                         <option value="5 سنوات من تاريخ التوقيع">5 سنوات من تاريخ التوقيع</option>
                         <option value="سرية أبدية ودائمة (الأكواد المصدرية)">سرية أبدية ودائمة (أكواد السوفتوير)</option>
@@ -648,7 +648,7 @@
             <div class="form-row">
                 <div class="form-group">
                     <label class="form-label">الاختصاص القضائي المعتمد:</label>
-                    <select id="jurisdiction" class="form-input" onchange="updateSheet()">
+                    <select id="jurisdiction" class="form-input" data-sr-on="change" data-sr-call="updateSheet">
                         <option value="المحكمة التجارية بالرياض، المملكة العربية السعودية">المحاكم التجارية بالرياض (KSA)</option>
                         <option value="محاكم أمستردام التجارية، مملكة هولندا">محاكم أمستردام التجارية (NL)</option>
                         <option value="محاكم مركز دبي المالي العالمي (DIFC Courts)">محاكم دبي المالية DIFC (UAE)</option>
@@ -656,7 +656,7 @@
                 </div>
                 <div class="form-group">
                     <label class="form-label">الشرط الجزائي والتعويض المالي:</label>
-                    <input type="text" id="penaltyAmount" class="form-input" value="500,000 ريال سعودي (أو ما يعادله)" oninput="updateSheet()">
+                    <input type="text" id="penaltyAmount" class="form-input" value="500,000 ريال سعودي (أو ما يعادله)" data-sr-on="input" data-sr-call="updateSheet">
                 </div>
             </div>
 

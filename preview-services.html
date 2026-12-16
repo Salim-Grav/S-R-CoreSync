@@ -869,7 +869,7 @@
                 </div>
             </div>
 
-            <form id="execContactForm" onsubmit="event.preventDefault(); dispatchExecutiveWhatsapp();">
+            <form id="execContactForm" data-sr-on="submit" data-sr-call="dispatchExecutiveWhatsapp" data-sr-prevent>
                 <div class="exec-contact-form-group">
                     <label class="exec-contact-label">موضوع الخدمة أو الاستشارة:</label>
                     <input type="text" id="execContactSubject" class="exec-contact-input" placeholder="اسم الخدمة أو النظام المطلوب">
@@ -993,5 +993,7 @@
         };
     </script>
 <script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
 </body>
 </html>

@@ -436,17 +436,17 @@
 
             <div class="form-group">
                 <label class="form-label">اسم المتجر / العلامة التجارية:</label>
-                <input type="text" class="form-input" id="storeNameInput" value="متجر نوفيلا الفاخر" oninput="updateStorePreview()">
+                <input type="text" class="form-input" id="storeNameInput" value="متجر نوفيلا الفاخر" data-sr-on="input" data-sr-call="updateStorePreview">
             </div>
 
             <div class="form-group">
                 <label class="form-label">العبارة الترويجية (Tagline):</label>
-                <input type="text" class="form-input" id="storeTaglineInput" value="أحدث الابتكارات الرقمية والحلول المؤسسية الحصرية" oninput="updateStorePreview()">
+                <input type="text" class="form-input" id="storeTaglineInput" value="أحدث الابتكارات الرقمية والحلول المؤسسية الحصرية" data-sr-on="input" data-sr-call="updateStorePreview">
             </div>
 
             <div class="form-group">
                 <label class="form-label">العملة الافتراضية للمتجر:</label>
-                <select class="form-select" id="storeCurrencySelect" onchange="updateStorePreview()">
+                <select class="form-select" id="storeCurrencySelect" data-sr-on="change" data-sr-call="updateStorePreview">
                     <option value="EUR">اليورو الأوروبي (EUR €)</option>
                     <option value="SAR" selected>الريال السعودي (SAR ﷼)</option>
                     <option value="AED">الدرهم الإماراتي (AED د.إ)</option>

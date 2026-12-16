@@ -337,7 +337,7 @@
 
                 <div class="form-group">
                     <label class="form-label">نوع الحدث المستمع إليه (Trigger Event):</label>
-                    <select class="form-select" id="eventTypeSelect" onchange="updatePayloadPreview()">
+                    <select class="form-select" id="eventTypeSelect" data-sr-on="change" data-sr-call="updatePayloadPreview">
                         <option value="payment.succeeded">payment.succeeded (نجاح عملية دفع فوري)</option>
                         <option value="order.created">order.created (إنشاء طلب متجر جديد)</option>
                         <option value="contract.signed">contract.signed (اعتماد وتوقيع عقد إلكتروني)</option>

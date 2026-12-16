@@ -184,12 +184,12 @@
                     </div>
                     <div>
                         <label class="form-label">رقم البطاقة</label>
-                        <input class="form-input" id="cardNum" placeholder="4242 4242 4242 4242" maxlength="19" dir="ltr" oninput="formatCardNum(this)">
+                        <input class="form-input" id="cardNum" placeholder="4242 4242 4242 4242" maxlength="19" dir="ltr" data-sr-on="input" data-sr-call="formatCardNum" data-sr-this="first">
                     </div>
                     <div class="form-row-2">
                         <div>
                             <label class="form-label">تاريخ الانتهاء</label>
-                            <input class="form-input" id="cardExp" placeholder="MM / YY" maxlength="7" dir="ltr" oninput="formatExp(this)">
+                            <input class="form-input" id="cardExp" placeholder="MM / YY" maxlength="7" dir="ltr" data-sr-on="input" data-sr-call="formatExp" data-sr-this="first">
                         </div>
                         <div>
                             <label class="form-label">رمز الأمان CVV</label>
@@ -202,7 +202,7 @@
                     </div>
                     <div>
                         <label class="form-label">العملة المفضلة</label>
-                        <select class="form-input" id="payCurrency" onchange="updateSummary()">
+                        <select class="form-input" id="payCurrency" data-sr-on="change" data-sr-call="updateSummary">
                             <option value="EUR">EUR — اليورو الأوروبي €</option>
                             <option value="SAR">SAR — الريال السعودي ﷼</option>
                             <option value="AED">AED — الدرهم الإماراتي د.إ</option>

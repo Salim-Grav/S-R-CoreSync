@@ -1042,7 +1042,7 @@ function openClientReportDispatchModal() {
                 </div>
                 <button type="button" class="sr-exec-modal-close" data-sr-call="closeClientReportDispatchModal" style="background:none;border:none;color:#cbd5e1;font-size:1.4rem;cursor:pointer;">&times;</button>
             </div>
-            <form onsubmit="executeClientReportDispatch(event)">
+            <form data-sr-on=\"submit\" data-sr-call=\"executeClientReportDispatch\" data-sr-event>
                 <div class="sr-dispatch-form-group">
                     <label>اسم العميل أو المؤسسة المستهدفة:</label>
                     <input type="text" id="srClientOrgName" value="مركز CLGID للدراسات والحوكمة - لاهاي (أ. محمود الناصر)" required />

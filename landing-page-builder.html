@@ -469,17 +469,17 @@
 
             <div class="form-group">
                 <label class="form-label">العنوان الرئيسي (Hero Headline):</label>
-                <input type="text" class="form-input" id="headlineInput" value="ضاعف كفاءة مؤسستك بالذكاء الاصطناعي السيادي" oninput="updateArtboard()">
+                <input type="text" class="form-input" id="headlineInput" value="ضاعف كفاءة مؤسستك بالذكاء الاصطناعي السيادي" data-sr-on="input" data-sr-call="updateArtboard">
             </div>
 
             <div class="form-group">
                 <label class="form-label">الوصف الترويجي (Sub-headline):</label>
-                <textarea class="form-textarea" id="subheadlineInput" rows="3" oninput="updateArtboard()">حلول سحابية مؤتمتة ومعزولة تضمن لك سيادة البيانات وخفض التكاليف التشغيلية بنسبة تصل إلى 45%.</textarea>
+                <textarea class="form-textarea" id="subheadlineInput" rows="3" data-sr-on="input" data-sr-call="updateArtboard">حلول سحابية مؤتمتة ومعزولة تضمن لك سيادة البيانات وخفض التكاليف التشغيلية بنسبة تصل إلى 45%.</textarea>
             </div>
 
             <div class="form-group">
                 <label class="form-label">نص زر الدعوة لاتخاذ إجراء (CTA Button):</label>
-                <input type="text" class="form-input" id="ctaInput" value="احجز استشارتك المجانية الآن ⚡" oninput="updateArtboard()">
+                <input type="text" class="form-input" id="ctaInput" value="احجز استشارتك المجانية الآن ⚡" data-sr-on="input" data-sr-call="updateArtboard">
             </div>
 
             <div class="form-group">
@@ -526,7 +526,7 @@
                             <span>حجم الفريق / الموظفين:</span>
                             <span id="teamSizeDisplay" style="color:var(--sr-gold-light); font-weight:800;">25 موظفاً</span>
                         </div>
-                        <input type="range" class="roi-slider" id="teamSlider" min="5" max="200" value="25" oninput="calculateROI()">
+                        <input type="range" class="roi-slider" id="teamSlider" min="5" max="200" value="25" data-sr-on="input" data-sr-call="calculateROI">
                     </div>
 
                     <div class="roi-result-grid">

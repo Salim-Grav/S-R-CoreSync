@@ -522,7 +522,7 @@
                         </div>
                         <div class="cur-selector-group">
                             <span class="cur-label">النظام الضريبي:</span>
-                            <select id="globalVatSelector" onchange="setGlobalVat(this.value)" class="cur-select-vat" title="اختيار النظام الضريبي المالي" aria-label="اختيار النظام الضريبي المالي">
+                            <select id="globalVatSelector" data-sr-on="change" data-sr-onvalue="setGlobalVat" data-sr-onvalue-spec="[&quot;__THIS_VALUE__&quot;]" class="cur-select-vat" title="اختيار النظام الضريبي المالي" aria-label="اختيار النظام الضريبي المالي">
                                 <option value="0.21" selected>🇳🇱 BTW هولندي (21%)</option>
                                 <option value="0.09">🇳🇱 BTW مخفض (9%)</option>
                                 <option value="0.15">🇸🇦 ضريبة خليجية (15%)</option>
@@ -549,7 +549,7 @@
                     <p class="vip-desc">أدخل اسم شركتك وسيتم توليد ملف PDF تنفيذي فوري (نموذج عرض) يحمل اسم منشأتك والتسعير والضريبة المحلية.</p>
                 </div>
                 <div class="vip-banner-actions">
-                    <input type="text" id="quickClientNameInput" class="vip-input" placeholder="أدخل اسم شركتك هنا..." oninput="updatePdfClientName(this.value)" />
+                    <input type="text" id="quickClientNameInput" class="vip-input" placeholder="أدخل اسم شركتك هنا..." data-sr-on="input" data-sr-onvalue="updatePdfClientName" data-sr-onvalue-spec="[&quot;__THIS_VALUE__&quot;]" />
                     <button type="button" class="vip-btn-gold" data-sr-call="openExecutivePdfModal">
                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
                         <span>تصدير عرض السعر (PDF)</span>
@@ -906,7 +906,7 @@
                     </div>
 
                     <div class="ai-chat-input-bar">
-                        <input type="text" id="aiInput" class="ai-chat-input" placeholder="اكتب استفسارك المالي أو التقني هنا..." onkeypress="if(event.key === 'Enter') sendAiMessage()">
+                        <input type="text" id="aiInput" class="ai-chat-input" placeholder="اكتب استفسارك المالي أو التقني هنا..." data-sr-keyenter="keypress|sendAiMessage">
                         <button class="ai-send-btn" data-sr-call="sendAiMessage">إرسال</button>
                     </div>
                 </div>
@@ -1270,7 +1270,7 @@
                 <div class="sr-market-toolbar">
                     <div class="sr-market-search-box">
                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                        <input type="text" id="srSoftwareSearchInput" placeholder="ابحث في البرمجيات (مثال: ضريبة, كاميرا, POS, OCR, تشفير, SDK)..." oninput="filterSoftwareBySearch(this.value)" aria-label="بحث في البرمجيات" />
+                        <input type="text" id="srSoftwareSearchInput" placeholder="ابحث في البرمجيات (مثال: ضريبة, كاميرا, POS, OCR, تشفير, SDK)..." data-sr-on="input" data-sr-onvalue="filterSoftwareBySearch" data-sr-onvalue-spec="[&quot;__THIS_VALUE__&quot;]" aria-label="بحث في البرمجيات" />
                         <button type="button" class="sr-search-clear-btn" id="srSearchClearBtn" data-sr-call="clearSoftwareSearch" title="مسح البحث">✕</button>
                     </div>
 
@@ -3991,7 +3991,7 @@ STATUS: DEMO — SAMPLE XML GENERATED FOR REVIEW; NOT VERIFIED BY BELASTINGDIENS
             <div class="no-print ds-u72">
                 <div class="ds-u73">
                     <span class="ds-u74">🏢 مخصص لشركة (Client Enterprise):</span>
-                    <input class="ds-u75" type="text" id="pdfClientNameInput" oninput="updatePdfClientName(this.value)" placeholder="أدخل اسم شركة العميل..." value="مجموعة الشريك التجاري المستهدف" />
+                    <input class="ds-u75" type="text" id="pdfClientNameInput" data-sr-on="input" data-sr-onvalue="updatePdfClientName" data-sr-onvalue-spec="[&quot;__THIS_VALUE__&quot;]" placeholder="أدخل اسم شركة العميل..." value="مجموعة الشريك التجاري المستهدف" />
                 </div>
                 <span class="ds-u76">ينعكس الاسم المخصص تلقائياً على الوثيقة المطبوعة</span>
             </div>
@@ -7320,7 +7320,7 @@ function calcCloudSizing() {
             <p class="sr-idea-modal-subtitle">اكتب فكرة مشروعك باختصار أو استخدم الإملاء الصوتي، وسيقوم محرك الذكاء الاصطناعي بتقدير النطاق المعماري، التقنيات المقترحة، والجدول الزمني للإطلاق فوراً.</p>
 
             <div class="sr-idea-input-wrapper">
-                <input type="text" id="userIdeaInput" class="sr-idea-input-field" style="direction:rtl; text-align:right; padding: 16px 52px 16px 16px;" placeholder="اكتب فكرة مشروعك هنا (مثلاً: أريد بناء متجر إلكتروني ذكي أو منصة ERP)..." onkeydown="if(event.key==='Enter'){submitIdeaAnalysis();}" />
+                <input type="text" id="userIdeaInput" class="sr-idea-input-field" style="direction:rtl; text-align:right; padding: 16px 52px 16px 16px;" placeholder="اكتب فكرة مشروعك هنا (مثلاً: أريد بناء متجر إلكتروني ذكي أو منصة ERP)..." data-sr-keyenter="keydown|submitIdeaAnalysis" />
                 <button type="button" id="srVoiceDictateBtn" data-sr-call="toggleHeroVoiceDictation" class="sr-idea-mic-btn" style="right: 12px;" title="Voice Dictate" aria-label="Voice Dictate">🎙️</button>
             </div>
 

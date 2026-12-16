@@ -168,4 +168,58 @@
   }
 
   ["click", "submit"].forEach(delegate);
+
+  // —— عوائل أحداث أخرى: onvalue (this.value/checked) + Enter + mouseenter ——
+  function resolveDotted(name) {
+    var parts = (name || "").split("."), obj = window;
+    for (var i = 0; i < parts.length - 1; i++) { obj = obj && obj[parts[i]]; }
+    var fn = obj && obj[parts[parts.length - 1]];
+    return typeof fn === "function" ? { fn: fn, ctx: obj } : null;
+  }
+  function parseArgsAttr(el, attr) {
+    var raw = el.getAttribute(attr);
+    if (!raw) return [];
+    try { var a = JSON.parse(raw); return Array.isArray(a) ? a : [a]; } catch (e) { return []; }
+  }
+  function callNamed(name, args) {
+    var r = resolveDotted(name);
+    if (r) r.fn.apply(r.ctx, args);
+    else if (window.console && console.warn) console.warn("[SRDelegation] missing handler:", name);
+  }
+  ["input", "change"].forEach(function (type) {
+    document.addEventListener(type, function (ev) {
+      var el = ev.target && ev.target.closest ? ev.target.closest("[data-sr-onvalue]") : null;
+      if (!el || (el.getAttribute("data-sr-on") || "") !== type) return;
+      var spec = parseArgsAttr(el, "data-sr-onvalue-spec").map(function (v) {
+        if (v === "__THIS_VALUE__") return el.value;
+        if (v === "__THIS_CHECKED__") return el.checked;
+        if (v === "__THIS__") return el;
+        if (v === "__EVENT__") return ev;
+        return v;
+      });
+      if (el.hasAttribute("data-sr-prevent") && ev.preventDefault) ev.preventDefault();
+      callNamed(el.getAttribute("data-sr-onvalue"), spec);
+    });
+  });
+  ["keydown", "keypress"].forEach(function (type) {
+    document.addEventListener(type, function (ev) {
+      if (ev.key !== "Enter") return;
+      var el = ev.target && ev.target.closest ? ev.target.closest("[data-sr-keyenter]") : null;
+      if (!el) return;
+      var spec = (el.getAttribute("data-sr-keyenter") || "").split("|");
+      if (spec[0] !== type || !spec[1]) return;
+      callNamed(spec[1], parseArgsAttr(el, "data-sr-args"));
+    });
+  });
+  var enteredEl = null;
+  document.addEventListener("mouseover", function (ev) {
+    var el = ev.target && ev.target.closest ? ev.target.closest("[data-sr-mouseenter]") : null;
+    if (el && el !== enteredEl) {
+      enteredEl = el;
+      callNamed(el.getAttribute("data-sr-mouseenter"), parseArgsAttr(el, "data-sr-args"));
+    }
+  });
+  document.addEventListener("mouseout", function (ev) {
+    if (enteredEl && (!ev.relatedTarget || !enteredEl.contains(ev.relatedTarget))) enteredEl = null;
+  });
 })();

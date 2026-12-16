@@ -678,7 +678,7 @@
                 </div>
                 <div class="sr-i18n-search-wrap">
                     <span style="font-size:1.1rem; opacity:0.7;">🔍</span>
-                    <input type="text" id="srStudioI18nSearch" class="sr-i18n-search-input" placeholder="ابحث عن لغة، دولة، أو كود... / Search language, country, code..." oninput="SRStudioI18n.filterLanguages(this.value)">
+                    <input type="text" id="srStudioI18nSearch" class="sr-i18n-search-input" placeholder="ابحث عن لغة، دولة، أو كود... / Search language, country, code..." data-sr-on=\"input\" data-sr-onvalue=\"SRStudioI18n.filterLanguages\" data-sr-onvalue-spec=\"[&quot;__THIS_VALUE__&quot;]\">
                 </div>
                 <div class="sr-i18n-grid" id="srStudioI18nGrid">
                     ${cardsHtml}

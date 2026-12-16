@@ -837,7 +837,7 @@
                     <circle class="country-halo" cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="11"></circle>
                     <circle class="country-pin" id="pin-${m.id}" data-id="${m.id}" 
                         cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="4.6"
-                        onmouseenter="handlePinHover('${m.id}')"
+                        data-sr-mouseenter=\"handlePinHover\" data-sr-args=\"[&quot;${m.id}&quot;]\"
                         onclick="handlePinClick('${m.id}')">
                         <title>${m.name} — ${m.city}</title>
                     </circle>

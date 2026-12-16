@@ -325,7 +325,7 @@
         <div class="customizer-box sr-tilt-card">
             <div class="customizer-group">
                 <span class="customizer-label">قطاع العمل:</span>
-                <select class="customizer-select" id="industrySelect" onchange="applyCustomizer()">
+                <select class="customizer-select" id="industrySelect" data-sr-on="change" data-sr-call="applyCustomizer">
                     <option value="corporate">شركات ومؤسسات كبرى</option>
                     <option value="ecommerce">متاجر إلكترونية فاخرة</option>
                     <option value="fintech">تقنية مالية وبنوك</option>
@@ -335,7 +335,7 @@
 
             <div class="customizer-group">
                 <span class="customizer-label">نمط الألوان:</span>
-                <select class="customizer-select" id="themeSelect" onchange="applyTheme()">
+                <select class="customizer-select" id="themeSelect" data-sr-on="change" data-sr-call="applyTheme">
                     <option value="royal">الذهب الملكي (Royal Gold)</option>
                     <option value="cyan">السيان السيبراني (Cyber Cyan)</option>
                     <option value="emerald">الزمرد الأخضر (Sovereign Emerald)</option>
@@ -344,7 +344,7 @@
 
             <div class="customizer-group">
                 <span class="customizer-label">العملة الافتراضية:</span>
-                <select class="customizer-select" id="currencySelect" onchange="updateCurrency()">
+                <select class="customizer-select" id="currencySelect" data-sr-on="change" data-sr-call="updateCurrency">
                     <option value="EUR">اليورو الأوروبي (EUR €)</option>
                     <option value="SAR">الريال السعودي (SAR ﷼)</option>
                     <option value="AED">الدرهم الإماراتي (AED د.إ)</option>

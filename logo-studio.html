@@ -320,12 +320,12 @@
                 <span class="flex items-center gap-1.5"><i data-lucide="sun-medium" class="w-3.5 h-3.5 text-amber-400"></i> شدة توهج النيون والـ Bloom:</span>
                 <span id="glow-val-label" class="text-[11px] font-code text-cyan-400 font-bold">12px</span>
               </label>
-              <input type="range" id="glow-slider" min="2" max="30" value="12" oninput="changeGlowIntensity(this.value)" class="w-full h-1.5 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-cyan-400" title="شدة توهج النيون" />
+              <input type="range" id="glow-slider" min="2" max="30" value="12" data-sr-on="input" data-sr-onvalue="changeGlowIntensity" data-sr-onvalue-spec="[&quot;__THIS_VALUE__&quot;]" class="w-full h-1.5 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-cyan-400" title="شدة توهج النيون" />
 
               <div class="flex items-center justify-between pt-1">
                 <span class="text-xs text-zinc-300 flex items-center gap-1.5"><i data-lucide="activity" class="w-3.5 h-3.5 text-emerald-400"></i> نبض النيون البطيء (Pulse):</span>
                 <label class="relative inline-flex items-center cursor-pointer">
-                  <input type="checkbox" id="pulse-toggle" checked onchange="togglePulseGlow(this.checked)" class="sr-only peer" title="تفعيل نبض النيون البطيء" aria-label="تفعيل نبض النيون البطيء" />
+                  <input type="checkbox" id="pulse-toggle" checked data-sr-on="change" data-sr-onvalue="togglePulseGlow" data-sr-onvalue-spec="[&quot;__THIS_CHECKED__&quot;]" class="sr-only peer" title="تفعيل نبض النيون البطيء" aria-label="تفعيل نبض النيون البطيء" />
                   <div class="w-9 h-5 bg-zinc-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-cyan-500"></div>
                 </label>
               </div>
@@ -878,7 +878,7 @@
       <!-- شريط أدوات التصدير -->
       <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-white/10">
         <label class="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
-          <input type="checkbox" id="toggle-bleed" checked onchange="toggleBleedGuide(this.checked)" class="rounded bg-zinc-800 border-white/20 text-amber-500 focus:ring-0">
+          <input type="checkbox" id="toggle-bleed" checked data-sr-on="change" data-sr-onvalue="toggleBleedGuide" data-sr-onvalue-spec="[&quot;__THIS_CHECKED__&quot;]" class="rounded bg-zinc-800 border-white/20 text-amber-500 focus:ring-0">
           <span>إظهار إرشادات وهوامش القص المطبعي القياسية (3mm Bleed Marks)</span>
         </label>
 
@@ -1683,5 +1683,7 @@ USAGE RULES:
     <!-- Sovereign Master Shell Engine (MSE) -->
     <script src="./js/sr-master-shell.js"></script>
 <script src="js/sr-ar-numerals.js?v=20261120" defer></script>
+<script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
 </body>
 </html>

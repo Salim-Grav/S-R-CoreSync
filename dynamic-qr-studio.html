@@ -516,14 +516,14 @@
             <div id="dynamicInputsBox">
                 <div class="form-group">
                     <label class="form-label">الرابط المباشر (URL):</label>
-                    <input type="url" id="inputUrl" class="form-input" value="https://sr-coresync.com/store" oninput="renderQr()">
+                    <input type="url" id="inputUrl" class="form-input" value="https://sr-coresync.com/store" data-sr-on="input" data-sr-call="renderQr">
                 </div>
             </div>
 
             <!-- العنوان التسويقي للإطار -->
             <div class="form-group">
                 <label class="form-label">نص الدعوة للإجراء (Frame Title):</label>
-                <input type="text" id="frameText" class="form-input" value="امسح الرمز لزيارة المتجر" oninput="updateFrameText()">
+                <input type="text" id="frameText" class="form-input" value="امسح الرمز لزيارة المتجر" data-sr-on="input" data-sr-call="updateFrameText">
             </div>
 
             <!-- لوحة الألوان السيادية -->
@@ -552,7 +552,7 @@
             <div class="form-group">
                 <label class="form-label">خيارات الشعار والأمان:</label>
                 <label style="display:flex; align-items:center; gap:8px; font-size:0.84rem; color:#cbd5e1; cursor:pointer;">
-                    <input type="checkbox" id="chkShowLogo" checked onchange="toggleLogo()">
+                    <input type="checkbox" id="chkShowLogo" checked data-sr-on="change" data-sr-call="toggleLogo">
                     <span>تضمين شعار S&R CoreSync في منتصف الرمز</span>
                 </label>
             </div>
@@ -648,7 +648,7 @@
                 box.innerHTML = `
                     <div class="form-group">
                         <label class="form-label">الرابط المباشر (URL):</label>
-                        <input type="url" id="inputUrl" class="form-input" value="https://sr-coresync.com/store" oninput="renderQr()">
+                        <input type="url" id="inputUrl" class="form-input" value="https://sr-coresync.com/store" data-sr-on=\"input\" data-sr-call=\"renderQr\">
                     </div>
                 `;
                 frameTitle.value = 'امسح الرمز لزيارة المتجر';
@@ -656,20 +656,20 @@
                 box.innerHTML = `
                     <div class="form-group">
                         <label class="form-label">اسم المنشأة الضريبية:</label>
-                        <input type="text" id="zatcaSeller" class="form-input" value="S&R CoreSync Enterprise B.V." oninput="renderQr()">
+                        <input type="text" id="zatcaSeller" class="form-input" value="S&R CoreSync Enterprise B.V." data-sr-on=\"input\" data-sr-call=\"renderQr\">
                     </div>
                     <div class="form-group">
                         <label class="form-label">الرقم الضريبي للمنشأة:</label>
-                        <input type="text" id="zatcaVat" class="form-input" value="310458921400003" oninput="renderQr()">
+                        <input type="text" id="zatcaVat" class="form-input" value="310458921400003" data-sr-on=\"input\" data-sr-call=\"renderQr\">
                     </div>
                     <div class="form-row" style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
                         <div class="form-group">
                             <label class="form-label">المبلغ الإجمالي:</label>
-                            <input type="text" id="zatcaTotal" class="form-input" value="18,400.00 SAR" oninput="renderQr()">
+                            <input type="text" id="zatcaTotal" class="form-input" value="18,400.00 SAR" data-sr-on=\"input\" data-sr-call=\"renderQr\">
                         </div>
                         <div class="form-group">
                             <label class="form-label">ضريبة القيمة المضافة:</label>
-                            <input type="text" id="zatcaTax" class="form-input" value="2,400.00 SAR" oninput="renderQr()">
+                            <input type="text" id="zatcaTax" class="form-input" value="2,400.00 SAR" data-sr-on=\"input\" data-sr-call=\"renderQr\">
                         </div>
                     </div>
                 `;
@@ -678,15 +678,15 @@
                 box.innerHTML = `
                     <div class="form-group">
                         <label class="form-label">الاسم الكامل:</label>
-                        <input type="text" id="vcardName" class="form-input" value="م. سلطان الرويلي" oninput="renderQr()">
+                        <input type="text" id="vcardName" class="form-input" value="م. سلطان الرويلي" data-sr-on=\"input\" data-sr-call=\"renderQr\">
                     </div>
                     <div class="form-group">
                         <label class="form-label">المنصب والشركة:</label>
-                        <input type="text" id="vcardOrg" class="form-input" value="CEO - S&R CoreSync" oninput="renderQr()">
+                        <input type="text" id="vcardOrg" class="form-input" value="CEO - S&R CoreSync" data-sr-on=\"input\" data-sr-call=\"renderQr\">
                     </div>
                     <div class="form-group">
                         <label class="form-label">رقم الهاتف:</label>
-                        <input type="text" id="vcardPhone" class="form-input" value="+966501234567" oninput="renderQr()">
+                        <input type="text" id="vcardPhone" class="form-input" value="+966501234567" data-sr-on=\"input\" data-sr-call=\"renderQr\">
                     </div>
                 `;
                 frameTitle.value = 'امسح لحفظ جهة الاتصال';
@@ -694,11 +694,11 @@
                 box.innerHTML = `
                     <div class="form-group">
                         <label class="form-label">اسم الشبكة (SSID):</label>
-                        <input type="text" id="wifiSsid" class="form-input" value="SR-Sovereign-Guest" oninput="renderQr()">
+                        <input type="text" id="wifiSsid" class="form-input" value="SR-Sovereign-Guest" data-sr-on=\"input\" data-sr-call=\"renderQr\">
                     </div>
                     <div class="form-group">
                         <label class="form-label">كلمة المرور المشفرة:</label>
-                        <input type="password" id="wifiPass" class="form-input" value="SovereignSecure2026" oninput="renderQr()">
+                        <input type="password" id="wifiPass" class="form-input" value="SovereignSecure2026" data-sr-on=\"input\" data-sr-call=\"renderQr\">
                     </div>
                 `;
                 frameTitle.value = 'اتصال فوري بشبكة Wi-Fi';

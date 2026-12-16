@@ -519,17 +519,17 @@
 
             <div class="wl-form-group">
                 <label for="partnerNameInput" class="wl-label">اسم مؤسسة الشريك / المكتب المحاسبي:</label>
-                <input type="text" id="partnerNameInput" class="wl-input" value="Van Dijk &amp; Partners Accountants B.V." title="اسم مكتب المحاسبة" oninput="updateLiveWlPreview()" />
+                <input type="text" id="partnerNameInput" class="wl-input" value="Van Dijk &amp; Partners Accountants B.V." title="اسم مكتب المحاسبة" data-sr-on="input" data-sr-call="updateLiveWlPreview" />
             </div>
 
             <div class="wl-form-group">
                 <label for="partnerDomainInput" class="wl-label">النطاق المخصص أو الرابط الفرعي (Custom CNAME / Subdomain):</label>
-                <input type="text" id="partnerDomainInput" class="wl-input input-ltr" value="portal.vandijk-accountants.nl" title="النطاق المخصص" oninput="updateLiveWlPreview()" />
+                <input type="text" id="partnerDomainInput" class="wl-input input-ltr" value="portal.vandijk-accountants.nl" title="النطاق المخصص" data-sr-on="input" data-sr-call="updateLiveWlPreview" />
             </div>
 
             <div class="wl-form-group">
                 <label for="partnerColorSelect" class="wl-label">اللون الرئيسي المميز للعلامة التجارية (Brand Accent):</label>
-                <select id="partnerColorSelect" class="wl-input" title="اختر لون الهوية" onchange="updateLiveWlPreview()">
+                <select id="partnerColorSelect" class="wl-input" title="اختر لون الهوية" data-sr-on="change" data-sr-call="updateLiveWlPreview">
                     <option value="#f3dfba">الذهب الملكي (Royal Gold) • المعيار الافتراضي</option>
                     <option value="#10b981">الزمرد السحابي (Emerald Green)</option>
                     <option value="#38bdf8">الياقوت الأزرق (Sapphire Blue)</option>
@@ -569,7 +569,7 @@
 
             <div class="wl-form-group">
                 <label for="waInvoiceSelect" class="wl-label">المعاملة البنكية المسددة (iDEAL Settlement):</label>
-                <select id="waInvoiceSelect" class="wl-input" title="المعاملة البنكية" onchange="updateWaPreview()">
+                <select id="waInvoiceSelect" class="wl-input" title="المعاملة البنكية" data-sr-on="change" data-sr-call="updateWaPreview">
                     <option value="INV-2026-SR-9182|Rotterdam Port Logistics B.V.|1250.00">INV-2026-SR-9182 • Rotterdam Port Logistics (€1,250.00)</option>
                     <option value="INV-2026-SR-8491|De Vries BioTech Solutions|890.00">INV-2026-SR-8491 • De Vries BioTech Solutions (€890.00)</option>
                     <option value="INV-2026-SR-7120|Nordic Cloud Media Group|1450.00">INV-2026-SR-7120 • Nordic Cloud Media Group (€1,450.00)</option>
