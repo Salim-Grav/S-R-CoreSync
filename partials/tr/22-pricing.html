@@ -382,14 +382,14 @@
                                     <span>Beklenen aylık satış / gelir hacmi:</span>
                                     <strong id="roiSalesVal" class="sr-roi-val-display">€25,000</strong>
                                 </label>
-                                <input type="range" id="roiSalesRange" min="5000" max="250000" step="5000" value="25000" class="sr-roi-range" oninput="updateRoiCalc()">
+                                <input type="range" id="roiSalesRange" min="5000" max="250000" step="5000" value="25000" class="sr-roi-range" data-sr-call="updateRoiCalc" data-sr-on="input">
                             </div>
                             <div class="sr-roi-control-item">
                                 <label for="roiTeamRange" class="sr-roi-label">
                                     <span>Aylık çalışan veya manuel işlem sayısı:</span>
                                     <strong id="roiTeamVal" class="sr-roi-val-display">15 işlem/kişi</strong>
                                 </label>
-                                <input type="range" id="roiTeamRange" min="3" max="100" step="1" value="15" class="sr-roi-range" oninput="updateRoiCalc()">
+                                <input type="range" id="roiTeamRange" min="3" max="100" step="1" value="15" class="sr-roi-range" data-sr-call="updateRoiCalc" data-sr-on="input">
                             </div>
                         </div>
 

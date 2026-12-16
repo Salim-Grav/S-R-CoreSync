@@ -30,7 +30,7 @@
                                         <li class="menu-item"><a href="#founders-showcase" class="item-link link text-caption gold-accent"><span class="gold-accent">04 /</span>Hakkımızda & Liderlik</a></li>
                                         <li class="menu-item nav-more-dropdown" id="navMoreDropdown">
                                             <button type="button" class="item-link link text-caption nav-more-btn" id="navMoreBtn"
-                                                aria-expanded="false" aria-haspopup="true" onclick="toggleNavMore(event)"
+                                                aria-expanded="false" aria-haspopup="true" data-sr-call="toggleNavMore" data-sr-event="1" data-sr-ctx="window"
                                                 aria-label="Daha fazla bağlantı ve bölüm">
                                                 <span class="gold-accent">05+ /</span>
                                                 <span>Kaynaklar & ROI</span>
@@ -55,7 +55,7 @@
 
                             <!-- 3. Header Action Utilities -->
                             <div class="header-col-actions">
-                                <button type="button" class="btn-pwa-header" data-sr-pwa-install onclick="srPromptPwaInstall()" title="S&R CoreSync uygulamasını cihazınıza bağımsız uygulama olarak yükleyin"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Install App</span></button>
+                                <button type="button" class="btn-pwa-header" data-sr-pwa-install data-sr-call="srPromptPwaInstall" title="S&R CoreSync uygulamasını cihazınıza bağımsız uygulama olarak yükleyin"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Install App</span></button>
                                 <!-- Enterprise Support Tools Dropdown -->
                                 <div class="header-support-dropdown-wrap" id="headerSupportDropdownWrap">
                                     <button type="button" class="btn-support-tools-header" id="headerSupportBtn"

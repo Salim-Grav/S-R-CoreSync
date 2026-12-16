@@ -465,7 +465,7 @@
                 <a href="../social-campaign-hub.html" class="nav-btn">
                     <span>Kampagnenplattform 🚀</span>
                 </a>
-                <button type="button" class="nav-btn nav-btn-primary" onclick="openOnboardModal()">
+                <button type="button" class="nav-btn nav-btn-primary" data-sr-call="openOnboardModal" data-sr-ctx="window">
                     <span>Neuen Mandanten hinzufügen ➕</span>
                 </button>
             </div>
@@ -517,17 +517,17 @@
 
             <div class="wl-form-group">
                 <label for="partnerNameInput" class="wl-label">Name der Partnerfirma / Steuerkanzlei:</label>
-                <input type="text" id="partnerNameInput" class="wl-input" value="Van Dijk &amp; Partners Accountants B.V." title="Name der Steuerkanzlei" oninput="updateLiveWlPreview()" />
+                <input type="text" id="partnerNameInput" class="wl-input" value="Van Dijk &amp; Partners Accountants B.V." title="Name der Steuerkanzlei" data-sr-call="updateLiveWlPreview" data-sr-ctx="window" data-sr-on="input" />
             </div>
 
             <div class="wl-form-group">
                 <label for="partnerDomainInput" class="wl-label">Eigene Domain oder Subdomain (Custom CNAME / Subdomain):</label>
-                <input type="text" id="partnerDomainInput" class="wl-input input-ltr" value="portal.vandijk-accountants.nl" title="Eigene Domain" oninput="updateLiveWlPreview()" />
+                <input type="text" id="partnerDomainInput" class="wl-input input-ltr" value="portal.vandijk-accountants.nl" title="Eigene Domain" data-sr-call="updateLiveWlPreview" data-sr-ctx="window" data-sr-on="input" />
             </div>
 
             <div class="wl-form-group">
                 <label for="partnerColorSelect" class="wl-label">Marken-Akzentfarbe:</label>
-                <select id="partnerColorSelect" class="wl-input" title="Markenfarbe wählen" onchange="updateLiveWlPreview()">
+                <select id="partnerColorSelect" class="wl-input" title="Markenfarbe wählen" data-sr-call="updateLiveWlPreview" data-sr-ctx="window" data-sr-on="change">
                     <option value="#f3dfba">Royal Gold • Standard</option>
                     <option value="#10b981">Cloud-Smaragd (Emerald Green)</option>
                     <option value="#38bdf8">Saphirblau (Sapphire Blue)</option>
@@ -567,7 +567,7 @@
 
             <div class="wl-form-group">
                 <label for="waInvoiceSelect" class="wl-label">Verrechnete Banktransaktion (iDEAL Settlement):</label>
-                <select id="waInvoiceSelect" class="wl-input" title="Banktransaktion" onchange="updateWaPreview()">
+                <select id="waInvoiceSelect" class="wl-input" title="Banktransaktion" data-sr-call="updateWaPreview" data-sr-ctx="window" data-sr-on="change">
                     <option value="INV-2026-SR-9182|Rotterdam Port Logistics B.V.|1250.00">INV-2026-SR-9182 • Rotterdam Port Logistics (€1,250.00)</option>
                     <option value="INV-2026-SR-8491|De Vries BioTech Solutions|890.00">INV-2026-SR-8491 • De Vries BioTech Solutions (€890.00)</option>
                     <option value="INV-2026-SR-7120|Nordic Cloud Media Group|1450.00">INV-2026-SR-7120 • Nordic Cloud Media Group (€1,450.00)</option>
@@ -579,7 +579,7 @@
                 <div id="waPreviewText" class="wa-preview-body"></div>
             </div>
 
-            <button type="button" class="nav-btn nav-btn-primary btn-dispatch-wa" onclick="dispatchWhatsAppNotification()">
+            <button type="button" class="nav-btn nav-btn-primary btn-dispatch-wa" data-sr-call="dispatchWhatsAppNotification" data-sr-ctx="window">
                 <span>📱 Mitteilung über die WhatsApp-API an den Account-Manager senden</span>
             </button>
         </section>
@@ -617,7 +617,7 @@
                         <td class="tenant-rev-col">€312.50</td>
                         <td><span class="status-badge status-active">Abgestimmt und verrechnet ✓</span></td>
                         <td>
-                            <button type="button" class="btn-action-sm btn-whatsapp-sm" onclick="sendDirectTenantAlert('Rotterdam Port Logistics B.V.', '€1,250.00')">WhatsApp 📱</button>
+                            <button type="button" class="btn-action-sm btn-whatsapp-sm" data-sr-call="sendDirectTenantAlert" data-sr-args='["Rotterdam Port Logistics B.V.", "€1,250.00"]' data-sr-ctx="window">WhatsApp 📱</button>
                         </td>
                     </tr>
                     <tr>
@@ -628,7 +628,7 @@
                         <td class="tenant-rev-col">€222.50</td>
                         <td><span class="status-badge status-sync">Hauptbuch synchronisiert ✓</span></td>
                         <td>
-                            <button type="button" class="btn-action-sm btn-whatsapp-sm" onclick="sendDirectTenantAlert('De Vries BioTech Solutions', '€890.00')">WhatsApp 📱</button>
+                            <button type="button" class="btn-action-sm btn-whatsapp-sm" data-sr-call="sendDirectTenantAlert" data-sr-args='["De Vries BioTech Solutions", "€890.00"]' data-sr-ctx="window">WhatsApp 📱</button>
                         </td>
                     </tr>
                     <tr>
@@ -639,7 +639,7 @@
                         <td class="tenant-rev-col">€362.50</td>
                         <td><span class="status-badge status-active">Q3-BTW-Erklärung bereit ✓</span></td>
                         <td>
-                            <button type="button" class="btn-action-sm btn-whatsapp-sm" onclick="sendDirectTenantAlert('Nordic Cloud Media Group', '€1,450.00')">WhatsApp 📱</button>
+                            <button type="button" class="btn-action-sm btn-whatsapp-sm" data-sr-call="sendDirectTenantAlert" data-sr-args='["Nordic Cloud Media Group", "€1,450.00"]' data-sr-ctx="window">WhatsApp 📱</button>
                         </td>
                     </tr>
                     <tr>
@@ -650,7 +650,7 @@
                         <td class="tenant-rev-col">€162.50</td>
                         <td><span class="status-badge status-pending">Steuerprüfung läuft ⏳</span></td>
                         <td>
-                            <button type="button" class="btn-action-sm btn-whatsapp-sm" onclick="sendDirectTenantAlert('Utrecht Clean Energy V.O.F.', '€650.00')">WhatsApp 📱</button>
+                            <button type="button" class="btn-action-sm btn-whatsapp-sm" data-sr-call="sendDirectTenantAlert" data-sr-args='["Utrecht Clean Energy V.O.F.", "€650.00"]' data-sr-ctx="window">WhatsApp 📱</button>
                         </td>
                     </tr>
                 </tbody>
@@ -662,6 +662,7 @@
     <script src="../js/inline/0c600e536405.js"></script>
 <script src="../js/sr-ui-i18n.js?v=20261210a" defer></script>
 <script src="../js/sr-content-i18n.js?v=20261210a" defer></script>
+<script src="../js/sr-events.js" defer></script>
 </body>
 </html>
 
