@@ -460,7 +460,7 @@
                         </div>
                         <div class="cur-selector-group">
                             <span class="cur-label">مۆدێلی باج:</span>
-                            <select id="globalVatSelector" onchange="setGlobalVat(this.value)" class="cur-select-vat" title="اختيار النظام الضريبي المالي" aria-label="اختيار النظام الضريبي المالي">
+                            <select id="globalVatSelector" data-sr-call="setGlobalVat" data-sr-this-prop="value" data-sr-on="change" class="cur-select-vat" title="اختيار النظام الضريبي المالي" aria-label="اختيار النظام الضريبي المالي">
                                 <option value="0.21" selected>🇳🇱 BTW هولندي (21%)</option>
                                 <option value="0.09">🇳🇱 BTW مخفض (9%)</option>
                                 <option value="0.15">🇸🇦 ضريبة خليجية (15%)</option>
@@ -487,7 +487,7 @@
                     <p class="vip-desc">أدخل اسم شركتك وسيتم توليد ملف PDF تنفيذي فوري متكامل معتمد يحمل اسم منشأتك والتسعير والضريبة المحلية.</p>
                 </div>
                 <div class="vip-banner-actions">
-                    <input type="text" id="quickClientNameInput" class="vip-input" placeholder="أدخل اسم شركتك هنا..." oninput="updatePdfClientName(this.value)" />
+                    <input type="text" id="quickClientNameInput" class="vip-input" placeholder="أدخل اسم شركتك هنا..." data-sr-call="updatePdfClientName" data-sr-this-prop="value" data-sr-on="input" />
                     <button type="button" class="vip-btn-gold" data-sr-call="openExecutivePdfModal">
                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
                         <span>تصدير عرض السعر (PDF)</span>
@@ -1134,7 +1134,7 @@
                 <div class="sr-market-toolbar">
                     <div class="sr-market-search-box">
                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                        <input type="text" id="srSoftwareSearchInput" placeholder="ابحث في البرمجيات (مثال: ضريبة, كاميرا, POS, OCR, تشفير, SDK)..." oninput="filterSoftwareBySearch(this.value)" aria-label="بحث في البرمجيات" />
+                        <input type="text" id="srSoftwareSearchInput" placeholder="ابحث في البرمجيات (مثال: ضريبة, كاميرا, POS, OCR, تشفير, SDK)..." data-sr-call="filterSoftwareBySearch" data-sr-this-prop="value" data-sr-on="input" aria-label="بحث في البرمجيات" />
                         <button type="button" class="sr-search-clear-btn" id="srSearchClearBtn" data-sr-call="clearSoftwareSearch" title="مسح البحث">✕</button>
                     </div>
 
@@ -2324,7 +2324,7 @@
             <div class="no-print ds-u72">
                 <div class="ds-u73">
                     <span class="ds-u74">🏢 مخصص لشركة (Client Enterprise):</span>
-                    <input class="ds-u75" type="text" id="pdfClientNameInput" oninput="updatePdfClientName(this.value)" placeholder="أدخل اسم شركة العميل..." value="مجموعة الشريك التجاري المستهدف" />
+                    <input class="ds-u75" type="text" id="pdfClientNameInput" data-sr-call="updatePdfClientName" data-sr-this-prop="value" data-sr-on="input" placeholder="أدخل اسم شركة العميل..." value="مجموعة الشريك التجاري المستهدف" />
                 </div>
                 <span class="ds-u76">ينعكس الاسم المخصص تلقائياً على الوثيقة المطبوعة</span>
             </div>

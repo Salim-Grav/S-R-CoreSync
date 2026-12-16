@@ -73,6 +73,54 @@ PREVENT_CALL = re.compile(
     r"^event\.preventDefault\(\)\s*;\s*(?P<rest>.*?)\s*;?$", re.S
 )
 RETURN_FALSE = re.compile(r"^(?P<call>.*?\S)\s*;\s*return false\s*;?$", re.S)
+THIS_PROP = re.compile(r"^(?P<name>[A-Za-z_$][\w$]*)\(this\.(?P<prop>[A-Za-z_$][\w$]*)\)\s*;?$")
+METHOD_CALL = re.compile(
+    r"^(?P<owner>[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)+)\.(?P<method>[A-Za-z_$][\w$]*)"
+    r"\s*\((?P<args>.*)\)\s*;?$",
+    re.S,
+)
+
+
+def split_statements(text):
+    """Split a handler body on top-level semicolons (honouring strings/brackets)."""
+    parts, buf, depth, quote = [], "", 0, None
+    for ch in text:
+        if quote:
+            buf += ch
+            if ch == quote:
+                quote = None
+            continue
+        if ch in "'\"":
+            quote = ch
+            buf += ch
+            continue
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+        if ch == ";" and depth == 0:
+            parts.append(buf.strip())
+            buf = ""
+        else:
+            buf += ch
+    if buf.strip():
+        parts.append(buf.strip())
+    return parts
+
+
+def chain_spec(name, args_text, safe):
+    """Return the engine chain spec for a call, or None if it cannot be expressed."""
+    if name not in safe:
+        return None
+    parsed = parse_arguments(args_text)
+    if parsed is None:
+        return None
+    literals, special = parsed
+    if special == "event":
+        return "event"
+    if special:
+        return None
+    return literals
 
 
 def parse_arguments(raw):
@@ -204,6 +252,56 @@ def build_attributes(event, value, safe):
         payload = json.dumps([lang.group(2)], ensure_ascii=False).replace("'", "&#39;")
         return ' data-sr-call="setLangPref" data-sr-args=\'%s\'' % payload
 
+    this_prop = THIS_PROP.match(text)
+    if this_prop:
+        if this_prop.group("name") not in safe:
+            return None
+        out = ' data-sr-call="%s" data-sr-this-prop="%s"' % (
+            this_prop.group("name"), this_prop.group("prop"))
+        if event != "click":
+            out += ' data-sr-on="%s"' % event
+        return out
+
+    method = METHOD_CALL.match(text)
+    if method:
+        call_path = method.group("owner") + "." + method.group("method")
+        parsed = parse_arguments(method.group("args"))
+        if parsed is None:
+            return None
+        literals, special = parsed
+        out = ' data-sr-call="%s"' % call_path
+        if literals:
+            out += " data-sr-args='%s'" % json.dumps(literals, ensure_ascii=False).replace("'", "&#39;")
+        if special == "event":
+            out += ' data-sr-event="1"'
+        elif special == "first":
+            out += ' data-sr-this="first"'
+        elif special == "last":
+            out += ' data-sr-this="last"'
+        if event != "click":
+            out += ' data-sr-on="%s"' % event
+        return out
+
+    parts = split_statements(text)
+    if len(parts) == 2:
+        calls = []
+        for part in parts:
+            call = CALL.match(part)
+            if not call:
+                calls = []
+                break
+            spec = chain_spec(call.group(1), call.group("args"), safe)
+            if spec is None:
+                calls = []
+                break
+            calls.append((call.group(1), spec))
+        if calls:
+            chain_json = json.dumps(calls, ensure_ascii=False).replace("'", "&#39;")
+            out = ' data-sr-chain=\'%s\'' % chain_json
+            if event != "click":
+                out += ' data-sr-on="%s"' % event
+            return out
+
     guarded = GUARDED_CALL.match(text)
     if guarded:
         if guarded.group("name") not in safe:
@@ -294,8 +392,9 @@ def main():
             converted += 1
             shape = ('backdrop' if 'backdrop' in attrs else
                      ('event' if 'data-sr-event' in attrs else
-                      ('this-' + attrs.split('data-sr-this="')[1][:5] if 'data-sr-this' in attrs else
-                       ('stop+call' if 'data-sr-stop' in attrs else 'call'))))
+                      ('this-prop' if 'data-sr-this-prop' in attrs else
+                       ('this-' + attrs.split('data-sr-this="')[1][:5] if 'data-sr-this="' in attrs else
+                        ('stop+call' if 'data-sr-stop' in attrs else 'call')))))
             by_shape[shape] = by_shape.get(shape, 0) + 1
             return attrs
 

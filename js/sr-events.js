@@ -1,2 +1,145 @@
-!function(){"use strict";var t=["click","input","change","submit","keypress","mousemove"];function e(t){if(!t)return null;var c=t.split("."),o=window;for(var i=0;i<c.length;i++){if(!/^[A-Za-z_$][\w$]*$/.test(c[i]))return null;o=o&&o[c[i]];if(!o)return null}return"function"==typeof o?o:null}function a(t){var a=t.target;if(a&&a.closest){var r=a.closest("[data-sr-call],[data-sr-stop],[data-sr-backdrop-call]");if(r){var n=r.getAttribute("data-sr-backdrop-call");if(n){if(t.target!==r)return;var o=e(n);o&&o.apply("window"===r.getAttribute("data-sr-ctx")?window:r,[])}else{(r.getAttribute("data-sr-on")||"click").toLowerCase()===t.type&&function(t,a){var r=e(t.getAttribute("data-sr-call"));if(r){var n=[],o=t.getAttribute("data-sr-args");if(o){try{n=JSON.parse(o)}catch(e){window.console&&console.error&&console.error("[SREvents] bad data-sr-args on",t,e),n=[]}Array.isArray(n)||(n=[n])}t.hasAttribute("data-sr-event")&&(n=n.concat([a||null]));var s=(t.getAttribute("data-sr-this")||"").toLowerCase();s&&(n="last"===s?n.concat([t]):[t].concat(n)),t.hasAttribute("data-sr-prevent")&&a&&a.preventDefault&&a.preventDefault(),r.apply("window"===t.getAttribute("data-sr-ctx")?window:t,n)}else window.console&&console.warn&&console.warn("[SREvents] missing handler:",t.getAttribute("data-sr-call"))}(r,t)}}}}for(var r=0;r<t.length;r++)document.addEventListener(t[r],a,"submit"===t[r]);function n(t){for(var e=(t||document).querySelectorAll("[data-sr-stop]:not([data-sr-stop-bound])"),a=0;a<e.length;a++)e[a].setAttribute("data-sr-stop-bound","1"),e[a].addEventListener("click",function(t){t&&t.stopPropagation&&t.stopPropagation()},!1)}function o(){n(document),"function"==typeof MutationObserver&&new MutationObserver(function(t){for(var e=0;e<t.length;e++)for(var a=t[e].addedNodes,r=0;r<a.length;r++)1===a[r].nodeType&&n(a[r])}).observe(document.documentElement,{childList:!0,subtree:!0})}"loading"===document.readyState?document.addEventListener("DOMContentLoaded",o,{once:!0}):o()}();
-window.setLangPref=function(lang){try{localStorage.setItem("sr_lang_pref",lang);}catch(e){}};
+!function() {
+    "use strict";
+
+    var EVENTS = ["click", "input", "change", "submit", "keypress", "mousemove"];
+
+    function resolveValue(path) {
+        if (!path) return null;
+        var parts = path.split(".");
+        var obj = window;
+        for (var i = 0; i < parts.length; i++) {
+            if (!/^[A-Za-z_$][\w$]*$/.test(parts[i])) return null;
+            obj = obj && obj[parts[i]];
+            if (!obj) return null;
+        }
+        return obj;
+    }
+
+    function resolve(path) {
+        var value = resolveValue(path);
+        return typeof value === "function" ? value : null;
+    }
+
+    function parseArgs(el) {
+        var raw = el.getAttribute("data-sr-args");
+        if (!raw) return [];
+        try {
+            var v = JSON.parse(raw);
+            return Array.isArray(v) ? v : [v];
+        } catch (err) {
+            console.error("[SREvents] bad data-sr-args on", el, err);
+            return [];
+        }
+    }
+
+    function handle(el, event) {
+        var chain = el.getAttribute("data-sr-chain");
+        if (chain) {
+            var steps;
+            try { steps = JSON.parse(chain); } catch (err) { steps = []; }
+            if (!Array.isArray(steps)) steps = [];
+            if (el.hasAttribute("data-sr-prevent") && event && event.preventDefault) event.preventDefault();
+            var ctx = el.getAttribute("data-sr-ctx") === "window" ? window : el;
+            for (var i = 0; i < steps.length; i++) {
+                var step = steps[i];
+                if (!Array.isArray(step)) continue;
+                var fn = resolve(step[0]);
+                if (!fn) { console.warn("[SREvents] missing handler:", step[0]); continue; }
+                var spec = step[1];
+                var args = [];
+                if (spec === "event") args = [event || null];
+                else if (spec === "this") args = [el];
+                else if (spec === "target") args = [event && event.target];
+                else if (Array.isArray(spec)) args = spec;
+                else if (spec !== null && spec !== undefined) {
+                    try { args = JSON.parse(spec); } catch (err) { args = []; }
+                }
+                fn.apply(ctx, args);
+            }
+            return;
+        }
+
+        var callPath = el.getAttribute("data-sr-call");
+        var ctx = el.getAttribute("data-sr-ctx") === "window" ? window : el;
+        var dot = callPath.lastIndexOf(".");
+        var fn, thisArg = ctx;
+        if (dot > 0) {
+            var obj = resolveValue(callPath.slice(0, dot));
+            var methodName = callPath.slice(dot + 1);
+            if (!obj) { console.warn("[SREvents] missing receiver:", callPath); return; }
+            fn = obj[methodName];
+            if (typeof fn !== "function") { console.warn("[SREvents] missing method:", callPath); return; }
+            thisArg = obj;
+        } else {
+            fn = resolve(callPath);
+            if (!fn) { console.warn("[SREvents] missing handler:", callPath); return; }
+        }
+
+        var args = [];
+        var prop = el.getAttribute("data-sr-this-prop");
+        if (prop) args = [event && event.target ? event.target[prop] : undefined];
+        else args = parseArgs(el);
+
+        if (el.hasAttribute("data-sr-event")) args = args.concat([event || null]);
+
+        var mode = (el.getAttribute("data-sr-this") || "").toLowerCase();
+        if (mode === "last") args = args.concat([el]);
+        else if (mode === "first") args = [el].concat(args);
+
+        if (el.hasAttribute("data-sr-prevent") && event && event.preventDefault) event.preventDefault();
+        fn.apply(thisArg, args);
+    }
+
+    function onEvent(event) {
+        var target = event.target;
+        if (!target || !target.closest) return;
+        var el = target.closest('[data-sr-call],[data-sr-chain],[data-sr-stop],[data-sr-backdrop-call]');
+        if (!el) return;
+        if (!el.hasAttribute("data-sr-call") && !el.hasAttribute("data-sr-chain")
+            && !el.hasAttribute("data-sr-backdrop-call")) return;
+
+        if (el.hasAttribute("data-sr-backdrop-call")) {
+            if (event.target !== el) return;
+            var fn = resolve(el.getAttribute("data-sr-backdrop-call"));
+            if (fn) fn.apply(el.getAttribute("data-sr-ctx") === "window" ? window : el, []);
+            return;
+        }
+
+        var type = (el.getAttribute("data-sr-on") || "click").toLowerCase();
+        if (type !== event.type) return;
+        handle(el, event);
+    }
+
+    function bindStops(root) {
+        var nodes = (root || document).querySelectorAll('[data-sr-stop]:not([data-sr-stop-bound])');
+        for (var i = 0; i < nodes.length; i++) {
+            nodes[i].setAttribute("data-sr-stop-bound", "1");
+            nodes[i].addEventListener("click", function (e) { if (e && e.stopPropagation) e.stopPropagation(); }, false);
+        }
+    }
+
+    function init() {
+        bindStops(document);
+        if (typeof MutationObserver !== "undefined") {
+            new MutationObserver(function (mutations) {
+                for (var i = 0; i < mutations.length; i++) {
+                    var added = mutations[i].addedNodes;
+                    for (var j = 0; j < added.length; j++) {
+                        if (added[j].nodeType === 1) bindStops(added[j]);
+                    }
+                }
+            }).observe(document.documentElement, { childList: true, subtree: true });
+        }
+    }
+
+    for (var i = 0; i < EVENTS.length; i++) {
+        document.addEventListener(EVENTS[i], onEvent, EVENTS[i] === "submit");
+    }
+
+    window.setLangPref = function (lang) {
+        try { localStorage.setItem("sr_lang_pref", lang); } catch (e) { /* storage may be blocked */ }
+    }
+
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
+    else init();
+}();

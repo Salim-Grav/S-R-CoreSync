@@ -216,7 +216,7 @@
                         </div>
                         <div class="cur-selector-group">
                             <span class="cur-label">Verotusmalli:</span>
-                            <select id="globalVatSelector" onchange="setGlobalVat(this.value)" class="cur-select-vat" title="Select financial tax regime" aria-label="Select financial tax regime">
+                            <select id="globalVatSelector" data-sr-call="setGlobalVat" data-sr-this-prop="value" data-sr-on="change" class="cur-select-vat" title="Select financial tax regime" aria-label="Select financial tax regime">
                                 <option value="0.21" selected>🇳🇱 Alankomaiden ALV (21 %)</option>
                                 <option value="0.09">🇳🇱 Alennettu ALV (9 %)</option>
                                 <option value="0.15">🇸🇦 GCC:n ALV (15 %)</option>
@@ -243,7 +243,7 @@
                     <p class="vip-desc">Enter your company name to instantly export a customized executive PDF quotation with certified modules and local VAT scheme.</p>
                 </div>
                 <div class="vip-banner-actions">
-                    <input type="text" id="quickClientNameInput" class="vip-input" placeholder="Enter Your Company Name..." oninput="updatePdfClientName(this.value)" />
+                    <input type="text" id="quickClientNameInput" class="vip-input" placeholder="Enter Your Company Name..." data-sr-call="updatePdfClientName" data-sr-this-prop="value" data-sr-on="input" />
                     <button type="button" class="vip-btn-gold" data-sr-call="openExecutivePdfModal">
                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
                         <span>Export Branded PDF Brief</span>
@@ -1932,7 +1932,7 @@
             <div class="no-print ds-u72">
                 <div class="ds-u73">
                     <span class="ds-u74">🏢 Prepared For (Client Enterprise):</span>
-                    <input class="ds-u75" type="text" id="pdfClientNameInput" oninput="updatePdfClientName(this.value)" placeholder="Enter client enterprise name..." value="Enterprise Client Partner Group" />
+                    <input class="ds-u75" type="text" id="pdfClientNameInput" data-sr-call="updatePdfClientName" data-sr-this-prop="value" data-sr-on="input" placeholder="Enter client enterprise name..." value="Enterprise Client Partner Group" />
                 </div>
                 <span class="ds-u76">Customized name reflects automatically across exported documents</span>
             </div>
