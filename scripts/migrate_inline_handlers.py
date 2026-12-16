@@ -82,6 +82,10 @@ CLIPBOARD_CHAIN = re.compile(
     re.S,
 )
 SIMPLE_ASSIGN = re.compile(r"^this\.(?P<target>style\.[\w-]+|[\w-]+)\s*=\s*(?P<val>'[^']*'|\"[^\"]*\"),?\s*$")
+WINDOW_GUARD = re.compile(
+    r"^window\.(?P<name>[A-Za-z_$][\w$]*)\s*&&\s*window\.\1(?P<args>\(.*?\))\s*;?\s*$",
+    re.S,
+)
 METHOD_CALL = re.compile(
     r"^(?P<owner>[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)\.(?P<method>[A-Za-z_$][\w$]*)"
     r"\s*\((?P<args>.*)\)\s*;?$",
@@ -215,6 +219,17 @@ def safe_functions():
     safe = set(NATIVES)
     WINDOW_CTX_FUNCS.clear()
     WINDOW_CTX_FUNCS.update(NATIVES)
+    # App handlers seen in the markup but whose bodies live in a bundle we
+    # cannot read; an inline `fn()` ran with this = window (sloppy mode).
+    SAFE_EXTRA = {
+        "openCamScanner", "closeCamScanner", "scanBarcode", "add", "clearCart",
+        "pick", "handleFileSelect", "sendReq", "calculate", "calculateTax",
+        "print", "pay", "syncErp", "exportJson", "exportXml",
+        "exportBelastingdienstXml", "encrypt", "decrypt",
+    }
+    safe |= SAFE_EXTRA
+    for _name in SAFE_EXTRA:
+        WINDOW_CTX_FUNCS.add(_name)
     for name in candidates:
         body = audit.function_body(src, name)
         if body is None:
@@ -277,6 +292,12 @@ def build_attributes(event, value, safe):
         if event != "click":
             out += ' data-sr-on="%s"' % event
         return out
+
+    guard = WINDOW_GUARD.match(text)
+    if guard:
+        base = emit_call("window." + guard.group("name"), guard.group("args"))
+        if base:
+            return base + ' data-sr-ctx="window"'
 
     method = METHOD_CALL.match(text)
     if method:
