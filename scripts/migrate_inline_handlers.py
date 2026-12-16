@@ -61,6 +61,19 @@ CALL = re.compile(r'^\s*(?:window\.)?([A-Za-z_$][\w$]*)\s*\((?P<args>.*)\)\s*;?\
 BACKDROP = re.compile(r'^if\s*\(\s*event\.target\s*===\s*this\s*\)\s*([A-Za-z_$][\w$]*)\s*\(\s*\)\s*;?$')
 STOP_PREFIX = re.compile(r'^event\.stopPropagation\(\)\s*;\s*')
 
+LANG_PREF = re.compile(
+    r"^try\s*\{\s*localStorage\.setItem\(\s*['\"]sr_lang_pref['\"]\s*,\s*(['\"])(.*?)\1\s*\)\s*;?\s*\}"
+    r"\s*catch\s*\(\s*\w+\s*\)\s*\{\s*\}\s*;?$",
+    re.S,
+)
+GUARDED_CALL = re.compile(
+    r"^window\.(?P<name>[A-Za-z_$][\w$]*)\s*&&\s*window\.\1\s*\((?P<args>.*)\)\s*;?$", re.S
+)
+PREVENT_CALL = re.compile(
+    r"^event\.preventDefault\(\)\s*;\s*(?P<rest>.*?)\s*;?$", re.S
+)
+RETURN_FALSE = re.compile(r"^(?P<call>.*?\S)\s*;\s*return false\s*;?$", re.S)
+
 
 def parse_arguments(raw):
     """Split the argument list into (literals, special) or return None."""
@@ -97,6 +110,9 @@ def parse_arguments(raw):
                 value = ast.literal_eval(node)
             except (ValueError, SyntaxError):
                 return None
+            if isinstance(value, (dict, list, tuple, set)):
+                literals.append(list(value) if isinstance(value, (set, tuple)) else value)
+                continue
             if not isinstance(value, (str, int, float, bool)):
                 return None
             literals.append(value)
@@ -162,6 +178,49 @@ def safe_functions():
 def build_attributes(event, value, safe):
     """Return the replacement attribute string, or None to leave the handler."""
     text = value.strip()
+
+    def emit_call(name, args_text, prevent=False):
+        parsed = parse_arguments(args_text)
+        if parsed is None:
+            return None
+        literals, special = parsed
+        out = ' data-sr-call="%s"' % name
+        if literals:
+            out += " data-sr-args='%s'" % json.dumps(literals, ensure_ascii=False).replace("'", "&#39;")
+        if special == "event":
+            out += ' data-sr-event="1"'
+        elif special:
+            out += ' data-sr-this="%s"' % special
+        if name in WINDOW_CTX_FUNCS:
+            out += ' data-sr-ctx="window"'
+        if prevent:
+            out += ' data-sr-prevent="1"'
+        if event != "click":
+            out += ' data-sr-on="%s"' % event
+        return out
+
+    lang = LANG_PREF.match(text)
+    if lang:
+        payload = json.dumps([lang.group(2)], ensure_ascii=False).replace("'", "&#39;")
+        return ' data-sr-call="setLangPref" data-sr-args=\'%s\'' % payload
+
+    guarded = GUARDED_CALL.match(text)
+    if guarded:
+        if guarded.group("name") not in safe:
+            return None
+        return emit_call(guarded.group("name"), guarded.group("args"))
+
+    prevented = PREVENT_CALL.match(text)
+    if prevented:
+        call = CALL.match(prevented.group("rest").strip())
+        if call and call.group(1) in safe:
+            return emit_call(call.group(1), call.group("args"), prevent=True)
+
+    returned = RETURN_FALSE.match(text)
+    if returned:
+        call = CALL.match(returned.group("call").strip())
+        if call and call.group(1) in safe:
+            return emit_call(call.group(1), call.group("args"), prevent=True)
 
     backdrop = BACKDROP.match(text)
     if backdrop:
