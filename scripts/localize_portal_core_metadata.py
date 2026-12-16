@@ -141,6 +141,14 @@ def update_launchpad_language_count(content, path, check_only):
     if check_only and updated != content:
         raise ValueError(f"{path}: launchpad language count is not {language_count}")
     badges = re.findall(r'<span class="apple-dock-badge">(\d+)</span>', updated)
+    if not badges:
+        # شارات مولّدة من ملفات js/inline/ الخارجية (استخراج CSP): افحص محتواها
+        page_dir = (BASE_DIR / path).parent if str(path) != "." else BASE_DIR
+        for src in re.findall(r'<script[^>]+src="([^"]+)"', updated):
+            target = (page_dir / src).resolve()
+            if target.is_file():
+                badges += re.findall(r'<span class="apple-dock-badge">(\d+)</span>',
+                                     target.read_text(encoding="utf-8"))
     if not badges or any(badge != language_count for badge in badges):
         raise ValueError(f"{path}: launchpad badge does not match {language_count} configured languages")
     return updated
