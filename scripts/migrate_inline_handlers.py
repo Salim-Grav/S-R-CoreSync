@@ -75,7 +75,7 @@ PREVENT_CALL = re.compile(
 RETURN_FALSE = re.compile(r"^(?P<call>.*?\S)\s*;\s*return false\s*;?$", re.S)
 THIS_PROP = re.compile(r"^(?P<name>[A-Za-z_$][\w$]*)\(this\.(?P<prop>[A-Za-z_$][\w$]*)\)\s*;?$")
 METHOD_CALL = re.compile(
-    r"^(?P<owner>[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)+)\.(?P<method>[A-Za-z_$][\w$]*)"
+    r"^(?P<owner>[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)\.(?P<method>[A-Za-z_$][\w$]*)"
     r"\s*\((?P<args>.*)\)\s*;?$",
     re.S,
 )
