@@ -41,12 +41,12 @@
         <label for="pass">مفتاح التشفير السري (Passphrase):</label>
         <input type="password" id="pass" value="Salim-Raed-Vault-Key" title="مفتاح التشفير السري Passphrase" placeholder="أدخل مفتاح التشفير السري" aria-label="مفتاح التشفير السري">
 
-        <button class="btn" onclick="encrypt()">🔒 تشفير فوري بمعيار AES-256</button>
+        <button class="btn" data-sr-call="encrypt" data-sr-ctx="window">🔒 تشفير فوري بمعيار AES-256</button>
 
         <label>الشفرة المشفرة الناتجة (Ciphertext):</label>
         <div class="cipher-box" id="cipherDisp">اضغط تشفير لتوليد الشفرة...</div>
 
-        <button class="btn btn-emerald" onclick="decrypt()">🔓 فك التشفير واسترجاع النص الأصلي</button>
+        <button class="btn btn-emerald" data-sr-call="decrypt" data-sr-ctx="window">🔓 فك التشفير واسترجاع النص الأصلي</button>
 
         <label for="decrypted">البيانات بعد فك التشفير:</label>
         <textarea id="decrypted" rows="3" readonly title="البيانات المسترجعة بعد فك التشفير" placeholder="ستظهر هنا البيانات المسترجعة بعد فك التشفير..." aria-label="البيانات بعد فك التشفير"></textarea>

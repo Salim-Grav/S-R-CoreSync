@@ -77,7 +77,7 @@
         <!-- File Upload Section (New Feature) -->
         <div class="upload-section">
             <div class="upload-dropzone" id="dropZone" onclick="document.getElementById('receiptFileInput').click()" onkeydown="if(event.key==='Enter'||event.key===' ')document.getElementById('receiptFileInput').click()" tabindex="0" role="button" aria-label="تحميل ملف الفاتورة أو الإيصال">
-                <input type="file" id="receiptFileInput" class="hidden-file-input" accept="image/*,application/pdf" onchange="handleFileSelect(event)">
+                <input type="file" id="receiptFileInput" class="hidden-file-input" accept="image/*,application/pdf" data-sr-call="handleFileSelect" data-sr-event="1" data-sr-ctx="window" data-sr-on="change">
                 <span class="upload-title">📂 تحميل ملف الفاتورة أو الوصل (صورة أو PDF)</span>
                 <span class="upload-desc">انقر لاختيار ملف من جهازك أو اسحب وأفلت الملف هنا للتحليل الفوري</span>
             </div>
@@ -87,9 +87,9 @@
 
         <span class="presets-label">أو اختر إيصالاً نموذجياً جاهزاً:</span>
         <div class="presets">
-            <button type="button" class="preset-btn active" onclick="pick('shell', this)">⛽ Shell<br>€ 84.50</button>
-            <button type="button" class="preset-btn" onclick="pick('ah', this)">🏢 Albert Heijn<br>€ 38.20</button>
-            <button type="button" class="preset-btn" onclick="pick('restaurant', this)">🍽️ De Kas<br>€ 142.00</button>
+            <button type="button" class="preset-btn active" data-sr-call="pick" data-sr-args='["shell"]' data-sr-this="last" data-sr-ctx="window">⛽ Shell<br>€ 84.50</button>
+            <button type="button" class="preset-btn" data-sr-call="pick" data-sr-args='["ah"]' data-sr-this="last" data-sr-ctx="window">🏢 Albert Heijn<br>€ 38.20</button>
+            <button type="button" class="preset-btn" data-sr-call="pick" data-sr-args='["restaurant"]' data-sr-this="last" data-sr-ctx="window">🍽️ De Kas<br>€ 142.00</button>
         </div>
 
         <!-- Extracted Data Box -->
@@ -102,8 +102,8 @@
             <div class="row total"><span>المجموع الكلي:</span><strong id="rTotal">€ 84.50</strong></div>
         </div>
 
-        <button type="button" class="btn" onclick="syncErp()">🚀 مزامنة فورية مع CoreSync Cloud ERP</button>
-        <button type="button" class="btn btn-sec" onclick="exportJson()">📥 تصدير ملف JSON المحاسبي</button>
+        <button type="button" class="btn" data-sr-call="syncErp" data-sr-ctx="window">🚀 مزامنة فورية مع CoreSync Cloud ERP</button>
+        <button type="button" class="btn btn-sec" data-sr-call="exportJson" data-sr-ctx="window">📥 تصدير ملف JSON المحاسبي</button>
     </div>
 
     <script src="../js/inline/71039cfe0f08.js"></script>

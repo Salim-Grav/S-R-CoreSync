@@ -70,15 +70,15 @@
             </div>
             <div class="group">
                 <label for="base21">المبيعات الخاضعة للضريبة الأساسية 21% (€):</label>
-                <input type="number" id="base21" value="12500" oninput="calculate()" title="المبيعات الخاضعة للضريبة 21%" placeholder="المبلغ باليورو" aria-label="المبيعات الخاضعة للضريبة 21%">
+                <input type="number" id="base21" value="12500" data-sr-call="calculate" data-sr-ctx="window" data-sr-on="input" title="المبيعات الخاضعة للضريبة 21%" placeholder="المبلغ باليورو" aria-label="المبيعات الخاضعة للضريبة 21%">
             </div>
             <div class="group">
                 <label for="base9">المبيعات الخاضعة للضريبة المخفضة 9% (€):</label>
-                <input type="number" id="base9" value="3400" oninput="calculate()" title="المبيعات الخاضعة للضريبة 9%" placeholder="المبلغ باليورو" aria-label="المبيعات الخاضعة للضريبة 9%">
+                <input type="number" id="base9" value="3400" data-sr-call="calculate" data-sr-ctx="window" data-sr-on="input" title="المبيعات الخاضعة للضريبة 9%" placeholder="المبلغ باليورو" aria-label="المبيعات الخاضعة للضريبة 9%">
             </div>
             <div class="group">
                 <label for="inputVat">ضريبة المدخلات المستردة (Voorbelasting 5b - €):</label>
-                <input type="number" id="inputVat" value="1120" oninput="calculate()" title="ضريبة المدخلات المستردة Voorbelasting" placeholder="المبلغ المسترد باليورو" aria-label="ضريبة المدخلات المستردة">
+                <input type="number" id="inputVat" value="1120" data-sr-call="calculate" data-sr-ctx="window" data-sr-on="input" title="ضريبة المدخلات المستردة Voorbelasting" placeholder="المبلغ المسترد باليورو" aria-label="ضريبة المدخلات المستردة">
             </div>
         </div>
 
@@ -103,10 +103,10 @@
                 </div>
             </div>
 
-            <button type="button" class="btn btn-emerald" onclick="exportXml()">
+            <button type="button" class="btn btn-emerald" data-sr-call="exportXml" data-sr-ctx="window">
                 <span>تصدير إقرار Digipoort XML الرسمي 📄</span>
             </button>
-            <button type="button" class="btn btn-sec" onclick="window.print()">
+            <button type="button" class="btn btn-sec" data-sr-call="window.print">
                 <span>طباعة فاتورة ضريبية رسمية (EN 16931 Print) 🖨️</span>
             </button>
         </div>

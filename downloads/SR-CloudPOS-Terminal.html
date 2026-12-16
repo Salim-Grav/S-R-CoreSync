@@ -71,31 +71,31 @@
         <div class="card">
             <!-- Camera Scanner Action Bar -->
             <div class="scanner-tools-row">
-                <button type="button" class="btn-cam-scan" onclick="openCamScanner()">
+                <button type="button" class="btn-cam-scan" data-sr-call="openCamScanner" data-sr-ctx="window">
                     <span>📷 مسح الباركود بكاميرا الموبايل / اللابتوب</span>
                 </button>
             </div>
 
             <h3 class="card-title">قائمة المنتجات (أو انقر للإضافة):</h3>
             <div class="products-grid">
-                <button type="button" class="prod-btn" onclick="add('قهوة اسبريسو', 3.50, 0.09, '8710400012345')">
+                <button type="button" class="prod-btn" data-sr-call="add" data-sr-args='["قهوة اسبريسو", 3.5, 0.09, "8710400012345"]' data-sr-ctx="window">
                     ☕ قهوة<br><strong>€ 3.50</strong>
                     <span class="prod-barcode">8710400012345</span>
                 </button>
-                <button type="button" class="prod-btn" onclick="add('شطيرة غداء', 7.50, 0.09, '8710400023456')">
+                <button type="button" class="prod-btn" data-sr-call="add" data-sr-args='["شطيرة غداء", 7.5, 0.09, "8710400023456"]' data-sr-ctx="window">
                     🥪 غداء<br><strong>€ 7.50</strong>
                     <span class="prod-barcode">8710400023456</span>
                 </button>
-                <button type="button" class="prod-btn" onclick="add('استشارة محاسبية', 120.00, 0.21, '8710400034567')">
+                <button type="button" class="prod-btn" data-sr-call="add" data-sr-args='["استشارة محاسبية", 120.0, 0.21, "8710400034567"]' data-sr-ctx="window">
                     💼 استشارة<br><strong>€ 120.00</strong>
                     <span class="prod-barcode">8710400034567</span>
                 </button>
-                <button type="button" class="prod-btn" onclick="add('محطة كاشير POS', 250.00, 0.21, '8710400045678')">
+                <button type="button" class="prod-btn" data-sr-call="add" data-sr-args='["محطة كاشير POS", 250.0, 0.21, "8710400045678"]' data-sr-ctx="window">
                     🖥️ كاشير<br><strong>€ 250.00</strong>
                     <span class="prod-barcode">8710400045678</span>
                 </button>
             </div>
-            <button type="button" class="btn btn-secondary" onclick="clearCart()">إفراغ السلة 🗑️</button>
+            <button type="button" class="btn btn-secondary" data-sr-call="clearCart" data-sr-ctx="window">إفراغ السلة 🗑️</button>
         </div>
 
         <div class="card">
@@ -113,7 +113,7 @@
                 </div>
                 <div class="barcode">||| | |||| | ||| ||||</div>
             </div>
-            <button type="button" class="btn" onclick="pay()">إتمام الدفع وطباعة الإيصال 🖨️</button>
+            <button type="button" class="btn" data-sr-call="pay" data-sr-ctx="window">إتمام الدفع وطباعة الإيصال 🖨️</button>
         </div>
     </div>
 
@@ -130,11 +130,11 @@
             </div>
             <p class="header-subtitle">أو انقر لاختبار مسح باركود سلعة:</p>
             <div class="test-barcodes">
-                <button type="button" class="test-barcode-btn" onclick="scanBarcode('8710400012345')">☕ قهوة</button>
-                <button type="button" class="test-barcode-btn" onclick="scanBarcode('8710400023456')">🥪 غداء</button>
-                <button type="button" class="test-barcode-btn" onclick="scanBarcode('8710400034567')">💼 استشارة</button>
+                <button type="button" class="test-barcode-btn" data-sr-call="scanBarcode" data-sr-args='["8710400012345"]' data-sr-ctx="window">☕ قهوة</button>
+                <button type="button" class="test-barcode-btn" data-sr-call="scanBarcode" data-sr-args='["8710400023456"]' data-sr-ctx="window">🥪 غداء</button>
+                <button type="button" class="test-barcode-btn" data-sr-call="scanBarcode" data-sr-args='["8710400034567"]' data-sr-ctx="window">💼 استشارة</button>
             </div>
-            <button type="button" class="btn btn-secondary" onclick="closeCamScanner()">إلغاء وإغلاق الكاميرا</button>
+            <button type="button" class="btn btn-secondary" data-sr-call="closeCamScanner" data-sr-ctx="window">إلغاء وإغلاق الكاميرا</button>
         </div>
     </div>
 
