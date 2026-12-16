@@ -363,18 +363,7 @@
 
   <footer>S&amp;R CoreSync — Amsterdam HQ • وثيقة تنفيذية مستقلة (Artifact) • الإنجاز 162</footer>
 </div>
-<script>
-function cp(btn){
-  var t = btn.parentElement.textContent.replace('📋 نسخ','').trim();
-  if (navigator.clipboard) { navigator.clipboard.writeText(t); }
-  else {
-    var ta = document.createElement('textarea'); ta.value = t;
-    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
-  }
-  btn.textContent = '✅ نُسخ';
-  setTimeout(function(){ btn.textContent = '📋 نسخ'; }, 1600);
-}
-</script>
+<script src="./js/inline/9c4e83c03f51.js"></script>
 <script src="./js/sr-events.js" defer></script>
 <script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
 </body>

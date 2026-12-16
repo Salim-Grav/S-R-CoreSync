@@ -7,7 +7,7 @@
     <meta charset="utf-8">
     <!-- Sovereign Intelligent System Language Auto-Detector (0ms Frictionless Device & Media App Routing) -->
     <script
-        id="srLangAutoDetect">!function () { try { if (/bot|crawl|spider|slurp|google|bing|yandex|lighthouse|headless/i.test(navigator.userAgent)) return; var a = new URLSearchParams(window.location.search); if ("1" === a.get("noredirect")) return; var e = a.get("lang"), r = ["ar", "en", "nl", "de", "fr", "tr", "sv", "no", "es", "it", "ku", "ckb", "pl", "pt", "da", "fi", "cs", "el", "ro", "hu", "bg", "sk", "hr", "lt", "sl", "lv", "et", "ga", "mt"], t = (document.documentElement.getAttribute("lang") || "ar").toLowerCase().split("-")[0], n = -1 !== window.location.pathname.indexOf("demo.html") ? "demo.html" : "index.html", o = !!window.location.pathname.match(/\/[a-z]{2,3}\//), i = o ? "../" : "./"; if (e && -1 !== r.indexOf(e.toLowerCase())) { var l = e.toLowerCase(); try { sessionStorage.setItem("sr_user_lang_locked", l), localStorage.setItem("sr_lang_pref", l) } catch (a) { } if (l !== t) { var s = "ar" === l ? n : l + "/" + n; window.location.replace(i + s + window.location.hash) } return } if (o) return; var c = null; try { c = sessionStorage.getItem("sr_user_lang_locked") } catch (a) { } if (c && -1 !== r.indexOf(c)) { if (c !== t) { s = "ar" === c ? n : c + "/" + n; window.location.replace(i + s + window.location.hash) } return } var g = null; try { g = localStorage.getItem("sr_lang_pref") } catch (a) { } if (g && -1 !== r.indexOf(g)) { if (g !== t) { s = "ar" === g ? n : g + "/" + n; window.location.replace(i + s + window.location.hash) } return } for (var d = navigator.languages || [navigator.language || navigator.userLanguage || navigator.browserLanguage || ""], f = null, w = 0; w < d.length; w++) { var h = (d[w] || "").toLowerCase().trim(); if ("ar" === h.split("-")[0] || -1 !== h.indexOf("ar")) { f = "ar"; break } } if (!f) for (var u = 0; u < d.length; u++) { var m = (d[u] || "").toLowerCase().trim(), v = m.split("-")[0]; if (-1 !== m.indexOf("ckb") || -1 !== m.indexOf("sorani")) { f = "ckb"; break } if (-1 !== m.indexOf("ku") || -1 !== m.indexOf("kurmanji")) { f = "ku"; break } if (-1 !== r.indexOf(v)) { f = v; break } } if (f || (f = "en"), f && f !== t && -1 !== r.indexOf(f)) { var p = "ar" === f ? n : f + "/" + n; window.location.replace(i + p + window.location.search + window.location.hash) } } catch (a) { } }();</script>
+        id="srLangAutoDetect" src="./js/inline/cd3b6e0f0633.js"></script>
 
 
 
@@ -2268,34 +2268,7 @@
 }
 </style>
 
-<script>
-(function(){
-  'use strict';
-  /* يقيس ارتفاع الشريط السفلي الفعلي (الموافقة + الرصيف العائم) بعد كل تغيّر */
-  function measure(){
-    var h = 0;
-    ['srPrivacyBannerWrap', 'srQuickDockContainer'].forEach(function(id){
-      var el = document.getElementById(id);
-      if (!el) { return; }
-      var s = getComputedStyle(el);
-      if (s.display === 'none' || s.visibility === 'hidden') { return; }
-      h = Math.max(h, el.getBoundingClientRect().height || 0);
-    });
-    if (!h || h < 40) { h = 120; }
-    document.documentElement.style.setProperty('--chrome-h', Math.round(h + 16) + 'px');
-  }
-  measure();
-  window.addEventListener('resize', measure, { passive: true });
-  window.addEventListener('orientationchange', measure, { passive: true });
-  if (window.ResizeObserver) {
-    var ro = new ResizeObserver(measure);
-    ['srPrivacyBannerWrap', 'srQuickDockContainer'].forEach(function(id){
-      var el = document.getElementById(id);
-      if (el) { ro.observe(el); }
-    });
-  }
-})();
-</script>
+<script src="./js/inline/328669d7866e.js"></script>
 </head>
 
 <body class="counter-scroll preloader-complete">
@@ -9647,46 +9620,7 @@
 
     <!-- سكريبت الـ Service Worker وإدارة التثبيت -->
     <script src="./js/sr-inline-0c7f8fde.js" defer></script>
-    <script>
-        // مزامنة اختيارات المنصة التجريبية (Demo Sync Handler)
-        document.addEventListener('DOMContentLoaded', function () {
-            try {
-                const params = new URLSearchParams(window.location.search);
-                if (params.get('source') === 'demo' || params.has('service') || params.has('notes')) {
-                    const service = params.get('service');
-                    const budget = params.get('budget');
-                    const notes = params.get('notes');
-
-                    const serviceSelect = document.getElementById('contact-service');
-                    if (serviceSelect && service) {
-                        serviceSelect.value = service;
-                    }
-
-                    const budgetSelect = document.getElementById('contact-budget');
-                    if (budgetSelect && budget) {
-                        budgetSelect.value = budget;
-                    }
-
-                    const detailsInput = document.getElementById('contact-details');
-                    if (detailsInput && notes) {
-                        detailsInput.value = decodeURIComponent(notes);
-                    }
-
-                    const banner = document.getElementById('demo-sync-banner');
-                    if (banner) {
-                        banner.style.display = 'flex';
-                    }
-
-                    const contactEl = document.getElementById('contact');
-                    if (contactEl) {
-                        setTimeout(() => {
-                            contactEl.scrollIntoView({ behavior: 'smooth' });
-                        }, 250);
-                    }
-                }
-            } catch (e) { console.error('Demo sync error:', e); }
-        });
-    </script>
+    <script src="./js/inline/6ff239417af6.js"></script>
     <!-- -----------------------------------------------------=====================
          نافذة تحميل وتثبيت البرمجيات الحقيقية مع التراخيص الرقمية
          -----------------------------------------------------===================== -->
@@ -10070,37 +10004,7 @@
     </div>
 
     <!-- محرك الخدمات والأنظمة المؤسسية الذكية -->
-    <script>
-        function handleNewsletterSubmit(e) {
-            e.preventDefault();
-            var emailInput = document.getElementById('subscriberEmail');
-            var email = emailInput ? emailInput.value.trim() : '';
-            if (!email) return;
-
-            try {
-                var leads = JSON.parse(localStorage.getItem('sr_newsletter_leads') || '[]');
-                if (leads.indexOf(email) === -1) leads.push(email);
-                localStorage.setItem('sr_newsletter_leads', JSON.stringify(leads));
-            } catch (err) { }
-
-            var btn = document.getElementById('newsletterBtnSubmit');
-            if (btn) {
-                btn.innerHTML = '<span>تم الاشتراك بنجاح ✓</span>';
-                btn.style.background = '#10b981';
-                btn.style.color = '#ffffff';
-            }
-
-            setTimeout(function () {
-                alert('🎉 تهانينا! تم تسجيل اشتراككم بنجاح في مجتمع S&R CoreSync.\n\nتم تجهيز حزمة الترحيب الرسمية وإرسالها إلى: ' + email + '\n\nيمكنكم الآن تصفح النظام التجريبي السحابي أو حجز استشارة تنفيذية.');
-                if (emailInput) emailInput.value = '';
-                if (btn) {
-                    btn.innerHTML = '<span>اشتراك فوري ←</span>';
-                    btn.style.background = '';
-                    btn.style.color = '';
-                }
-            }, 300);
-        }
-    </script>
+    <script src="./js/inline/f7fe09fc2dcb.js"></script>
     <!-- نافذة فحص دقة 4K الفائقة والتكبير والتنقل التفاعلي (4K Vector & Brand Zoom Inspector) -->
     <div class="sr-zoom-modal" id="srImageZoomModal" aria-hidden="true" role="dialog" aria-modal="true"
         aria-label="فاحص الدقة الفائقة 4K">
@@ -10232,7 +10136,7 @@
     </div>
 
     <!-- كود تشغيل وتحكم سلايدر القيادة التنفيذية ورؤية المؤسسين -->
-    <script>!function () { let e = 0; let t = null; let n = 0, o = !0; window.updateSlideUI = function () { document.querySelectorAll("#slidesTrack .showcase-slide-item").forEach((t, n) => { n === e ? t.classList.add("active") : t.classList.remove("active") }); for (let t = 0; t < 3; t++) { const n = document.getElementById(`slideDot${t}`); n && (t === e ? n.classList.add("active") : n.classList.remove("active")) } window.resetProgressBar && window.resetProgressBar() }, window.nextSlide = function () { e = (e + 1) % 3, window.updateSlideUI() }, window.prevSlide = function () { e = (e - 1 + 3) % 3, window.updateSlideUI() }, window.goToSlide = function (t) { e = t, window.updateSlideUI() }, window.resetProgressBar = function () { n = 0; const e = document.getElementById("sliderProgressBar"); e && (e.style.width = "0%") }, window.startAutoPlay = function () { window.stopAutoPlay(), n = 0; const e = 200 / 6e3 * 100; t = setInterval(() => { if (!o) return; n += e; const t = document.getElementById("sliderProgressBar"); t && (t.style.width = `${Math.min(n, 100)}%`), n >= 100 && window.nextSlide() }, 200) }, window.stopAutoPlay = function () { t && clearInterval(t) }, window.pauseSliderAutoPlay = function () { o = !1, window.updatePlaybackBtnState && window.updatePlaybackBtnState() }, window.resumeSliderAutoPlay = function () { const e = document.getElementById("viewSlider"); e && !e.classList.contains("showcase-is-hidden") && (o = !0, window.updatePlaybackBtnState && window.updatePlaybackBtnState()) }, window.togglePlayback = function () { o = !o, window.updatePlaybackBtnState && window.updatePlaybackBtnState() }, window.updatePlaybackBtnState = function () { const e = document.getElementById("playbackIcon"), t = document.getElementById("playbackText"); e && t && (o ? (e.textContent = "⏸", t.textContent = "إيقاف مؤقت") : (e.textContent = "▶", t.textContent = "تشغيل تلقائي")) }; let i = 0, a = 0; const s = document.getElementById("sliderViewport"); s && (s.addEventListener("touchstart", e => { i = e.changedTouches[0].screenX }, { passive: !0 }), s.addEventListener("touchend", e => { a = e.changedTouches[0].screenX; const t = a - i; Math.abs(t) > 40 && (t > 0 ? window.prevSlide() : window.nextSlide()) }, { passive: !0 })), window.setShowcaseView = function (e) { const t = document.getElementById("viewSlider"), n = document.getElementById("viewEmblem"), i = document.getElementById("viewSalim"), a = document.getElementById("viewRaed"), s = document.getElementById("viewDual"), d = document.getElementById("tabSlider"), c = document.getElementById("tabEmblem"), l = document.getElementById("tabSalim"), r = document.getElementById("tabRaed"), u = document.getElementById("tabDual");[d, c, l, r, u].forEach(e => { e && e.classList.remove("active") }), [t, n, i, a, s].forEach(e => { e && e.classList.add("showcase-is-hidden") }), "slider" === e ? (t && t.classList.remove("showcase-is-hidden"), d && d.classList.add("active"), o = !0, window.startAutoPlay()) : (window.stopAutoPlay(), "emblem" === e ? (n && n.classList.remove("showcase-is-hidden"), c && c.classList.add("active")) : "salim" === e ? (i && i.classList.remove("showcase-is-hidden"), l && l.classList.add("active")) : "raed" === e ? (a && a.classList.remove("showcase-is-hidden"), r && r.classList.add("active")) : "dual" === e && (s && s.classList.remove("showcase-is-hidden"), u && u.classList.add("active"))) }; const d = { salim: { name: "م. محمد سليم عزيزة", role: "المسؤول التقني والمسؤول التقني // CTO", qrImg: "assets/qr-founder-salim.png", vcfFile: "assets/salim-aziza.vcf", vcfDownload: "Mohammad-Salim-Aziza-CoreSync.vcf", qrDownload: "SR-CoreSync-QR-Salim-Aziza.png" }, raed: { name: "أ. رائد كعكة", role: "المدير المالي // CFO", qrImg: "assets/qr-founder-raed.png", vcfFile: "assets/raed-kaaka.vcf", vcfDownload: "Mohammad-Raed-Kaaka-CoreSync.vcf", qrDownload: "SR-CoreSync-QR-Raed-Kaaka.png" }, emblem: { name: "S&R CoreSync", role: "الشعار المؤسسي الرسمي • ", qrImg: "assets/qr-company-emblem.png", vcfFile: "assets/sr-coresync.vcf", vcfDownload: "SR-CoreSync-Official.vcf", qrDownload: "SR-CoreSync-Official-QR.png" } }; let c = "salim"; window.openFoundersQrModal = function (e) { const t = d[e] || d.salim, n = document.getElementById("foundersQrModal"); if (!n) return; document.getElementById("foundersQrName").textContent = t.name, document.getElementById("foundersQrRole").textContent = t.role, document.getElementById("foundersQrImg").src = t.qrImg; const o = document.getElementById("foundersQrVcf"); o.href = t.vcfFile, o.setAttribute("download", t.vcfDownload); const i = document.getElementById("foundersQrDl"); i.href = t.qrImg, i.setAttribute("download", t.qrDownload), n.classList.add("active"), document.body.style.overflow = "hidden" }, window.closeFoundersQrModal = function () { const e = document.getElementById("foundersQrModal"); e && (e.classList.remove("active"), document.body.style.overflow = "") }, window.openFoundersLightbox = function (e, t, n) { c = n || (e.includes("raed") ? "raed" : e.includes("emblem") ? "emblem" : "salim"); const o = document.getElementById("foundersLightboxModal"), i = document.getElementById("foundersLightboxImg"); if (o && i) { i.src = e, i.alt = t; const n = e.replace(".jpg", "-4k.jpg"), a = document.getElementById("foundersLb4k"); a && (a.href = n, a.setAttribute("download", n.split("/").pop())); const s = document.getElementById("foundersLbHd"); s && (s.href = e, s.setAttribute("download", e.split("/").pop())), o.classList.add("active"), document.body.style.overflow = "hidden" } }, window.openQrFromFoundersLightbox = function () { window.closeFoundersLightbox(), window.openFoundersQrModal(c) }, window.closeFoundersLightbox = function () { const e = document.getElementById("foundersLightboxModal"); e && (e.classList.remove("active"), document.body.style.overflow = "") }, document.addEventListener("keydown", e => { "Escape" === e.key && window.closeFoundersLightbox() }), "loading" === document.readyState ? document.addEventListener("DOMContentLoaded", () => { window.setShowcaseView("slider") }) : window.setShowcaseView("slider"), function () { const e = document.getElementById("heroEmblemCard"), t = document.getElementById("heroEmblemStage"); if (!e || !t) return; let n = null, o = 0, i = 0, a = 0, s = 0; function d() { a += .12 * (o - a), s += .12 * (i - s), e.style.setProperty("--tilt-x", `${a.toFixed(2)}deg`), e.style.setProperty("--tilt-y", `${s.toFixed(2)}deg`), n = Math.abs(o - a) > .05 || Math.abs(i - s) > .05 ? requestAnimationFrame(d) : null } function c(a) { const s = t.getBoundingClientRect(), c = s.left + s.width / 2, l = s.top + s.height / 2, r = Math.max(-1, Math.min(1, (a.clientX - c) / (s.width / 2))), u = Math.max(-1, Math.min(1, (a.clientY - l) / (s.height / 2))); o = 18 * -u, i = 18 * r; const m = Math.max(0, Math.min(100, (a.clientX - s.left) / s.width * 100)), w = Math.max(0, Math.min(100, (a.clientY - s.top) / s.height * 100)); e.style.setProperty("--mouse-x", `${m.toFixed(1)}%`), e.style.setProperty("--mouse-y", `${w.toFixed(1)}%`), n || (n = requestAnimationFrame(d)) } function l() { o = 0, i = 0, e.style.setProperty("--mouse-x", "50%"), e.style.setProperty("--mouse-y", "50%"), n || (n = requestAnimationFrame(d)) } t.addEventListener("mousemove", c, { passive: !0 }), t.addEventListener("mouseleave", l, { passive: !0 }), t.addEventListener("touchmove", e => { e.touches.length > 0 && c(e.touches[0]) }, { passive: !0 }), t.addEventListener("touchend", l, { passive: !0 }) }(), function () { const e = document.getElementById("heroMotionCanvas"); if (!e) return; const t = e.getContext("2d"); if (!t) return; let n = 0, o = 0, i = [], a = null, s = { x: null, y: null, radius: 140 }; function d() { const t = e.parentElement; t && (n = e.width = t.clientWidth, o = e.height = t.clientHeight, function () { i = []; const e = Math.min(55, Math.floor(n * o / 22e3)); for (let t = 0; t < e; t++)i.push({ x: Math.random() * n, y: Math.random() * o, vx: .45 * (Math.random() - .5), vy: .45 * (Math.random() - .5), radius: 2.2 * Math.random() + 1, color: Math.random() > .4 ? "rgba(var(--sr-gold-rgb, 212, 175, 55), " : "rgba(110, 231, 183, ", alpha: .5 * Math.random() + .25, pulse: Math.random() * Math.PI }) }()) } function c() { t.clearRect(0, 0, n, o); for (let e = 0; e < i.length; e++)for (let n = e + 1; n < i.length; n++) { const o = i[e].x - i[n].x, a = i[e].y - i[n].y, s = Math.sqrt(o * o + a * a); if (s < 115) { const o = .22 * (1 - s / 115); t.beginPath(), t.moveTo(i[e].x, i[e].y), t.lineTo(i[n].x, i[n].y), t.strokeStyle = `rgba(var(--sr-gold-rgb, 212, 175, 55), ${o})`, t.lineWidth = .85, t.stroke() } } for (let e = 0; e < i.length; e++) { const a = i[e]; if (a.x += a.vx, a.y += a.vy, a.x < 0 && (a.x = n), a.x > n && (a.x = 0), a.y < 0 && (a.y = o), a.y > o && (a.y = 0), null !== s.x && null !== s.y) { const e = s.x - a.x, t = s.y - a.y, n = Math.sqrt(e * e + t * t); if (n < s.radius) { const o = 1.5 * (1 - n / s.radius); a.x -= e / n * o, a.y -= t / n * o } } a.pulse += .03; const d = a.alpha + .15 * Math.sin(a.pulse); t.beginPath(), t.arc(a.x, a.y, a.radius, 0, 2 * Math.PI), t.fillStyle = a.color + Math.max(.1, d) + ")", t.shadowBlur = 10, t.shadowColor = "rgba(var(--sr-gold-rgb, 212, 175, 55), 0.4)", t.fill(), t.shadowBlur = 0 } a = requestAnimationFrame(c) } window.addEventListener("resize", d, { passive: !0 }), window.addEventListener("mousemove", t => { const n = e.getBoundingClientRect(); t.clientY >= n.top && t.clientY <= n.bottom ? (s.x = t.clientX - n.left, s.y = t.clientY - n.top) : (s.x = null, s.y = null) }, { passive: !0 }), document.addEventListener("visibilitychange", () => { document.hidden ? a && cancelAnimationFrame(a) : a = requestAnimationFrame(c) }), d(), a = requestAnimationFrame(c) }(), function () { let e = null, t = null, n = !1, o = [], i = null, a = null; function s() { const t = window.AudioContext || window.webkitAudioContext; return t ? (e || (e = new t), "suspended" === e.state && e.resume(), e) : null } function d(e) { const t = document.getElementById("heroSoundToggle"), n = document.getElementById("heroSoundLabel"), o = document.getElementById("heroSoundIcon"); if (!t || !n || !o) return; const i = document.documentElement.getAttribute("data-page-language") || "ar"; e ? (t.classList.add("is-active"), o.textContent = "🔊", n.textContent = "en" === i ? "Ambient Audio: Active" : "nl" === i ? "Ambient Geluid: Actief" : "الصوت المحيطي: نَشِط") : (t.classList.remove("is-active"), o.textContent = "🔈", n.textContent = "en" === i ? "Ambient Audio Experience (Click to Play)" : "nl" === i ? "Ambient Geluidservaring (Klik om te starten)" : "تجربة الصوت المحيطي (اضغط للتشغيل)") } window.toggleHeroAmbientSound = function () { n ? function () { if (!e || !t || !n) return; const i = e; t.gain.setValueAtTime(t.gain.value, i.currentTime), t.gain.exponentialRampToValueAtTime(.001, i.currentTime + 1.2), setTimeout(() => { if (o.forEach(e => { try { e.stop(), e.disconnect() } catch (e) { } }), o = [], a) try { a.stop(), a.disconnect() } catch (e) { } n = !1, d(!1) }, 1250) }() : function () { const e = s(); if (!e) return; t = e.createGain(), t.gain.setValueAtTime(.001, e.currentTime), t.gain.exponentialRampToValueAtTime(.14, e.currentTime + 2.5), i = e.createBiquadFilter(), i.type = "lowpass", i.frequency.setValueAtTime(420, e.currentTime), i.Q.setValueAtTime(2, e.currentTime), a = e.createOscillator(), a.frequency.setValueAtTime(.12, e.currentTime); const c = e.createGain(); c.gain.setValueAtTime(160, e.currentTime), a.connect(c), c.connect(i.frequency), a.start(), o = [], [110, 164.81, 220, 277.18, 415.3].forEach((t, n) => { const a = e.createOscillator(); a.type = n % 2 == 0 ? "sine" : "triangle", a.frequency.setValueAtTime(t, e.currentTime); const s = e.createOscillator(); s.frequency.setValueAtTime(.2 + .05 * n, e.currentTime); const d = e.createGain(); d.gain.setValueAtTime(1.8, e.currentTime), s.connect(d), d.connect(a.frequency), s.start(); const c = e.createGain(); c.gain.setValueAtTime(0 === n ? .28 : .16, e.currentTime), a.connect(c), c.connect(i), a.start(), o.push(a, s) }), i.connect(t), t.connect(e.destination), n = !0, d(!0) }() }, window.playHeroMicroTone = function (e = 660, t = "sine", o = .25) { if (!n) return; const i = s(); if (i) try { const n = i.createOscillator(), a = i.createGain(); n.type = t, n.frequency.setValueAtTime(e, i.currentTime), a.gain.setValueAtTime(.04, i.currentTime), a.gain.exponentialRampToValueAtTime(.001, i.currentTime + o), n.connect(a), a.connect(i.destination), n.start(), n.stop(i.currentTime + o) } catch (e) { } }; const c = document.getElementById("heroEmblemCard"); c && c.addEventListener("mouseenter", () => { window.playHeroMicroTone(880, "sine", .35) }) }() }();</script>
+    <script src="./js/inline/27d3ea3c04fc.js"></script>
 
     <script src="./js/sr-lead-dispatcher.js" defer></script>
    <script src="./js/sr-structure.js?v=20261109-s1" defer></script>
@@ -10252,16 +10156,13 @@
     <script src="./js/sr-trust-ribbon.js" defer></script>
     <!-- S&R CoreSync Enterprise Tier Matrix Controller -->
     <script src="./js/sr-tier-matrix.js" defer></script>
-    <script>window.__SR_CONTACT_ENDPOINT__ = "https://sr-lead-capture.sr-coresync.workers.dev/lead", window.__SR_CONTACT_FALLBACK__ = "http://localhost:5678/webhook/Contact", window.submitContactForm = async function (e) { e && e.preventDefault && e.preventDefault(); var n = e && e.target || document.querySelector("form.form-cta"); if (n) { var t = n.querySelector('button[type="submit"], input[type="submit"]'), o = t ? t.innerHTML || t.value : ""; t && (t.disabled = !0); var a = { name: s("contact-name", "name"), email: s("contact-email", "email"), country: s("contact-country", "country"), phone: s("contact-phone", "phone"), service: s("contact-service", "service"), budget: s("contact-budget", "budget"), message: s("contact-details", "details") || s("", "message"), lang: document.documentElement.lang || "ar", sourceUrl: location.href }, c = { clientName: a.name, email: a.email, phone: a.phone, companyName: a.country, language: (a.lang || "ar").slice(0, 8), channel: "contact-form", sourceUrl: a.sourceUrl, notes: [a.service ? "Service: " + a.service : "", a.budget ? "Budget: " + a.budget : "", a.message ? "Details: " + a.message : ""].filter(Boolean).join(" | "), website: "" }, r = !1; try { await l(window.__SR_CONTACT_ENDPOINT__, c), r = !0 } catch (e) { console.warn("Primary contact endpoint failed:", e.message); try { await l(window.__SR_CONTACT_FALLBACK__, a), r = !0 } catch (e) { console.error("Contact endpoints unavailable:", e.message) } } if (t && (t.disabled = !1, "BUTTON" === t.tagName ? t.innerHTML = o : t.value = o), r) alert("شكراً لتواصلك مع S&R CoreSync! تم استلام طلبك وسيتواصل معك الشريكان المؤسسان قريباً."), n.reset(); else { var i = ["الاسم: " + a.name, "البريد: " + a.email, "الهاتف: " + a.phone, "الدولة: " + a.country, "الخدمة: " + a.service, "الميزانية: " + a.budget, "التفاصيل: " + a.message].join("\n"); window.location.href = "mailto:info@sr-coresync.com?subject=" + encodeURIComponent("S&R CoreSync contact request") + "&body=" + encodeURIComponent(i) } } function s(e, t) { var o = document.getElementById(e) || n.querySelector('[name="' + t + '"]'); return o ? String(o.value || "").trim() : "" } async function l(e, n) { var t = await fetch(e, { method: "POST", mode: "cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(n) }); if (!t.ok) throw new Error("HTTP " + t.status); return t } }, "function" != typeof window.openPublishSoftwareModal && (window.openPublishSoftwareModal = function () { "function" == typeof window.sendDirectInfoEmail ? window.sendDirectInfoEmail("نشر البرمجيات عبر S&R CoreSync") : window.location.href = "mailto:info@sr-coresync.com?subject=" + encodeURIComponent("Publish software with S&R CoreSync") });</script>
+    <script src="./js/inline/c6b17dee2ea0.js"></script>
     <script src="./js/sr-events.js" defer></script>
 <script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
     <script src="./js/services-enhancements.js" defer></script>
     <script src="./js/sr-testimonials.js" defer></script>
     <!-- SRX:BEGIN:srx_behavior -->
-    <script>
-        try { (function () { var acts = document.querySelectorAll('.accordion-action[data-sr-call="toggleFaq"]'); for (var i = 0; i < acts.length; i++) { var a = acts[i]; if (a.hasAttribute('data-srx-kb')) continue; a.setAttribute('data-srx-kb', '1'); a.setAttribute('tabindex', '0'); a.setAttribute('role', 'button'); var sync = function (el) { return function () { el.setAttribute('aria-expanded', el.classList.contains('collapsed') ? 'false' : 'true'); }; }(a); sync(); a.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); this.click(); } }); a.addEventListener('click', function () { setTimeout(sync, 0); }); if (window.MutationObserver) { new MutationObserver(sync).observe(a, { attributes: true, attributeFilter: ['class'] }); } } })() } catch (e) { }
-        try { (function () { var sl = document.querySelector('.srx-skip-link'); if (sl && !sl.hasAttribute('data-srx-bound')) { sl.setAttribute('data-srx-bound', '1'); sl.addEventListener('click', function (e) { var t = document.getElementById('wrapper'); if (t) { e.preventDefault(); t.focus({ preventScroll: true }); t.scrollIntoView({ behavior: 'smooth', block: 'start' }); if (history.replaceState) { history.replaceState(null, '', '#wrapper'); } } }); } })() } catch (e) { }
-    </script>
+    <script src="./js/inline/8e637abbddda.js"></script>
     <!-- SRX:END:srx_behavior -->
 
 
@@ -10275,69 +10176,7 @@
     
 
     <!-- Sovereign Global Multilingual Hub Controller (Apple macOS Launchpad Edition) -->
-    <script>
-        (function () {
-            function initAppleLaunchpad() {
-                const overlay = document.getElementById('appleMacosLaunchpadOverlay');
-                const searchInput = document.getElementById('appleLaunchpadSearchInput');
-                const grid = document.getElementById('appleLaunchpadGrid');
-                if (!overlay) return;
-
-                window.toggleAppleDockLaunchpad = function (e) {
-                    if (e) {
-                        e.preventDefault();
-                        e.stopPropagation();
-                    }
-                    const isOpen = overlay.classList.contains('active');
-                    if (isOpen) {
-                        overlay.classList.remove('active');
-                        if (searchInput) {
-                            searchInput.value = '';
-                            filterCards('');
-                        }
-                    } else {
-                        overlay.classList.add('active');
-                        if (searchInput) {
-                            setTimeout(() => searchInput.focus(), 80);
-                        }
-                    }
-                };
-
-                function filterCards(query) {
-                    if (!grid) return;
-                    const q = query.toLowerCase().trim();
-                    const cards = grid.querySelectorAll('.apple-launchpad-card');
-                    cards.forEach(card => {
-                        const name = card.getAttribute('data-name') || '';
-                        const code = card.getAttribute('data-code') || '';
-                        const vat = (card.querySelector('.apple-launchpad-vat') || {}).textContent || '';
-                        if (!q || name.includes(q) || code.includes(q) || vat.toLowerCase().includes(q)) {
-                            card.classList.remove('hidden');
-                        } else {
-                            card.classList.add('hidden');
-                        }
-                    });
-                }
-
-                if (searchInput) {
-                    searchInput.addEventListener('input', (e) => filterCards(e.target.value));
-                    searchInput.addEventListener('click', (e) => e.stopPropagation());
-                }
-
-                document.addEventListener('keydown', (e) => {
-                    if (e.key === 'Escape' && overlay.classList.contains('active')) {
-                        window.toggleAppleDockLaunchpad();
-                    }
-                });
-            }
-
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', initAppleLaunchpad);
-            } else {
-                initAppleLaunchpad();
-            }
-        })();
-    </script>
+    <script src="./js/inline/749cb95e6077.js"></script>
 
 
     <!-- ======================================================================= -->
@@ -10570,32 +10409,7 @@
     <script src="./js/sr-header-support.js?v=20261102-p0-matrix" defer></script>
 
     <!-- sr-pricing-tracking: GA4-ready event tracking (no GA4 ID yet) -->
-    <script>
-        (function () {
-            function track(name, params) {
-                try {
-                    if (typeof gtag === 'function') { gtag('event', name, params || {}); }
-                    else if (window.dataLayer) { window.dataLayer.push(Object.assign({ event: name }, params || {})); }
-                    else { console.debug('[track]', name, params); }
-                } catch (e) { /* noop */ }
-            }
-            document.addEventListener('click', function (e) {
-                var el = e.target.closest('[data-track]');
-                if (!el) return;
-                track('pricing_cta_click', {
-                    plan: el.getAttribute('data-plan'),
-                    action: el.getAttribute('data-action'),
-                    section: 'pricing'
-                });
-            }, true);
-            // Track pricing tab switches
-            document.addEventListener('click', function (e) {
-                var btn = e.target.closest('[data-sr-call="switchPricingTab"]');
-                if (!btn) return;
-                track('pricing_tab_switch', { tab: (btn.getAttribute('data-sr-args') || '').replace(/[^a-z]/gi, '') });
-            }, true);
-        })();
-    </script>
+    <script src="./js/inline/e28a42718889.js"></script>
     <!-- محرك القالب السيادي الموحد للوراثة الشاملة ومتحكم حجم الخطوط والقوائم (Master Sovereign Shell Engine) -->
     <script src="./js/sr-master-shell.js"></script>
 
@@ -10783,94 +10597,7 @@
     </div>
 
     <!-- كونسول التحكم البرمجي بقائمة المزيد ونافذة تحليل الأفكار -->
-    <script>
-    /* Nav More Dropdown toggle — قائمة المزيد */
-    function toggleNavMore(e) {
-        if (e) e.stopPropagation();
-        var btn = document.getElementById('navMoreBtn');
-        var menu = document.getElementById('navMoreSubmenu');
-        if (!btn || !menu) return;
-        var isOpen = menu.classList.contains('open');
-        menu.classList.toggle('open', !isOpen);
-        btn.setAttribute('aria-expanded', String(!isOpen));
-    }
-
-    /* AI Idea Analyzer Royal Modal Controls */
-    function openIdeaModal() {
-        var modal = document.getElementById('srIdeaPromptModal');
-        if (!modal) return;
-        modal.classList.add('is-active');
-        document.body.style.overflow = 'hidden';
-        setTimeout(function() {
-            var input = document.getElementById('userIdeaInput');
-            if (input) input.focus();
-        }, 150);
-    }
-
-    function closeIdeaModal() {
-        var modal = document.getElementById('srIdeaPromptModal');
-        if (!modal) return;
-        modal.classList.remove('is-active');
-        document.body.style.overflow = '';
-    }
-
-    function submitIdeaAnalysis() {
-        var input = document.getElementById('userIdeaInput');
-        var val = input ? input.value : '';
-        if (val && val.trim()) {
-            closeIdeaModal();
-            if (typeof analyzeIdea === 'function') {
-                analyzeIdea();
-            } else if (typeof openAiEstimatorModal === 'function') {
-                openAiEstimatorModal(val);
-            }
-        } else {
-            if (input) {
-                input.focus();
-                input.style.borderColor = '#ef4444';
-                setTimeout(function() { input.style.borderColor = ''; }, 1500);
-            }
-        }
-    }
-
-    function setAndSubmitPrompt(text) {
-        var input = document.getElementById('userIdeaInput');
-        if (input) input.value = text;
-        submitIdeaAnalysis();
-    }
-
-    /* مستمعات النقر الخارجي ومفتاح Escape */
-    document.addEventListener('click', function(e) {
-        var wrap = document.getElementById('navMoreDropdown');
-        if (wrap && !wrap.contains(e.target)) {
-            var menu = document.getElementById('navMoreSubmenu');
-            var btn  = document.getElementById('navMoreBtn');
-            if (menu) menu.classList.remove('open');
-            if (btn)  btn.setAttribute('aria-expanded', 'false');
-        }
-    });
-
-    document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape') {
-            var menu = document.getElementById('navMoreSubmenu');
-            var btn  = document.getElementById('navMoreBtn');
-            if (menu) menu.classList.remove('open');
-            if (btn)  btn.setAttribute('aria-expanded', 'false');
-            closeIdeaModal();
-        }
-    });
-
-    /* التوافق مع أي رابط خارجي قد يحمل الوسم #hero-idea-banner أو #demo-estimate */
-    if (window.location.hash === '#hero-idea-banner') {
-        setTimeout(openIdeaModal, 500);
-    } else if (window.location.hash === '#demo-estimate') {
-        setTimeout(function() {
-            if (typeof openAiEstimatorModal === 'function') {
-                openAiEstimatorModal('أريد بناء متجر إلكتروني ذكي فاخر ومنظومة سحابية');
-            }
-        }, 500);
-    }
-    </script>
+    <script src="./js/inline/b27e9838297d.js"></script>
 <!-- Apple macOS Sovereign Language & Flags Dock -->
 <aside class="apple-macos-dock-wrapper" id="appleMacosDockWrapper" aria-label="Sovereign Language Quick Dock">
     <div class="apple-macos-dock" id="appleMacosDock">
@@ -11570,147 +11297,11 @@
 </footer>
 <script src="js/sr-hero-fit.js?v=20261112" defer></script>
 
-<script>
-(function(){
-  'use strict';
-  var rot = document.getElementById('hv2-rot');
-  if (rot){
-    var items = Array.prototype.slice.call(rot.children), idx = 0;
-    setInterval(function(){
-      items[idx].classList.remove('is-on');
-      idx = (idx + 1) % items.length;
-      items[idx].classList.add('is-on');
-    }, 3200);
-  }
-  var ai = document.getElementById('hv2-ai');
-  if (ai){
-    ai.addEventListener('click', function(){
-      if (typeof window.openAiEstimatorModal === 'function'){ window.openAiEstimatorModal(''); }
-      else { var t = document.getElementById('services'); if (t){ t.scrollIntoView({behavior:'smooth'}); } }
-    });
-  }
-})();
-</script>
+<script src="./js/inline/0ce887727285.js"></script>
 
-<script id="hv2-dom-order">
-(function(){
-  'use strict';
-  function apply(){
-    /* 1) الشعار إلى اليسار: نقله ليكون آخر عمود في صف الهيدر (RTL: الأخير = يسار) */
-    var row = document.querySelector('.header-row-layout');
-    var brand = row && row.querySelector('.header-col-brand');
-    if (row && brand && row.lastElementChild !== brand) {
-      row.appendChild(brand);
-      /* الصفحة تفرض order في ورقتها، فنفرض ترتيبنا مضمّناً بـ!important */
-      var navCol = row.querySelector('.header-col-nav');
-      var actCol = row.querySelector('.header-col-actions');
-      brand.style.setProperty('order', '3', 'important');
-      if (navCol) { navCol.style.setProperty('order', '1', 'important'); }
-      if (actCol) { actCol.style.setProperty('order', '2', 'important'); }
-      var heroEl = document.getElementById('hero');
-      if (heroEl) { heroEl.style.setProperty('padding-bottom', 'var(--chrome-h, 132px)', 'important'); }
-    }
-    /* 2) رصيف التواصل إلى الحافة اليمنى — نمط مضمّن بـ!important يتفوّق على أي ورقة */
-    var rail = document.querySelector('.floating-follow');
-    if (rail) {
-      rail.style.setProperty('left', 'auto', 'important');
-      rail.style.setProperty('right', '14px', 'important');
-    }
-    /* 3) زر تثبيت التطبيق: من أسفل يسار إلى الحافة اليمنى (نفس حافة الدوك) */
-    var pwa = document.getElementById('srPwaFloatingWidget');
-    if (pwa) {
-      pwa.style.setProperty('left', 'auto', 'important');
-      pwa.style.setProperty('right', '24px', 'important');
-      pwa.style.setProperty('bottom', '24px', 'important');
-    }
-    /* 4) قياس الحزام السفلي بعد ظهور شريط الموافقة */
-    measureBelt();
-  }
+<script id="hv2-dom-order" src="./js/inline/8428803787c3.js"></script>
 
-  function measureBelt(){
-    var h = 0;
-    ['srPrivacyBannerWrap', 'srQuickDockContainer'].forEach(function(id){
-      var el = document.getElementById(id);
-      if (!el) { return; }
-      var s = getComputedStyle(el);
-      if (s.display === 'none' || s.visibility === 'hidden' || s.opacity === '0') { return; }
-      h = Math.max(h, el.getBoundingClientRect().height || 0);
-    });
-    if (!h || h < 40) { h = 120; }
-    document.documentElement.style.setProperty('--chrome-h', Math.round(h + 16) + 'px');
-  }
-
-  window.__hv2Belt = measureBelt;
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', apply);
-  } else {
-    apply();
-  }
-  window.addEventListener('load', apply);
-  setTimeout(apply, 600);
-  setTimeout(apply, 1800);
-  window.addEventListener('resize', measureBelt, { passive: true });
-})();
-</script>
-
-<script id="hv2-nav-order">
-(function(){
-  'use strict';
-  /* الترتيب المتفق عليه، بمراسي الصفحة الفعلية فقط:
-     ماذا تقدّمون → بكم → احسب → منتجات جاهزة → من أنتم → المؤسسون
-     قاعدة صارمة: لا نلمس سوى <li> يحمل رابطاً مباشراً في هذه القائمة،
-     حتى لا يُسحب عنصر من قائمة «المزيد» المنسدلة. */
-  var ORDER = ['#service', '#pricing', '#roi-calculator', '#software-hub', '#about', '#founders-showcase'];
-
-  function directLink(li){
-    for (var i = 0; i < li.children.length; i++){
-      if (li.children[i].tagName === 'A') { return li.children[i]; }
-    }
-    return null;
-  }
-
-  function reorder(){
-    var ul = document.querySelector('.nav-menu-main');
-    if (!ul || ul.getAttribute('data-hv2') === 'done') { return; }
-
-    var byHref = {};
-    Array.prototype.forEach.call(ul.children, function (li) {
-      if (li.querySelector('ul')) { return; }            /* قائمة منسدلة: تُترك كما هي */
-      var a = directLink(li);
-      if (a) { byHref[a.getAttribute('href')] = li; }
-    });
-
-    var moved = 0;
-    ORDER.forEach(function (href) {
-      if (byHref[href]) { ul.appendChild(byHref[href]); moved++; }
-    });
-    if (!moved) { return; }
-
-    /* «المزيد» آخر عنصر دائماً، وإلا تصدّر القائمة بعد النقل */
-    Array.prototype.forEach.call(ul.children, function (li) {
-      if (li.querySelector('ul')) { ul.appendChild(li); }
-    });
-
-    Array.prototype.forEach.call(ul.children, function (li, i) {
-      if (li.querySelector('ul')) { return; }
-      var a = directLink(li);
-      if (!a) { return; }
-      var span = a.querySelector('span');
-      if (span) { span.textContent = ('0' + (i + 1)).slice(-2) + ' /'; }
-      a.classList.toggle('gold-accent', i === 0);
-    });
-    ul.setAttribute('data-hv2', 'done');
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', reorder);
-  } else {
-    reorder();
-  }
-  window.addEventListener('load', reorder);
-  setTimeout(reorder, 700);
-})();
-</script>
+<script id="hv2-nav-order" src="./js/inline/7afc5a7300a0.js"></script>
 <script src="js/sr-ar-numerals.js?v=20261120" defer></script>
     <script src="./js/sr-trust-glass.js?v=20261127" defer></script>
 </body>

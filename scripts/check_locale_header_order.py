@@ -43,11 +43,18 @@ def main():
         if 'id="hv2-dom-order"' not in text:
             failures.append(f"{lang}: missing #hv2-dom-order")
             continue
-        match = re.search(r'<script id="hv2-dom-order">(.*?)</script>', text, re.S | re.I)
-        if not match:
+        match = re.search(r'<script id="hv2-dom-order">(.+?)</script>', text, re.S | re.I)
+        script = match.group(1) if match else None
+        if script is None:
+            # صيغة خارجية (استخراج CSP): تتبع src نسبةً إلى مجلد الصفحة
+            ext = re.search(r'<script id="hv2-dom-order" src="([^"]+)"></script>', text, re.I)
+            if ext:
+                target = (path.parent / ext.group(1)).resolve()
+                if target.is_file():
+                    script = target.read_text(encoding="utf-8")
+        if script is None:
             failures.append(f"{lang}: #hv2-dom-order is not a script block")
             continue
-        script = match.group(1)
         missing = [token for token in REQUIRED if token not in script]
         if missing:
             failures.append(f"{lang}: script missing {missing}")

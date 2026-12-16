@@ -1,0 +1,1 @@
+document.addEventListener("DOMContentLoaded",function(){var a=document.getElementById("roiSalesRange"),b=document.getElementById("roiTeamRange");if(a&&!a.dataset.srRoiInit){a.dataset.srRoiInit="1";a.addEventListener("input",updateRoiCalc);if(b&&!b.dataset.srRoiInit){b.dataset.srRoiInit="1";b.addEventListener("input",updateRoiCalc);}updateRoiCalc();}});

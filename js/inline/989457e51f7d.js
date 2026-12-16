@@ -1,0 +1,1 @@
+(function(){var f=document.getElementById("f");f.addEventListener("change",function(){var v=f.value;document.querySelectorAll("#rows tr[data-action]").forEach(function(tr){tr.style.display=!v||tr.getAttribute("data-action")===v?"":"none";});});})();
