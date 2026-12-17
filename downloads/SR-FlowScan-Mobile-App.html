@@ -76,7 +76,7 @@
 
         <!-- File Upload Section (New Feature) -->
         <div class="upload-section">
-            <div class="upload-dropzone" id="dropZone" onclick="document.getElementById('receiptFileInput').click()" onkeydown="if(event.key==='Enter'||event.key===' ')document.getElementById('receiptFileInput').click()" tabindex="0" role="button" aria-label="تحميل ملف الفاتورة أو الإيصال">
+            <div class="upload-dropzone" id="dropZone" data-sr-call="document.getElementById" data-sr-args='["@@sr:expr:&#39;receiptFileInput&#39;).click("]' data-sr-call="clickEl" data-sr-args='["receiptFileInput"]' data-sr-if-key="Enter, " data-sr-on="keydown" tabindex="0" role="button" aria-label="تحميل ملف الفاتورة أو الإيصال">
                 <input type="file" id="receiptFileInput" class="hidden-file-input" accept="image/*,application/pdf" data-sr-call="handleFileSelect" data-sr-event="1" data-sr-ctx="window" data-sr-on="change">
                 <span class="upload-title">📂 تحميل ملف الفاتورة أو الوصل (صورة أو PDF)</span>
                 <span class="upload-desc">انقر لاختيار ملف من جهازك أو اسحب وأفلت الملف هنا للتحليل الفوري</span>
