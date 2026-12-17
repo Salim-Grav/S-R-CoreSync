@@ -153,6 +153,8 @@
         return parseTernary();
     }
 
+    window.goToHash = function (hash) { window.location.hash = hash; };
+
     function handle(el, event) {
         if (el.hasAttribute("data-sr-if-key")) {
             var want = (el.getAttribute("data-sr-if-key") || "").split(",");

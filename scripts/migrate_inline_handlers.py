@@ -82,6 +82,7 @@ CLIPBOARD_CHAIN = re.compile(
     re.S,
 )
 SIMPLE_ASSIGN = re.compile(r"^this\.(?P<target>style\.[\w-]+|[\w-]+)\s*=\s*(?P<val>'[^']*'|\"[^\"]*\"),?\s*$")
+LOCATION_ASSIGN = re.compile(r"^(?:window\.)?location\.href\s*=\s*(?P<val>'[^']*'|\"[^\"]*\")", re.S)
 WINDOW_GUARD = re.compile(
     r"^window\.(?P<name>[A-Za-z_$][\w$]*)\s*&&\s*window\.\1(?P<args>\(.*?\))\s*;?\s*$",
     re.S,
@@ -178,6 +179,30 @@ def literal_value(a):
         return json.loads(a)
     except Exception:
         return None
+
+
+def location_chain(parts, safe):
+    """Build a chain [fn(); window.location.href = '#x'] as fn + goToHash."""
+    loc = None
+    fn_part = None
+    for part in parts:
+        m = LOCATION_ASSIGN.match(part)
+        if m:
+            loc = m.group("val")
+        else:
+            fn_part = part
+    if loc is None or not fn_part:
+        return None
+    call = CALL.match(fn_part)
+    if not call or call.group(1) not in safe:
+        return None
+    spec = chain_spec(call.group(1), call.group("args"), safe)
+    if spec is None:
+        return None
+    if isinstance(spec, str):
+        spec = [spec]
+    hash_value = loc[1:-1] if len(loc) > 1 and loc[0] == loc[-1] and loc[0] in "'\"" else loc
+    return [[call.group(1), spec], ["goToHash", [hash_value]]]
 
 
 def expr_chain(parts, safe):
@@ -445,6 +470,8 @@ def build_attributes(event, value, safe):
             calls.append((call.group(1), spec))
         if not calls:
             calls = expr_chain(parts, safe)
+        if not calls:
+            calls = location_chain(parts, safe)
         if calls:
             chain_json = json.dumps(calls, ensure_ascii=False).replace("'", "&#39;")
             out = ' data-sr-chain=\'%s\'' % chain_json
