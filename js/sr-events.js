@@ -47,6 +47,112 @@
         }
     }
 
+    var SR_EXPR = "@@sr:expr:";
+    var SR_EVENT = "@@sr:event";
+    var SR_THIS = "@@sr:this";
+    var SR_TARGET = "@@sr:target";
+
+    function restoreArg(a, event, el) {
+        if (typeof a !== "string") return a;
+        if (a.indexOf(SR_EXPR) === 0) return evalExpression(a.slice(SR_EXPR.length), event, el);
+        if (a === SR_EVENT) return event || null;
+        if (a === SR_THIS) return el;
+        if (a === SR_TARGET) return event && event.target;
+        return a;
+    }
+
+    function evalExpression(expr, event, el) {
+        var pos = 0;
+        function ws() { while (pos < expr.length && /\s/.test(expr.charAt(pos))) pos++; }
+        function eat(ch) { ws(); if (expr.charAt(pos) === ch) { pos++; return true; } return false; }
+        function parseTernary() {
+            var test = parseOr();
+            if (eat("?")) {
+                var cons = parseTernary();
+                if (!eat(":")) throw new Error("expr: expected :");
+                var alt = parseTernary();
+                return test ? cons : alt;
+            }
+            return test;
+        }
+        function parseOr() {
+            var left = parseAnd();
+            while (true) {
+                ws();
+                if (expr.substr(pos, 2) === "||") { pos += 2; left = left || parseAnd(); }
+                else break;
+            }
+            return left;
+        }
+        function parseAnd() {
+            var left = parseEq();
+            while (true) {
+                ws();
+                if (expr.substr(pos, 2) === "&&") { pos += 2; left = left && parseEq(); }
+                else break;
+            }
+            return left;
+        }
+        function parseEq() {
+            var left = parsePrimary();
+            while (true) {
+                ws();
+                var op = null;
+                if (expr.substr(pos, 3) === "===") op = "===";
+                else if (expr.substr(pos, 3) === "!==") op = "!==";
+                else if (expr.substr(pos, 2) === "==") op = "==";
+                else if (expr.substr(pos, 2) === "!=") op = "!=";
+                if (!op) break;
+                pos += op.length;
+                var right = parsePrimary();
+                left = op === "===" ? left === right
+                     : op === "!==" ? left !== right
+                     : op === "==" ? left == right : left != right;
+            }
+            return left;
+        }
+        function parsePrimary() {
+            ws();
+            if (eat("(")) { var v = parseTernary(); if (!eat(")")) throw new Error("expr: expected )"); return v; }
+            var ch = expr.charAt(pos);
+            if (ch === '"' || ch === "'") {
+                var quote = ch; pos++;
+                var out = "";
+                while (pos < expr.length && expr.charAt(pos) !== quote) {
+                    if (expr.charAt(pos) === "\\" && pos + 1 < expr.length) { out += expr.charAt(pos + 1); pos += 2; }
+                    else { out += expr.charAt(pos); pos++; }
+                }
+                if (expr.charAt(pos) === quote) pos++;
+                return out;
+            }
+            if (/[0-9-]/.test(ch)) {
+                var num = /^-?\d+(?:\.\d+)?/.exec(expr.slice(pos));
+                pos += num[0].length;
+                return parseFloat(num[0]);
+            }
+            var id = /^[A-Za-z_$][\w$]*/.exec(expr.slice(pos));
+            if (!id) throw new Error("expr: unexpected " + ch);
+            pos += id[0].length;
+            var name = id[0];
+            if (name === "true") return true;
+            if (name === "false") return false;
+            if (name === "null") return null;
+            var obj = name === "event" ? event : name === "this" ? el : resolveValue(name);
+            while (true) {
+                ws();
+                if (eat(".")) {
+                    ws();
+                    var prop = /^[A-Za-z_$][\w$]*/.exec(expr.slice(pos));
+                    if (!prop) break;
+                    pos += prop[0].length;
+                    obj = obj == null ? undefined : obj[prop[0]];
+                } else break;
+            }
+            return obj;
+        }
+        return parseTernary();
+    }
+
     function handle(el, event) {
         if (el.hasAttribute("data-sr-if-key")) {
             var want = (el.getAttribute("data-sr-if-key") || "").split(",");
@@ -79,7 +185,7 @@
                 if (spec === "event") args = [event || null];
                 else if (spec === "this") args = [el];
                 else if (spec === "target") args = [event && event.target];
-                else if (Array.isArray(spec)) args = spec;
+                else if (Array.isArray(spec)) args = spec.map(function (a) { return restoreArg(a, event, el); });
                 else if (spec !== null && spec !== undefined) {
                     try { args = JSON.parse(spec); } catch (err) { args = []; }
                 }

@@ -8058,7 +8058,7 @@ html[dir="ltr"] .nav-menu-main > li{text-align:left !important}
     <!-- القائمة الجانبية الفاخرة للجوال والأجهزة اللوحية (Luxury Off-Canvas Mobile Menu) -->
     <div class="offcanvas-menu" id="mobileMenu" aria-hidden="true" role="dialog" aria-modal="true">
         <div class="offcanvas-menu-header">
-            <div class="brand-logo-site brand-logo-preview-trigger" onclick="closeMobileMenu(); openLogoLightbox(event)" role="button" tabindex="0" title="S&amp;R CoreSync - انقر لعرض الشعار بالكامل">
+            <div class="brand-logo-site brand-logo-preview-trigger" data-sr-chain='[["closeMobileMenu", []], ["openLogoLightbox", "event"]]' role="button" tabindex="0" title="S&amp;R CoreSync - انقر لعرض الشعار بالكامل">
                 <img src="../assets/sr-badge-official-192w.webp"
                                         srcset="../assets/sr-badge-official-64w.webp 64w, ../assets/sr-badge-official-96w.webp 96w, ../assets/sr-badge-official-192w.webp 192w" alt="S&amp;R CoreSync Official Sovereign Emblem" class="brand-emblem-img-sm" width="42" height="42" loading="lazy" decoding="async" />
                 <div class="logo-text-title"><span>S&amp;R</span> CORESYNC</div>
@@ -8098,10 +8098,10 @@ html[dir="ltr"] .nav-menu-main > li{text-align:left !important}
             </div>
         </div>
         <div class="offcanvas-actions-footer">
-            <button type="button" class="tf-btn btn-vip-header w-100 justify-content-center py-2" onclick="closeMobileMenu(); openExecutiveBookingModal();">
+            <button type="button" class="tf-btn btn-vip-header w-100 justify-content-center py-2" data-sr-chain='[["closeMobileMenu", []], ["openExecutiveBookingModal", []]]'>
                 <span>حجز استشارة تنفيذية خاصة 👔</span>
             </button>
-            <button type="button" class="tf-btn btn-portal-header w-100 justify-content-center py-2" onclick="closeMobileMenu(); openClientPortalModal();">
+            <button type="button" class="tf-btn btn-portal-header w-100 justify-content-center py-2" data-sr-chain='[["closeMobileMenu", []], ["openClientPortalModal", []]]'>
                 <span>بوابة العملاء الآمنة 🔐</span>
             </button>
             <a href="https://wa.me/31618111116" target="_blank" rel="noopener noreferrer" class="tf-btn header-whatsapp-btn w-100 justify-content-center py-2">
@@ -9013,7 +9013,7 @@ html[dir="ltr"] .nav-menu-main > li{text-align:left !important}
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 8"/></svg>
                     <span>دخول بيئة النظام التجريبي التفاعلي الكامل</span>
                 </a>
-                <button type="button" class="sr-exec-btn exec-stage-btn-glass sr-demo-modal-custom-tour-btn" onclick="closeLiveDemoQuickModal(); openExecutiveBookingModal('both');">
+                <button type="button" class="sr-exec-btn exec-stage-btn-glass sr-demo-modal-custom-tour-btn" data-sr-chain='[["closeLiveDemoQuickModal", []], ["openExecutiveBookingModal", ["both"]]]'>
                     <span>طلب جولة حية مخصصة لشركتك</span>
                 </button>
             </div>
@@ -9355,7 +9355,7 @@ html[dir="ltr"] .nav-menu-main > li{text-align:left !important}
                 </div>
 
                 <div class="sw-action-row sw-action-row--nomargin">
-                    <button type="button" class="sw-btn-exe-dl" onclick="closeSoftwareCheckoutModal(); openSoftwareLiveApp('taxsync');">
+                    <button type="button" class="sw-btn-exe-dl" data-sr-chain='[["closeSoftwareCheckoutModal", []], ["openSoftwareLiveApp", ["taxsync"]]]'>
                         <span>⚡ تشغيل فوري في المتصفح</span>
                     </button>
                     <a id="checkoutSuccessZipBtn" href="../downloads/SR-TaxSync-Web-App.html" download="SR-TaxSync-Web-App.html" class="sw-btn-primary-dl">

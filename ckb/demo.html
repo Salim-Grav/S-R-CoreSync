@@ -1677,7 +1677,7 @@
                         <option value="استشارات مالية وحوكمة">استشارات مالية وحوكمة</option>
                     </select>
                 </div>
-                            <button type="button" class="table-action-btn w-100 justify-content-center mb-3 ds-u26" onclick="closeSoftwareModal(); openDesktopSimulatorModal(currentActiveSoftware ? currentActiveSoftware.id || 'taxsync' : 'taxsync');">
+                            <button type="button" class="table-action-btn w-100 justify-content-center mb-3 ds-u26" data-sr-chain='[["closeSoftwareModal", []], ["openDesktopSimulatorModal", ["@@sr:expr:currentActiveSoftware ? currentActiveSoftware.id || &#39;taxsync&#39; : &#39;taxsync&#39;"]]]'>
                 🖥️ تشغيل المحاكي التفاعلي داخل المتصفح (Live Desktop Sandbox)
             </button>
             <div class="modal-form-actions">
@@ -1917,7 +1917,7 @@
 
             <div class="modal-form-actions">
                 <button type="button" class="btn-return-main" data-sr-call="closeSoftwareModal">داخستن</button>
-                <button type="button" class="btn-secondary-glow" onclick="closeSoftwareModal(); openSoftwareLiveApp(currentActiveSoftware ? currentActiveSoftware.id || 'taxsync' : 'taxsync');">
+                <button type="button" class="btn-secondary-glow" data-sr-chain='[["closeSoftwareModal", []], ["openSoftwareLiveApp", ["@@sr:expr:currentActiveSoftware ? currentActiveSoftware.id || &#39;taxsync&#39; : &#39;taxsync&#39;"]]]'>
                     ⚡ تشغيل فوري في المتصفح
                 </button>
                 <button type="button" class="btn-secondary-glow" id="modalBtnDownload" data-sr-call="triggerSoftwareDownload">

@@ -135,6 +135,78 @@ def chain_spec(name, args_text, safe):
     return literals
 
 
+MARK_EXPR = "@@sr:expr:"
+MARK_EVENT = "@@sr:event"
+MARK_THIS = "@@sr:this"
+MARK_TARGET = "@@sr:target"
+
+
+def split_args(text):
+    args, buf, depth, quote = [], "", 0, None
+    for ch in text:
+        if quote:
+            buf += ch
+            if ch == quote:
+                quote = None
+            continue
+        if ch in "'\"":
+            quote = ch
+            buf += ch
+            continue
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+        if ch == "," and depth == 0:
+            args.append(buf.strip())
+            buf = ""
+        else:
+            buf += ch
+    if buf.strip():
+        args.append(buf.strip())
+    return args
+
+
+def literal_value(a):
+    if a == "true":
+        return True
+    if a == "false":
+        return False
+    if a == "null":
+        return None
+    try:
+        return json.loads(a)
+    except Exception:
+        return None
+
+
+def expr_chain(parts, safe):
+    """Build a chain step list, marking non-literal arguments for the engine."""
+    steps = []
+    for part in parts:
+        call = CALL.match(part)
+        if not call or call.group(1) not in safe:
+            return None
+        arg_text = call.group("args").strip()
+        args = split_args(arg_text) if arg_text else []
+        spec = []
+        for a in args:
+            if a == "event":
+                spec.append(MARK_EVENT)
+            elif a == "this":
+                spec.append(MARK_THIS)
+            elif a == "target":
+                spec.append(MARK_TARGET)
+            else:
+                val = literal_value(a)
+                if val is None and a != "null":
+                    spec.append(MARK_EXPR + a)
+                else:
+                    spec.append(val)
+        steps.append([call.group(1), spec])
+    return steps
+
+
 def parse_arguments(raw):
     """Split the argument list into (literals, special) or return None."""
     text = raw.strip()
@@ -226,6 +298,8 @@ def safe_functions():
         "pick", "handleFileSelect", "sendReq", "calculate", "calculateTax",
         "print", "pay", "syncErp", "exportJson", "exportXml",
         "exportBelastingdienstXml", "encrypt", "decrypt",
+        "openExecutiveBookingModal", "openDesktopSimulatorModal", "openLogoLightbox",
+        "openClientPortalModal", "openSoftwareLiveApp",
     }
     safe |= SAFE_EXTRA
     for _name in SAFE_EXTRA:
@@ -369,6 +443,8 @@ def build_attributes(event, value, safe):
                 calls = []
                 break
             calls.append((call.group(1), spec))
+        if not calls:
+            calls = expr_chain(parts, safe)
         if calls:
             chain_json = json.dumps(calls, ensure_ascii=False).replace("'", "&#39;")
             out = ' data-sr-chain=\'%s\'' % chain_json
