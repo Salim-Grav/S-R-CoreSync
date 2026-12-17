@@ -3043,7 +3043,7 @@ html[dir="ltr"] .nav-menu-main > li{text-align:left !important}
 
     <!-- زر العودة للأعلى (Floating Back-to-Top) -->
     <div class="floating-actions">
-        <button id="goTop" aria-label="العودة إلى الأعلى" onclick="window.scrollTo({top: 0, behavior: 'smooth'});">
+        <button id="goTop" aria-label="العودة إلى الأعلى" data-sr-call="window.scrollTo" data-sr-args='["@@sr:expr:{top: 0, behavior: &#39;smooth&#39;}"]'>
             <span class="border-progress"></span>
             <span class="ic-wrap">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 15l-6-6-6 6"/></svg>
@@ -7680,7 +7680,7 @@ html[dir="ltr"] .nav-menu-main > li{text-align:left !important}
                                 <h4 id="demo-sync-title">تمت مزامنة بياناتك من المنصة السحابية التجريبية بنجاح!</h4>
                                 <p id="demo-sync-desc">تم ملء نوع الخدمة والميزانية ونبذة المشروع تلقائياً بناءً على ما اخترته في الجلسة التجريبية.</p>
                             </div>
-                            <button type="button" class="demo-sync-close" onclick="document.getElementById('demo-sync-banner').style.display='none'" aria-label="داخستن">✕</button>
+                            <button type="button" class="demo-sync-close" data-sr-call="setElStyle" data-sr-args='["demo-sync-banner", "display", "none"]' aria-label="داخستن">✕</button>
                         </div>
                         <form class="form-cta" data-sr-call="submitContactForm" data-sr-event="1" data-sr-on="submit" data-success-msg="شكرًا لتواصلك مع S&R CoreSync! تم استلام طلبك وسيتواصل معك الشريكان المؤسسان خلال ساعات قليلة." data-error-msg="حدث خطأ أثناء الإرسال. يرجى المحاولة مرة أخرى أو التواصل عبر info@sr-coresync.com">
                             <div class="form-content">

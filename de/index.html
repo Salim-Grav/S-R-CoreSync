@@ -1866,7 +1866,7 @@ html[dir="ltr"] .srf{direction:ltr}
 
     <!-- Floating Back to Top Button -->
     <div class="floating-actions">
-        <button id="goTop" aria-label="Back to top" onclick="window.scrollTo({top: 0, behavior: 'smooth'});">
+        <button id="goTop" aria-label="Back to top" data-sr-call="window.scrollTo" data-sr-args='["@@sr:expr:{top: 0, behavior: &#39;smooth&#39;}"]'>
             <span class="border-progress"></span>
             <span class="ic-wrap">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 15l-6-6-6 6"/></svg>

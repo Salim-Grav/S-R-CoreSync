@@ -82,6 +82,13 @@ CLIPBOARD_CHAIN = re.compile(
     re.S,
 )
 SIMPLE_ASSIGN = re.compile(r"^this\.(?P<target>style\.[\w-]+|[\w-]+)\s*=\s*(?P<val>'[^']*'|\"[^\"]*\"),?\s*$")
+DOM_STYLE_ASSIGN = re.compile(
+    r"^document\.getElementById\(['\"](?P<id>[^'\"]*)['\"]\)\.style\.(?P<prop>[\w-]+)\s*=\s*(?P<val>'[^']*'|\"[^\"]*\")\s*;?\s*$"
+)
+IF_CLICK = re.compile(
+    r"^if\s*\((.*?)\)\s*document\.getElementById\(['\"](?P<id>[^'\"]*)['\"]\)\.click\(\)\s*;?\s*$",
+    re.S,
+)
 LOCATION_ASSIGN = re.compile(r"^(?:window\.)?location\.href\s*=\s*(?P<val>'[^']*'|\"[^\"]*\")", re.S)
 WINDOW_GUARD = re.compile(
     r"^window\.(?P<name>[A-Za-z_$][\w$]*)\s*&&\s*window\.\1(?P<args>\(.*?\))\s*;?\s*$",
@@ -203,6 +210,30 @@ def location_chain(parts, safe):
         spec = [spec]
     hash_value = loc[1:-1] if len(loc) > 1 and loc[0] == loc[-1] and loc[0] in "'\"" else loc
     return [[call.group(1), spec], ["goToHash", [hash_value]]]
+
+
+def call_expr_attrs(name, args_text, event, prevent=False):
+    args = split_args(args_text) if args_text.strip() else []
+    spec = []
+    for a in args:
+        if a == "event":
+            spec.append(MARK_EVENT)
+        elif a == "this":
+            spec.append(MARK_THIS)
+        elif a == "target":
+            spec.append(MARK_TARGET)
+        else:
+            val = literal_value(a)
+            spec.append(val if (val is not None or a == "null") else MARK_EXPR + a)
+    out = ' data-sr-call="%s"' % name
+    out += " data-sr-args='%s'" % json.dumps(spec, ensure_ascii=False).replace("'", "&#39;")
+    if name in WINDOW_CTX_FUNCS:
+        out += ' data-sr-ctx="window"'
+    if prevent:
+        out += ' data-sr-prevent="1"'
+    if event != "click":
+        out += ' data-sr-on="%s"' % event
+    return out
 
 
 def expr_chain(parts, safe):
@@ -403,7 +434,7 @@ def build_attributes(event, value, safe):
         call_path = method.group("owner") + "." + method.group("method")
         parsed = parse_arguments(method.group("args"))
         if parsed is None:
-            return None
+            return call_expr_attrs(call_path, method.group("args"), event, False)
         literals, special = parsed
         out = ' data-sr-call="%s"' % call_path
         if literals:
@@ -454,6 +485,19 @@ def build_attributes(event, value, safe):
         if target.startswith("style."):
             return ' data-sr-set-style="%s" data-sr-value=\'%s\'' % (target[6:], val)
         return ' data-sr-set="%s" data-sr-value=\'%s\'' % (target, val)
+
+    dom = DOM_STYLE_ASSIGN.match(text.strip())
+    if dom:
+        args = [dom.group("id"), dom.group("prop"), dom.group("val")[1:-1]]
+        return ' data-sr-call="setElStyle" data-sr-args=\'%s\'' % (
+            json.dumps(args, ensure_ascii=False).replace("'", "&#39;"))
+
+    click = IF_CLICK.match(text)
+    if click:
+        keys = re.findall(r"event\.key\s*===\s*['\"]([^'\"]+)['\"]", click.group(1))
+        if keys:
+            return ' data-sr-call="clickEl" data-sr-args=\'[%s]\' data-sr-if-key="%s" data-sr-on="%s"' % (
+                json.dumps(click.group("id")), ",".join(keys), event)
 
     parts = split_statements(text)
     if len(parts) == 2:
@@ -522,7 +566,7 @@ def build_attributes(event, value, safe):
 
     parsed = parse_arguments(call.group('args'))
     if parsed is None:
-        return None
+        return call_expr_attrs(name, call.group('args'), event, False)
     literals, special = parsed
 
     out = ' data-sr-call="%s"' % name

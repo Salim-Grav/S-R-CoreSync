@@ -130,6 +130,33 @@
                 pos += num[0].length;
                 return parseFloat(num[0]);
             }
+            if (ch === "{") {
+                pos++;
+                var obj = {};
+                ws();
+                if (eat("}")) return obj;
+                while (true) {
+                    ws();
+                    var key;
+                    if (expr.charAt(pos) === '"' || expr.charAt(pos) === "'") {
+                        var q = expr.charAt(pos); pos++; key = "";
+                        while (pos < expr.length && expr.charAt(pos) !== q) { key += expr.charAt(pos); pos++; }
+                        if (expr.charAt(pos) === q) pos++;
+                    } else {
+                        var km = /^[A-Za-z_$][\w$]*/.exec(expr.slice(pos));
+                        if (!km) break;
+                        key = km[0]; pos += key.length;
+                    }
+                    ws();
+                    if (!eat(":")) break;
+                    obj[key] = parseTernary();
+                    ws();
+                    if (eat(",")) continue;
+                    break;
+                }
+                eat("}");
+                return obj;
+            }
             var id = /^[A-Za-z_$][\w$]*/.exec(expr.slice(pos));
             if (!id) throw new Error("expr: unexpected " + ch);
             pos += id[0].length;
@@ -154,6 +181,8 @@
     }
 
     window.goToHash = function (hash) { window.location.hash = hash; };
+    window.setElStyle = function (id, prop, value) { var el = document.getElementById(id); if (el) el.style.setProperty(prop, value); };
+    window.clickEl = function (id) { var el = document.getElementById(id); if (el) el.click(); };
 
     function handle(el, event) {
         if (el.hasAttribute("data-sr-if-key")) {
@@ -224,6 +253,7 @@
         else if (mode === "first") args = [el].concat(args);
 
         if (el.hasAttribute("data-sr-prevent") && event && event.preventDefault) event.preventDefault();
+        args = args.map(function (a) { return restoreArg(a, event, el); });
         fn.apply(thisArg, args);
     }
 
