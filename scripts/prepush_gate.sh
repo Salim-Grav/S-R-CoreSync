@@ -80,17 +80,15 @@ steps=(
   # requires the avatar image to load in every tested locale.
   "node scripts/check_form_runtime.mjs"
   # Runtime guards for the global header and responsive matrix, using the
-  # shared scripts/runtime_locales.json list. The gate runs the full 28;
-  # default CI uses a 10-locale smoke, and runtime-expanded.yml runs 28.
+  # shared scripts/runtime_locales.json list. The gate runs the fast 10-locale
+  # x 2-width smoke (same as `npm run resp:fast`) so a pre-push stays quick.
+  # The full 28-locale x 4-width matrix runs in
+  # .github/workflows/runtime-expanded.yml (manual / weekly) - NOT on every
+  # push - so complete coverage remains, but a normal push stays fast.
   # They catch drift that static build parity cannot see (order, rail/PWA sizes,
   # 390px, and the dock/founder overlap).
   "node scripts/check_header_runtime.mjs"
-  # [2026-12-18] fast responsive smoke (10 runtime locales x 2 widths) runs
-  # BEFORE the full 28x4 matrix so an obvious overflow/overlap fails the gate
-  # early instead of after the slow full matrix. Same suite as
-  # `npm run resp:fast`; the full matrix still runs below for completeness.
   "npm run resp:fast"
-  "node scripts/check_responsive_runtime.mjs"
   # [2026-12-07 — البند 25ب] حارس الاتجاه: قاعدة فيزيائية بلا انعكاس rtl
   # تنحرف بصمت على صفحات ar/ckb/ku. لا يطالب بالوصول إلى صفر (٣١٤ عنصراً
   # معروفاً في خط الأساس، أغلبها حزم جاهزة) بل يمنع النمو. لا نظير له في
