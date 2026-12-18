@@ -85,6 +85,11 @@ steps=(
   # They catch drift that static build parity cannot see (order, rail/PWA sizes,
   # 390px, and the dock/founder overlap).
   "node scripts/check_header_runtime.mjs"
+  # [2026-12-18] fast responsive smoke (10 runtime locales x 2 widths) runs
+  # BEFORE the full 28x4 matrix so an obvious overflow/overlap fails the gate
+  # early instead of after the slow full matrix. Same suite as
+  # `npm run resp:fast`; the full matrix still runs below for completeness.
+  "npm run resp:fast"
   "node scripts/check_responsive_runtime.mjs"
   # [2026-12-07 — البند 25ب] حارس الاتجاه: قاعدة فيزيائية بلا انعكاس rtl
   # تنحرف بصمت على صفحات ar/ckb/ku. لا يطالب بالوصول إلى صفر (٣١٤ عنصراً
