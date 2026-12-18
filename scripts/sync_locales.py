@@ -55,6 +55,58 @@ def write(p, s):
     open(p, 'w', encoding='utf-8', newline='').write(s)
 
 
+from html.parser import HTMLParser
+
+# Attributes that legitimately carry translated text (ignored when comparing hero structure)
+_TEXT_ATTRS = {
+    'alt', 'title', 'placeholder', 'value', 'content',
+    'aria-label', 'aria-labelledby', 'aria-describedby',
+}
+
+
+class _HeroStruct(HTMLParser):
+    """Tag/attribute skeleton of a fragment; text nodes are ignored (translation)."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.out = []
+
+    def _attrs(self, attrs):
+        return tuple(sorted((k, v) for k, v in attrs if k not in _TEXT_ATTRS))
+
+    def handle_starttag(self, tag, attrs):
+        self.out.append(('<', tag.lower(), self._attrs(attrs)))
+
+    def handle_startendtag(self, tag, attrs):
+        self.out.append(('</', tag.lower(), self._attrs(attrs)))
+
+    def handle_endtag(self, tag):
+        self.out.append(('>', tag.lower()))
+
+
+def _structure(frag):
+    frag = frag.replace('./assets/', '\x00').replace('../assets/', '\x00')
+    p = _HeroStruct()
+    p.feed(frag)
+    return p.out
+
+
+def _region(page, begin, end):
+    if begin in page and end in page:
+        return page[page.index(begin) + len(begin): page.index(end)]
+    return None
+
+
+def _hero_struct(page):
+    frag = _region(page, BEGIN, END)
+    return _structure(frag) if frag is not None else None
+
+
+def _css_port(page):
+    m = re.search(r'(<style id="hv2-port">)(.*?)(</style>)', page, re.S)
+    return m.group(2) if m else None
+
+
 def master_parts():
     s = read(MASTER)
     if BEGIN in s:
@@ -117,7 +169,11 @@ def sync_page(lang, hero_tpl, css_tpl, table, dry):
         s = s[:k] + '<style id="hv2-port">' + nl + css + nl + '</style>' + nl + s[k:]
 
     if dry:
-        return lang, 'DRIFT' if s != read(p) else 'ok'
+        # Hero is translated per-locale on purpose: compare its STRUCTURE (tags/attrs,
+        # text ignored) not raw text. The style layer must still match exactly.
+        same = (_hero_struct(s) == _hero_struct(read(p))
+                and _css_port(s) == _css_port(read(p)))
+        return lang, 'ok' if same else 'DRIFT'
     if s != read(p):
         write(p, s)
         return lang, action
