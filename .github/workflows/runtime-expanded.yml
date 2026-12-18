@@ -1,8 +1,12 @@
 name: Runtime Expanded 28
 
-# Full 28-locale browser coverage. Kept out of the push workflow so normal
-# CI stays fast; run manually after a batch, or weekly as a safety net.
+# Full 28-locale browser coverage. Runs on every push/PR (so a push that
+# breaks a 28-only locale is caught immediately) plus manual or weekly as a
+# safety net. This is heavier than the default ci.yml smoke; it is the full
+# browser matrix the gate no longer runs locally.
 on:
+  push:
+  pull_request:
   workflow_dispatch:
   schedule:
     - cron: '0 3 * * 1' # Mondays 03:00 UTC
