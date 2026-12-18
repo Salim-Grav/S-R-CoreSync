@@ -68,19 +68,25 @@ def describe(full_path):
         return '?'
 
 
+def _strip_csp_meta(data):
+    """Remove the build-injected CSP meta tag so the integrity comparison
+    ignores the deterministic transformation prepare_publish_set applies to
+    _site (GitHub Pages ignores _headers, so the strict CSP travels as a meta
+    tag in the publish artifact only)."""
+    import re as _re
+    return _re.sub(rb'\n?\s*<meta http-equiv="Content-Security-Policy"[^>]*>', b'', data)
+
+
 def differs(staged_path, tree_path):
-    """True when the artefact copy is not byte-identical to the working tree."""
+    """True when the artefact copy is not identical to the working tree,
+    ignoring the single deterministic CSP-meta injection the publish build applies."""
     try:
-        if os.path.getsize(staged_path) != os.path.getsize(tree_path):
-            return True
         with open(staged_path, 'rb') as a, open(tree_path, 'rb') as b:
-            while True:
-                chunk_a = a.read(1 << 16)
-                chunk_b = b.read(1 << 16)
-                if chunk_a != chunk_b:
-                    return True
-                if not chunk_a:
-                    return False
+            data_a = a.read()
+            data_b = b.read()
+        if _strip_csp_meta(data_a) == _strip_csp_meta(data_b):
+            return False
+        return data_a != data_b
     except OSError:
         return True
 
