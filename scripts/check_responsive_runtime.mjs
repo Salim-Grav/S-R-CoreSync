@@ -111,8 +111,39 @@ async function evalJs(send, expression) {
     return r?.result?.value;
 }
 
-const WIDTHS = [1366, 1920, 2560, 390];
+// CLI:  node check_responsive_runtime.mjs [--locales a,b,c] [--widths 1366,390] [--full]
+//   --locales  comma-separated locale list (default: all runtime_locales.json responsive set)
+//   --widths   comma-separated viewport widths (default: 1366/1920/2560/390)
+//   --full     force the full 28-locale x 4-width matrix (overrides --locales/--widths)
+// Env overrides still work: SR_RESPONSIVE_LOCALES, SR_WIDTHS.
+function parseArgs(argv) {
+    const out = { locales: null, widths: null, full: false, help: false };
+    for (let i = 0; i < argv.length; i++) {
+        const a = argv[i];
+        if (a === '--full') out.full = true;
+        else if (a === '--help' || a === '-h') out.help = true;
+        else if (a === '--locales') out.locales = argv[++i];
+        else if (a === '--widths') out.widths = argv[++i];
+        else if (a.startsWith('--locales=')) out.locales = a.slice(11);
+        else if (a.startsWith('--widths=')) out.widths = a.slice(9);
+    }
+    return out;
+}
+const ARGV = parseArgs(process.argv.slice(2));
 
+if (ARGV.help) {
+    console.log(`Usage: node check_responsive_runtime.mjs [--locales a,b,c] [--widths 1366,390] [--full]
+  --locales  comma-separated locale list (default: all responsive locales in runtime_locales.json)
+  --widths   comma-separated viewport widths (default: 1366/1920/2560/390)
+  --full     force the full 28-locale x 4-width matrix
+  -h, --help show this help
+Env: SR_RESPONSIVE_LOCALES, SR_WIDTHS, SR_SITE_DIR`);
+    process.exit(0);
+}
+
+const WIDTHS = (ARGV.widths ? ARGV.widths.split(',').map(Number).filter(Number.isFinite)
+        : (process.env.SR_WIDTHS?.split(',').map(Number).filter(Number.isFinite)))
+    || [1366, 1920, 2560, 390];
 const MEASURE = `(() => {
     const vw = window.innerWidth;
     const doc = document.documentElement;
@@ -187,8 +218,11 @@ const profile = mkdtempSync(join(tmpdir(), 'sr-responsive-'));
 let browser; let failed = 0;
 try {
     browser = await launch(profile);
-    const locales = process.env.SR_RESPONSIVE_LOCALES?.split(',') || LOCALES.responsive;
-        console.log(`LOCALES responsive (${locales.length}): ${locales.join(',')}`);
+    const locales = ARGV.full
+            ? LOCALES.responsive
+            : (ARGV.locales ? ARGV.locales.split(',') : (process.env.SR_RESPONSIVE_LOCALES?.split(',') || LOCALES.responsive));
+        const all = ARGV.full || (!ARGV.locales && !process.env.SR_RESPONSIVE_LOCALES);
+        if (all) console.log(`LOCALES responsive (${locales.length}): ${locales.join(',')}`);
         for (const locale of locales) {
             const result = await check(`http://127.0.0.1:${PORT}/${locale}/`);
             if (result.problems.length) {
