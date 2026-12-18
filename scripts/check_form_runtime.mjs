@@ -70,16 +70,39 @@ async function json(path) {
     return r.json();
 }
 
-async function launch(profile) {
+async function launchOnce(profile) {
     const child = spawn(BROWSER, [
         '--headless=new', '--remote-debugging-address=127.0.0.1', '--disable-gpu', '--no-sandbox',
         '--disable-dev-shm-usage', '--no-first-run', '--no-default-browser-check', '--disable-extensions',
         '--disable-background-networking', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, 'about:blank',
     ], { stdio: ['ignore', 'pipe', 'pipe'] });
+    let stderr = '';
+    child.stderr?.on('data', (d) => { stderr += d.toString().slice(0, 4000); });
     for (let i = 0; i < 60; i++) {
+        if (child.exitCode !== null) break; // died early -> retry
         try { await json('/json/version'); return child; } catch { await sleep(250); }
     }
-    child.kill(); throw new Error('browser did not start');
+    child.kill();
+    const err = new Error('browser did not start' + (stderr ? ': ' + stderr.trim().split('\n').slice(0, 3).join(' | ') : ''));
+    err.stderr = stderr;
+    throw err;
+}
+
+// Retry transient Chromium spawn failures (sandbox/shm contention on CI) so a
+// single blip cannot red the build; a genuinely broken binary still fails.
+async function launch(profile) {
+    const MAX = 3;
+    let last;
+    for (let attempt = 1; attempt <= MAX; attempt++) {
+        try {
+            return await launchOnce(profile);
+        } catch (e) {
+            last = e;
+            console.log(`[launch] attempt ${attempt}/${MAX} failed: ${e.message}`);
+            if (attempt < MAX) await sleep(1500);
+        }
+    }
+    throw last;
 }
 
 async function openPage(url) {
