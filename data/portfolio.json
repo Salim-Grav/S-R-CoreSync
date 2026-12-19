@@ -1,0 +1,21 @@
+{
+  "_comment": "Single source of truth for the portfolio/works. Pages are generated from this file (see scripts/build_portfolio.py) instead of being duplicated by hand across locales. Add/remove an entry here to update or delete it everywhere in one batch. Keep 'role', 'description' and official 'links' explicit so visitors and other project owners are not confused.",
+  "entries": [
+    {
+      "id": "example-project",
+      "title": { "en": "Example Project", "ar": "مشروع مثال" },
+      "role": "Design & build",
+      "description": {
+        "en": "Short description: nature of the work, your role, and the outcome.",
+        "ar": "وصف قصير: طبيعة العمل، دورك، والنتيجة."
+      },
+      "tags": ["web", "branding"],
+      "links": {
+        "official": "https://example.com",
+        "repo": ""
+      },
+      "images": [],
+      "locales": ["en", "ar"]
+    }
+  ]
+}
