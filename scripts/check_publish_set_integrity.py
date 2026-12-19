@@ -28,6 +28,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from publish_set import REQUIRED_PUBLISHED  # noqa: E402
+from gitutil import git as _git  # Windows-safe git resolver (avoids WinError 5)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STAGE = os.path.join(ROOT, '_site')
@@ -42,10 +43,8 @@ MAX_ARTEFACT_MB = float(os.environ.get('SR_MAX_SITE_MB', '300'))
 
 def head_paths():
     """Every path tracked at HEAD, as repository-relative POSIX strings."""
-    result = subprocess.run(
-        ['git', '-C', ROOT, 'ls-tree', '-r', '--name-only', '-z', 'HEAD'],
-        stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False,
-    )
+    result = _git('-C', ROOT, 'ls-tree', '-r', '--name-only', '-z', 'HEAD',
+                  stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
     if result.returncode != 0:
         sys.stderr.write('git ls-tree failed: %s\n'
                          % result.stderr.decode('utf-8', 'replace').strip())
