@@ -87,7 +87,10 @@ def inject_meta_csp(stage):
             if not name.lower().endswith('.html'):
                 continue
             path = os.path.join(dirpath, name)
-            doc = io.open(path, encoding='utf-8', errors='ignore').read()
+            # newline='' on read keeps the file's original CRLF/LF so the staged
+            # artefact stays byte-identical to the working tree (the integrity
+            # gate compares bytes after stripping the injected CSP meta).
+            doc = io.open(path, encoding='utf-8', errors='ignore', newline='').read()
             if 'Content-Security-Policy' in doc:
                 continue
             m = re.search(r'<head[^>]*>', doc, re.I)
