@@ -95,6 +95,11 @@ steps=(
   # ci.yml بعد، لأن إضافة خطوة هناك تحتاج توكن workflow.
   "$PY scripts/check_direction_guard.py"
   "$PY scripts/check_site_links.py"
+  # [2026-12-19 — الاقتراح 3/10] حارس النظافة: يمنع بقايا مرجع خارجية
+  # (dananajmam-bundle/dananajmam.com/1:1 Replica/Matching Dana/danana|jmah)،
+  # وتسرب ملفات مسودة/نسخ احتياطية (drafts/ experiments/ *.bak *.orig *.tmp)،
+  # وغياب توثيق تراخيص الأصول (ASSETS-LICENSES.md). حاجب قبل السنتل.
+  "$PY scripts/check_publish_hygiene.py"
   "$PY scripts/sentinel_i18n.py"
   # [2026-11-26 — الاقتراح 23] اختبارات الخلفية/ـAI: كانت 230 اختباراً خارج البوابة،
   # فأي انحدار خلفي لا يوقف الدفع. تُشغّل بمفسّر المشروع نفسه.

@@ -84,8 +84,43 @@ class _HeroStruct(HTMLParser):
         self.out.append(('>', tag.lower()))
 
 
-def _structure(frag):
-    frag = frag.replace('./assets/', '\x00').replace('../assets/', '\x00')
+def _canon_url(url, base):
+    """Resolve a relative asset/resource URL against its file's directory (base) and return a
+    root-relative canonical form, so '../assets/x' (sub-locale) and './assets/x' (root) compare
+    equal WITHOUT modifying the path strings written in the files themselves."""
+    if not url:
+        return url
+    if re.match(r'^(#|data:|javascript:|mailto:|tel:)', url):
+        return url
+    if url.startswith('//') or re.match(r'^[a-zA-Z][a-zA-Z0-9+.-]*:', url):
+        return url  # protocol-relative or absolute URL (not file-relative)
+    if url.startswith('/'):
+        return os.path.normpath(url)  # already root-relative
+    abs_p = os.path.normpath(os.path.join(base, url)).replace('\\', '/')
+    root = ROOT.replace('\\', '/').rstrip('/')
+    if abs_p == root:
+        return '/'
+    if abs_p.startswith(root + '/'):
+        return '/' + abs_p[len(root)+1:]
+    return abs_p
+
+
+def _canon_fragment(frag, base):
+    def _rep(m):
+        return m.group(1) + '="' + _canon_url(m.group(2), base) + '"'
+    frag = re.sub(r'(src|href)="([^"]*)"', _rep, frag)
+    frag = re.sub(r'url\(\s*([^)\s]+)\s*\)', lambda m: 'url(' + _canon_url(m.group(1), base) + ')', frag)
+    return frag
+
+
+def _css_norm(css):
+    """Normalize line endings + trailing whitespace so cosmetic CRLF/LF differences don't read as drift."""
+    css = css.replace('\r\n', '\n').replace('\r', '\n')
+    return '\n'.join(line.rstrip() for line in css.split('\n'))
+
+
+def _structure(frag, base=None):
+    frag = _canon_fragment(frag, base) if base is not None else frag.replace('./assets/', '\x00').replace('../assets/', '\x00')
     p = _HeroStruct()
     p.feed(frag)
     return p.out
@@ -97,9 +132,9 @@ def _region(page, begin, end):
     return None
 
 
-def _hero_struct(page):
+def _hero_struct(page, base=None):
     frag = _region(page, BEGIN, END)
-    return _structure(frag) if frag is not None else None
+    return _structure(frag, base) if frag is not None else None
 
 
 def _css_port(page):
@@ -170,9 +205,12 @@ def sync_page(lang, hero_tpl, css_tpl, table, dry):
 
     if dry:
         # Hero is translated per-locale on purpose: compare its STRUCTURE (tags/attrs,
-        # text ignored) not raw text. The style layer must still match exactly.
-        same = (_hero_struct(s) == _hero_struct(read(p))
-                and _css_port(s) == _css_port(read(p)))
+        # text ignored) not raw text. Relative asset/resource paths are resolved against
+        # each file's own location (../assets/ in a sub-locale == ./assets/ at root)
+        # without touching the files. The style layer must match modulo line endings/whitespace.
+        base = os.path.dirname(p)
+        same = (_hero_struct(s, base) == _hero_struct(read(p), base)
+                and _css_norm(_css_port(s)) == _css_norm(_css_port(read(p))))
         return lang, 'ok' if same else 'DRIFT'
     if s != read(p):
         write(p, s)

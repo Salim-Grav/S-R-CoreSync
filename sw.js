@@ -19,7 +19,7 @@ const CRITICAL_ASSETS = [
   './assets/logo-neon-icon.svg',
   './assets/sr-emblem-gold-luxury.webp',
   './assets/about-founder-poster.webp',
-  './css/dananajmah-bundle.min.css',
+  './css/sr-core-bundle.min.css',
   './css/enterprise-suite.min.css',
   './css/concierge.css',
   './css/sr-analytics.css',

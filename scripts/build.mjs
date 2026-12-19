@@ -44,7 +44,18 @@ if (existsSync(twCli)) {
     }
     console.log('  ✅ Tailwind CSS compiled to css/tailwind.generated.css.');
 }
-const pyBin = existsSync('.venv/Scripts/python.exe') ? '.venv/Scripts/python.exe' : 'python';
+let pyBin = existsSync('.venv/Scripts/python.exe') ? '.venv/Scripts/python.exe' : 'python';
+// The lxml-based parity/sentinel checks need lxml. If the default interpreter lacks it, install it into that
+// interpreter; if pip is unavailable, fall back to a known lxml-capable python (Windows paths, since node resolves them).
+const hasLxml = (py) => spawnSync(py, ['-c', 'import lxml'], { stdio: 'ignore' }).status === 0;
+if (!hasLxml(pyBin)) {
+    console.log('ℹ️  Installing lxml into', pyBin, '...');
+    spawnSync(pyBin, ['-m', 'pip', 'install', '--quiet', '--break-system-packages', 'lxml'], { stdio: 'inherit' });
+    if (!hasLxml(pyBin)) {
+        const lxmlPy = ['C:/Program Files/Python314/python', 'C:/Users/msali/AppData/Local/Programs/Python/Python312/python'].find(p => existsSync(p) && hasLxml(p));
+        if (lxmlPy) { pyBin = lxmlPy; console.log('ℹ️  Using lxml-capable python:', pyBin); }
+    }
+}
 spawnSync(pyBin, ['scripts/build_csp.py'], { stdio: 'inherit' });
 
 // 4. Prepare Publish Set & Verify CSP Hashes
