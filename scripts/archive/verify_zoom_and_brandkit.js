@@ -58,7 +58,7 @@ async function testZoomAndBrandKit() {
 
         await new Promise(r => setTimeout(r, 1500));
 
-        // 1. Switch to Identity tab and open SARLOR modal
+        // 1. Switch to Identity tab and open OASIS modal
         const openResult = await call('Runtime.evaluate', {
             expression: `
             (function() {
@@ -69,7 +69,7 @@ async function testZoomAndBrandKit() {
                 if (typeof openCurrentProjectModal === 'function') {
                     openCurrentProjectModal();
                 } else if (typeof openProjectModal === 'function') {
-                    openProjectModal('sarlor');
+                    openProjectModal('oasis');
                 }
                 
                 const modal = document.getElementById('projectModal');
@@ -101,7 +101,7 @@ async function testZoomAndBrandKit() {
                 if (firstItem) {
                     firstItem.click();
                 } else if (typeof openImageZoom === 'function') {
-                    openImageZoom('./assets/work-3.webp', 'SARLOR • فحص تفاصيل الشعار والعرض بدقة 4K');
+                    openImageZoom('./assets/work-3.webp', 'OASIS • فحص تفاصيل الشعار والعرض بدقة 4K');
                 }
                 // Zoom in twice for 4K magnification
                 if (typeof zoomIn === 'function') {

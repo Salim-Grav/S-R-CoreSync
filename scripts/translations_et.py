@@ -14,8 +14,8 @@ ET = {
  'Universaalne platvorm igale kogukonnale, ühingule või liidule: kohandatud veebiportaal ja mobiilirakendus sinu identiteedi all liikmete, sündmuste ja teenuste haldamiseks AI-põhise juriidilise assistendiga.',
  'Complete software engines built and operated in live production in the Netherlands, now available for any community, clinic, or bakery worldwide — under your brand, logo, and language.':
  'Valmis tarkvaramootorid, mis on ehitatud ja mida käitatakse tootmises Hollandis – nüüd saadaval igale kogukonnale, kliinikule või pagariärile üle maailma sinu brändi, logo ja keele all.',
- 'Designed the full brand identity for Sarlor, an artisanal Syrian eatery in the Netherlands specializing in authentic Levantine pastries, manakish, and handcrafted flatbreads...':
- 'Kavandas täieliku brändiidentiteedi Sarlorile, Hollandi süüria käsitöököögile, mis on spetsialiseerunud levanti päritolu saiakesele, manakishile ja käsitsi valmistatud lamedale leivale...',
+ 'Designed the full brand identity for Oasis, an artisanal Syrian eatery in the Netherlands specializing in authentic Levantine pastries, manakish, and handcrafted flatbreads...':
+ 'Kavandas täieliku brändiidentiteedi Oasisile, Hollandi süüria käsitöököögile, mis on spetsialiseerunud levanti päritolu saiakesele, manakishile ja käsitsi valmistatud lamedale leivale...',
  'The study highlights rapid capital payback within 2 months, converting routine administrative overhead into high-velocity operational capacity and scalable enterprise growth.':
  'Uuring näitab kiiret kapitali tasuvust kahe kuu jooksul, muutes rutiinsed halduskulud kiire toimimise võimekuseks ja skaleeruvaks ettevõtte kasvuks.',
  'No complicated specifications required. Tap the microphone to speak, or write your concept. Our system will analyze your idea and engineer an executive roadmap in seconds.':

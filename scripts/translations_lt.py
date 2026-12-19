@@ -14,8 +14,8 @@ LT = {
  'Universali platforma bet kuriai bendruomenei, asociacijai ar federacijai: individualus interneto portalas ir mobilioji programėlė su jūsų identitetu, skirta nariams, renginiams ir paslaugoms valdyti naudojant DI teisinį asistentą.',
  'Complete software engines built and operated in live production in the Netherlands, now available for any community, clinic, or bakery worldwide — under your brand, logo, and language.':
  'Užbaigti programinės įrangos varikliai, sukurti ir naudojami produkcijoje Nyderlanduose – dabar prieinami bet kuriai bendruomenei, klinikai ar kepyklai visame pasaulyje pagal jūsų prekės ženklą, logotipą ir kalbą.',
- 'Designed the full brand identity for Sarlor, an artisanal Syrian eatery in the Netherlands specializing in authentic Levantine pastries, manakish, and handcrafted flatbreads...':
- 'Sukūrė visą prekės ženklo identitetą „Sarlor“ – Nyderlandų sirų amatininkų valgyklai, besispecializuojančiai autentiškuose levantietiškuose kepiniuose, manakish ir rankų darbo plokščiose duonelėse...',
+ 'Designed the full brand identity for Oasis, an artisanal Syrian eatery in the Netherlands specializing in authentic Levantine pastries, manakish, and handcrafted flatbreads...':
+ 'Sukūrė visą prekės ženklo identitetą „Oasis“ – Nyderlandų sirų amatininkų valgyklai, besispecializuojančiai autentiškuose levantietiškuose kepiniuose, manakish ir rankų darbo plokščiose duonelėse...',
  'The study highlights rapid capital payback within 2 months, converting routine administrative overhead into high-velocity operational capacity and scalable enterprise growth.':
  'Tyrimas rodo greitą kapitalo atsipirkimą per 2 mėnesius, rutinines administravimo išlaidas paverčiant didelės spartos veiklos pajėgumais ir mastelio verslo augimu.',
  'No complicated specifications required. Tap the microphone to speak, or write your concept. Our system will analyze your idea and engineer an executive roadmap in seconds.':

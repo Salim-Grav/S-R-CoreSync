@@ -68,26 +68,6 @@
                     ]
                 },
                 {
-                    id: "sarlor",
-                    name: "SARLOR",
-                    subtitle: "هوية بصرية لمطعم وفطائر سورية في هولندا",
-                    heroImg: "./assets/work-3.webp",
-                    tags: ["الهوية البصرية", "تصميم الشعار", "تصميم العبوات والتغليف"],
-                    year: "2024",
-                    client: "SARLOR",
-                    type: "هوية بصرية",
-                    loc: "هولندا",
-                    preview: null,
-                    desc: "صممت الهوية البصرية لمطعم Sarlor السوري في هولندا والمتخصص في الفطائر والمناقيش والبيتزا الشرق أوسطية. يتضمن الشعار حرف O مصمماً على هيئة شريحة بيتزا مع خطوط منحنية ترمز إلى السرعة والحركة لتعكس خدمة التوصيل السريع، وتمنح ألوان الأحمر والأصفر والكريمي إحساساً بالدفء والشهية وهوية عصرية وأصيلة تناسب السوق الأوروبية.",
-                    quote: "نظام بصري متقن بإيقاع قوي وصور معبرة وتجربة لا تُنسى.",
-                    kpiConversion: '+165%', kpiSpeed: '—', kpiSales: '+3.2x قيمة العلامة',
-                    techs: ['Illustrator', 'Figma', 'Vector Identity', 'Brand Guidelines'],
-                    gallery: [
-                        "./assets/work-3.webp",
-                        "./assets/service-identity-3d.jpg"
-                    ]
-                },
-                {
                     id: "oasis",
                     name: "Oasis",
                     subtitle: "تصميم هوية بصرية فاخرة وأدلة العلامة التجارية",
@@ -149,28 +129,6 @@
                 }
             ],
             websites: [
-                {
-                    id: "hintham",
-                    name: "Shoarma Hintham",
-                    subtitle: "متجر وتطبيق ويب للطلبات السريعة وبوابة دفع iDEAL بهولندا",
-                    heroImg: "./assets/work-web-hintham.jpg",
-                    tags: ["موقع وتطبيق ويب", "سلة طلبات فورية", "بوابة دفع iDEAL", "Next.js 15"],
-                    year: "2025",
-                    client: "Shoarma Hintham Restaurant",
-                    type: "موقع وتطبيق ويب للتوصيل",
-                    loc: "سيرتوخيمبوس، هولندا",
-                    preview: "https://shoarma-hintham.com",
-                    previewLabel: "shoarma-hintham.com",
-                    desc: "تصميم وتطوير موقع إلكتروني ومنظومة طلبات طعام سريعة مع تكامل الدفع عبر iDEAL وبطاقات الائتمان، ونظام إدارة مطبخ ذكي ولوحة تحكم فورية للطلبات بدون عمولات المنصات الخارجية.",
-                    quote: "رفع نسبة الطلبات المباشرة بنسبة 45% وحقق تجربة مستخدم فورية وسلسة للعملاء.",
-                    kpiConversion: '+185%', kpiSpeed: '0.34s', kpiSales: '+4.2x',
-                    techs: ['Next.js 15', 'iDEAL & Stripe', 'TailwindCSS', 'Kitchen WMS', 'Apple Pay'],
-                    gallery: [
-                        "./assets/work-web-hintham.jpg",
-                        "./assets/service-website-3d.jpg",
-                        "./assets/service-ecommerce-3d.jpg"
-                    ]
-                },
                 {
                     id: "reinigung",
                     name: "NA Reinigung",

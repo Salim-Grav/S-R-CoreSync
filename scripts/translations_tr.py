@@ -14,8 +14,8 @@ TR = {
  'Her topluluk, dernek veya federasyon için evrensel platform: üyeleri, etkinlikleri ve hizmetleri yapay zekâ hukuk asistanıyla yönetmek üzere kendi kimliğinizle özel web portalı ve mobil uygulama.',
  'Complete software engines built and operated in live production in the Netherlands, now available for any community, clinic, or bakery worldwide — under your brand, logo, and language.':
  'Hollanda’da canlı üretimde kurulmuş ve işletilen eksiksiz yazılım motorları; artık dünya genelinde her topluluk, klinik veya fırın için kendi markanız, logonuz ve dilinizle kullanılabilir.',
- 'Designed the full brand identity for Sarlor, an artisanal Syrian eatery in the Netherlands specializing in authentic Levantine pastries, manakish, and handcrafted flatbreads...':
- 'Hollanda’da otantik Levant börekleri, manakish ve el yapımı yassı ekmekler konusunda uzmanlaşmış Suriyeli zanaatkâr lokantası Sarlor için eksiksiz marka kimliğini tasarladı...',
+ 'Designed the full brand identity for Oasis, an artisanal Syrian eatery in the Netherlands specializing in authentic Levantine pastries, manakish, and handcrafted flatbreads...':
+ 'Hollanda’da otantik Levant börekleri, manakish ve el yapımı yassı ekmekler konusunda uzmanlaşmış Suriyeli zanaatkâr lokantası Oasis için eksiksiz marka kimliğini tasarladı...',
  'The study highlights rapid capital payback within 2 months, converting routine administrative overhead into high-velocity operational capacity and scalable enterprise growth.':
  'Çalışma, sermayenin 2 ay içinde hızla geri döndüğünü gösteriyor; rutin idari yükleri yüksek hızlı operasyonel kapasiteye ve ölçeklenebilir kurumsal büyümeye dönüştürüyor.',
  'No complicated specifications required. Tap the microphone to speak, or write your concept. Our system will analyze your idea and engineer an executive roadmap in seconds.':

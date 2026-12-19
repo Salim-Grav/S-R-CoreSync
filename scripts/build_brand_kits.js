@@ -20,58 +20,6 @@ const path = require('path');
 const { execSync } = require('child_process');
 
 const brands = {
-    sarlor: {
-        id: 'sarlor',
-        name: 'SARLOR',
-        tagline: 'Fatayer & Mana\'ish • Artisanal Syrian Eatery',
-        primaryColor: '#c82333',
-        secondaryColor: '#d4af37',
-        accentColor: '#f9d342',
-        darkColor: '#0a0d0c',
-        year: '2024',
-        client: 'SARLOR Restaurant Netherlands',
-        svgEmblem: `
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 200" width="100%" height="100%">
-            <defs>
-                <linearGradient id="sarlorGold" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#f5e1a4" />
-                    <stop offset="50%" stop-color="#d4af37" />
-                    <stop offset="100%" stop-color="#9a7b4f" />
-                </linearGradient>
-                <linearGradient id="sarlorCrimson" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stop-color="#e62e3d" />
-                    <stop offset="100%" stop-color="#b31221" />
-                </linearGradient>
-                <filter id="goldGlow" x="-20%" y="-20%" width="140%" height="140%">
-                    <feGaussianBlur stdDeviation="6" result="blur" />
-                    <feComposite in="SourceGraphic" in2="blur" operator="over" />
-                </filter>
-            </defs>
-            <rect width="100%" height="100%" fill="none"/>
-            <g transform="translate(40, 30)">
-                <!-- Main Stylized Typography -->
-                <text x="0" y="85" font-family="'Alexandria', 'Montserrat', sans-serif" font-size="82" font-weight="900" fill="url(#sarlorCrimson)" letter-spacing="4">SARL</text>
-                
-                <!-- Pizza Slice Emblem inside O -->
-                <g transform="translate(245, 12)">
-                    <path d="M 35 10 L 68 75 A 38 38 0 0 1 2 75 Z" fill="url(#sarlorGold)" stroke="#b31221" stroke-width="4" filter="url(#goldGlow)"/>
-                    <!-- Pizza Pepperonis / Olives -->
-                    <circle cx="35" cy="45" r="5" fill="#78111a"/>
-                    <circle cx="24" cy="62" r="4" fill="#0b0f0e"/>
-                    <circle cx="46" cy="60" r="4.5" fill="#2d572c"/>
-                    <!-- Speed Crust Lines -->
-                    <path d="M 62 72 Q 35 84 8 72" stroke="#f5e1a4" stroke-width="5" fill="none" stroke-linecap="round"/>
-                </g>
-                
-                <text x="325" y="85" font-family="'Alexandria', 'Montserrat', sans-serif" font-size="82" font-weight="900" fill="url(#sarlorCrimson)" letter-spacing="4">R</text>
-                
-                <!-- Elegant Tagline -->
-                <line x1="5" y1="120" x2="135" y2="120" stroke="url(#sarlorGold)" stroke-width="2.5" stroke-linecap="round"/>
-                <text x="215" y="125" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="16" font-weight="600" fill="url(#sarlorGold)" letter-spacing="7">FATAYER &amp; MANA'ISH</text>
-                <line x1="295" y1="120" x2="425" y2="120" stroke="url(#sarlorGold)" stroke-width="2.5" stroke-linecap="round"/>
-            </g>
-        </svg>`
-    },
     oasis: {
         id: 'oasis',
         name: 'OASIS',

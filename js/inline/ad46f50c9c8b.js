@@ -2,7 +2,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             const canvas = document.getElementById('sr3DCanvas');
             const viewer = new SR3DMockupViewer(canvas, {
-                model: 'sarlor',
+                model: 'oasis',
                 material: 'gold_foil',
                 lighting: 'studio_gold',
                 autoRotate: true

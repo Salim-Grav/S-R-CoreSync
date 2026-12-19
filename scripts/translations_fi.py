@@ -21,8 +21,8 @@ FI = {
  'Complete software engines built and operated in live production in the Netherlands, now available for any community, clinic, or bakery worldwide — under your brand, logo, and language.':
  'Valmiit ohjelmistomoottorit, jotka on rakennettu ja joita on ajettu tuotannossa Alankomaissa – nyt saatavilla mille tahansa yhteisölle, klinikalle tai leipomolle maailmanlaajuisesti omalla brändilläsi, logollasi ja kielelläsi.',
 
- 'Designed the full brand identity for Sarlor, an artisanal Syrian eatery in the Netherlands specializing in authentic Levantine pastries, manakish, and handcrafted flatbreads...':
- 'Suunnittelin täydellisen brändi-identiteetin Sarlorille, alankomaalaiselle syyrialaiselle käsityöravintolalle, joka on erikoistunut levanttilaisiin leivonnaisiin, manakishiin ja käsin tehtyihin litteisiin leipiin...',
+ 'Designed the full brand identity for Oasis, an artisanal Syrian eatery in the Netherlands specializing in authentic Levantine pastries, manakish, and handcrafted flatbreads...':
+ 'Suunnittelin täydellisen brändi-identiteetin Oasisille, alankomaalaiselle syyrialaiselle käsityöravintolalle, joka on erikoistunut levanttilaisiin leivonnaisiin, manakishiin ja käsin tehtyihin litteisiin leipiin...',
 
  'The study highlights rapid capital payback within 2 months, converting routine administrative overhead into high-velocity operational capacity and scalable enterprise growth.':
  'Selvitys osoittaa nopean pääoman takaisinmaksun kahdessa kuukaudessa ja muuttaa rutiininomaiset hallintokulut nopean toiminnan kapasiteetiksi ja skaalautuvaksi yrityskasvuksi.',

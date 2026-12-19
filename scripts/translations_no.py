@@ -21,8 +21,8 @@ NO = {
  'Complete software engines built and operated in live production in the Netherlands, now available for any community, clinic, or bakery worldwide — under your brand, logo, and language.':
  'Komplette programvaremotorer bygget og driftet i produksjon i Nederland, nå tilgjengelige for ethvert fellesskap, enhver klinikk eller ethvert bakeri verden over — under din merkevare, logo og språk.',
 
- 'Designed the full brand identity for Sarlor, an artisanal Syrian eatery in the Netherlands specializing in authentic Levantine pastries, manakish, and handcrafted flatbreads...':
- 'Utviklet den komplette merkevareidentiteten for Sarlor, et syrisk håndverksspisested i Nederland med spesialitet i levantinske bakverk, manakish og håndlagde flate brød...',
+ 'Designed the full brand identity for Oasis, an artisanal Syrian eatery in the Netherlands specializing in authentic Levantine pastries, manakish, and handcrafted flatbreads...':
+ 'Utviklet den komplette merkevareidentiteten for Oasis, et syrisk håndverksspisested i Nederland med spesialitet i levantinske bakverk, manakish og håndlagde flate brød...',
 
  'The study highlights rapid capital payback within 2 months, converting routine administrative overhead into high-velocity operational capacity and scalable enterprise growth.':
  'Analysen viser rask tilbakebetaling av kapitalen innen 2 måneder, og gjør rutinemessige administrasjonskostnader om til høyhastighets driftskapasitet og skalerbar vekst.',

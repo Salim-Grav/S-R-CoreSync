@@ -14,8 +14,8 @@ LV = {
  'Universāla platforma jebkurai kopienai, biedrībai vai federācijai: pielāgots tīmekļa portāls un mobilā lietotne ar jūsu identitāti biedru, pasākumu un pakalpojumu pārvaldībai ar MI juridisko asistentu.',
  'Complete software engines built and operated in live production in the Netherlands, now available for any community, clinic, or bakery worldwide — under your brand, logo, and language.':
  'Gatavi programmatūras dzinēji, kas izstrādāti un darbojas produkcijā Nīderlandē — tagad pieejami jebkurai kopienai, klīnikai vai maiznīcai visā pasaulē ar jūsu zīmolu, logotipu un valodu.',
- 'Designed the full brand identity for Sarlor, an artisanal Syrian eatery in the Netherlands specializing in authentic Levantine pastries, manakish, and handcrafted flatbreads...':
- 'Izstrādāju pilnu zīmola identitāti Sarlor — Nīderlandes sīriešu amatniecības ēdnīcai, kas specializējas autentiskos levantīniešu konditorejas izstrādājumos, manakish un rokām gatavotās plakanmaizēs...',
+ 'Designed the full brand identity for Oasis, an artisanal Syrian eatery in the Netherlands specializing in authentic Levantine pastries, manakish, and handcrafted flatbreads...':
+ 'Izstrādāju pilnu zīmola identitāti Oasis — Nīderlandes sīriešu amatniecības ēdnīcai, kas specializējas autentiskos levantīniešu konditorejas izstrādājumos, manakish un rokām gatavotās plakanmaizēs...',
  'The study highlights rapid capital payback within 2 months, converting routine administrative overhead into high-velocity operational capacity and scalable enterprise growth.':
  'Pētījums parāda strauju kapitāla atmaksāšanos 2 mēnešu laikā, pārvēršot ikdienas administratīvās izmaksas ātrdarbīgas darbības kapacitātē un mērogojamā uzņēmuma izaugsmē.',
  'No complicated specifications required. Tap the microphone to speak, or write your concept. Our system will analyze your idea and engineer an executive roadmap in seconds.':

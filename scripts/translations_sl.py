@@ -14,8 +14,8 @@ SL = {
  'Univerzalna platforma za vsako skupnost, društvo ali zvezo: portal po meri in mobilna aplikacija pod vašo identiteto za upravljanje članov, dogodkov in storitev s pravnim pomočnikom UI.',
  'Complete software engines built and operated in live production in the Netherlands, now available for any community, clinic, or bakery worldwide — under your brand, logo, and language.':
  'Celoviti programski motorji, zgrajeni in v produkciji upravljani na Nizozemskem, zdaj na voljo vsaki skupnosti, kliniki ali pekarni po svetu — pod vašo blagovno znamko, logotipom in jezikom.',
- 'Designed the full brand identity for Sarlor, an artisanal Syrian eatery in the Netherlands specializing in authentic Levantine pastries, manakish, and handcrafted flatbreads...':
- 'Oblikoval celovito blagovno identiteto za Sarlor, sirsko rokodelsko gostilno na Nizozemskem, specializirano za pristno levantinsko pecivo, manakish in ročno izdelan ploščat kruh...',
+ 'Designed the full brand identity for Oasis, an artisanal Syrian eatery in the Netherlands specializing in authentic Levantine pastries, manakish, and handcrafted flatbreads...':
+ 'Oblikoval celovito blagovno identiteto za Oasis, sirsko rokodelsko gostilno na Nizozemskem, specializirano za pristno levantinsko pecivo, manakish in ročno izdelan ploščat kruh...',
  'The study highlights rapid capital payback within 2 months, converting routine administrative overhead into high-velocity operational capacity and scalable enterprise growth.':
  'Študija izpostavlja hitro povrnitev kapitala v dveh mesecih ter pretvarja rutinske administrativne stroške v hitro operativno zmogljivost in razširljivo rast podjetja.',
  'No complicated specifications required. Tap the microphone to speak, or write your concept. Our system will analyze your idea and engineer an executive roadmap in seconds.':

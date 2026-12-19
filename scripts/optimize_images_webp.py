@@ -55,7 +55,6 @@ TARGETS = [
     'service-ai-automation-3d',
     'service-finance-advisory-3d',
     'service-cybersecurity-3d',
-    'work-web-hintham',
     'work-web-cleaning',
     'work-omnibakery-hero',
     'work-healthbridge-hero',

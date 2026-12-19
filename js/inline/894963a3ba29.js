@@ -47,26 +47,6 @@
         const projectsDB = {
             identity: [
                 {
-                    id: "sarlor",
-                    name: "SARLOR",
-                    subtitle: "Visual Identity for Syrian Artisan Eatery & Bakery in the Netherlands",
-                    heroImg: "../assets/work-3.webp",
-                    tags: ["Visual Identity", "Logo Architecture", "Packaging Design"],
-                    year: "2024",
-                    client: "SARLOR",
-                    type: "Visual Brand Identity",
-                    loc: "The Netherlands",
-                    preview: null,
-                    desc: "Crafted a sophisticated visual identity for Sarlor, an artisan eatery in the Netherlands specializing in Middle Eastern pastries, manakish, and stone-baked pizza. The logo integrates the letter 'O' as a pizza slice with aerodynamic curves symbolizing rapid delivery, complemented by warm crimson, amber gold, and cream tones tailored for the European gastronomic landscape.",
-                    quote: "A masterfully balanced visual system with strong culinary rhythm and lasting commercial impact.",
-                    kpiConversion: '+165%', kpiSpeed: '—', kpiSales: '+3.2x brand value',
-                    techs: ['Illustrator', 'Figma', 'Vector Identity', 'Brand Guidelines'],
-                    gallery: [
-                        "../assets/work-3.webp",
-                        "../assets/service-identity-3d.jpg"
-                    ]
-                },
-                {
                     id: "oasis",
                     name: "Oasis",
                     subtitle: "Luxury Brand Identity & Comprehensive Guidelines Architecture",
@@ -128,26 +108,6 @@
                 }
             ],
             websites: [
-                {
-                    id: "hintham",
-                    name: "Shoarma Hintham",
-                    subtitle: "Full-Stack Food Commerce Platform with iDEAL & Instant Logistics",
-                    heroImg: "../assets/work-web-hintham.jpg",
-                    tags: ["E-Commerce", "iDEAL Integration", "Real-Time Kitchen Display"],
-                    year: "2024",
-                    client: "Shoarma Hintham Restaurant",
-                    type: "Web Application & Ordering Engine",
-                    loc: "'s-Hertogenbosch, Netherlands",
-                    preview: "https://shoarma-hintham.com",
-                    previewLabel: "shoarma-hintham.com",
-                    desc: "Engineered an independent direct-ordering web platform featuring sub-second checkout, automated kitchen ticket dispatch, and native iDEAL/card processing, liberating the business from third-party marketplace commissions.",
-                    quote: "Increased direct online orders by 45% while providing an effortless, instant customer checkout experience.",
-                    gallery: [
-                        "../assets/work-web-hintham.jpg",
-                        "../assets/service-website-3d.jpg",
-                        "../assets/service-ecommerce-3d.jpg"
-                    ]
-                },
                 {
                     id: "reinigung",
                     name: "NA Reinigung",
