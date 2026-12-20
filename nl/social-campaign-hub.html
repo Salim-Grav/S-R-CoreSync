@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="nl" dir="ltr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة إطلاق وجدولة الحملات التسويقية 8K | S&R CoreSync Omnichannel Launchpad</title>
+    <meta name="description" content="منصة وجدولة الحملات التسويقية الرسمية الموحدة لشركة S&R CoreSync عبر 9 منصات تواصل اجتماعي بالمعرف الموحد @SRCoreSync بدقة 8K">
+    <link rel="canonical" href="https://sr-coresync.com/social-campaign-hub.html">
+    <meta name="robots" content="index, follow">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="S&amp;R CoreSync">
+    <meta property="og:title" content="منصة إطلاق وجدولة الحملات التسويقية 8K | S&amp;R CoreSync Omnichannel Launchpad">
+    <meta property="og:description" content="منصة وجدولة الحملات التسويقية الرسمية الموحدة لشركة S&amp;R CoreSync عبر 9 منصات تواصل اجتماعي بالمعرف الموحد @SRCoreSync بدقة 8K">
+    <meta property="og:url" content="https://sr-coresync.com/social-campaign-hub.html">
+    <meta property="og:image" content="https://sr-coresync.com/assets/og/og-software.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="S&amp;R CoreSync - منصة إطلاق وجدولة الحملات التسويقية 8K | S&amp;R CoreSync Omnichannel Launchpad">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://sr-coresync.com/assets/og/og-software.jpg">
+    <link rel="icon" type="image/png" href="./assets/favicon-96.png">
+
+    <!-- Fonts -->
+    <link rel="stylesheet" href="./assets/fonts/gf/fonts.css?v=20261122">
+
+    <style>
+        :root {
+            --bg-dark: #020705;
+            --bg-card: rgba(8, 22, 17, 0.85);
+            --bg-card-hover: rgba(14, 34, 26, 0.95);
+            --gold-primary: #d4af37;
+            --gold-bright: #f3dfba;
+            --gold-glow: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.35);
+            --border-gold: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.25);
+            --border-hover: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.7);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --glass-blur: blur(14px);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(var(--sr-gold-rgb, 212, 175, 55), 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 85% 75%, rgba(16, 185, 129, 0.06) 0%, transparent 50%),
+                linear-gradient(180deg, #020705 0%, #03120c 100%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-family: 'Cairo', 'Outfit', sans-serif;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .hub-header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(2, 7, 5, 0.9);
+            -webkit-backdrop-filter: var(--glass-blur);
+            backdrop-filter: var(--glass-blur);
+            border-bottom: 1px solid var(--border-gold);
+            padding: 14px 24px;
+        }
+
+        .header-inner {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .brand-link {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            text-decoration: none;
+        }
+
+        .brand-emblem {
+            width: 44px;
+            height: 44px;
+            filter: drop-shadow(0 0 10px var(--gold-glow));
+        }
+
+        .brand-title {
+            font-family: 'Outfit', 'Cairo', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--gold-bright), var(--gold-primary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-sub {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 18px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            border: 1px solid var(--border-gold);
+            background: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.08);
+            color: var(--gold-bright);
+        }
+
+        .btn-action:hover {
+            background: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.2);
+            border-color: var(--gold-primary);
+            box-shadow: 0 0 20px rgba(var(--sr-gold-rgb, 212, 175, 55), 0.25);
+            transform: translateY(-1px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--gold-primary), #9a7d52);
+            color: #020705;
+            border-color: var(--gold-bright);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--gold-bright), var(--gold-primary));
+            color: #020705;
+        }
+
+        /* Hero */
+        .hub-hero {
+            max-width: 1600px;
+            margin: 40px auto 20px;
+            padding: 0 24px;
+            text-align: center;
+        }
+
+        .hero-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            border-radius: 999px;
+            background: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.12);
+            border: 1px solid var(--border-gold);
+            font-size: 0.88rem;
+            color: var(--gold-bright);
+            margin-bottom: 16px;
+        }
+
+        .hero-title {
+            font-size: 2.3rem;
+            font-weight: 900;
+            line-height: 1.3;
+            margin-bottom: 14px;
+            background: linear-gradient(135deg, #ffffff 40%, var(--gold-bright) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-desc {
+            max-width: 900px;
+            margin: 0 auto 30px;
+            color: var(--text-muted);
+            font-size: 1.05rem;
+        }
+
+        /* Campaign Strategy Roadmap Bar */
+        .campaign-timeline-box {
+            max-width: 1600px;
+            margin: 0 auto 40px;
+            padding: 24px 32px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, rgba(8, 26, 19, 0.9), rgba(4, 14, 10, 0.9));
+            border: 1px solid var(--border-gold);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .timeline-phase {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 12px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(var(--sr-gold-rgb, 212, 175, 55), 0.15);
+        }
+
+        .timeline-phase.active {
+            border-color: var(--gold-primary);
+            background: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.1);
+        }
+
+        .timeline-num {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--gold-primary);
+            color: #020705;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .timeline-info h4 {
+            font-size: 0.98rem;
+            font-weight: 800;
+            color: var(--gold-bright);
+            margin-bottom: 4px;
+        }
+
+        .timeline-info p {
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        /* Filter Controls */
+        .hub-controls {
+            max-width: 1600px;
+            margin: 0 auto 30px;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .filter-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .verified-handle-banner {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .verified-handle-banner strong {
+            color: var(--gold-bright);
+        }
+
+        .filter-btn {
+            background: rgba(6, 18, 14, 0.8);
+            border: 1px solid var(--border-gold);
+            color: var(--text-muted);
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-family: inherit;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--gold-primary);
+            color: #020705;
+            border-color: var(--gold-bright);
+            box-shadow: 0 0 15px rgba(var(--sr-gold-rgb, 212, 175, 55), 0.35);
+        }
+
+        /* Campaign Cards Grid */
+        .campaign-grid {
+            max-width: 1600px;
+            margin: 0 auto 80px;
+            padding: 0 24px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(480px, 1fr));
+            gap: 28px;
+        }
+
+        @media (max-width: 600px) {
+            .campaign-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .campaign-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-gold);
+            border-radius: 18px;
+            overflow: hidden;
+            -webkit-backdrop-filter: var(--glass-blur);
+            backdrop-filter: var(--glass-blur);
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+        }
+
+        .campaign-card:hover {
+            border-color: var(--border-hover);
+            transform: translateY(-4px);
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6), 0 0 25px rgba(var(--sr-gold-rgb, 212, 175, 55), 0.2);
+        }
+
+        .card-header {
+            padding: 18px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(var(--sr-gold-rgb, 212, 175, 55), 0.15);
+            background: rgba(0, 0, 0, 0.25);
+        }
+
+        .card-platform-tag {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 1.05rem;
+            color: #ffffff;
+        }
+
+        .card-handle-badge {
+            font-size: 0.8rem;
+            padding: 3px 10px;
+            background: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.15);
+            border: 1px solid var(--border-gold);
+            border-radius: 999px;
+            color: var(--gold-bright);
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .card-body {
+            padding: 24px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--gold-bright);
+            margin-bottom: 10px;
+        }
+
+        /* Lang tabs */
+        .lang-tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 8px;
+        }
+
+        .lang-tab-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 4px 10px;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .lang-tab-btn.active {
+            background: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.2);
+            color: var(--gold-bright);
+        }
+
+        .post-text-box {
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 14px;
+            font-size: 0.9rem;
+            color: #cbd5e1;
+            line-height: 1.6;
+            margin-bottom: 16px;
+            min-height: 120px;
+            white-space: pre-line;
+            -webkit-user-select: all;
+            user-select: all;
+        }
+
+        .card-asset-preview {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px;
+            border-radius: 10px;
+            background: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.06);
+            border: 1px solid rgba(var(--sr-gold-rgb, 212, 175, 55), 0.2);
+            margin-bottom: 18px;
+        }
+
+        .card-asset-img {
+            width: 70px;
+            height: 48px;
+            border-radius: 6px;
+            object-fit: cover;
+            border: 1px solid rgba(var(--sr-gold-rgb, 212, 175, 55), 0.3);
+        }
+
+        .card-asset-meta {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .card-asset-meta strong {
+            color: #ffffff;
+            display: block;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: auto;
+            border-top: 1px solid rgba(var(--sr-gold-rgb, 212, 175, 55), 0.15);
+            padding-top: 16px;
+        }
+
+        .btn-post-action {
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 14px;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            font-weight: 800;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            border: 1px solid var(--border-gold);
+            background: rgba(255, 255, 255, 0.04);
+            color: #cbd5e1;
+        }
+
+        .btn-post-action:hover {
+            background: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.15);
+            color: #ffffff;
+            border-color: var(--gold-primary);
+        }
+
+        .btn-post-share {
+            background: linear-gradient(135deg, var(--gold-primary), #9a7d52);
+            color: #020705;
+            border-color: var(--gold-bright);
+        }
+
+        .btn-post-share:hover {
+            background: linear-gradient(135deg, var(--gold-bright), var(--gold-primary));
+            color: #020705;
+            box-shadow: 0 0 15px var(--gold-glow);
+        }
+
+        /* Toast notification */
+        .toast-notify {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #ffffff;
+            padding: 12px 24px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 9999;
+            pointer-events: none;
+        }
+
+        .toast-notify.show {
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+    <!-- Sovereign Unified Design System (UDS) -->
+    <link rel="stylesheet" href="./css/sr-unified-design-system.css">
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="hub-header">
+        <div class="header-inner">
+            <a href="index.html" class="brand-link" title="العودة للرئيسية">
+                <img src="./assets/sr-core-emblem-official.webp"
+                                        srcset="./assets/sr-core-emblem-official-192w.webp 192w, ./assets/sr-core-emblem-official-384w.webp 384w, ./assets/sr-core-emblem-official.webp 384w" alt="S&R Emblem" class="brand-emblem">
+                <div>
+                    <div class="brand-title">S&amp;R CORESYNC</div>
+                    <div class="brand-sub">Omnichannel 8K Social Campaign Launchpad</div>
+                </div>
+            </a>
+            <div class="header-actions">
+                <a href="social-8k-studio.html" class="btn-action">
+                    <span>استوديو الهوية 8K 🎨</span>
+                </a>
+                <button type="button" class="btn-action" data-sr-call="exportFullCampaignSchedule">
+                    <span>تصدير الجدول (JSON) 📑</span>
+                </button>
+                <a href="index.html" class="btn-action btn-primary">
+                    <span>البوابة الرئيسية 🌐</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hub-hero">
+        <div class="hero-pill">
+            <span>🚀 منصة جدولة وإطلاق الحملات التسويقية المؤسسية 2026 • المعرف الموحد @SRCoreSync</span>
+        </div>
+        <h1 class="hero-title">إطلاق حملات التدشين التسويقية عبر 9 منصات عالمية</h1>
+        <p class="hero-desc">
+            جدولة متكاملة للمنشورات الترويجية والبيانات الصحفية عبر شبكة القنوات التسع المعتمدة، مع صياغات موثقة بثلاث لغات (العربية، الإنجليزية، الهولندية) وربط مباشر بأصول الـ 8K وروابط النشر الفوري بنقرة واحدة.
+        </p>
+    </section>
+
+    <!-- Strategy Phases Bar -->
+    <div class="campaign-timeline-box">
+        <div class="timeline-phase active">
+            <div class="timeline-num">1</div>
+            <div class="timeline-info">
+                <h4>المرحلة الأولى: التدشين السيادي</h4>
+                <p>إعلان الهوية الرسمية وحجز المنصات التسع وإطلاق البوابة الرقمية في أمستردام.</p>
+            </div>
+        </div>
+        <div class="timeline-phase">
+            <div class="timeline-num">2</div>
+            <div class="timeline-info">
+                <h4>المرحلة الثانية: استعراض الأنظمة</h4>
+                <p>تسليط الضوء على CoreSync Cloud ERP، محرك PWA، وأتمتة الذكاء الاصطناعي للمؤسسات.</p>
+            </div>
+        </div>
+        <div class="timeline-phase">
+            <div class="timeline-num">3</div>
+            <div class="timeline-info">
+                <h4>المرحلة الثالثة: العائد الاستثماري (ROI)</h4>
+                <p>عرض مؤشرات توفير التكاليف 42% وسرعة إنجاز العمليات 3.8x وتوسيع شراكات أوروبا.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters & Search -->
+    <div class="hub-controls">
+        <div class="filter-row">
+            <button type="button" class="filter-btn active" data-filter="all">جميع المنصات (9)</button>
+            <button type="button" class="filter-btn" data-filter="b2b">منصات الأعمال B2B</button>
+            <button type="button" class="filter-btn" data-filter="visual">الهوية والفيديو 8K</button>
+            <button type="button" class="filter-btn" data-filter="messaging">التواصل المباشر VIP</button>
+        </div>
+        <div>
+            <span class="verified-handle-banner">المعرف الموحد الموثق: <strong>@SRCoreSync</strong></span>
+        </div>
+    </div>
+
+    <!-- Campaign Cards Grid -->
+    <div class="campaign-grid" id="campaignCardsGrid">
+        <!-- Rendered via JavaScript -->
+    </div>
+
+    <div class="toast-notify" id="hubToast">✓ تم نسخ نص المنشور بنجاح إلى الحافظة!</div>
+
+    <script src="./js/inline/97a9eebb1615.js"></script>
+    <!-- Sovereign Master Shell Engine (MSE) -->
+    <script src="./js/sr-master-shell.js"></script>
+<script src="js/sr-ar-numerals.js?v=20261120" defer></script>
+<script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
+</body>
+</html>
+

@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="ro" dir="ltr" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محرك النماذج التفاعلية ثلاثية الأبعاد للمنتجات الفاخرة • S&R CoreSync</title>
+    <meta name="description" content="استوديو ومحرك ثلاثي الأبعاد تفاعلي 360 درجة لتخصيص ومعاينة المنتجات الفاخرة والأنظمة الذكية لحظياً مع محاكاة الخامات والإضاءة وحساب الأسعار.">
+    <link rel="canonical" href="https://sr-coresync.com/3d-product-configurator.html">
+    <meta name="robots" content="index, follow">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="S&amp;R CoreSync">
+    <meta property="og:title" content="محرك النماذج التفاعلية ثلاثية الأبعاد للمنتجات الفاخرة • S&amp;R CoreSync">
+    <meta property="og:description" content="استوديو ومحرك ثلاثي الأبعاد تفاعلي 360 درجة لتخصيص ومعاينة المنتجات الفاخرة والأنظمة الذكية لحظياً مع محاكاة الخامات والإضاءة وحساب الأسعار.">
+    <meta property="og:url" content="https://sr-coresync.com/3d-product-configurator.html">
+    <meta property="og:image" content="https://sr-coresync.com/assets/og/og-preview-3d-mockup.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="S&amp;R CoreSync - محرك النماذج التفاعلية ثلاثية الأبعاد للمنتجات الفاخرة • S&amp;R CoreSync">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://sr-coresync.com/assets/og/og-preview-3d-mockup.jpg">
+    <link rel="icon" type="image/svg+xml" href="./assets/sr-core-emblem.svg?v=sovereign2026">
+    <link rel="stylesheet" href="./assets/fonts/gf/fonts.css?v=20261122">
+    <!-- Sovereign Unified Design System (UDS) -->
+    <link rel="stylesheet" href="./css/sr-unified-design-system.css">
+    <link rel="stylesheet" href="./css/sr-3d-interactions.css">
+
+    <style>
+        :root {
+            --sr-gold: #d4af37;
+            --sr-gold-light: #f3dfba;
+            --sr-gold-dark: #8c734b;
+            --sr-bg: #030806;
+            --sr-card: rgba(8, 18, 13, 0.9);
+            --sr-border: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.22);
+            --sr-cyan: #38bdf8;
+            --sr-emerald: #10b981;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: radial-gradient(ellipse at 40% 0%, #081509 0%, #030806 70%);
+            color: #f8fafc;
+            font-family: 'Alexandria', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Navbar */
+        .navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 28px;
+            background: rgba(3, 8, 5, 0.95);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--sr-border);
+            position: sticky;
+            top: 0;
+            z-index: 200;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .nav-link {
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+
+        .nav-link:hover { color: var(--sr-gold-light); }
+
+        /* Hero */
+        .hero {
+            text-align: center;
+            padding: 44px 20px 20px;
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.12);
+            border: 1px solid var(--sr-border);
+            color: var(--sr-gold-light);
+            padding: 6px 18px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+
+        .hero h1 {
+            font-size: 2.3rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #fff 40%, var(--sr-gold));
+            -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+            line-height: 1.3;
+            margin-bottom: 10px;
+        }
+
+        .hero p {
+            color: #cbd5e1;
+            font-size: 1.02rem;
+            margin-bottom: 20px;
+        }
+
+        /* Main Workspace Grid */
+        .configurator-grid {
+            max-width: 1360px;
+            margin: 0 auto;
+            padding: 0 24px 80px;
+            display: grid;
+            grid-template-columns: 1fr 440px;
+            gap: 32px;
+            align-items: start;
+        }
+
+        @media (max-width: 1024px) {
+            .configurator-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* 3D Canvas Stage */
+        .stage-card {
+            background: radial-gradient(circle at 50% 40%, rgba(16, 36, 25, 0.7) 0%, rgba(4, 10, 7, 0.95) 75%);
+            border: 1px solid var(--sr-border);
+            border-radius: 24px;
+            padding: 24px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+            overflow: hidden;
+        }
+
+        .stage-header {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            z-index: 10;
+        }
+
+        .stage-title-tag {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: var(--sr-gold-light);
+        }
+
+        .canvas-container {
+            width: 100%;
+            height: 480px;
+            position: relative;
+            cursor: grab;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .canvas-container:active {
+            cursor: grabbing;
+        }
+
+        #productCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* 3D Controls Overlay */
+        .stage-controls {
+            position: absolute;
+            bottom: 24px;
+            display: flex;
+            gap: 10px;
+            background: rgba(3, 8, 5, 0.85);
+            backdrop-filter: blur(12px);
+            padding: 8px 16px;
+            border-radius: 999px;
+            border: 1px solid var(--sr-border);
+            z-index: 10;
+        }
+
+        .stage-ctrl-btn {
+            background: none;
+            border: none;
+            color: #cbd5e1;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .stage-ctrl-btn:hover, .stage-ctrl-btn.active {
+            color: #fff;
+            background: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.25);
+        }
+
+        .drag-hint {
+            position: absolute;
+            top: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #94a3b8;
+            font-size: 0.74rem;
+            padding: 4px 14px;
+            border-radius: 20px;
+            pointer-events: none;
+            transition: opacity 0.4s;
+        }
+
+        /* Customization Sidebar */
+        .config-sidebar {
+            background: var(--sr-card);
+            border: 1px solid var(--sr-border);
+            border-radius: 24px;
+            padding: 26px;
+            backdrop-filter: blur(14px);
+        }
+
+        .sidebar-heading {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--sr-gold-light);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .config-section {
+            margin-bottom: 22px;
+        }
+
+        .section-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--sr-gold);
+            margin-bottom: 10px;
+        }
+
+        .section-label span.val {
+            color: #fff;
+            font-size: 0.8rem;
+        }
+
+        /* Swatches Grid */
+        .swatches-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .swatch-btn {
+            background: rgba(6, 16, 11, 0.8);
+            border: 1.5px solid var(--sr-border);
+            border-radius: 12px;
+            padding: 10px 6px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            font-family: inherit;
+        }
+
+        .swatch-btn:hover, .swatch-btn.active {
+            border-color: var(--sr-gold);
+            background: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.15);
+            box-shadow: 0 0 14px rgba(var(--sr-gold-rgb, 212, 175, 55), 0.25);
+            transform: translateY(-2px);
+        }
+
+        .swatch-color-dot {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+        }
+
+        .swatch-text {
+            font-size: 0.72rem;
+            color: #cbd5e1;
+            font-weight: 700;
+        }
+
+        /* Form Inputs */
+        .engrave-input {
+            width: 100%;
+            background: rgba(4, 10, 7, 0.85);
+            border: 1px solid rgba(var(--sr-gold-rgb, 212, 175, 55), 0.2);
+            color: #f8fafc;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-family: 'Space Grotesk', system-ui;
+            font-size: 0.88rem;
+            outline: none;
+            transition: border-color 0.2s;
+            text-transform: uppercase;
+        }
+
+        .engrave-input:focus {
+            border-color: var(--sr-gold);
+        }
+
+        /* Price & Summary Box */
+        .pricing-box {
+            background: rgba(4, 12, 8, 0.95);
+            border: 1px solid var(--sr-border);
+            border-radius: 16px;
+            padding: 18px;
+            margin-top: 10px;
+        }
+
+        .price-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.84rem;
+            color: #94a3b8;
+        }
+
+        .price-total-row {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            padding-top: 12px;
+            margin-top: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .price-total-val {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: var(--sr-gold-light);
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        /* CTA Buttons */
+        .btn-order {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--sr-gold), var(--sr-gold-dark));
+            color: #030806;
+            border: none;
+            font-size: 1rem;
+            font-weight: 900;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.25s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .btn-order:hover {
+            box-shadow: 0 0 20px rgba(var(--sr-gold-rgb, 212, 175, 55), 0.45);
+            transform: translateY(-2px);
+        }
+
+        .btn-sec-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .btn-sec {
+            padding: 10px;
+            border-radius: 10px;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: var(--sr-emerald);
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-sec:hover {
+            background: rgba(16, 185, 129, 0.24);
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(16, 185, 129, 0.95);
+            color: #fff;
+            padding: 12px 26px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            z-index: 9999;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- شريط التنقل السيادي -->
+    <nav class="navbar">
+        <a href="./index.html" class="nav-brand">
+            <img src="./assets/sr-core-emblem.svg" alt="S&R CoreSync" width="34" height="34">
+            <span style="font-weight:800; font-size:1.02rem; color:var(--sr-gold-light);">S&R CoreSync</span>
+        </a>
+        <div class="nav-links">
+            <a href="./ecommerce-launchpad.html" class="nav-link">المتاجر الفورية 🛍️</a>
+            <a href="./executive-digital-id.html" class="nav-link">الهويات 3D 🪪</a>
+            <a href="./payment-gateway.html" class="nav-link">بوابة الدفع 💳</a>
+            <a href="./index.html" class="nav-link" style="color:var(--sr-gold);">الرئيسية 🏠</a>
+        </div>
+    </nav>
+
+    <!-- الهيدر الترحيبي -->
+    <header class="hero">
+        <div class="hero-badge">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+            <span>محرك التخصيص ثلاثي الأبعاد للمتاجر الفاخرة</span>
+        </div>
+        <h1>استوديو تخصيص ومعاينة المنتجات الفاخرة 3D</h1>
+        <p>تجربة تفاعلية حية بزاوية 360 درجة تتيح للعملاء تبديل المعادن النفيسة، الجلود الفاخرة، والنقش الليزري المخصص مع حساب القيمة والطلب الفوري بدقة 60 FPS.</p>
+    </header>
+
+    <!-- شبكة العمل -->
+    <main class="configurator-grid">
+        <!-- مسرح العرض 3D -->
+        <section class="stage-card">
+            <div class="stage-header">
+                <div class="stage-title-tag">
+                    <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--sr-emerald);"></span>
+                    <span>محرك المعاينة الحية: S&R Sovereign Chronograph 2026</span>
+                </div>
+                <div style="font-family:'JetBrains Mono', monospace; font-size:0.75rem; color:#64748b;">
+                    FPS: 60 • Canvas 3D
+                </div>
+            </div>
+
+            <div class="drag-hint" id="dragHint">اسحب بالفأرة أو اللمس للتدوير بزاوية 360°</div>
+
+            <div class="canvas-container" id="canvasBox">
+                <canvas id="productCanvas"></canvas>
+            </div>
+
+            <div class="stage-controls">
+                <button type="button" class="stage-ctrl-btn active" id="btnAutoRot" data-sr-call="toggleAutoRotate">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                    دوران تلقائي
+                </button>
+                <button type="button" class="stage-ctrl-btn" data-sr-call="resetAngles">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                    إعادة ضبط الزاوية
+                </button>
+                <button type="button" class="stage-ctrl-btn" data-sr-call="takeSnapshot">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 4h-3.5l-2-2h-3l-2 2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/></svg>
+                    لقطة 3D
+                </button>
+            </div>
+        </section>
+
+        <!-- لوحة خيارات التخصيص -->
+        <aside class="config-sidebar">
+            <h3 class="sidebar-heading">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                محددات التخصيص الفاخر
+            </h3>
+
+            <!-- خامة الهيكل الخارجي -->
+            <div class="config-section">
+                <div class="section-label">
+                    <span>معدن الهيكل (Case Material):</span>
+                    <span class="val" id="dispCaseMat">ذهب سيادي 24K</span>
+                </div>
+                <div class="swatches-grid">
+                    <button type="button" class="swatch-btn active" data-sr-call="setCaseMaterial" data-sr-args="[&quot;gold&quot;, &quot;ذهب سيادي 24K&quot;, 3500]">
+                        <span class="swatch-color-dot" style="background: linear-gradient(135deg, #fce09b, #b38b34);"></span>
+                        <span class="swatch-text">ذهب 24K</span>
+                    </button>
+                    <button type="button" class="swatch-btn" data-sr-call="setCaseMaterial" data-sr-args="[&quot;titanium&quot;, &quot;تيتانيوم مصقول&quot;, 2800]">
+                        <span class="swatch-color-dot" style="background: linear-gradient(135deg, #e2e8f0, #64748b);"></span>
+                        <span class="swatch-text">تيتانيوم</span>
+                    </button>
+                    <button type="button" class="swatch-btn" data-sr-call="setCaseMaterial" data-sr-args="[&quot;obsidian&quot;, &quot;أوبسيديان سيراميك&quot;, 3100]">
+                        <span class="swatch-color-dot" style="background: linear-gradient(135deg, #1e293b, #020617);"></span>
+                        <span class="swatch-text">أوبسيديان</span>
+                    </button>
+                    <button type="button" class="swatch-btn" data-sr-call="setCaseMaterial" data-sr-args="[&quot;emerald&quot;, &quot;زمرد ملكي&quot;, 3900]">
+                        <span class="swatch-color-dot" style="background: linear-gradient(135deg, #34d399, #064e3b);"></span>
+                        <span class="swatch-text">زمرد ملكي</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- نوع الحزام / السوار -->
+            <div class="config-section">
+                <div class="section-label">
+                    <span>نوع وخامة السوار (Strap):</span>
+                    <span class="val" id="dispStrapMat">جلد التمساح الإيطالي</span>
+                </div>
+                <div class="swatches-grid">
+                    <button type="button" class="swatch-btn active" data-sr-call="setStrapMaterial" data-sr-args="[&quot;leather&quot;, &quot;جلد التمساح الإيطالي&quot;, 850]">
+                        <span class="swatch-color-dot" style="background: #3e2723;"></span>
+                        <span class="swatch-text">جلد تمساح</span>
+                    </button>
+                    <button type="button" class="swatch-btn" data-sr-call="setStrapMaterial" data-sr-args="[&quot;metal&quot;, &quot;سوار معدني مطابق&quot;, 1200]">
+                        <span class="swatch-color-dot" style="background: #94a3b8;"></span>
+                        <span class="swatch-text">سوار مطابق</span>
+                    </button>
+                    <button type="button" class="swatch-btn" data-sr-call="setStrapMaterial" data-sr-args="[&quot;rubber&quot;, &quot;سيليكون سيبراني&quot;, 450]">
+                        <span class="swatch-color-dot" style="background: #0f172a;"></span>
+                        <span class="swatch-text">سيليكون</span>
+                    </button>
+                    <button type="button" class="swatch-btn" data-sr-call="setStrapMaterial" data-sr-args="[&quot;emerald_leather&quot;, &quot;جلد زمردي فاخر&quot;, 950]">
+                        <span class="swatch-color-dot" style="background: #064e3b;"></span>
+                        <span class="swatch-text">جلد زمردي</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- النقش الليزري المخصص -->
+            <div class="config-section">
+                <div class="section-label">
+                    <span>نقش مخصص بالليزر (Laser Engraving):</span>
+                    <span class="val" style="color:var(--sr-emerald);">مجاني</span>
+                </div>
+                <input type="text" id="engraveText" class="engrave-input" maxlength="24" value="SOVEREIGN EDITION" data-sr-on="input" data-sr-call="updateEngraving" placeholder="اكتب نص النقش هنا...">
+            </div>
+
+            <!-- صندوق السعر والطلب -->
+            <div class="pricing-box">
+                <div class="price-row">
+                    <span>قيمة الهيكل الأساسي:</span>
+                    <span id="basePriceVal">14,175 ﷼</span>
+                </div>
+                <div class="price-row">
+                    <span>قيمة السوار المختار:</span>
+                    <span id="strapPriceVal">3,442 ﷼</span>
+                </div>
+                <div class="price-row">
+                    <span>النقش والتوثيق السيادي:</span>
+                    <span style="color:var(--sr-emerald); font-weight:700;">مشمول (0 ﷼)</span>
+                </div>
+                <div class="price-total-row">
+                    <span style="font-weight:800; color:#fff;">السعر الإجمالي:</span>
+                    <span class="price-total-val" id="totalPriceVal">17,617 ﷼</span>
+                </div>
+            </div>
+
+            <button type="button" class="btn-order" data-sr-call="orderProduct">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                طلب المنتج بالمواصفات المختارة
+            </button>
+
+            <div class="btn-sec-row">
+                <button type="button" class="btn-sec" data-sr-call="copyEmbedCode">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                    تضمين في المتجر
+                </button>
+                <button type="button" class="btn-sec" data-sr-call="shareConfig">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                    مشاركة التخصيص
+                </button>
+            </div>
+        </aside>
+    </main>
+
+    <!-- إشعار Toast -->
+    <div id="toastNotification" class="toast">تم التقاط وحفظ لقطة المنتج بنجاح!</div>
+
+    <script src="./js/inline/9d1d49b17f9d.js"></script>
+    <!-- Sovereign Master Shell Engine (MSE) -->
+    <script src="./js/sr-master-shell.js"></script>
+<script src="js/sr-ar-numerals.js?v=20261120" defer></script>
+<script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
+</body>
+</html>

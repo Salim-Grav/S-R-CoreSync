@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="de" dir="ltr" class="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="مساحة عمل سيادية لمطابقة القيود والفواتير الضريبية وتجهيز حزمة المراجعة الجاهزة لشركات التدقيق الكبرى Big-4 وفق معايير IFRS وAAOIFI.">
+    <title>محرك جاهزية التدقيق الضريبي والمحاسبي الجنائي Big-4 | S&amp;R CoreSync</title>
+    <link rel="icon" type="image/png" href="assets/branding/coresync-emblem-8k.png">
+    <link rel="stylesheet" href="./assets/fonts/gf/fonts.css?v=20261122">
+    <!-- Sovereign Unified Design System (UDS) -->
+    <link rel="stylesheet" href="./css/sr-unified-design-system.css">
+    <!-- Shared mission suite shell: the same header, hero, KPI and panel vocabulary as 104-107 -->
+    <link rel="stylesheet" href="css/sovereign-mission-suite.css">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="S&amp;R CoreSync">
+    <meta property="og:title" content="محرك جاهزية التدقيق الضريبي والمحاسبي الجنائي Big-4">
+    <meta property="og:url" content="https://sr-coresync.com/autonomous-tax-audit.html">
+    <meta property="og:image" content="https://sr-coresync.com/assets/og/og-autonomous-tax-audit.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="S&R CoreSync — محرك التدقيق الضريبي الذاتي">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://sr-coresync.com/assets/og/og-autonomous-tax-audit.jpg">
+    <style>
+        /* ------------------------------------------------------------------
+           Mission 101 page layer.
+           The shell (header, hero, KPI grid, panel cards, form grid, button
+           row, data table) now comes from css/sovereign-mission-suite.css, so
+           this block keeps only what is genuinely local: the invoice status
+           pills, the finding cards, the rule cards and the export buttons the
+           audit engine injects into the table.
+           ------------------------------------------------------------------ */
+        :root {
+            color-scheme: dark;
+            --green: #39d6a0;
+            --amber: #f2b66d;
+            --red: #ff7d78;
+            --muted: #9aa9a2;
+        }
+
+        body.theme-emerald {
+            --accent: var(--emerald);
+        }
+
+        .mono {
+            font-family: "JetBrains Mono", monospace;
+            direction: ltr;
+            text-align: left;
+        }
+
+        /* Buttons the engine writes into its rows, plus the export actions */
+        .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 40px;
+            padding: 8px 14px;
+            border: 1px solid var(--border-dim);
+            border-radius: 10px;
+            background: var(--bg-card-alt);
+            color: #e2e8f0;
+            text-decoration: none;
+            font-size: 0.82rem;
+            transition: border-color .2s ease, transform .2s ease, background .2s ease;
+        }
+
+        .button:hover {
+            border-color: var(--border-gold);
+            transform: translateY(-1px);
+        }
+
+        .button.primary {
+            border-color: rgba(57, 214, 160, .5);
+            background: rgba(25, 115, 82, .25);
+            color: #b8ffdf;
+        }
+
+        .button.gold-btn {
+            border-color: var(--border-gold);
+            background: rgba(var(--sr-gold-rgb, 212, 175, 55), .16);
+            color: var(--gold-bright);
+        }
+
+        .button.sm-btn {
+            min-height: 30px;
+            padding: 4px 10px;
+            font-size: 0.72rem;
+            margin-top: 6px;
+        }
+
+        .button:focus-visible,
+        .btn-action:focus-visible,
+        .btn-secondary:focus-visible,
+        a:focus-visible,
+        input:focus-visible,
+        select:focus-visible {
+            outline: 2px solid var(--gold-bright);
+            outline-offset: 3px;
+        }
+
+        /* Invoice table: horizontal scroll on narrow screens, RTL cells */
+        /* The shared grid has no minmax(0), so a table with a 820px min-width
+           would push the whole page sideways instead of scrolling inside its
+           own wrapper. Keep the panel a flexible cell, never a rigid one. */
+        .workspace-grid {
+            grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.85fr);
+        }
+
+        .workspace-grid > .panel-card {
+            min-width: 0;
+        }
+
+        .kpi-grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid var(--border-dim);
+            border-radius: 12px;
+            margin-top: 4px;
+        }
+
+        .data-table {
+            min-width: 820px;
+            text-align: right;
+        }
+
+        .data-table td {
+            vertical-align: top;
+            line-height: 1.7;
+            font-size: 0.76rem;
+        }
+
+        .data-table th {
+            white-space: nowrap;
+        }
+
+        /* Result pills the engine prints next to every invoice */
+        .status {
+            display: inline-flex;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 0.67rem;
+            white-space: nowrap;
+        }
+
+        .status.clear {
+            color: #9ef3ce;
+            background: rgba(57, 214, 160, .12);
+        }
+
+        .status.flagged {
+            color: #ffd5a1;
+            background: rgba(242, 182, 109, .14);
+        }
+
+        .empty {
+            padding: 28px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        /* Audit findings */
+        .finding-list {
+            display: grid;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .finding {
+            padding: 12px;
+            border: 1px solid rgba(242, 182, 109, .2);
+            border-radius: 11px;
+            background: rgba(78, 51, 22, .12);
+        }
+
+        .finding strong {
+            display: block;
+            color: #ffd5a1;
+            font-size: 0.78rem;
+        }
+
+        .finding span {
+            display: block;
+            margin-top: 4px;
+            color: #c0c9c4;
+            font-size: 0.72rem;
+            line-height: 1.7;
+        }
+
+        .finding.none {
+            border-color: rgba(57, 214, 160, .2);
+            background: rgba(25, 115, 82, .1);
+        }
+
+        .finding.none strong {
+            color: #9ef3ce;
+        }
+
+        /* Rule scope cards */
+        .rules {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 18px;
+        }
+
+        .rule-card {
+            padding: 17px;
+            border: 1px solid var(--border-dim);
+            border-radius: 14px;
+            background: var(--bg-card);
+        }
+
+        .rule-card h3 {
+            margin: 0 0 8px;
+            color: var(--gold-bright);
+            font-size: 0.9rem;
+        }
+
+        .rule-card p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.75rem;
+            line-height: 1.9;
+        }
+
+        .disclaimer {
+            margin-top: 16px;
+            padding: 14px 16px;
+            border-right: 3px solid var(--amber);
+            background: rgba(78, 51, 22, .1);
+            color: var(--muted);
+            font-size: 0.75rem;
+            line-height: 1.9;
+        }
+
+        .suite-note {
+            color: var(--muted);
+            font-size: 0.78rem;
+            line-height: 1.8;
+            margin: 10px 0 0;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        @media (max-width: 900px) {
+            .rules { grid-template-columns: 1fr; }
+            .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .workspace-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 560px) {
+            .kpi-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+        }
+    </style>
+
+    <link rel="canonical" href="https://sr-coresync.com/autonomous-tax-audit.html">
+</head>
+<body class="theme-emerald">
+    <header>
+        <div class="nav-container">
+            <a href="index.html" class="brand-section">
+                <img src="assets/branding/coresync-emblem-8k.png" alt="S&amp;R CoreSync Logo" class="brand-logo" width="44" height="44">
+                <div>
+                    <span class="brand-title">S&amp;R CoreSync Tax Audit</span>
+                    <span class="brand-sub">MISSION 101 • BIG-4 TAX &amp; AUDIT READINESS WORKSPACE</span>
+                </div>
+            </a>
+            <nav class="nav-links" aria-label="روابط المنصة">
+                <a href="erp-operations-crm.html" class="nav-link">📜 محرك الفواتير والعملاء</a>
+                <a href="templates/invoice-quote-email.html" class="nav-link">🧾 قالب الفواتير وعروض الأسعار</a>
+                <a href="sovereign-gold-rwa-treasury.html" class="nav-link">🪙 خزينة الذهب RWA</a>
+                <a href="autonomous-cyber-range.html" class="nav-link">⚔️ مختبر الدفاع السيبراني</a>
+                <a href="centennial-sovereign-command-bridge.html" class="nav-link">👑 غرفة القيادة المئوية</a>
+                <a href="compliance-audit-center.html" class="nav-link">🛡️ مركز الامتثال</a>
+                <a href="sovereign-mission-suite-dashboard.html" class="nav-link">📊 لوحة جناح المهام</a>
+                <a href="index.html" class="nav-link">🏠 الرئيسية</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero-banner" aria-labelledby="page-title">
+            <div>
+                <div class="badge-row">
+                    <span class="pill-badge emerald">MISSION 101 • AUTONOMOUS AUDIT</span>
+                    <span class="pill-badge">IFRS</span>
+                    <span class="pill-badge gold">AAOIFI</span>
+                </div>
+                <h1 id="page-title" class="hero-title">محرك جاهزية التدقيق الضريبي والمحاسبي الجنائي الذاتي <span class="ltr" lang="en">(Big-4 Ready)</span></h1>
+                <p class="hero-desc">منصة مطابقة فورية للقيود المحاسبية والفواتير الضريبية وفق معايير IFRS وAAOIFI، مع ربط مباشر بمحرك الفواتير الضريبية (BTW 21% / ZATCA 15%) وتصدير سجل الأدلة بصيغتي CSV وJSON.</p>
+                <p class="suite-note">✔ مربوط مباشرة مع استوديو الفواتير الضريبية (erp-operations-crm.html) وقالب عروض الأسعار والفواتير الرسمية.</p>
+            </div>
+            <div class="status-card" aria-label="حالة محرك التدقيق">
+                <div class="status-row"><span>حالة الفحص</span><strong class="mono" id="run-state">جاهز للفحص</strong></div>
+                <div class="status-row"><span>محرك الفواتير الضريبية</span><strong class="mono">ERP READY</strong></div>
+                <div class="status-row"><span>تصدير سجل الأدلة</span><strong class="mono">CSV · JSON</strong></div>
+                <div class="status-row"><span>معايير المطابقة</span><strong class="mono">IFRS · AAOIFI</strong></div>
+            </div>
+        </section>
+
+        <section class="kpi-grid" aria-label="ملخص نتائج المطابقة" aria-live="polite">
+            <article class="kpi-card">
+                <span class="kpi-label">السجلات ضمن التصفية</span>
+                <strong class="kpi-value mono" id="metric-records">0</strong>
+                <span class="kpi-foot">بعد تطبيق الفلاتر النشطة</span>
+            </article>
+            <article class="kpi-card">
+                <span class="kpi-label">استثناءات للمراجعة</span>
+                <strong class="kpi-value mono" id="metric-findings">0</strong>
+                <span class="kpi-foot">بنود تحتاج تدقيقًا بشريًا</span>
+            </article>
+            <article class="kpi-card">
+                <span class="kpi-label">سجلات متوازنة</span>
+                <strong class="kpi-value mono" id="metric-balanced">0</strong>
+                <span class="kpi-foot">مدين = دائن بعد المطابقة</span>
+            </article>
+            <article class="kpi-card">
+                <span class="kpi-label">إجمالي صافي الفواتير (€)</span>
+                <strong class="kpi-value mono" id="metric-net">0</strong>
+                <span class="kpi-foot">بعد استبعاد الاستثناءات</span>
+            </article>
+        </section>
+
+        <section class="workspace-grid" aria-label="مساحة التدقيق">
+            <div class="panel-card">
+                <div class="panel-header">
+                    <h2 class="panel-title">سجل الفواتير والمطابقة الجنائية</h2>
+                    <span class="pill-badge gold mono">BIG-4 READY</span>
+                </div>
+                <p class="kpi-foot">اضغط على أي رقم فاتورة أو زر "فتح الفاتورة" لمعاينتها وطباعتها كملف PDF ضريبي مباشر.</p>
+
+                <div class="form-grid">
+                    <label class="form-field">نطاق التقرير والمعيار
+                        <select id="standard-filter">
+                            <option value="all">جميع السجلات (IFRS + AAOIFI)</option>
+                            <option value="IFRS">IFRS (المعايير الدولية)</option>
+                            <option value="AAOIFI">AAOIFI (التمويل الإسلامي)</option>
+                        </select>
+                    </label>
+                    <label class="form-field">بحث في المورد أو رقم الفاتورة
+                        <input id="search-input" type="search" placeholder="مثال: INV-2601 أو Northwind" autocomplete="off">
+                    </label>
+                </div>
+
+                <div class="btn-row">
+                    <button class="btn-action" id="run-audit" type="button">⚡ تشغيل المطابقة الفورية</button>
+                    <button class="btn-secondary" id="export-csv" type="button">📥 تصدير جدول CSV</button>
+                    <button class="btn-secondary" id="export-json" type="button">📦 حزمة تدقيق JSON</button>
+                    <a class="btn-secondary" href="erp-operations-crm.html">📜 فتح استوديو الفواتير الضريبية (PDF)</a>
+                    <a class="btn-secondary" href="templates/invoice-quote-email.html">🧾 قالب الفاتورة وعرض السعر الرسمي</a>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <caption class="sr-only">سجلات الفواتير وروابط معاينتها ونتائج قواعد المطابقة</caption>
+                        <thead><tr>
+                            <th scope="col">التاريخ / رابط الفاتورة</th><th scope="col">المورد / العميل</th>
+                            <th scope="col">الإطار</th><th scope="col">الصافي / الضريبة</th>
+                            <th scope="col">مدين / دائن</th><th scope="col">الحالة والإجراء</th>
+                        </tr></thead>
+                        <tbody id="records-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <aside class="panel-card" aria-labelledby="findings-title">
+                <div class="panel-header">
+                    <h2 class="panel-title" id="findings-title">ملاحظات التدقيق وروابط الفواتير</h2>
+                </div>
+                <p class="kpi-foot">اضغط على أي ملاحظة لفتح الفاتورة المرتبطة بها مباشرة.</p>
+                <div class="finding-list" id="findings-list" aria-live="polite"></div>
+            </aside>
+        </section>
+
+        <section class="rules" aria-label="نطاق القواعد">
+            <article class="rule-card">
+                <h3>فحوص المطابقة الضريبية والمحاسبية (IFRS &amp; EU BTW 21%)</h3>
+                <p>التحقق الآلي من توازن المدين والدائن، وجود مرجع المستند الضريبي، كشف الفواتير المكررة، ومطابقة ضريبة القيمة المضافة مع الربط المباشر بمحرك طباعة الفواتير.</p>
+            </article>
+            <article class="rule-card">
+                <h3>ضوابط المراجعة الشرعية والمالية (AAOIFI Standards)</h3>
+                <p>فحص تصنيف العقود التمويلية (مرابحة، إجارة، استصناع) وحالة الاعتماد الشرعي، مع ربط مباشر ببوابة الخزينة السيادية للذهب والأصول المرمزة (المهمة 102).</p>
+            </article>
+        </section>
+        <p class="disclaimer">ملاحظة تنظيمية: تعمل هذه البوابة كمساحة تدقيق ومطابقة فورية داخل المتصفح مع ربط مباشر بمحرك الفواتير الضريبية (erp-operations-crm.html) وقالب عروض الأسعار والفواتير (templates/invoice-quote-email.html) دون إرسال أي بيانات خام لجهات خارجية.</p>
+        <p class="sr-only" id="announcer" aria-live="polite"></p>
+    </main>
+
+    <footer>
+        S&amp;R CoreSync · محرك جاهزية التدقيق الضريبي والمحاسبي الجنائي (المهمة 101) · جميع الحقوق محفوظة © 2026
+    </footer>
+
+    <script src="js/autonomous-tax-audit.js" defer></script>
+    <script src="js/autonomous-tax-audit-advisor.js"></script>
+    <!-- Sovereign Master Shell Engine (MSE) -->
+    <script src="./js/sr-master-shell.js"></script>
+<script src="js/sr-ar-numerals.js?v=20261120" defer></script>
+</body>
+</html>

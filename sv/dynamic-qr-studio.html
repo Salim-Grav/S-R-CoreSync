@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="sv" dir="ltr" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محرك توليد وفحص أكواد QR الديناميكية المشفرة • S&R CoreSync</title>
+    <meta name="description" content="استوديو متكامل لتوليد وتخصيص وفحص رموز الاستجابة السريعة (QR Codes) للمتاجر والأنظمة السيادية مع دمج الشعارات وتصدير متجه 8K وفحص لحظي.">
+    <link rel="canonical" href="https://sr-coresync.com/dynamic-qr-studio.html">
+    <meta name="robots" content="index, follow">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="S&amp;R CoreSync">
+    <meta property="og:title" content="محرك توليد وفحص أكواد QR الديناميكية المشفرة • S&amp;R CoreSync">
+    <meta property="og:description" content="استوديو متكامل لتوليد وتخصيص وفحص رموز الاستجابة السريعة (QR Codes) للمتاجر والأنظمة السيادية مع دمج الشعارات وتصدير متجه 8K وفحص لحظي.">
+    <meta property="og:url" content="https://sr-coresync.com/dynamic-qr-studio.html">
+    <meta property="og:image" content="https://sr-coresync.com/assets/og/og-software.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="S&amp;R CoreSync - محرك توليد وفحص أكواد QR الديناميكية المشفرة • S&amp;R CoreSync">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://sr-coresync.com/assets/og/og-software.jpg">
+    <link rel="icon" type="image/svg+xml" href="./assets/sr-core-emblem.svg?v=sovereign2026">
+    <link rel="stylesheet" href="./assets/fonts/gf/fonts.css?v=20261122">
+    <!-- Sovereign Unified Design System (UDS) -->
+    <link rel="stylesheet" href="./css/sr-unified-design-system.css">
+    <link rel="stylesheet" href="./css/sr-3d-interactions.css">
+
+    <style>
+        :root {
+            --sr-gold: #d4af37;
+            --sr-gold-light: #f3dfba;
+            --sr-gold-dark: #8c734b;
+            --sr-bg: #030806;
+            --sr-card: rgba(8, 18, 13, 0.9);
+            --sr-border: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.22);
+            --sr-cyan: #38bdf8;
+            --sr-emerald: #10b981;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: radial-gradient(ellipse at 40% 0%, #081509 0%, #030806 70%);
+            color: #f8fafc;
+            font-family: 'Alexandria', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Navbar */
+        .navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 28px;
+            background: rgba(3, 8, 5, 0.95);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--sr-border);
+            position: sticky;
+            top: 0;
+            z-index: 200;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .nav-link {
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+
+        .nav-link:hover { color: var(--sr-gold-light); }
+
+        /* Hero */
+        .hero {
+            text-align: center;
+            padding: 44px 20px 24px;
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.12);
+            border: 1px solid var(--sr-border);
+            color: var(--sr-gold-light);
+            padding: 6px 18px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+
+        .hero h1 {
+            font-size: 2.3rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #fff 40%, var(--sr-gold));
+            -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+            line-height: 1.3;
+            margin-bottom: 10px;
+        }
+
+        .hero p {
+            color: #cbd5e1;
+            font-size: 1.02rem;
+            margin-bottom: 24px;
+        }
+
+        /* Mode Tabs */
+        .mode-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .mode-tab {
+            padding: 9px 18px;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            border: 1.5px solid var(--sr-border);
+            background: rgba(8, 20, 14, 0.6);
+            color: #cbd5e1;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.25s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mode-tab:hover, .mode-tab.active {
+            border-color: var(--sr-gold);
+            background: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.16);
+            color: #fff;
+            box-shadow: 0 0 16px rgba(var(--sr-gold-rgb, 212, 175, 55), 0.25);
+        }
+
+        /* Layout Grid */
+        .layout-grid {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 0 24px 80px;
+            display: grid;
+            grid-template-columns: 460px 1fr;
+            gap: 32px;
+            align-items: start;
+        }
+
+        @media (max-width: 1024px) {
+            .layout-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Control Panel */
+        .panel {
+            background: var(--sr-card);
+            border: 1px solid var(--sr-border);
+            border-radius: 20px;
+            padding: 26px;
+            backdrop-filter: blur(14px);
+        }
+
+        .panel-heading {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--sr-gold-light);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--sr-gold);
+            margin-bottom: 6px;
+        }
+
+        .form-input {
+            width: 100%;
+            background: rgba(4, 10, 7, 0.85);
+            border: 1px solid rgba(var(--sr-gold-rgb, 212, 175, 55), 0.2);
+            color: #f8fafc;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.88rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus {
+            border-color: var(--sr-gold);
+        }
+
+        .color-palette-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .palette-btn {
+            background: rgba(10, 24, 16, 0.7);
+            border: 1.5px solid var(--sr-border);
+            border-radius: 10px;
+            padding: 8px 4px;
+            color: #cbd5e1;
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+            font-family: inherit;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .palette-btn:hover, .palette-btn.active {
+            border-color: var(--sr-gold);
+            background: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.2);
+            color: #fff;
+        }
+
+        .palette-dot {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+        }
+
+        /* Stage Display Box */
+        .stage-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .stage-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            background: rgba(8, 20, 14, 0.75);
+            padding: 14px 20px;
+            border-radius: 14px;
+            border: 1px solid var(--sr-border);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .btn-act {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 18px;
+            border-radius: 10px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        .btn-svg {
+            background: rgba(56, 189, 248, 0.15);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            color: var(--sr-cyan);
+        }
+
+        .btn-svg:hover {
+            background: rgba(56, 189, 248, 0.28);
+        }
+
+        .btn-png {
+            background: linear-gradient(135deg, var(--sr-gold), var(--sr-gold-dark));
+            color: #030806;
+        }
+
+        .btn-png:hover {
+            box-shadow: 0 0 16px rgba(var(--sr-gold-rgb, 212, 175, 55), 0.4);
+            transform: translateY(-1px);
+        }
+
+        /* QR Frame Container */
+        .qr-card-frame {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 34px 34px 24px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            max-width: 380px;
+            width: 100%;
+            border: 3px solid #d4af37;
+        }
+
+        .qr-card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            color: #091a11;
+        }
+
+        .qr-card-header img {
+            width: 32px;
+            height: 32px;
+        }
+
+        .qr-canvas-wrapper {
+            position: relative;
+            width: 250px;
+            height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #qrCanvas {
+            width: 250px;
+            height: 250px;
+            display: block;
+        }
+
+        .qr-logo-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 48px;
+            height: 48px;
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 4px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--sr-gold);
+        }
+
+        .qr-logo-overlay img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .qr-card-footer {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .qr-card-title {
+            font-size: 1rem;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 4px;
+        }
+
+        .qr-card-sub {
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+
+        /* Instant Scanner Simulator Box */
+        .scanner-card {
+            width: 100%;
+            background: var(--sr-card);
+            border: 1px solid var(--sr-border);
+            border-radius: 20px;
+            padding: 24px;
+        }
+
+        .scanner-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .scanner-result-box {
+            background: rgba(4, 10, 7, 0.85);
+            border: 1px dashed rgba(16, 185, 129, 0.4);
+            border-radius: 12px;
+            padding: 16px;
+            color: #f8fafc;
+            font-size: 0.84rem;
+        }
+
+        .scanner-line {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+
+        .scanner-badge {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--sr-emerald);
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.74rem;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(16, 185, 129, 0.95);
+            color: #fff;
+            padding: 12px 26px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            z-index: 9999;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- شريط التنقل السيادي -->
+    <nav class="navbar">
+        <a href="./index.html" class="nav-brand">
+            <img src="./assets/sr-core-emblem.svg" alt="S&R CoreSync" width="34" height="34">
+            <span style="font-weight:800; font-size:1.02rem; color:var(--sr-gold-light);">S&R CoreSync</span>
+        </a>
+        <div class="nav-links">
+            <a href="./ecommerce-launchpad.html" class="nav-link">المتاجر الفورية 🛍️</a>
+            <a href="./executive-digital-id.html" class="nav-link">الهويات 3D 🪪</a>
+            <a href="./3d-product-configurator.html" class="nav-link">منتجات 3D 💎</a>
+            <a href="./index.html" class="nav-link" style="color:var(--sr-gold);">الرئيسية 🏠</a>
+        </div>
+    </nav>
+
+    <!-- الهيدر الترحيبي -->
+    <header class="hero">
+        <div class="hero-badge">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            <span>محرك الأكواد الديناميكية والتشفير المعتمد</span>
+        </div>
+        <h1>استوديو توليد وتخصيص وفحص أكواد QR المشفرة</h1>
+        <p>توليد فوري لرموز الاستجابة السريعة لمتاجر التجارة الإلكترونية، فواتير ZATCA الضريبية، جهات الاتصال vCard، وشبكات الـ Wi-Fi مع دمج الشعار وأداة فحص واختبار فورية.</p>
+
+        <!-- أزرار تبديل نمط الكود -->
+        <div class="mode-tabs">
+            <button class="mode-tab active" data-sr-call="setMode" data-sr-args="[&quot;url&quot;]">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                رابط موقع / متجر (URL)
+            </button>
+            <button class="mode-tab" data-sr-call="setMode" data-sr-args="[&quot;zatca&quot;]">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                فاتورة ضريبية ZATCA
+            </button>
+            <button class="mode-tab" data-sr-call="setMode" data-sr-args="[&quot;vcard&quot;]">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                بطاقة اتصال (vCard)
+            </button>
+            <button class="mode-tab" data-sr-call="setMode" data-sr-args="[&quot;wifi&quot;]">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+                شبكة Wi-Fi ذكية
+            </button>
+        </div>
+    </header>
+
+    <!-- شبكة العمل -->
+    <main class="layout-grid">
+        <!-- لوحة التحكم بالبيانات والمظهر -->
+        <aside class="panel">
+            <h3 class="panel-heading">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                بيانات ومظهر رمز الـ QR
+            </h3>
+
+            <!-- حقول الإدخال المتغيرة -->
+            <div id="dynamicInputsBox">
+                <div class="form-group">
+                    <label class="form-label">الرابط المباشر (URL):</label>
+                    <input type="url" id="inputUrl" class="form-input" value="https://sr-coresync.com/store" data-sr-on="input" data-sr-call="renderQr">
+                </div>
+            </div>
+
+            <!-- العنوان التسويقي للإطار -->
+            <div class="form-group">
+                <label class="form-label">نص الدعوة للإجراء (Frame Title):</label>
+                <input type="text" id="frameText" class="form-input" value="امسح الرمز لزيارة المتجر" data-sr-on="input" data-sr-call="updateFrameText">
+            </div>
+
+            <!-- لوحة الألوان السيادية -->
+            <div class="form-group">
+                <label class="form-label">السمة اللونية للرمز:</label>
+                <div class="color-palette-row">
+                    <button type="button" class="palette-btn active" data-sr-call="setTheme" data-sr-args="[&quot;#0f172a&quot;, &quot;#d4af37&quot;]">
+                        <span class="palette-dot" style="background:#d4af37;"></span>
+                        <span>ذهب سيادي</span>
+                    </button>
+                    <button type="button" class="palette-btn" data-sr-call="setTheme" data-sr-args="[&quot;#022c22&quot;, &quot;#10b981&quot;]">
+                        <span class="palette-dot" style="background:#10b981;"></span>
+                        <span>زمرد ملكي</span>
+                    </button>
+                    <button type="button" class="palette-btn" data-sr-call="setTheme" data-sr-args="[&quot;#082f49&quot;, &quot;#38bdf8&quot;]">
+                        <span class="palette-dot" style="background:#38bdf8;"></span>
+                        <span>سيبراني</span>
+                    </button>
+                    <button type="button" class="palette-btn" data-sr-call="setTheme" data-sr-args="[&quot;#000000&quot;, &quot;#0f172a&quot;]">
+                        <span class="palette-dot" style="background:#0f172a;"></span>
+                        <span>كلاسيك</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">خيارات الشعار والأمان:</label>
+                <label style="display:flex; align-items:center; gap:8px; font-size:0.84rem; color:#cbd5e1; cursor:pointer;">
+                    <input type="checkbox" id="chkShowLogo" checked data-sr-on="change" data-sr-call="toggleLogo">
+                    <span>تضمين شعار S&R CoreSync في منتصف الرمز</span>
+                </label>
+            </div>
+        </aside>
+
+        <!-- مسرح العرض وأداة الفحص -->
+        <section class="stage-box">
+            <!-- شريط الأدوات والتصدير -->
+            <div class="stage-toolbar">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span style="font-size:0.85rem; font-weight:700; color:var(--sr-gold-light);">حالة الرمز:</span>
+                    <span class="hero-badge" style="margin:0; padding:3px 12px; font-size:0.75rem; background:rgba(16,185,129,0.15); color:var(--sr-emerald);">مشفر وجاهز للمسح ✅</span>
+                </div>
+                <div style="display:flex; gap:8px;">
+                    <button type="button" class="btn-act btn-svg" data-sr-call="exportSvg">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        تصدير SVG متجه
+                    </button>
+                    <button type="button" class="btn-act btn-png" data-sr-call="exportPng">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 8 8 12 12 16"/><line x1="16" y1="12" x2="8" y2="12"/></svg>
+                        تنزيل PNG عالي الدقة
+                    </button>
+                </div>
+            </div>
+
+            <!-- بطاقة عرض الـ QR الفاخرة (Frame) -->
+            <div class="qr-card-frame" id="qrFrameElement">
+                <div class="qr-card-header">
+                    <img src="./assets/sr-core-emblem.svg" alt="S&R Emblem">
+                    <span style="font-weight:800; font-size:0.92rem; color:#0f172a;">S&R CoreSync Sovereign Systems</span>
+                </div>
+
+                <div class="qr-canvas-wrapper">
+                    <canvas id="qrCanvas"></canvas>
+                    <div class="qr-logo-overlay" id="qrLogoBox">
+                        <img src="./assets/sr-core-emblem.svg" alt="Core Emblem">
+                    </div>
+                </div>
+
+                <div class="qr-card-footer">
+                    <div class="qr-card-title" id="dispFrameTitle">امسح الرمز لزيارة المتجر</div>
+                    <div class="qr-card-sub">معتمد وموثق وفق المعيار السيادي الدولي</div>
+                </div>
+            </div>
+
+            <!-- أداة الفحص والاختبار الفوري (Instant Scanner Simulator) -->
+            <div class="scanner-card">
+                <div class="scanner-header">
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#10b981" stroke-width="2"><path d="M4 19h16"/><path d="M7 15l5-10 5 10"/><path d="M9 11h6"/></svg>
+                        <span style="font-weight:800; color:var(--sr-gold-light); font-size:0.95rem;">محاكي الفحص والقراءة اللحظي (QR Decoder)</span>
+                    </div>
+                    <button type="button" class="btn-act btn-svg" style="padding:6px 14px; font-size:0.78rem;" data-sr-call="testScan">
+                        فحص واختبار الرمز الآن
+                    </button>
+                </div>
+
+                <div class="scanner-result-box" id="scanResultBox">
+                    <div class="scanner-line">
+                        <span class="scanner-badge">نوع البيانات:</span>
+                        <span id="scanTypeTxt" style="font-weight:700; color:var(--sr-gold-light);">URL (رابط ويب مباشر)</span>
+                    </div>
+                    <div class="scanner-line">
+                        <span class="scanner-badge">المحتوى المفكوك:</span>
+                        <span id="scanContentTxt" style="font-family:'Space Grotesk', system-ui; direction:ltr; color:#cbd5e1;">https://sr-coresync.com/store</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- إشعار Toast -->
+    <div id="toastNotification" class="toast">تم تجهيز وتنزيل الملف بنجاح!</div>
+
+    <script src="./js/inline/1cbf44ab5679.js"></script>
+    <!-- Sovereign Master Shell Engine (MSE) -->
+    <script src="./js/sr-master-shell.js"></script>
+<script src="js/sr-ar-numerals.js?v=20261120" defer></script>
+<script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
+</body>
+</html>

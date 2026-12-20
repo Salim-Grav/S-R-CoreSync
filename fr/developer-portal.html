@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>S&R CoreSync Passerelle Développeurs | APIs REST, SDKs & Webhooks</title>
-    <meta name="description" content="Passerelle développeurs officielle de la plateforme S&R CoreSync : documentation Swagger/OpenAPI interactive, intégration des systèmes ERP et comptes cloud, automatisation des Webhooks pour les services Open Banking PSD2 et modèle d'IA interactif.">
-    <link rel="icon" type="image/png" href="../assets/favicon-96.png">
+    <title>بوابة المطورين وواجهة الـ API العامة | S&R CoreSync Developer Gateway 2026</title>
+    <meta name="description" content="بوابة المطورين الرسمية لمنظومة S&R CoreSync - توثيق تفاعلي Swagger/OpenAPI، ربط أنظمة ERP والحسابات السحابية، أتمتة الـ Webhooks لخدمات Open Banking PSD2، ونموذج الذكاء الاصطناعي التفاعلي.">
+    <link rel="icon" type="image/png" href="./assets/favicon-96.png">
     
     <!-- Google Fonts -->
-    <link rel="stylesheet" href="../assets/fonts/gf/fonts.css?v=20261122">
+    <link rel="stylesheet" href="./assets/fonts/gf/fonts.css?v=20261122">
 
     <style>
         :root {
@@ -748,16 +748,18 @@
     </style>
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="S&amp;R CoreSync">
-    <meta property="og:title" content="Portail développeurs & passerelle API publique">
+    <meta property="og:title" content="بوابة المطورين وواجهة الـ API العامة">
     <meta property="og:url" content="https://sr-coresync.com/developer-portal.html">
     <meta property="og:image" content="https://sr-coresync.com/assets/og/og-developer-portal.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="S&R CoreSync — Portail développeurs">
+    <meta property="og:image:alt" content="S&R CoreSync — بوابة المطورين">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:image" content="https://sr-coresync.com/assets/og/og-developer-portal.jpg">
+    <!-- Sovereign Unified Design System (UDS) -->
+    <link rel="stylesheet" href="./css/sr-unified-design-system.css">
 
-    <link rel="canonical" href="https://sr-coresync.com/fr/developer-portal.html">
+        <link rel="canonical" href="https://sr-coresync.com/developer-portal.html">
     <link rel="alternate" hreflang="ar" href="https://sr-coresync.com/developer-portal.html">
     <link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/developer-portal.html">
     <link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/developer-portal.html">
@@ -770,9 +772,9 @@
     <!-- Header Navigation -->
     <header class="dev-header">
         <div class="header-inner">
-            <a href="index.html" class="dev-brand" title="Retour au Portail Principal">
-                <img src="../assets/sr-core-emblem-official.webp"
-                                        srcset="../assets/sr-core-emblem-official-192w.webp 192w, ../assets/sr-core-emblem-official-384w.webp 384w, ../assets/sr-core-emblem-official.webp 384w" alt="S&R Emblem" class="dev-emblem">
+            <a href="index.html" class="dev-brand" title="العودة للرئيسية">
+                <img src="./assets/sr-core-emblem-official.webp"
+                                        srcset="./assets/sr-core-emblem-official-192w.webp 192w, ./assets/sr-core-emblem-official-384w.webp 384w, ./assets/sr-core-emblem-official.webp 384w" alt="S&R Emblem" class="dev-emblem">
                 <div>
                     <div class="brand-title">S&amp;R CORESYNC DEVELOPERS</div>
                     <div class="brand-sub">Open API Gateway • OpenAPI 3.1 &amp; PSD2 Hub</div>
@@ -780,19 +782,19 @@
             </a>
             <div class="header-actions">
                 <a href="index.html" class="nav-btn">
-                    <span>Accueil ↩️</span>
+                    <span>الرئيسية ↩️</span>
                 </a>
                 <a href="partner-portal.html" class="nav-btn">
-                    <span>Portail partenaires & revendeurs 💼</span>
+                    <span>بوابة الشركاء والوكلاء 💼</span>
                 </a>
-                <a href="../social-campaign-hub.html" class="nav-btn">
-                    <span>Plateforme de campagnes 🚀</span>
+                <a href="social-campaign-hub.html" class="nav-btn">
+                    <span>منصة الحملات 🚀</span>
                 </a>
-                <a href="../social-8k-studio.html" class="nav-btn">
-                    <span>Studio 8K 🎨</span>
+                <a href="social-8k-studio.html" class="nav-btn">
+                    <span>استوديو 8K 🎨</span>
                 </a>
-                <button type="button" class="nav-btn nav-btn-primary" data-sr-call="generateApiKey" data-sr-ctx="window">
-                    <span>Clé API de test 🔑</span>
+                <button type="button" class="nav-btn nav-btn-primary" data-sr-call="generateApiKey">
+                    <span>مفتاح API تجريبي 🔑</span>
                 </button>
             </div>
         </div>
@@ -803,9 +805,9 @@
         <div class="hero-pill">
             <span>⚡ OpenAPI 3.1 Specification • Dutch PSD2 Open Banking Protocol 2026</span>
         </div>
-        <h1 class="hero-title">Passerelle Développeurs Souveraine & APIs Cloud Ouvertes</h1>
+        <h1 class="hero-title">بوابة المطورين والربط البرمجي السحابي المفتوح</h1>
         <p class="hero-desc">
-            Documentation opérationnelle et interactive pour les entreprises et les développeurs : intégration de la suite ERP cloud CoreSync, automatisation de l'encaissement et du règlement iDEAL via les banques néerlandaises avec des Webhooks, et génération instantanée de plans d'action par IA.
+            وثائق تشغيلية وتفاعلية للمؤسسات والمطورين لدمج منظومة CoreSync ERP السحابية، أتمتة تحصيل ومعالجة مدفوعات iDEAL عبر بنوك هولندا بنظام الـ Webhooks، والتوليد الفوري لخطط العمل بالذكاء الاصطناعي.
         </p>
     </section>
 
@@ -814,51 +816,51 @@
         
         <!-- Sidebar Navigation -->
         <aside class="dev-sidebar">
-            <div class="sidebar-section-title">Piliers de la plateforme cloud</div>
+            <div class="sidebar-section-title">محاور المنظومة السحابية</div>
             <ul class="endpoint-nav-list">
                 <li>
                     <a href="#avatarSection" class="endpoint-nav-item active">
                         <span class="http-badge badge-get">AI</span>
-                        <span>Assistant IA Salim 3D</span>
+                        <span>مساعد سليم الذكي 3D</span>
                     </a>
                 </li>
                 <li>
                     <a href="#sdkQuickstart" class="endpoint-nav-item">
                         <span class="http-badge badge-get">SDK</span>
-                        <span>Kits SDK officiels 📦</span>
+                        <span>حزم الـ SDK الرسمية 📦</span>
                     </a>
                 </li>
                 <li>
                     <a href="#invoicesEndpoint" class="endpoint-nav-item">
                         <span class="http-badge badge-post">POST</span>
-                        <span>Génération de factures & BTW</span>
+                        <span>توليد الفواتير والـ BTW</span>
                     </a>
                 </li>
                 <li>
                     <a href="#webhooksEndpoint" class="endpoint-nav-item">
                         <span class="http-badge badge-webhook">HOOK</span>
-                        <span>Règlement bancaire PSD2 iDEAL</span>
+                        <span>تسوية بنوك PSD2 iDEAL</span>
                     </a>
                 </li>
                 <li>
                     <a href="#ledgerEndpoint" class="endpoint-nav-item">
                         <span class="http-badge badge-get">GET</span>
-                        <span>Grand livre (Ledger)</span>
+                        <span>دفتر الأستاذ العام Ledger</span>
                     </a>
                 </li>
                 <li>
                     <a href="partner-portal.html" class="endpoint-nav-item">
                         <span class="http-badge badge-post">PORTAL</span>
-                        <span>Portail revendeurs & partenaires 💼</span>
+                        <span>بوابة الوكلاء والشركاء 💼</span>
                     </a>
                 </li>
             </ul>
 
-            <div class="sidebar-section-title">Environnement d'authentification et de chiffrement</div>
+            <div class="sidebar-section-title">بيئة الاعتماد والتشفير</div>
             <div class="sidebar-auth-meta">
-                <p>🔒 <strong>Sécurité :</strong> Bearer Token Auth</p>
-                <p>⚡ <strong>Réponse :</strong> < 35ms (Amsterdam EU-West)</p>
-                <p>📄 <strong>Validation :</strong> Belastingdienst BTW 21%</p>
+                <p>🔒 <strong>الأمان:</strong> Bearer Token Auth</p>
+                <p>⚡ <strong>الاستجابة:</strong> < 35ms (Amsterdam EU-West)</p>
+                <p>📄 <strong>المطابقة:</strong> Belastingdienst BTW 21%</p>
             </div>
         </aside>
 
@@ -870,22 +872,22 @@
                 <div class="ai-avatar-visual">
                     <div class="avatar-hologram-ring" id="avatarHoloRing">
                         <div class="avatar-portrait-wrap">
-                            <img src="../assets/founder-salim.webp" alt="Ing. Mohammad Salim Aziza" class="avatar-portrait" id="avatarImg">
+                            <img src="./assets/founder-salim.webp" alt="المهندس محمد سليم عزيزة" class="avatar-portrait" id="avatarImg">
                         </div>
                     </div>
                     <div class="avatar-live-indicator">
                         <div class="avatar-pulse-dot"></div>
-                        <span id="avatarStatusLabel">En direct • Avatar 3D</span>
+                        <span id="avatarStatusLabel">متصل وحي • 3D Avatar</span>
                     </div>
                 </div>
 
                 <div class="ai-avatar-details">
                     <div class="avatar-tag">✨ S&amp;R CORESYNC EXECUTIVE DIGITAL HUMAN</div>
-                    <h2 class="avatar-name">Ing. Mohammad Salim Aziza • Jumeau numérique intelligent</h2>
+                    <h2 class="avatar-name">المهندس محمد سليم عزيزة • النسخة الرقمية الذكية</h2>
                     
                     <div class="avatar-speech-box" id="avatarSpeechBox">
                         <p id="avatarSpeechText">
-                            "Bienvenue chez S&R CoreSync. En tant que co-fondateur, je suis ravi de vous accueillir sur notre plateforme développeurs ouverte. Nous avons conçu le moteur ERP cloud et le package API pour offrir à nos partenaires une connectivité bancaire européenne instantanée et une gestion des factures et des impôts avec une sécurité bancaire de bout en bout. Nous sommes heureux de vous accompagner vers les plus hauts niveaux d'automatisation et de croissance."
+                            "أهلاً بكم في S&R CoreSync. بصفتي الشريك المؤسس، يسعدني الترحيب بكم في منصة المطورين المفتوحة. لقد قمنا بهندسة محرك ERP السحابي وحزمة الـ API لتمكين شركائنا من الربط المصرفي الأوروبي الفوري، وإدارة الفواتير والضرائب بأمان مصرفي متكامل. يسعدنا دعمكم للوصول إلى أعلى مستويات الأتمتة والنمو."
                         </p>
                         <div class="avatar-speech-waves" id="avatarWaves">
                             <div class="avatar-speech-wave-bar"></div>
@@ -899,15 +901,15 @@
                     </div>
 
                     <div class="avatar-controls">
-                        <button type="button" class="avatar-btn" id="avatarPlayBtn" data-sr-call="toggleAvatarSpeech" data-sr-ctx="window">
+                        <button type="button" class="avatar-btn" id="avatarPlayBtn" data-sr-call="toggleAvatarSpeech">
                             <span id="avatarPlayIcon">▶️</span>
-                            <span id="avatarPlayText">Écouter l'accueil numérique d'Ing. Salim</span>
+                            <span id="avatarPlayText">استمع لترحيب المهندس سليم الرقمي</span>
                         </button>
                         
                         <div class="avatar-lang-switch">
-                            <button type="button" class="lang-btn" data-sr-call="switchAvatarLang" data-sr-args='["ar"]' data-sr-ctx="window">العربية</button>
-                            <button type="button" class="lang-btn" data-sr-call="switchAvatarLang" data-sr-args='["en"]' data-sr-ctx="window">English</button>
-                            <button type="button" class="lang-btn" data-sr-call="switchAvatarLang" data-sr-args='["nl"]' data-sr-ctx="window">Nederlands</button><button type="button" class="lang-btn active" data-sr-call="switchAvatarLang" data-sr-args='["fr"]' data-sr-ctx="window">Français</button>
+                            <button type="button" class="lang-btn active" data-sr-call="switchAvatarLang" data-sr-args="[&quot;ar&quot;]">العربية</button>
+                            <button type="button" class="lang-btn" data-sr-call="switchAvatarLang" data-sr-args="[&quot;en&quot;]">English</button>
+                            <button type="button" class="lang-btn" data-sr-call="switchAvatarLang" data-sr-args="[&quot;nl&quot;]">Nederlands</button>
                         </div>
                     </div>
                 </div>
@@ -917,8 +919,8 @@
             <section id="sdkQuickstart" class="endpoint-card">
                 <div class="endpoint-card-header">
                     <div>
-                        <div class="endpoint-summary">Kits SDK officiels (Python & Node.js)</div>
-                        <div class="endpoint-subtext">Des bibliothèques légères et puissantes pour une intégration directe avec le moteur CoreSync ERP et des notifications WhatsApp comptables en trois lignes seulement.</div>
+                        <div class="endpoint-summary">حزم الـ SDK الرسمية (Official Python &amp; Node.js SDKs)</div>
+                        <div class="endpoint-subtext">مكتبات برمجية خفيفة وقوية لتكامل مباشر مع محرك CoreSync ERP وإشعارات WhatsApp المحاسبية في 3 أسطر فقط.</div>
                     </div>
                     <div class="endpoint-url-wrap">
                         <span class="http-badge badge-get">v2.4.0</span>
@@ -927,11 +929,11 @@
                 </div>
 
                 <div class="sdk-tabs">
-                    <button type="button" class="sdk-tab-btn active" id="tabBtnPython" data-sr-call="switchSdkTab" data-sr-args='["python"]' data-sr-ctx="window">
+                    <button type="button" class="sdk-tab-btn active" id="tabBtnPython" data-sr-call="switchSdkTab" data-sr-args="[&quot;python&quot;]">
                         <span>🐍 Python SDK</span>
                         <span class="sdk-pkg-hint">(coresync-python)</span>
                     </button>
-                    <button type="button" class="sdk-tab-btn" id="tabBtnNode" data-sr-call="switchSdkTab" data-sr-args='["node"]' data-sr-ctx="window">
+                    <button type="button" class="sdk-tab-btn" id="tabBtnNode" data-sr-call="switchSdkTab" data-sr-args="[&quot;node&quot;]">
                         <span>🟢 Node.js SDK</span>
                         <span class="sdk-pkg-hint">(@coresync/sdk)</span>
                     </button>
@@ -941,35 +943,35 @@
                 <div class="sdk-content-panel active" id="panelPython">
                     <div class="sdk-install-box">
                         <span class="sdk-install-cmd" id="pythonInstallCmd">pip install coresync-python</span>
-                        <button type="button" class="sdk-copy-btn" data-sr-call="copySdkCmd" data-sr-args='["pythonInstallCmd"]' data-sr-this="last" data-sr-ctx="window">Copier la commande 📋</button>
+                        <button type="button" class="sdk-copy-btn" data-sr-call="copySdkCmd" data-sr-args="[&quot;pythonInstallCmd&quot;]" data-sr-this="last">نسخ الأمر 📋</button>
                     </div>
                     <div class="code-box">
                         <div class="code-box-header">
-                            <span>main.py • intégration instantanée et fluide</span>
+                            <span>main.py • تكامل فوري وسلس</span>
                             <span>Python 3.9+</span>
                         </div>
                         <pre class="code-pre">from coresync import CoreSyncClient
 
-# 1. Initialiser le client avec votre clé API
+# 1. تهيئة عميل المنظومة بمفتاح الـ API
 client = CoreSyncClient(api_key="sr_live_2026_eu_prod_key")
 
-# 2. Créer une facture cloud conforme à l'administration fiscale néerlandaise (BTW 21 %)
+# 2. إنشاء فاتورة سحابية متوافقة مع مصلحة الضرائب الهولندية (BTW 21%)
 invoice = client.generate_invoice(
     client_name="Amsterdam Tech Solutions B.V.",
     client_vat="NL862145892B01",
     amount_net=1500.0,
     btw_rate=0.21
 )
-print("Facture émise :", invoice["data"]["invoice_id"])
+print("تم إصدار الفاتورة:", invoice["data"]["invoice_id"])
 
-# 3. Envoyer une notification WhatsApp Business instantanée au responsable de comptes
+# 3. إرسال إشعار WhatsApp Business فوري لمدير الحسابات
 notify = client.trigger_whatsapp_notification(
     manager_phone="+31612345678",
     invoice_id=invoice["data"]["invoice_id"],
     amount=1815.0,
     ledger_ref=invoice["data"]["ledger_reference"]
 )
-print("Statut WhatsApp :", notify["message"])</pre>
+print("حالة إشعار الواتساب:", notify["message"])</pre>
                     </div>
                 </div>
 
@@ -977,19 +979,19 @@ print("Statut WhatsApp :", notify["message"])</pre>
                 <div class="sdk-content-panel" id="panelNode">
                     <div class="sdk-install-box">
                         <span class="sdk-install-cmd" id="nodeInstallCmd">npm install @coresync/sdk</span>
-                        <button type="button" class="sdk-copy-btn" data-sr-call="copySdkCmd" data-sr-args='["nodeInstallCmd"]' data-sr-this="last" data-sr-ctx="window">Copier la commande 📋</button>
+                        <button type="button" class="sdk-copy-btn" data-sr-call="copySdkCmd" data-sr-args="[&quot;nodeInstallCmd&quot;]" data-sr-this="last">نسخ الأمر 📋</button>
                     </div>
                     <div class="code-box">
                         <div class="code-box-header">
-                            <span>index.js • intégration instantanée avec Express ou Next.js</span>
+                            <span>index.js • تكامل فوري مع Express أو Next.js</span>
                             <span>Node 18+ ESM / CJS</span>
                         </div>
                         <pre class="code-pre">import { CoreSyncClient } from '@coresync/sdk';
 
-// 1. Initialiser le client
+// 1. تهيئة العميل
 const client = new CoreSyncClient({ apiKey: 'sr_live_2026_eu_prod_key' });
 
-// 2. Émettre une facture conforme au Belastingdienst
+// 2. إصدار فاتورة متوافقة مع Belastingdienst
 const invoice = await client.generateInvoice({
   clientName: 'Rotterdam Port Logistics B.V.',
   clientVat: 'NL854721963B01',
@@ -998,7 +1000,7 @@ const invoice = await client.generateInvoice({
 });
 console.log('Invoice Created:', invoice.data.invoice_id);
 
-// 3. Notification WhatsApp instantanée confirmant le règlement bancaire
+// 3. إشعار WhatsApp فوري لتأكيد التسوية البنكية
 const notify = await client.triggerWhatsAppNotification({
   managerPhone: '+31687654321',
   invoiceId: invoice.data.invoice_id,
@@ -1014,8 +1016,8 @@ console.log('WhatsApp Status:', notify.message);</pre>
             <section id="invoicesEndpoint" class="endpoint-card">
                 <div class="endpoint-card-header">
                     <div>
-                        <div class="endpoint-summary">1. Génération de la facture fiscale officielle et calcul de la BTW</div>
-                        <div class="endpoint-subtext">Générer une facture numérique certifiée conforme aux exigences de l'administration fiscale néerlandaise, avec gestion de l'autoliquidation B2B.</div>
+                        <div class="endpoint-summary">1. توليد الفاتورة الضريبية الرسمية وحساب الـ BTW</div>
+                        <div class="endpoint-subtext">توليد فاتورة رقمية معتمدة وفق اشتراطات مصلحة الضرائب الهولندية مع معالجة الاحتساب العكسي B2B.</div>
                     </div>
                     <div class="endpoint-url-wrap">
                         <span class="http-badge badge-post">POST</span>
@@ -1026,10 +1028,10 @@ console.log('WhatsApp Status:', notify.message);</pre>
                 <div class="api-console-box">
                     <div class="console-panel">
                         <div class="panel-header">
-                            <span>Corps de la requête (Request Payload)</span>
+                            <span>جسم الطلب (Request Payload)</span>
                             <span>JSON</span>
                         </div>
-                        <textarea class="code-textarea" id="invoiceReqPayload" title="Demande de création de facture" aria-label="Demande de création de facture">{
+                        <textarea class="code-textarea" id="invoiceReqPayload" title="طلب إنشاء فاتورة" aria-label="طلب إنشاء فاتورة">{
   "client_name": "Amsterdam Tech Logistics B.V.",
   "client_vat": "NL864219876B01",
   "client_email": "finance@amsterdam-tech.nl",
@@ -1038,17 +1040,17 @@ console.log('WhatsApp Status:', notify.message);</pre>
   "btw_rate": 0.21,
   "currency": "EUR"
 }</textarea>
-                        <button type="button" class="btn-send-req" data-sr-call="testInvoiceApi" data-sr-ctx="window">
-                            <span>⚡ Envoyer la requête en direct</span>
+                        <button type="button" class="btn-send-req" data-sr-call="testInvoiceApi">
+                            <span>⚡ تجربة الإرسال الحي (Send Request)</span>
                         </button>
                     </div>
 
                     <div class="console-panel">
                         <div class="panel-header">
-                            <span>Réponse du cloud (200 OK)</span>
+                            <span>استجابة السحابة (Response: 200 OK)</span>
                             <span id="invoiceLatency">22ms</span>
                         </div>
-                        <div class="console-output" id="invoiceResOutput">// Cliquez sur "Envoyer la requête en direct" pour tester le moteur de facturation...</div>
+                        <div class="console-output" id="invoiceResOutput">// اضغط على "تجربة الإرسال الحي" لاختبار محرك الفوترة...</div>
                     </div>
                 </div>
             </section>
@@ -1057,8 +1059,8 @@ console.log('WhatsApp Status:', notify.message);</pre>
             <section id="webhooksEndpoint" class="webhook-simulator-section">
                 <div class="sim-header">
                     <div>
-                        <div class="endpoint-summary">2. Simulateur de Webhooks pour le règlement bancaire PSD2 néerlandais (Open Banking)</div>
-                        <div class="endpoint-subtext">Simuler la réception d'un avis de paiement bancaire direct et mettre à jour le grand livre automatiquement, instantanément.</div>
+                        <div class="endpoint-summary">2. محاكي الـ Webhooks لتسوية بنوك هولندا PSD2 (Open Banking)</div>
+                        <div class="endpoint-subtext">محاكاة استلام إشعار السداد البنكي المباشر وتحديث دفتر الأستاذ العام آلياً فوراً.</div>
                     </div>
                     <div class="endpoint-url-wrap">
                         <span class="http-badge badge-webhook">WEBHOOK</span>
@@ -1067,8 +1069,8 @@ console.log('WhatsApp Status:', notify.message);</pre>
                 </div>
 
                 <div class="sim-controls-row">
-                    <label for="simBankSelect" class="sim-ctrl-label">Banque néerlandaise payeuse :</label>
-                    <select id="simBankSelect" class="sr-checkout-input sim-select" title="Choisissez la banque néerlandaise">
+                    <label for="simBankSelect" class="sim-ctrl-label">البنك الهولندي المسدد:</label>
+                    <select id="simBankSelect" class="sr-checkout-input sim-select" title="اختر البنك الهولندي">
                         <option value="ING_BANK">ING Bank (NL)</option>
                         <option value="ABN_AMRO">ABN AMRO</option>
                         <option value="RABOBANK">Rabobank</option>
@@ -1076,41 +1078,41 @@ console.log('WhatsApp Status:', notify.message);</pre>
                         <option value="REVOLUT">Revolut EU</option>
                     </select>
 
-                    <label for="simAmount" class="sim-ctrl-label">Montant réglé :</label>
-                    <input type="number" id="simAmount" value="890.00" title="Montant réglé" class="sim-input" />
+                    <label for="simAmount" class="sim-ctrl-label">المبلغ المسدد:</label>
+                    <input type="number" id="simAmount" value="890.00" title="المبلغ المسدد" class="sim-input" />
 
-                    <button type="button" class="btn-send-req" data-sr-call="simulatePsd2Webhook" data-sr-ctx="window">
-                        <span>⚡ Envoyer l'avis Webhook et générer l'écriture comptable</span>
+                    <button type="button" class="btn-send-req" data-sr-call="simulatePsd2Webhook">
+                        <span>⚡ إرسال إشعار Webhook وتوليد القيد المحاسبي</span>
                     </button>
                 </div>
 
                 <div class="sim-grid">
                     <div class="sim-ledger-box">
                         <div class="panel-header">
-                            <span>Charge utile Webhook reçue (JSON)</span>
+                            <span>حمولة الـ Webhook المستلمة (JSON)</span>
                             <span id="webhookSig">HMAC-SHA256: Verified ✓</span>
                         </div>
-                        <div class="console-output" id="webhookPayloadOutput">// En attente du lancement de la simulation...</div>
+                        <div class="console-output" id="webhookPayloadOutput">// في انتظار إطلاق المحاكاة...</div>
                     </div>
 
                     <div class="sim-ledger-box">
                         <div class="panel-header">
-                            <span>Écritures comptables automatiques (General Ledger Entry)</span>
-                            <span class="sim-balanced-badge">Équilibré à 100 % ✓</span>
+                            <span>القيود المحاسبية التلقائية (General Ledger Entry)</span>
+                            <span class="sim-balanced-badge">متوازن 100% ✓</span>
                         </div>
                         <table class="ledger-table" id="ledgerTable">
                             <thead>
                                 <tr>
-                                    <th>Code de compte (Grootboek)</th>
-                                    <th>Libellé comptable</th>
-                                    <th>Débit (Debit)</th>
-                                    <th>Crédit (Credit)</th>
+                                    <th>رقم الحساب (Grootboek)</th>
+                                    <th>البيان المحاسبي</th>
+                                    <th>مدين (Debit)</th>
+                                    <th>دائن (Credit)</th>
                                 </tr>
                             </thead>
                             <tbody id="ledgerTableBody">
                                 <tr>
                                     <td colspan="4" class="ledger-empty-cell">
-                                        Cliquez sur « Envoyer l'avis Webhook » pour consulter les écritures validées automatiquement.
+                                        اضغط على "إرسال إشعار Webhook" لاستعراض القيود المعتمدة تلقائياً.
                                     </td>
                                 </tr>
                             </tbody>
@@ -1122,10 +1124,12 @@ console.log('WhatsApp Status:', notify.message);</pre>
         </main>
     </div>
 
-    <script src="../js/inline/98964813150f.js"></script>
-<script src="../js/sr-ui-i18n.js?v=20261210a" defer></script>
-<script src="../js/sr-content-i18n.js?v=20261210a" defer></script>
-<script src="../js/sr-events.js" defer></script>
+    <script src="./js/inline/af180f2d5d5a.js"></script>
+    <!-- Sovereign Master Shell Engine (MSE) -->
+    <script src="./js/sr-master-shell.js"></script>
+<script src="js/sr-ar-numerals.js?v=20261120" defer></script>
+<script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
 </body>
 </html>
 

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="lv" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حالة المنصة | S&amp;R CoreSync</title>
+<meta name="description" content="حالة مباشرة لمنصة S&amp;R CoreSync: الموقع، واجهة الاستفسارات، قاعدة البيانات، البريد (SPF · DKIM · DMARC) وصندوق المؤسسة — تُفحص من المصدر نفسه لا من صفحة ثابتة.">
+<link rel="canonical" href="https://sr-coresync.com/status.html">
+<link rel="alternate" hreflang="ar" href="https://sr-coresync.com/status.html">
+<link rel="alternate" hreflang="en" href="https://sr-coresync.com/status.html?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/status.html">
+<link rel="icon" type="image/svg+xml" href="./assets/sr-core-emblem.svg">
+<meta property="og:type" content="website">
+<meta property="og:title" content="حالة المنصة — S&amp;R CoreSync">
+<meta property="og:description" content="فحص مباشر للموقع والبريد والبنية التحتية، من داخل الخدمة نفسها.">
+<meta property="og:url" content="https://sr-coresync.com/status.html">
+<style>
+  :root{
+    --obsidian:#07080a;
+    --panel:#0e1014;
+    --panel-2:#12151b;
+    --gold:#d8b25e;
+    --gold-soft:#f0d79a;
+    --text:#e9e6df;
+    --muted:#9aa0aa;
+    --line:rgba(var(--sr-gold-line-rgb, 216, 178, 94),.22);
+    --ok:#3fbf8f;
+    --warn:#e0a850;
+    --bad:#e2695f;
+    --shadow:0 18px 50px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1100px 520px at 50% -10%, rgba(var(--sr-gold-line-rgb, 216, 178, 94),.10), transparent 70%),
+      radial-gradient(700px 380px at 88% 108%, rgba(var(--sr-gold-line-rgb, 216, 178, 94),.06), transparent 70%),
+      var(--obsidian);
+    color:var(--text);
+    font-family:"Alexandria",'Figtree',"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    line-height:1.7;
+    min-height:100vh;
+    padding:28px 18px 56px;
+  }
+  .wrap{width:100%;max-width:1000px;margin:0 auto}
+  header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:26px}
+  .emblem{width:44px;height:44px;filter:drop-shadow(0 0 18px rgba(var(--sr-gold-line-rgb, 216, 178, 94),.32))}
+  .brand{font-size:13px;letter-spacing:.26em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0}
+  .brand b{color:var(--gold-soft);letter-spacing:.1em}
+  .spacer{flex:1}
+  .langbtns{display:flex;gap:8px}
+  .langbtns button{
+    background:transparent;border:1px solid var(--line);color:var(--muted);
+    border-radius:999px;padding:6px 14px;font:inherit;font-size:12.5px;cursor:pointer;
+    transition:color .18s,border-color .18s,background .18s;
+  }
+  .langbtns button[aria-pressed="true"]{color:#0b0d10;background:var(--gold);border-color:var(--gold);font-weight:700}
+  .langbtns button:hover{border-color:var(--gold);color:var(--gold-soft)}
+  .langbtns button[aria-pressed="true"]:hover{color:#0b0d10}
+
+  h1{font-size:clamp(24px,4.6vw,34px);line-height:1.35;margin:0 0 10px;font-weight:800;letter-spacing:-.01em}
+  .lead{color:var(--muted);font-size:15px;margin:0 0 26px;max-width:70ch}
+
+  .banner{
+    display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    border:1px solid var(--line);border-radius:16px;padding:20px 22px;
+    background:linear-gradient(180deg,rgba(var(--sr-gold-line-rgb, 216, 178, 94),.07),rgba(var(--sr-gold-line-rgb, 216, 178, 94),.02));
+    box-shadow:var(--shadow);margin-bottom:22px;
+  }
+  .banner .dot{width:14px;height:14px;border-radius:50%;background:var(--warn);flex:0 0 auto;
+    box-shadow:0 0 0 6px rgba(224,168,80,.12);animation:pulse 2.4s ease-in-out infinite}
+  .banner[data-state="ok"] .dot{background:var(--ok);box-shadow:0 0 0 6px rgba(63,191,143,.14)}
+  .banner[data-state="bad"] .dot{background:var(--bad);box-shadow:0 0 0 6px rgba(226,105,95,.14)}
+  .banner h2{margin:0;font-size:17px;font-weight:700}
+  .banner p{margin:2px 0 0;color:var(--muted);font-size:13px}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+  @media (prefers-reduced-motion:reduce){ .banner .dot{animation:none} }
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(232px,1fr));gap:14px;margin:0 0 26px}
+  .card{
+    border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:16px 18px;
+    background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    position:relative;overflow:hidden;
+  }
+  .card::after{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:3px;background:var(--warn);opacity:.85}
+  .card[data-state="ok"]::after{background:var(--ok)}
+  .card[data-state="bad"]::after{background:var(--bad)}
+  .card .k{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+  .card .name{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .card .led{width:10px;height:10px;border-radius:50%;background:var(--warn);flex:0 0 auto;
+    box-shadow:0 0 0 4px rgba(224,168,80,.11);transition:background .25s,box-shadow .25s}
+  .card[data-state="ok"] .led{background:var(--ok);box-shadow:0 0 0 4px rgba(63,191,143,.14),0 0 10px rgba(63,191,143,.55)}
+  .card[data-state="bad"] .led{background:var(--bad);box-shadow:0 0 0 4px rgba(226,105,95,.14),0 0 10px rgba(226,105,95,.55)}
+  .card .value{font-size:15px;font-weight:700;margin:0 0 4px;word-break:break-word}
+  .card .detail{font-size:12.5px;color:var(--muted);margin:0;word-break:break-word}
+
+  section.panel{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:20px 22px;margin-bottom:22px}
+  section.panel h3{margin:0 0 4px;font-size:16px;font-weight:700}
+  section.panel .sub{color:var(--muted);font-size:12.5px;margin:0 0 16px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{text-align:start;padding:10px 8px;border-bottom:1px solid rgba(255,255,255,.06)}
+  th{color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+  tr:last-child td{border-bottom:0}
+  td.val{direction:ltr;text-align:start;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12.5px;color:#cbd0d8;overflow-wrap:anywhere;word-break:normal;font-variant-numeric:tabular-nums}
+  .tag{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+  .tag.ok{color:#0d1b15;background:var(--ok)}
+  .tag.warn{color:#231a08;background:var(--warn)}
+  .tag.bad{color:#2a0f0c;background:var(--bad)}
+  .tag.idle{color:var(--muted);background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.08)}
+
+  .foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12.5px}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:9px 18px;
+    border:1px solid var(--line);background:rgba(var(--sr-gold-line-rgb, 216, 178, 94),.08);color:var(--gold-soft);
+    font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;
+    transition:background .18s,border-color .18s,transform .18s;
+  }
+  .btn:hover{background:rgba(var(--sr-gold-line-rgb, 216, 178, 94),.16);border-color:var(--gold);transform:translateY(-1px)}
+  .btn[disabled]{opacity:.55;cursor:progress;transform:none}
+  .links{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+  .hint{border-inline-start:3px solid var(--warn);background:rgba(224,168,80,.07);border-radius:8px;
+    padding:12px 14px;font-size:13px;color:#dcc9a6;margin:16px 0 0}
+  .hint[data-tone="ok"]{border-color:var(--ok);background:rgba(63,191,143,.07);color:#bfe8d8}
+  .hint[data-tone="bad"]{border-color:var(--bad);background:rgba(226,105,95,.07);color:#f0c7c2}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  .skeleton{color:transparent;background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.11),rgba(255,255,255,.05));
+    background-size:200% 100%;border-radius:6px;animation:shimmer 1.4s linear infinite}
+  @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+  @media (prefers-reduced-motion:reduce){ .skeleton{animation:none} }
+  @media (max-width:560px){
+    .banner{padding:16px}
+    section.panel{padding:16px}
+    th:nth-child(3),td:nth-child(3){display:none}
+  }
+</style>
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="S&amp;R CoreSync">
+    <meta property="og:title" content="حالة المنصة">
+    <meta property="og:url" content="https://sr-coresync.com/status.html">
+    <meta property="og:image" content="https://sr-coresync.com/assets/og/og-status.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="S&R CoreSync — حالة المنصة">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://sr-coresync.com/assets/og/og-status.jpg">
+    <!-- Sovereign Unified Design System (UDS) -->
+    <link rel="stylesheet" href="./css/sr-unified-design-system.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <img class="emblem" src="./assets/sr-core-emblem.svg" alt="" width="44" height="44">
+    <p class="brand">S&amp;R <b>CoreSync</b> Solutions</p>
+    <span class="spacer"></span>
+    <div class="langbtns" role="group" aria-label="Language / اللغة">
+      <button type="button" data-lang="ar" aria-pressed="true">العربية</button>
+      <button type="button" data-lang="en" aria-pressed="false">English</button>
+    </div>
+  </header>
+
+  <h1 data-i18n="h1">حالة المنصة</h1>
+  <p class="lead" data-i18n="lead">كل ما تراه هنا مقروء الآن من الخدمة نفسها: الواجهة البرمجية، وقاعدة البيانات، وسجلات البريد الحقيقية. لا أرقام مكتوبة يدويًا ولا شارات تجميلية.</p>
+
+  <div class="banner" id="banner" data-state="checking" role="status" aria-live="polite">
+    <span class="dot" aria-hidden="true"></span>
+    <div>
+      <h2 id="bannerTitle" data-i18n="checking">جارٍ الفحص…</h2>
+      <p id="bannerSub" data-i18n="checkingSub">يتم سؤال الخدمات الآن.</p>
+    </div>
+  </div>
+
+  <div class="grid" id="cards">
+    <article class="card" data-key="site" data-state="checking">
+      <div class="k"><span class="name" data-i18n="card.site">الموقع</span><span class="led" aria-hidden="true"></span></div>
+      <p class="value skeleton" id="siteValue">—</p>
+      <p class="detail" id="siteDetail" data-i18n="waiting">جارٍ الفحص</p>
+    </article>
+    <article class="card" data-key="api" data-state="checking">
+      <div class="k"><span class="name" data-i18n="card.api">واجهة الاستفسارات</span><span class="led" aria-hidden="true"></span></div>
+      <p class="value skeleton" id="apiValue">—</p>
+      <p class="detail" id="apiDetail" data-i18n="waiting">جارٍ الفحص</p>
+    </article>
+    <article class="card" data-key="db" data-state="checking">
+      <div class="k"><span class="name" data-i18n="card.db">قاعدة البيانات</span><span class="led" aria-hidden="true"></span></div>
+      <p class="value skeleton" id="dbValue">—</p>
+      <p class="detail" id="dbDetail" data-i18n="waiting">جارٍ الفحص</p>
+    </article>
+    <article class="card" data-key="alerts" data-state="checking">
+      <div class="k"><span class="name" data-i18n="card.alerts">الإشعارات</span><span class="led" aria-hidden="true"></span></div>
+      <p class="value skeleton" id="alertsValue">—</p>
+      <p class="detail" id="alertsDetail" data-i18n="waiting">جارٍ الفحص</p>
+    </article>
+    <article class="card" data-key="mail" data-state="checking">
+      <div class="k"><span class="name" data-i18n="card.mail">بريد المؤسسة</span><span class="led" aria-hidden="true"></span></div>
+      <p class="value skeleton" id="mailValue">—</p>
+      <p class="detail" id="mailDetail" data-i18n="waiting">جارٍ الفحص</p>
+    </article>
+    <article class="card" data-key="mailbox" data-state="checking">
+      <div class="k"><span class="name" data-i18n="card.mailbox">صندوق الإرسال</span><span class="led" aria-hidden="true"></span></div>
+      <p class="value skeleton" id="mailboxValue">—</p>
+      <p class="detail" id="mailboxDetail" data-i18n="waiting">جارٍ الفحص</p>
+    </article>
+  </div>
+
+  <section class="panel">
+    <h3 data-i18n="dnsTitle">سجلات البريد العامة</h3>
+    <p class="sub" data-i18n="dnsSub">مقروءة عبر DNS-over-HTTPS من خادمنا، لا من متصفحك — فلا تعتمد على ذاكرة مؤقتة محلية.</p>
+    <table>
+      <thead>
+        <tr>
+          <th data-i18n="th.record">السجل</th>
+          <th data-i18n="th.value">القيمة المنشورة</th>
+          <th data-i18n="th.state">الحالة</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>MX</td>
+          <td class="val" id="rowMx">—</td>
+          <td><span class="tag idle" id="tagMx">—</span></td>
+        </tr>
+        <tr>
+          <td>SPF</td>
+          <td class="val" id="rowSpf">—</td>
+          <td><span class="tag idle" id="tagSpf">—</span></td>
+        </tr>
+        <tr>
+          <td>DKIM</td>
+          <td class="val" id="rowDkim">—</td>
+          <td><span class="tag idle" id="tagDkim">—</span></td>
+        </tr>
+        <tr>
+          <td>DMARC</td>
+          <td class="val" id="rowDmarc">—</td>
+          <td><span class="tag idle" id="tagDmarc">—</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="hint" id="dnsHint" hidden></div>
+  </section>
+
+  <section class="panel">
+    <div class="foot">
+      <button class="btn" type="button" id="refresh">↻ <span data-i18n="refresh">إعادة الفحص</span></button>
+      <span id="stamp" data-i18n="never">لم يُفحص بعد</span>
+      <span class="spacer"></span>
+      <span data-i18n="auto">تحديث تلقائي كل 60 ثانية</span>
+    </div>
+    <p class="sub" id="localNote" style="margin:14px 0 0"></p>
+  </section>
+
+  <div class="links">
+    <a class="btn" href="./" data-i18n="home">الصفحة الرئيسية</a>
+    <a class="btn" href="./index.html#contact" data-i18n="contact">تواصل معنا</a>
+    <a class="btn" href="mailto:info@sr-coresync.com">info@sr-coresync.com</a>
+  </div>
+
+  <noscript>
+    <p class="hint">هذه الصفحة تقرأ الحالة مباشرة من الخدمة، لذلك تحتاج JavaScript. بدونه: راسلنا على info@sr-coresync.com وسنجيبك بحالة الخدمات.</p>
+  </noscript>
+</div>
+
+<script src="./js/inline/4c8401a01c9c.js"></script>
+    <!-- Sovereign Master Shell Engine (MSE) -->
+    <script src="./js/sr-master-shell.js"></script>
+<script src="js/sr-ar-numerals.js?v=20261120" defer></script>
+</body>
+</html>

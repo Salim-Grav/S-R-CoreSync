@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="bg" dir="ltr" data-theme="dark" data-page-language="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>استوديو فحص الأداء والسرعة ومؤشرات الويب • S&R CoreSync</title>
+    <meta name="description" content="منظومة متطورة لقياس مؤشرات الأداء الأساسية Core Web Vitals (LCP, FID, CLS, TTFB) مع عدادات حية وتصدير تقرير أداء تنفيذي رسمي.">
+    <link rel="canonical" href="https://sr-coresync.com/perf-audit.html">
+    <meta name="robots" content="noindex, nofollow">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="S&amp;R CoreSync">
+    <meta property="og:title" content="استوديو فحص الأداء والسرعة ومؤشرات الويب • S&amp;R CoreSync">
+    <meta property="og:description" content="منظومة متطورة لقياس مؤشرات الأداء الأساسية Core Web Vitals (LCP, FID, CLS, TTFB) مع عدادات حية وتصدير تقرير أداء تنفيذي رسمي.">
+    <meta property="og:url" content="https://sr-coresync.com/perf-audit.html">
+    <meta property="og:image" content="https://sr-coresync.com/assets/og/og-software.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="S&amp;R CoreSync - استوديو فحص الأداء والسرعة ومؤشرات الويب • S&amp;R CoreSync">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://sr-coresync.com/assets/og/og-software.jpg">
+    <link rel="icon" type="image/svg+xml" href="./assets/sr-core-emblem.svg?v=sovereign2026">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="stylesheet" href="./assets/fonts/gf/fonts.css?v=20261122">
+    <!-- Sovereign Unified Design System (UDS) -->
+    <link rel="stylesheet" href="./css/sr-unified-design-system.css">
+
+    <style>
+        :root {
+            --sr-gold: #d4af37;
+            --sr-gold-light: #f3dfba;
+            --sr-gold-dark: #8c734b;
+            --sr-bg: #030806;
+            --sr-card: rgba(8, 20, 15, 0.88);
+            --sr-border: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.22);
+            --sr-cyan: #38bdf8;
+            --sr-emerald: #10b981;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: radial-gradient(ellipse at 50% 0%, #0d221a 0%, #030806 75%);
+            color: #f8fafc;
+            font-family: 'Alexandria', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .studio-navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 28px;
+            background: rgba(3, 8, 5, 0.95);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--sr-border);
+            position: sticky;
+            top: 0;
+            z-index: 200;
+        }
+
+        .brand-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: #f8fafc;
+        }
+
+        .brand-link img { width: 34px; height: 34px; }
+        .brand-text strong { font-size: 1.05rem; color: var(--sr-gold-light); display: block; font-weight: 800; }
+        .brand-text span { font-size: 0.72rem; color: #94a3b8; }
+
+        .studio-nav-links {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            list-style: none;
+        }
+
+        .studio-nav-link {
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .studio-nav-link:hover, .studio-nav-link.active {
+            color: var(--sr-gold-light);
+            background: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.12);
+        }
+
+        .audit-container {
+            max-width: 1140px;
+            margin: 0 auto;
+            padding: 40px 24px 80px;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            background: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.12);
+            border: 1px solid var(--sr-border);
+            border-radius: 999px;
+            font-size: 0.82rem;
+            color: var(--sr-gold-light);
+            margin-bottom: 16px;
+            font-weight: 600;
+        }
+
+        .audit-title {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: #f8fafc;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, #ffffff 40%, var(--sr-gold-light) 100%);
+            -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        .audit-desc {
+            font-size: 1.02rem;
+            color: #94a3b8;
+            max-width: 760px;
+            margin-bottom: 32px;
+        }
+
+        .input-card {
+            background: var(--sr-card);
+            border: 1px solid var(--sr-border);
+            border-radius: 14px;
+            padding: 20px 24px;
+            margin-bottom: 24px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .url-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+            min-width: 280px;
+        }
+
+        .sr-input {
+            width: 100%;
+            background: #081611;
+            border: 1px solid var(--sr-border);
+            color: #f8fafc;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-family: inherit;
+            outline: none;
+            direction: ltr;
+            text-align: left;
+        }
+
+        .sr-input:focus { border-color: var(--sr-gold); }
+
+        .btn-audit {
+            background: linear-gradient(135deg, var(--sr-gold), var(--sr-gold-dark));
+            color: #030806;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 800;
+            cursor: pointer;
+            font-family: inherit;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .btn-audit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(var(--sr-gold-rgb, 212, 175, 55), 0.35);
+        }
+
+        .score-hero-card {
+            background: linear-gradient(135deg, rgba(8, 20, 15, 0.95), rgba(13, 34, 26, 0.9));
+            border: 1px solid var(--sr-border);
+            border-radius: 16px;
+            padding: 28px 36px;
+            margin-bottom: 28px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+        }
+
+        .score-meta h2 {
+            font-size: 1.3rem;
+            color: var(--sr-gold-light);
+            margin-bottom: 6px;
+            font-weight: 800;
+        }
+
+        .score-meta p { font-size: 0.9rem; color: #94a3b8; }
+
+        .score-display-box {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .score-big {
+            font-size: 3.2rem;
+            font-weight: 900;
+            color: #10b981;
+            line-height: 1;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .score-badge {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: #10b981;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            padding: 6px 14px;
+            border-radius: 999px;
+            display: inline-block;
+            margin-top: 4px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 4px;
+            background: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.15);
+            border-radius: 2px;
+            margin-bottom: 28px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, var(--sr-gold), #10b981);
+            transition: width 0.5s ease;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .metric-card {
+            background: var(--sr-card);
+            border: 1px solid var(--sr-border);
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--sr-gold);
+        }
+
+        .metric-header {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--sr-gold-light);
+            margin-bottom: 4px;
+        }
+
+        .metric-sub {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            margin-bottom: 16px;
+        }
+
+        .metric-canvas-wrap {
+            width: 150px;
+            height: 150px;
+            position: relative;
+            margin: 0 auto 12px;
+        }
+
+        .btn-export-report {
+            background: linear-gradient(135deg, var(--sr-gold), var(--sr-gold-dark));
+            color: #030806;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 800;
+            cursor: pointer;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 6px 25px rgba(var(--sr-gold-rgb, 212, 175, 55), 0.35);
+            transition: all 0.2s;
+        }
+
+        .btn-export-report:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(var(--sr-gold-rgb, 212, 175, 55), 0.5);
+        }
+    </style>
+</head>
+<body>
+    <header class="studio-navbar">
+        <a href="./index.html" class="brand-link">
+            <img src="./assets/sr-core-emblem.svg" alt="S&R CoreSync Emblem">
+            <div class="brand-text">
+                <strong>S&R CoreSync</strong>
+                <span>استوديو فحص الأداء والسرعة ومؤشرات الويب</span>
+            </div>
+        </a>
+        <nav>
+            <ul class="studio-nav-links">
+                <li><a href="./index.html" class="studio-nav-link">الرئيسية 🏠</a></li>
+                <li><a href="./tech-matrix.html" class="studio-nav-link">مصفوفة المقارنات ⚖️</a></li>
+                <li><a href="./lottie-studio.html" class="studio-nav-link">استوديو Lottie ✨</a></li>
+                <li><a href="./perf-audit.html" class="studio-nav-link active">فاحص الأداء ⚡</a></li>
+                <li><a href="./dynamic-qr-studio.html" class="studio-nav-link">QR ذكي 📲</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="audit-container">
+        <div class="hero-badge">⚡ تدقيق مؤشرات الويب الأساسية • Core Web Vitals Diagnostic</div>
+        <h1 class="audit-title">منظومة فحص سرعة وأداء الويب والتطبيقات السحابية</h1>
+        <p class="audit-desc">أداة قياس دقيقة مبنية وفق خوارزميات Google Lighthouse ومعايير Edge CDN العالمية، لتقييم سرعة الرسم الأولي، الاستجابة التفاعلية، الثبات البصري، وزمن أول بايت.</p>
+
+        <section class="input-card">
+            <div class="url-box">
+                <span style="font-size:0.88rem; color:#cbd5e1; font-weight:600; white-space:nowrap;">الرابط المستهدف:</span>
+                <input type="url" id="targetUrlInput" class="sr-input" value="https://sr-coresync.com" placeholder="https://your-domain.com" />
+            </div>
+            <button type="button" class="btn-audit" id="btnReaudit">🔄 إعادة الفحص الحي الآن</button>
+        </section>
+
+        <section class="score-hero-card">
+            <div class="score-meta">
+                <h2>التقييم الإجمالي للأداء السحابي (Overall Performance Score)</h2>
+                <p>مبني على متوسطات القياس الحقيقي لمتصفحات الجيل الجديد وشبكات الألياف الضوئية</p>
+                <div class="score-badge" id="scoreBadge">أداء سيادي فائق (Grade A+)</div>
+            </div>
+            <div class="score-display-box">
+                <div class="score-big" id="overallScore">98</div>
+                <div style="font-size:1.1rem; color:#64748b; font-weight:bold;">/ 100</div>
+            </div>
+        </section>
+
+        <div class="progress-track">
+            <div class="progress-fill" id="auditProgress"></div>
+        </div>
+
+        <section class="metrics-grid" id="metricsSection">
+            <div class="metric-card" id="lcpMetric">
+                <div class="metric-header">LCP • سرعة رسم أكبر عنصر</div>
+                <div class="metric-sub">Largest Contentful Paint</div>
+                <div class="metric-canvas-wrap"><canvas></canvas></div>
+            </div>
+            <div class="metric-card" id="fidMetric">
+                <div class="metric-header">FID • سرعة استجابة أول تفاعل</div>
+                <div class="metric-sub">First Input Delay / INP</div>
+                <div class="metric-canvas-wrap"><canvas></canvas></div>
+            </div>
+            <div class="metric-card" id="clsMetric">
+                <div class="metric-header">CLS • مؤشر ثبات التخطيط</div>
+                <div class="metric-sub">Cumulative Layout Shift</div>
+                <div class="metric-canvas-wrap"><canvas></canvas></div>
+            </div>
+            <div class="metric-card" id="ttfbMetric">
+                <div class="metric-header">TTFB • سرعة استجابة الخادم</div>
+                <div class="metric-sub">Time to First Byte</div>
+                <div class="metric-canvas-wrap"><canvas></canvas></div>
+            </div>
+        </section>
+
+        <div style="text-align: center; margin-top: 10px; display:flex; flex-wrap:wrap; justify-content:center; gap:16px;">
+            <button type="button" class="btn-export-report" id="exportReportBtn">📄 تصدير تقرير التدقيق الفني المعتمد (PDF)</button>
+            <button type="button" class="btn-export-report" style="background:rgba(56, 189, 248, 0.15); border:1px solid rgba(56, 189, 248, 0.35); color:#38bdf8;" data-sr-call="openPerfAuditSocialCard">📢 توليد بطاقة المشاركة الاجتماعية (1200×630)</button>
+        </div>
+    </main>
+
+    <script src="js/web-vitals.min.js"></script>
+    <script src="js/perf-audit.js"></script>
+    <script src="js/sr-social-card-engine.js"></script>
+    <script src="js/sr-studio-i18n.js"></script>
+    <script src="js/sr-studio-telemetry.js"></script>
+    <!-- Sovereign Master Shell Engine (MSE) -->
+    <script src="./js/sr-master-shell.js"></script>
+<script src="js/sr-ar-numerals.js?v=20261120" defer></script>
+<script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
+</body>
+</html>

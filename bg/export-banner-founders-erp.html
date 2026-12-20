@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="bg" dir="ltr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بنر الشركاء التفاعلي (م. سليم & أ. رائد) - حلول ERP والأنظمة السحابية</title>
+    <link rel="canonical" href="https://sr-coresync.com/export-banner-founders-erp.html">
+    <meta name="robots" content="noindex, nofollow">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="S&amp;R CoreSync">
+    <meta property="og:title" content="بنر الشركاء التفاعلي (م. سليم &amp; أ. رائد) - حلول ERP والأنظمة السحابية">
+    <meta property="og:description" content="بنر الشركاء التفاعلي (م. سليم &amp; أ. رائد) - حلول ERP والأنظمة السحابية">
+    <meta property="og:url" content="https://sr-coresync.com/export-banner-founders-erp.html">
+    <meta property="og:image" content="https://sr-coresync.com/assets/og/og-software.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="S&amp;R CoreSync - بنر الشركاء التفاعلي (م. سليم &amp; أ. رائد) - حلول ERP والأنظمة السحابية">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://sr-coresync.com/assets/og/og-software.jpg">
+    <!-- خط الإسكندرية الملكي + Figtree -->
+    <link rel="stylesheet" href="./assets/fonts/gf/fonts.css?v=20261122">
+    <style>
+        :root {
+            --primary-gold: #d4af37;
+            --primary-gold-bright: #f3dfba;
+            --bg-dark: #010907;
+            --surface-card: rgba(10, 16, 13, 0.88);
+            --border-glass: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.28);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #f8fafc;
+            font-family: 'Alexandria', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+            direction: rtl;
+            text-align: right;
+        }
+
+        /* حاوية البنر الرئيسية */
+        .hero-founders-stage-standalone {
+            position: relative;
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: #010907;
+            padding: clamp(3.5rem, 6vh, 5.5rem) 1.5rem;
+        }
+
+        /* هالة إضاءة محيطية سينمائية */
+        .hero-stage-ambient-glow {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            background: 
+                radial-gradient(circle at 25% 45%, rgba(var(--sr-gold-rgb, 212, 175, 55), 0.09) 0%, transparent 60%),
+                radial-gradient(circle at 80% 30%, rgba(1, 40, 30, 0.25) 0%, transparent 70%);
+        }
+
+        .hero-stage-container {
+            position: relative;
+            z-index: 5;
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* الشبكة الثنائية: اليمين للمحتوى واليسار للمسرح السينمائي */
+        .hero-stage-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            align-items: center;
+            gap: clamp(2rem, 4vw, 4.5rem);
+            direction: rtl;
+        }
+
+        /* العمود الأيمن: مركز القيادة التحريري */
+        .hero-stage-content {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            text-align: right;
+            direction: rtl;
+        }
+
+        .hero-stage-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 22px;
+            background: rgba(10, 18, 14, 0.85);
+            border: 1px solid rgba(var(--sr-gold-rgb, 212, 175, 55), 0.35);
+            border-radius: 999px;
+            font-size: clamp(0.82rem, 1vw, 0.94rem);
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 1.25rem;
+            -webkit-backdrop-filter: blur(12px);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 18px rgba(var(--sr-gold-rgb, 212, 175, 55), 0.15);
+            transition: all 0.4s ease;
+        }
+
+        .hero-stage-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #e2c8a2;
+            box-shadow: 0 0 10px #e2c8a2;
+            animation: pulse-dot 2.2s infinite ease-in-out;
+            flex-shrink: 0;
+        }
+
+        .hero-stage-title {
+            font-size: clamp(2rem, 3.4vw, 3.4rem);
+            font-weight: 800;
+            line-height: 1.3;
+            color: #ffffff;
+            margin-bottom: 1.2rem;
+            letter-spacing: -0.02em;
+            text-shadow: 0 4px 28px rgba(0, 0, 0, 0.9);
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+
+        /* نص التدرج الذهبي الفاخر المضمون 100% بدون أي اختفاء */
+        .hero-gold-accent {
+            color: #f3dfba;
+            background: linear-gradient(135deg, #ffffff 10%, #f6e2c2 50%, #d4af37 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+        }
+
+        .hero-stage-desc {
+            font-size: clamp(0.98rem, 1.2vw, 1.15rem);
+            line-height: 1.85;
+            color: rgba(255, 255, 255, 0.84);
+            max-width: 660px;
+            margin-bottom: 2rem;
+            font-weight: 400;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+            transition: opacity 0.35s ease;
+        }
+
+        /* أزرار الإجراءات مرتبة من اليمين لليسار */
+        .hero-stage-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 10px;
+            margin-bottom: 2rem;
+            width: 100%;
+            direction: rtl;
+        }
+
+        .hero-stage-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 11px 20px;
+            border-radius: 12px;
+            font-size: 0.91rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            font-family: inherit;
+            white-space: nowrap;
+        }
+
+        .hero-stage-btn-primary {
+            background: linear-gradient(135deg, #e8d3b3 0%, #d4af37 100%) !important;
+            color: #010907 !important;
+            border: 1px solid #f6e2c2 !important;
+            font-weight: 700 !important;
+            box-shadow: 0 10px 28px rgba(var(--sr-gold-rgb, 212, 175, 55), 0.38) !important;
+        }
+
+        .hero-stage-btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 34px rgba(var(--sr-gold-rgb, 212, 175, 55), 0.55) !important;
+            background: #ffffff !important;
+            border-color: #ffffff !important;
+            color: #010907 !important;
+        }
+
+        .hero-stage-btn-glass {
+            background: rgba(255, 255, 255, 0.05);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+        }
+
+        .hero-stage-btn-glass:hover {
+            background: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.16);
+            border-color: #d4af37;
+            color: #f3dfba;
+            transform: translateY(-3px);
+        }
+
+        /* كونسول القيادة الموحد: شريط التبديل والاعتمادات القيادية */
+        .hero-stage-console {
+            width: 100%;
+            max-width: 660px;
+            background: rgba(10, 16, 13, 0.88);
+            border: 1px solid rgba(var(--sr-gold-rgb, 212, 175, 55), 0.28);
+            border-radius: 20px;
+            padding: 18px 22px;
+            -webkit-backdrop-filter: blur(20px);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            direction: rtl;
+            text-align: right;
+        }
+
+        .hero-stage-switcher-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(var(--sr-gold-rgb, 212, 175, 55), 0.14);
+            direction: rtl;
+        }
+
+        .hero-stage-switcher-label {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #d4af37;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .hero-stage-capsule {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(4, 9, 7, 0.9);
+            border: 1px solid rgba(var(--sr-gold-rgb, 212, 175, 55), 0.35);
+            border-radius: 999px;
+            padding: 4px;
+            gap: 6px;
+            direction: rtl;
+        }
+
+        .hero-stage-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 18px;
+            border-radius: 999px;
+            border: none;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.72);
+            font-size: 0.88rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .hero-stage-tab.active {
+            background: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.22);
+            color: #ffffff;
+            border: 1px solid #d4af37;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+        }
+
+        .hero-stage-tab:hover:not(.active) {
+            color: #f3dfba;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .hero-stage-tab-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #d4af37;
+        }
+
+        /* شارات التخصص التنفيذي والاعتمادات */
+        .hero-stage-focus-row {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+            direction: rtl;
+            text-align: right;
+        }
+
+        .hero-stage-focus-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            width: 100%;
+            direction: rtl;
+        }
+
+        .hero-stage-focus-tag {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: #f3dfba;
+            letter-spacing: 0.02em;
+            text-align: right;
+            line-height: 1.4;
+        }
+
+        .hero-stage-live-badge {
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: #4ade80;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .live-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #4ade80;
+            box-shadow: 0 0 8px #4ade80;
+        }
+
+        .hero-stage-focus-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            direction: rtl;
+            justify-content: flex-start;
+        }
+
+        .hero-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(var(--sr-gold-rgb, 212, 175, 55), 0.18);
+            border-radius: 8px;
+            font-size: 0.78rem;
+            color: rgba(255, 255, 255, 0.88);
+            font-weight: 500;
+        }
+
+        /* العمود الأيسر: المسرح السينمائي للكرسي القيادي */
+        .hero-stage-visual {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .hero-visual-spotlight {
+            position: absolute;
+            top: -20%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120%;
+            height: 120%;
+            background: radial-gradient(circle at 50% 10%, rgba(var(--sr-gold-rgb, 212, 175, 55), 0.2) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .hero-visual-frame {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 500px;
+            aspect-ratio: 1 / 1;
+            border-radius: 24px;
+            overflow: hidden;
+            background: #010907;
+            border: 1px solid rgba(var(--sr-gold-rgb, 212, 175, 55), 0.28);
+            box-shadow: 
+                0 25px 60px rgba(0, 0, 0, 0.85),
+                0 0 35px rgba(var(--sr-gold-rgb, 212, 175, 55), 0.12);
+        }
+
+        .hero-visual-img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 20%;
+            opacity: 0;
+            transform: scale(1.05);
+            transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1), transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: opacity, transform;
+        }
+
+        .hero-visual-img.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .hero-visual-vignette {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 3;
+            background: 
+                linear-gradient(to top, rgba(1, 9, 7, 0.95) 0%, rgba(1, 9, 7, 0.35) 25%, transparent 55%),
+                radial-gradient(ellipse at 50% 50%, transparent 65%, rgba(1, 9, 7, 0.75) 100%);
+        }
+
+        .hero-visual-badge {
+            position: absolute;
+            bottom: 16px;
+            right: 16px;
+            left: 16px;
+            z-index: 4;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 16px;
+            background: rgba(4, 9, 7, 0.88);
+            border: 1px solid rgba(var(--sr-gold-rgb, 212, 175, 55), 0.35);
+            border-radius: 14px;
+            -webkit-backdrop-filter: blur(16px);
+            backdrop-filter: blur(16px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+            direction: rtl;
+            text-align: right;
+        }
+
+        .hero-visual-badge-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #e8d3b3 0%, #d4af37 100%);
+            color: #010907;
+            font-size: 1.1rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-family: 'Figtree', sans-serif;
+            box-shadow: 0 0 12px rgba(var(--sr-gold-rgb, 212, 175, 55), 0.5);
+        }
+
+        .hero-visual-badge-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            overflow: hidden;
+        }
+
+        .hero-visual-badge-name {
+            font-size: 0.94rem;
+            font-weight: 800;
+            color: #ffffff;
+            white-space: nowrap;
+        }
+
+        .hero-visual-badge-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #f3dfba;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { transform: scale(1); opacity: 0.9; }
+            50% { transform: scale(1.35); opacity: 1; box-shadow: 0 0 16px #e2c8a2; }
+        }
+
+        @media (max-width: 991px) {
+            .hero-stage-grid {
+                grid-template-columns: 1fr;
+                gap: 2.5rem;
+            }
+            .hero-stage-content {
+                align-items: center;
+                text-align: center;
+            }
+            .hero-stage-actions {
+                justify-content: center;
+            }
+            .hero-stage-console {
+                align-items: center;
+                text-align: center;
+            }
+            .hero-stage-switcher-row {
+                justify-content: center;
+            }
+            .hero-stage-focus-chips {
+                justify-content: center;
+            }
+            .hero-visual-frame {
+                max-width: 380px;
+            }
+        }
+
+        /* -----------------------------------------------------==============
+           S&R CORESYNC - LUXURY EXECUTIVE INTERACTION MODALS
+           -----------------------------------------------------============== */
+        .sr-exec-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 999999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+            padding: 1.25rem;
+            box-sizing: border-box;
+            direction: rtl !important;
+            text-align: right !important;
+        }
+
+        .sr-exec-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .sr-exec-modal-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(1, 9, 7, 0.88);
+            -webkit-backdrop-filter: blur(16px);
+            backdrop-filter: blur(16px);
+            cursor: pointer;
+        }
+
+        .sr-exec-modal-container {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 740px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: linear-gradient(145deg, rgba(14, 24, 20, 0.96) 0%, rgba(6, 12, 10, 0.98) 100%);
+            border: 1px solid rgba(var(--sr-gold-rgb, 212, 175, 55), 0.32);
+            border-radius: 20px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.9), 0 0 35px rgba(var(--sr-gold-rgb, 212, 175, 55), 0.15);
+            padding: clamp(1.5rem, 3vw, 2.5rem);
+            transform: scale(0.94) translateY(20px);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            color: #f8fafc;
+        }
+
+        .sr-exec-modal.active .sr-exec-modal-container {
+            transform: scale(1) translateY(0);
+        }
+
+        .sr-exec-modal-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 1rem;
+            padding-bottom: 1.25rem;
+            border-bottom: 1px solid rgba(var(--sr-gold-rgb, 212, 175, 55), 0.18);
+            margin-bottom: 1.5rem;
+        }
+
+        .sr-exec-modal-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #e2c8a2;
+            background: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.12);
+            padding: 4px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(var(--sr-gold-rgb, 212, 175, 55), 0.25);
+            margin-bottom: 0.5rem;
+        }
+
+        .sr-exec-modal-title {
+            font-size: clamp(1.25rem, 2vw, 1.65rem);
+            font-weight: 800;
+            color: #ffffff;
+            margin: 0 0 4px 0;
+        }
+
+        .sr-exec-modal-subtitle {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        .sr-exec-modal-close {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(var(--sr-gold-rgb, 212, 175, 55), 0.25);
+            color: #ffffff;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            flex-shrink: 0;
+        }
+
+        .sr-exec-modal-close:hover {
+            background: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.25);
+            color: #f3dfba;
+            transform: rotate(90deg);
+        }
+
+        .sr-advisor-select-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 1.5rem;
+        }
+
+        .sr-advisor-card-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(var(--sr-gold-rgb, 212, 175, 55), 0.18);
+            border-radius: 14px;
+            padding: 12px;
+            cursor: pointer;
+            text-align: right;
+            transition: all 0.25s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            color: #ffffff;
+        }
+
+        .sr-advisor-card-btn:hover {
+            background: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.08);
+            border-color: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.4);
+        }
+
+        .sr-advisor-card-btn.active {
+            background: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.16);
+            border-color: #d4af37;
+            box-shadow: 0 0 15px rgba(var(--sr-gold-rgb, 212, 175, 55), 0.2);
+        }
+
+        .sr-advisor-card-btn .name {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #f3dfba;
+        }
+
+        .sr-advisor-card-btn .role {
+            font-size: 0.76rem;
+            color: rgba(255, 255, 255, 0.65);
+            line-height: 1.3;
+        }
+
+        .sr-exec-form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 1.25rem;
+        }
+
+        .sr-exec-form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            text-align: right;
+        }
+
+        .sr-exec-form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .sr-exec-label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        .sr-exec-input, .sr-exec-select, .sr-exec-textarea {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(var(--sr-gold-rgb, 212, 175, 55), 0.22);
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 0.92rem;
+            color: #ffffff;
+            outline: none;
+            font-family: inherit;
+            transition: border-color 0.25s, box-shadow 0.25s;
+            box-sizing: border-box;
+        }
+
+        .sr-exec-input:focus, .sr-exec-select:focus, .sr-exec-textarea:focus {
+            border-color: #d4af37;
+            box-shadow: 0 0 12px rgba(var(--sr-gold-rgb, 212, 175, 55), 0.25);
+            background: rgba(0, 0, 0, 0.6);
+        }
+
+        .sr-exec-submit-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #d4af37, #e2c8a2);
+            color: #010907;
+            font-weight: 800;
+            font-size: 1rem;
+            padding: 14px 24px;
+            border-radius: 999px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 24px rgba(var(--sr-gold-rgb, 212, 175, 55), 0.3);
+            margin-top: 1rem;
+        }
+
+        .sr-exec-submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(var(--sr-gold-rgb, 212, 175, 55), 0.45);
+            filter: brightness(1.05);
+        }
+
+        .sr-roi-inputs-box {
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(var(--sr-gold-rgb, 212, 175, 55), 0.16);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .sr-roi-slider-row {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .sr-roi-slider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.88rem;
+            font-weight: 700;
+        }
+
+        .sr-roi-val-badge {
+            color: #f3dfba;
+            background: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.15);
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-family: 'Figtree', sans-serif;
+            font-size: 0.95rem;
+        }
+
+        .sr-roi-range {
+            width: 100%;
+            accent-color: #d4af37;
+            cursor: pointer;
+        }
+
+        .sr-roi-results-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 1.5rem;
+        }
+
+        .sr-roi-metric-card {
+            background: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.06);
+            border: 1px solid rgba(var(--sr-gold-rgb, 212, 175, 55), 0.22);
+            border-radius: 14px;
+            padding: 14px 10px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .sr-roi-metric-num {
+            font-size: clamp(1.15rem, 1.8vw, 1.5rem);
+            font-weight: 800;
+            color: #f3dfba;
+            font-family: 'Figtree', sans-serif;
+        }
+
+        .sr-roi-metric-label {
+            font-size: 0.74rem;
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.3;
+        }
+
+        .sr-demo-tab-list {
+            display: flex;
+            gap: 8px;
+            border-bottom: 1px solid rgba(var(--sr-gold-rgb, 212, 175, 55), 0.18);
+            padding-bottom: 10px;
+            margin-bottom: 1.25rem;
+            overflow-x: auto;
+        }
+
+        .sr-demo-tab-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: rgba(255, 255, 255, 0.75);
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            white-space: nowrap;
+        }
+
+        .sr-demo-tab-btn.active {
+            background: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.18);
+            border-color: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.4);
+            color: #f3dfba;
+        }
+
+        .sr-demo-preview-card {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(var(--sr-gold-rgb, 212, 175, 55), 0.2);
+            border-radius: 14px;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .sr-demo-feature-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .sr-demo-feature-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .sr-demo-feature-item svg {
+            color: #d4af37;
+            flex-shrink: 0;
+        }
+
+        .sr-roi-share-box {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .sr-roi-whatsapp-btn {
+            background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+            color: #ffffff;
+            border: none;
+            box-shadow: 0 8px 24px rgba(37,211,102,0.3);
+        }
+
+        .sr-roi-export-pdf-btn {
+            background: linear-gradient(135deg, #d4af37 0%, #a68962 100%);
+            color: #0b0e14;
+            border: none;
+            box-shadow: 0 8px 24px rgba(var(--sr-gold-rgb, 212, 175, 55), 0.35);
+            font-weight: 800;
+        }
+
+        .sr-roi-export-pdf-btn:hover {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+        }
+
+        .sr-roi-actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+
+        .sr-roi-sub-btn-vip {
+            margin: 0;
+            font-size: 0.9rem;
+            padding: 11px 18px;
+            background: rgba(var(--sr-gold-rgb, 212, 175, 55),0.15);
+            border: 1px solid rgba(var(--sr-gold-rgb, 212, 175, 55),0.4);
+            color: #f3dfba;
+        }
+
+        .sr-roi-sub-btn-email {
+            margin: 0;
+            font-size: 0.9rem;
+            padding: 11px 18px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #ffffff;
+        }
+
+        .sr-live-dot-pulse-gold {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #e2c8a2;
+            display: inline-block;
+        }
+
+        .sr-demo-actions-footer {
+            display: flex;
+            gap: 10px;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .sr-demo-btn-full {
+            flex: 1;
+            text-decoration: none;
+            margin-top: 0;
+        }
+
+        .sr-demo-btn-custom {
+            padding: 12px 20px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(var(--sr-gold-rgb, 212, 175, 55),0.3);
+            color: #fff;
+            cursor: pointer;
+        }
+
+        .sr-demo-dyn-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .sr-demo-dyn-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin: 0;
+        }
+
+        .sr-demo-dyn-badge {
+            font-size: 0.75rem;
+            background: rgba(var(--sr-gold-rgb, 212, 175, 55),0.18);
+            border: 1px solid rgba(var(--sr-gold-rgb, 212, 175, 55),0.3);
+            color: #f3dfba;
+            padding: 3px 10px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .sr-demo-dyn-desc {
+            font-size: 0.88rem;
+            color: rgba(255,255,255,0.75);
+            line-height: 1.5;
+            margin: 0 0 10px 0;
+        }
+
+        .sr-demo-dyn-metric-box {
+            background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(var(--sr-gold-rgb, 212, 175, 55),0.25);
+            border-radius: 8px;
+            padding: 8px 14px;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sr-demo-dyn-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #d4af37;
+            flex-shrink: 0;
+        }
+
+        .sr-demo-dyn-metric-text {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #f3dfba;
+        }
+
+        @media (max-width: 768px) {
+            .sr-advisor-select-grid { grid-template-columns: 1fr; }
+            .sr-exec-form-grid { grid-template-columns: 1fr; }
+            .sr-roi-results-grid { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+    <!-- Sovereign Unified Design System (UDS) -->
+    <link rel="stylesheet" href="./css/sr-unified-design-system.css">
+</head>
+<body>
+
+    <!-- البنر التفاعلي الكامل والمستقل للشريكين المؤسسين (S&R Founders Stage Banner) -->
+    <section class="hero-founders-stage-standalone" id="founders-stage-banner">
+        
+        <div class="hero-stage-ambient-glow" aria-hidden="true"></div>
+
+        <div class="hero-stage-container">
+            <div class="hero-stage-grid">
+                
+                <!-- 1. العمود الأيمن: مركز القيادة التحريري والحلول المخصصة -->
+                <div class="hero-stage-content">
+                    
+                    <div class="hero-stage-badge" id="stageBadge">
+                        <span class="hero-stage-dot"></span>
+                        <span id="stageBadgeText">كبير مهندسي السحابة والذكاء الاصطناعي & CTO • متاحون لمشاريع 2026</span>
+                    </div>
+
+                    <h1 class="hero-stage-title" id="stageTitle">
+                        أنظمة وبرمجيات سحابية <span class="hero-gold-accent">ذكية تقود شركتك</span> نحو القمة
+                    </h1>
+
+                    <p class="hero-stage-desc" id="stageDesc">
+                        نبتكر حلولاً برمجية مخصصة، منصات ويب متقدمة، وأتمتة ذكاء اصطناعي لدعم نمو الشركات في أوروبا والشرق الأوسط.
+                    </p>
+
+                    <!-- أزرار الإجراءات مرتبة من اليمين إلى اليسار -->
+                    <div class="hero-stage-actions">
+                        <a href="index.html#contact" class="hero-stage-btn hero-stage-btn-primary">تواصـــل معنا</a>
+                        <button type="button" class="hero-stage-btn hero-stage-btn-glass" data-sr-call="openExecutiveBookingModal" data-sr-args='["stage"]'>
+                            <span>حجز استشارة VIP 👔</span>
+                        </button>
+                        <button type="button" class="hero-stage-btn hero-stage-btn-glass" data-sr-call="openRoiCalculatorModal">
+                            <span>حاسبة التوفير (ROI) 📊</span>
+                        </button>
+                        <button type="button" class="hero-stage-btn hero-stage-btn-glass" data-sr-call="openLiveDemoQuickModal">
+                            <span>النظام التجريبي (Live Demo)</span>
+                        </button>
+                    </div>
+
+                    <!-- كونسول القيادة الموحد: التبديل والاعتمادات القيادية -->
+                    <div class="hero-stage-console">
+                        <div class="hero-stage-switcher-row">
+                            <span class="hero-stage-switcher-label">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                القيادة المباشرة:
+                            </span>
+                            <div class="hero-stage-capsule" role="tablist" aria-label="تبديل عرض القيادة التنفيذية">
+                                <button type="button" role="tab" aria-selected="true" class="hero-stage-tab active" id="btnSwitchSalim" data-sr-call="switchStage" data-sr-args='["salim"]'>
+                                    <span class="hero-stage-tab-dot"></span>
+                                    <span>م. محمد سليم عزيزة (CTO)</span>
+                                </button>
+                                <button type="button" role="tab" aria-selected="false" class="hero-stage-tab" id="btnSwitchRaed" data-sr-call="switchStage" data-sr-args='["raed"]'>
+                                    <span class="hero-stage-tab-dot"></span>
+                                    <span>أ. محمد رائد كعكة (CFO)</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="hero-stage-focus-row">
+                            <div class="hero-stage-focus-header">
+                                <span class="hero-stage-focus-tag" id="stageCardRole">المسؤول التقني • كبير مهندسي السحابة والذكاء الاصطناعي</span>
+                                <span class="hero-stage-live-badge"><span class="live-dot"></span> استشارات تنفيذية 2026</span>
+                            </div>
+                            <div class="hero-stage-focus-chips" id="stageFocusChips">
+                                <span class="hero-chip">✓ بنية سحابية متقدمة (Cloud Architecture)</span>
+                                <span class="hero-chip">✓ حلول ذكاء اصطناعي وأتمتة (AI &amp; Automation)</span>
+                                <span class="hero-chip">✓ تطبيقات ويب ومنصات أعمال فائقة الأداء</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- 2. العمود الأيسر: المسرح السينمائي للكرسي القيادي (صورة واضحة كاملة بدون أي نصوص تغطي الوجه) -->
+                <div class="hero-stage-visual">
+                    <div class="hero-visual-spotlight" aria-hidden="true"></div>
+                    <div class="hero-visual-frame">
+                        <img id="visualImgSalim" src="./assets/hero-founder-salim-chair.webp" alt="م. محمد سليم عزيزة - المسؤول التقني وكبير مهندسي السحابة" class="hero-visual-img active" />
+                        <img id="visualImgRaed" src="./assets/hero-founder-raed-chair.webp" alt="أ. محمد رائد كعكة - المستشار المالي والـ ERP" class="hero-visual-img" />
+                        <div class="hero-visual-vignette" aria-hidden="true"></div>
+                        
+                        <div class="hero-visual-badge">
+                            <div class="hero-visual-badge-avatar" id="visualBadgeAvatar">S</div>
+                            <div class="hero-visual-badge-info">
+                                <div class="hero-visual-badge-name" id="visualBadgeName">م. محمد سليم عزيزة</div>
+                                <div class="hero-visual-badge-title" id="visualBadgeTitle">كبير مهندسي السحابة والذكاء الاصطناعي &amp; CTO</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </section>
+
+    <!-- 1. نافذة حجز استشارة VIP للقيادات التنفيذية (Executive Booking Modal) -->
+    <div class="sr-exec-modal" id="executiveBookingModal" role="dialog" aria-modal="true" aria-labelledby="execBookingTitle">
+        <div class="sr-exec-modal-backdrop" data-sr-call="closeExecutiveBookingModal"></div>
+        <div class="sr-exec-modal-container">
+            <div class="sr-exec-modal-header">
+                <div>
+                    <div class="sr-exec-modal-badge">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                        <span>حجز استشارة تنفيذية خاصة (C-Level Advisory)</span>
+                    </div>
+                    <h3 class="sr-exec-modal-title" id="execBookingTitle">جلسة استراتيجية مغلقة مع الشركاء المؤسسين</h3>
+                    <p class="sr-exec-modal-subtitle">حدد مستشارك التنفيذي واطرح تحديات شركتك التقنية والمالية لمناقشتها مباشرة.</p>
+                </div>
+                <button type="button" class="sr-exec-modal-close" data-sr-call="closeExecutiveBookingModal" aria-label="إغلاق">&times;</button>
+            </div>
+
+            <!-- اختيار المستشار -->
+            <label class="sr-exec-label mb-2 d-block">اختر المستشار التنفيذي المطلوب للجلسة:</label>
+            <div class="sr-advisor-select-grid" role="radiogroup">
+                <button type="button" class="sr-advisor-card-btn active" id="advisorBtnSalim" data-sr-call="selectBookingAdvisor" data-sr-args='["salim"]'>
+                    <span class="name">م. محمد سليم عزيزة</span>
+                    <span class="role">كبير مهندسي السحابة والذكاء الاصطناعي // CTO</span>
+                </button>
+                <button type="button" class="sr-advisor-card-btn" id="advisorBtnRaed" data-sr-call="selectBookingAdvisor" data-sr-args='["raed"]'>
+                    <span class="name">أ. محمد رائد كعكة</span>
+                    <span class="role">خبير الأنظمة المحاسبية والـ ERP والضرائب // CFO</span>
+                </button>
+                <button type="button" class="sr-advisor-card-btn" id="advisorBtnBoth" data-sr-call="selectBookingAdvisor" data-sr-args='["both"]'>
+                    <span class="name">كلا الشريكين معاً (VIP)</span>
+                    <span class="role">جلسة استراتيجية شاملة (هندسة برمجية + حوكمة مالية)</span>
+                </button>
+            </div>
+
+            <!-- حقول الحجز -->
+            <form id="executiveBookingForm" data-sr-call="submitExecutiveBooking" data-sr-event="1" data-sr-on="submit">
+                <input type="hidden" id="selectedAdvisorField" value="salim" />
+                <div class="sr-exec-form-grid">
+                    <div class="sr-exec-form-group">
+                        <label class="sr-exec-label" for="bookingClientName">اسم المسؤول / صاحب القرار *</label>
+                        <input type="text" id="bookingClientName" class="sr-exec-input" required placeholder="مثال: د. أحمد المنصور" />
+                    </div>
+                    <div class="sr-exec-form-group">
+                        <label class="sr-exec-label" for="bookingCompanyName">اسم الشركة أو المؤسسة *</label>
+                        <input type="text" id="bookingCompanyName" class="sr-exec-input" required placeholder="مثال: مجموعة الآفاق القابضة" />
+                    </div>
+                    <div class="sr-exec-form-group">
+                        <label class="sr-exec-label" for="bookingPhone">رقم الواتساب / الهاتف المباشر *</label>
+                        <input type="tel" id="bookingPhone" class="sr-exec-input" required placeholder="+31 6 ... أو +966 ..." />
+                    </div>
+                    <div class="sr-exec-form-group">
+                        <label class="sr-exec-label" for="bookingSessionType">نوع الاستشارة / الاجتماع *</label>
+                        <select id="bookingSessionType" class="sr-exec-select">
+                            <option value="creative">طلب هوية بصرية / موقع ويب / متجر إلكتروني</option>
+                            <option value="online">اجتماع مرئي مباشر (Google Meet / Teams)</option>
+                            <option value="phone">اتصال هاتفي مباشر عبر الواتساب</option>
+                            <option value="office">استشارة حضورية بمقر المؤسسة (أوروبا / هولندا)</option>
+                        </select>
+                    </div>
+                    <div class="sr-exec-form-group">
+                        <label class="sr-exec-label" for="bookingPreferredDate">تاريخ الجلسة المفضل (اختياري)</label>
+                        <input type="date" id="bookingPreferredDate" class="sr-exec-input" />
+                    </div>
+                    <div class="sr-exec-form-group">
+                        <label class="sr-exec-label" for="bookingTimeSlot">الفترة الزمنية المفضلة *</label>
+                        <select id="bookingTimeSlot" class="sr-exec-select">
+                            <option value="morning">فترة صباحية (10:00 - 12:00 CET)</option>
+                            <option value="afternoon" selected>فترة ظهيرة (13:00 - 15:00 CET)</option>
+                            <option value="evening">فترة مسائية (16:00 - 18:00 CET)</option>
+                            <option value="flexible">مرن (أقرب موعد متاح لدى المستشار)</option>
+                        </select>
+                    </div>
+                    <div class="sr-exec-form-group full-width">
+                        <label class="sr-exec-label" for="bookingNotes">محاور الاستشارة المطلوبة (اختياري)</label>
+                        <textarea id="bookingNotes" class="sr-exec-textarea" rows="2" placeholder="اكتب نبذة مختصرة عن التحدي أو النظام المطلوب..."></textarea>
+                    </div>
+                </div>
+
+                <button type="submit" class="sr-exec-submit-btn">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2M12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.15 12.04 20.15C10.56 20.15 9.11 19.76 7.85 19.01L7.55 18.83L4.43 19.65L5.26 16.61L5.06 16.29C4.24 14.99 3.8 13.47 3.8 11.91C3.81 7.37 7.5 3.67 12.05 3.67Z"/></svg>
+                    <span>تأكيد وإرسال طلب جلسة الـ VIP عبر الواتساب المباشر</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. نافذة حاسبة التوفير والعائد الاستثماري (Interactive ROI Calculator Modal) -->
+    <div class="sr-exec-modal" id="roiCalculatorModal" role="dialog" aria-modal="true" aria-labelledby="roiModalTitle">
+        <div class="sr-exec-modal-backdrop" data-sr-call="closeRoiCalculatorModal"></div>
+        <div class="sr-exec-modal-container">
+            <div class="sr-exec-modal-header">
+                <div>
+                    <div class="sr-exec-modal-badge">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                        <span>حاسبة كفاءة التكاليف والعائد الاستثماري المباشر (ROI)</span>
+                    </div>
+                    <h3 class="sr-exec-modal-title" id="roiModalTitle">حاسبة التوفير المالي وهندسة الكفاءة لشركتك</h3>
+                    <p class="sr-exec-modal-subtitle">حساب فوري تقديري لمقدار التوفير المالي والوقتي السنوي بعد تطبيق حلول S&R CoreSync.</p>
+                </div>
+                <button type="button" class="sr-exec-modal-close" data-sr-call="closeRoiCalculatorModal" aria-label="إغلاق">&times;</button>
+            </div>
+
+            <div class="sr-roi-inputs-box">
+                <!-- شريط التكلفة الشهرية -->
+                <div class="sr-roi-slider-row">
+                    <div class="sr-roi-slider-header">
+                        <label for="roiCostRange" id="roiCostLabel" class="text-white">التكاليف التشغيلية والإدارية والمحاسبية الحالية (شهرياً):</label>
+                        <span class="sr-roi-val-badge" id="roiCostDisplay">€ 6,500</span>
+                    </div>
+                    <input type="range" class="sr-roi-range" id="roiCostRange" name="roiCostRange" placeholder="6500" title="Monthly Operational Cost" aria-label="Monthly Operational Cost" aria-labelledby="roiCostLabel" min="1000" max="40000" step="500" value="6500" data-sr-call="updateRoiCalc" data-sr-on="input" />
+                </div>
+
+                <!-- شريط عدد الموظفين -->
+                <div class="sr-roi-slider-row">
+                    <div class="sr-roi-slider-header">
+                        <label for="roiTeamRange" id="roiTeamLabel" class="text-white">حجم فريق العمل الإداري والمالي (عدد الموظفين):</label>
+                        <span class="sr-roi-val-badge" id="roiTeamDisplay">12 موظف</span>
+                    </div>
+                    <input type="range" class="sr-roi-range" id="roiTeamRange" name="roiTeamRange" placeholder="12" title="Team Size" aria-label="Team Size" aria-labelledby="roiTeamLabel" min="2" max="150" step="1" value="12" data-sr-call="updateRoiCalc" data-sr-on="input" />
+                </div>
+
+                <!-- مستوى الأتمتة الحالي -->
+                <div class="sr-roi-slider-row">
+                    <div class="sr-roi-slider-header">
+                        <span class="text-white">مستوى الأنظمة والأتمتة المعتمد حالياً في شركتك:</span>
+                    </div>
+                    <select id="roiSystemLevel" class="sr-exec-select" data-sr-call="updateRoiCalc" data-sr-on="change">
+                        <option value="0.36">عمل يدوي أو ملفات Excel مبعثرة (إمكانية توفير قصوى 36%)</option>
+                        <option value="0.25" selected>برامج محاسبية تقليدية غير مترابطة مع السحابة (توفير 25%)</option>
+                        <option value="0.16">نظام سحابي جزئي تنقصه الأتمتة المتقدمة (توفير 16%)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- شبكة نتائج الحساب الفوري -->
+            <div class="sr-roi-results-grid">
+                <div class="sr-roi-metric-card">
+                    <span class="sr-roi-metric-num" id="roiAnnualSavings">€ 19,500</span>
+                    <span class="sr-roi-metric-label">التوفير المالي السنوي المتوقع</span>
+                </div>
+                <div class="sr-roi-metric-card">
+                    <span class="sr-roi-metric-num" id="roiHoursSaved">96 ساعة</span>
+                    <span class="sr-roi-metric-label">ساعات إدارية مستردة شهرياً</span>
+                </div>
+                <div class="sr-roi-metric-card">
+                    <span class="sr-roi-metric-num" id="roiEfficiency">+ 42%</span>
+                    <span class="sr-roi-metric-label">رفع كفاءة وسرعة المعالجة</span>
+                </div>
+                <div class="sr-roi-metric-card">
+                    <span class="sr-roi-metric-num" id="roiMultiplier">3.8x</span>
+                    <span class="sr-roi-metric-label">مضاعف العائد على الاستثمار</span>
+                </div>
+            </div>
+
+            <!-- خيارات مشاركة وإرسال تقرير التوفير والعائد المالي المباشرة -->
+            <div class="sr-roi-share-box">
+                <button type="button" class="sr-exec-submit-btn sr-roi-export-pdf-btn" data-sr-call="exportRoiPdfReport">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                    <span>تحميل تقرير الجدوى المالي المعتمد (PDF Report) 📄</span>
+                </button>
+                <button type="button" class="sr-exec-submit-btn sr-roi-whatsapp-btn" data-sr-call="sendRoiDirectWhatsApp">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2M12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.15 12.04 20.15C10.56 20.15 9.11 19.76 7.85 19.01L7.55 18.83L4.43 19.65L5.26 16.61L5.06 16.29C4.24 14.99 3.8 13.47 3.8 11.91C3.81 7.37 7.5 3.67 12.05 3.67Z"/></svg>
+                    <span>إرسال تقرير الأرقام مباشرة لواتساب الاستشاري المالي</span>
+                </button>
+                <div class="sr-roi-actions-grid">
+                    <button type="button" class="sr-exec-submit-btn sr-roi-sub-btn-vip" data-sr-call="applyRoiToConsultation">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                        <span>حجز جلسة VIP مفصلة بالأرقام</span>
+                    </button>
+                    <button type="button" class="sr-exec-submit-btn sr-roi-sub-btn-email" data-sr-call="sendRoiDirectEmail">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+                        <span>إرسال التقرير عبر البريد</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. نافذة العرض الحي السريع للنظام (Live Demo Quick Showcase Modal) -->
+    <div class="sr-exec-modal" id="liveDemoQuickModal" role="dialog" aria-modal="true" aria-labelledby="liveDemoTitle">
+        <div class="sr-exec-modal-backdrop" data-sr-call="closeLiveDemoQuickModal"></div>
+        <div class="sr-exec-modal-container">
+            <div class="sr-exec-modal-header">
+                <div>
+                    <div class="sr-exec-modal-badge">
+                        <span class="live-dot sr-live-dot-pulse-gold"></span>
+                        <span>بيئة العرض الحي المباشرة (S&R Interactive Sandbox)</span>
+                    </div>
+                    <h3 class="sr-exec-modal-title" id="liveDemoTitle">استعراض حلول S&R CoreSync السحابية والمحاسبية</h3>
+                    <p class="sr-exec-modal-subtitle">نظرة سريعة على أهم محاور النظام قبل الانتقال للبيئة التجريبية الكاملة.</p>
+                </div>
+                <button type="button" class="sr-exec-modal-close" data-sr-call="closeLiveDemoQuickModal" aria-label="إغلاق">&times;</button>
+            </div>
+
+            <!-- تبويبات العرض التجريبي -->
+            <div class="sr-demo-tab-list" aria-label="Demo Tabs">
+                <button type="button" role="tab" aria-selected="true" class="sr-demo-tab-btn active" role="tab" aria-selected="true" id="demoTabBtnErp" data-sr-call="switchDemoModalTab" data-sr-args='["erp"]'>
+                    📊 منظومة ERP والمحاسبة الذكية (CFO Hub)
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="sr-demo-tab-btn" role="tab" aria-selected="false" id="demoTabBtnCloud" data-sr-call="switchDemoModalTab" data-sr-args='["cloud"]'>
+                    ⚡ المحرك السحابي وأتمتة الذكاء الاصطناعي (CTO Core)
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="sr-demo-tab-btn" role="tab" aria-selected="false" id="demoTabBtnGov" data-sr-call="switchDemoModalTab" data-sr-args='["gov"]'>
+                    🛡️ الامتثال والأمان والربط الضريبي
+                </button>
+            </div>
+
+            <!-- محتويات التبويبات -->
+            <div class="sr-demo-preview-card" id="demoTabContent">
+                <!-- يتم تعبئتها ديناميكياً بواسطة switchDemoModalTab -->
+            </div>
+
+            <div class="sr-demo-actions-footer">
+                <a href="demo.html" class="sr-exec-submit-btn sr-demo-btn-full">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 8"/></svg>
+                    <span>دخول بيئة النظام التجريبي التفاعلي الكامل (Full Sandbox)</span>
+                </a>
+                <button type="button" class="sr-exec-btn exec-stage-btn-glass sr-demo-btn-custom" data-sr-chain="closeLiveDemoQuickModal, openExecutiveBookingModal:both">
+                    <span>طلب جولة حية مخصصة لشركتك</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- محرك التبديل والتشغيل التلقائي -->
+    <script src="./js/inline/e81c4e353798.js"></script>
+<!-- Sovereign Master Shell Engine (MSE) -->
+<script src="./js/sr-master-shell.js"></script>
+<script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
+<script src="js/sr-ar-numerals.js?v=20261120" defer></script>
+</body>
+</html>

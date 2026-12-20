@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="cs" dir="ltr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محرك الضمان الذكي والإفراج المرحلي المشروط | S&amp;R CoreSync</title>
+    <meta name="description" content="منظومة الضمان المالي الذكي متعدد التوقيع 3-of-5 لإدارة مدفوعات المشاريع والتوريد الدولي المشروطة بنسب الإنجاز والتجميد الفوري عند نشوء النزاع التحكيمي">
+    <link rel="icon" type="image/png" href="assets/branding/coresync-emblem-8k.png">
+    <link rel="stylesheet" href="./assets/fonts/gf/fonts.css?v=20261122">
+    <!-- Sovereign Unified Design System (UDS) -->
+    <link rel="stylesheet" href="./css/sr-unified-design-system.css">
+    <link rel="stylesheet" href="css/sovereign-mission-suite.css">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="S&amp;R CoreSync">
+    <meta property="og:title" content="محرك الضمان الذكي والإفراج المرحلي المشروط">
+    <meta property="og:url" content="https://sr-coresync.com/smart-escrow-milestone.html">
+    <meta property="og:image" content="https://sr-coresync.com/assets/og/og-smart-escrow.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="S&R CoreSync — محرك الضمان الذكي والإفراج المرحلي المشروط">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://sr-coresync.com/assets/og/og-smart-escrow.jpg">
+
+    <link rel="canonical" href="https://sr-coresync.com/smart-escrow-milestone.html">
+</head>
+<body class="theme-emerald">
+    <header>
+        <div class="nav-container">
+            <a href="index.html" class="brand-section">
+                <img src="assets/branding/coresync-emblem-8k.png" alt="S&amp;R CoreSync Logo" class="brand-logo" width="44" height="44">
+                <div>
+                    <span class="brand-title">S&amp;R CoreSync Smart Escrow</span>
+                    <span class="brand-sub">MISSION 107 • SMART CONTRACT ESCROW &amp; DISPUTE LOCKOUT</span>
+                </div>
+            </a>
+                                    <nav class="nav-links" aria-label="روابط منصة الضمان الذكي">
+                <a href="centennial-sovereign-command-bridge.html" class="nav-link">👑 غرفة القيادة المئوية</a>
+                <a href="sovereign-arbitration-hub.html" class="nav-link">⚖️ التحكيم الدولي (104)</a>
+                <a href="multi-cbdc-bridge.html" class="nav-link">💱 جسر CBDC (105)</a>
+                <a href="zkp-confidential-enclave.html" class="nav-link">🔐 الحوسبة السرية (106)</a>
+                <a href="digital-forensics-litigation-hub.html" class="nav-link">🔍 الأدلة الجنائية (107)</a>
+                <a href="smart-escrow-milestone.html" class="nav-link active">🤝 الضمان الذكي (107)</a>
+                <a href="corporate-counsel-portal.html" class="nav-link">🏛️ المستشار القانوني (111)</a>
+                <a href="sovereign-mission-suite-dashboard.html" class="nav-link">📊 لوحة جناح المهام</a>
+                <a href="index.html" class="nav-link">🏠 الرئيسية</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+    <div class="case-bridge-banner" id="escrow-bridge-banner" role="status" hidden></div>
+        <section class="hero-banner" aria-labelledby="escrow-hero-title">
+            <div>
+                <div class="badge-row">
+                    <span class="pill-badge emerald">MULTI-SIG 3-OF-5 VAULT</span>
+                    <span class="pill-badge gold">AAOIFI SHARIA STANDARD COMPLIANT</span>
+                    <span class="pill-badge crimson">ARBITRATION DISPUTE FREEZE</span>
+                </div>
+                <h1 id="escrow-hero-title" class="hero-title">محرك الضمان الذكي وحفظ الأصول وإفراج المراحل المشروط <span class="ltr" lang="en">(Sovereign Smart Escrow &amp; Milestone Release Engine)</span></h1>
+                <p class="hero-desc">
+                    محفظة ضمان سيادية ذكية تضمن حقوق البائع والمشتري في الصفقات الكبرى: تجميد الأموال في حساب ضمان متعدد التوقيع، ربط الإفراج المالي بنسب الإنجاز وفحص الخبراء المستقل، مع آلية حظر فوري طارئة (Emergency Freeze) تجمد الأصول تلقائياً بمجرد إيداع نزاع في مركز التحكيم الدولي.
+                </p>
+            </div>
+            <div class="status-card" aria-label="حالة مركز الضمان الذكي">
+                <div class="status-row"><span>بروتوكول الأمان المتعدد</span><strong class="mono">3-of-5 Multi-Sig M-of-N</strong></div>
+                <div class="status-row"><span>حسابات الضمان النشطة</span><strong class="mono" id="stat-escrow-count">4</strong></div>
+                <div class="status-row"><span>إجمالي الأصول المودعة</span><strong class="mono" id="stat-escrow-total">€0</strong></div>
+                <div class="status-row"><span>آخر معاملة إفراج/تجميد</span><strong class="mono" id="stat-last-tx">—</strong></div>
+            </div>
+        </section>
+
+        <section class="kpi-grid" aria-label="مؤشرات الضمان الذكي">
+            <article class="kpi-card">
+                <span class="kpi-label">نسبة حماية الأطراف من التخلف</span>
+                <strong class="kpi-value mono">100.00%</strong>
+                <span class="kpi-foot">أموال مفرزة في حسابات ضمان مستقلة</span>
+            </article>
+            <article class="kpi-card">
+                <span class="kpi-label">معدل تنفيذ الإفراج المشروط</span>
+                <strong class="kpi-value mono">1.8 secs</strong>
+                <span class="kpi-foot">تنفيذ فوري عبر بروتوكول Web3 / CBDC</span>
+            </article>
+            <article class="kpi-card">
+                <span class="kpi-label">الأصول المحمية قيد التحكيم</span>
+                <strong class="kpi-value mono" id="kpi-disputed-amount">€0</strong>
+                <span class="kpi-foot">مجمدة بأمر هيئة التحكيم الدولي</span>
+            </article>
+            <article class="kpi-card">
+                <span class="kpi-label">عمليات الإفراج المالي المنفذة</span>
+                <strong class="kpi-value mono" id="kpi-release-count">0</strong>
+                <span class="kpi-foot">بصمة SHA-256 لسجل المعاملات</span>
+            </article>
+        </section>
+
+        <section class="workspace-grid">
+            <div class="panel-card">
+                <div class="panel-header">
+                    <h2 class="panel-title">💼 محافظ الضمان النشطة (Active Escrow Accounts)</h2>
+                    <span class="pill-badge gold mono" id="active-escrow-badge">ESC-2026-101</span>
+                </div>
+                <div class="item-list" id="escrow-list"></div>
+
+                <h3 class="panel-title sub-title">➕ إنشاء حساب ضمان ذكي جديد (Create Smart Escrow)</h3>
+                <form id="new-escrow-form" novalidate>
+                    <div class="form-grid">
+                        <label class="form-field">المودع / المشتري (Buyer)
+                            <input id="f-buyer" type="text" maxlength="80" required placeholder="مثال: Saudi Aramco Logistics">
+                        </label>
+                        <label class="form-field">المستفيد / البائع (Seller)
+                            <input id="f-seller" type="text" maxlength="80" required placeholder="مثال: ASML Lithography B.V.">
+                        </label>
+                        <label class="form-field">إجمالي قيمة الضمان (EUR)
+                            <input id="f-escrow-amount" lang="en" type="number" min="5000" step="1000" required placeholder="500000">
+                        </label>
+                        <label class="form-field">طبيعة العقد والضمان
+                            <select id="f-escrow-type">
+                                <option value="milestone">عقد توريد بمراحل إنجاز (Milestone Delivery)</option>
+                                <option value="fidic">مشروع إنشاءات وبنية تحتية (FIDIC)</option>
+                                <option value="merger">صفقة استحواذ واندماج (M&A Holdback)</option>
+                                <option value="sukuk">صكوك إجارة ومرابحة (Sharia Sukuk)</option>
+                            </select>
+                        </label>
+                    </div>
+                    <button type="submit" class="btn-secondary">🤝 فتح وتأمين محفظة الضمان</button>
+                    <span id="escrow-form-msg" class="kpi-foot" role="status"></span>
+                </form>
+            </div>
+
+            <div class="panel-card">
+                <div class="panel-header">
+                    <h2 class="panel-title">⚡ وحدة الإفراج المرحلي والتجميد الطارئ (Escrow Controller)</h2>
+                </div>
+                <div class="terminal-box mono" id="escrow-terminal" aria-live="polite"></div>
+                <div class="btn-row">
+                    <button type="button" id="btn-release-stage" class="btn-action">🟢 اعتماد الإنجاز والإفراج عن الدفعة</button>
+                    <button type="button" id="btn-freeze-dispute" class="btn-action btn-danger">🔴 تجميد طارئ للأصول (نزاع تحكيمي)</button>
+                    <button type="button" id="btn-export-escrow" class="btn-secondary">📥 تصدير سجل المعاملة (JSON)</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        S&amp;R CoreSync • محرك الضمان الذكي وحفظ الأصول (المهمة 107 - الجزء 2) • جميع الحقوق محفوظة © 2026
+    </footer>
+
+    <script src="js/sovereign-mission-core.js"></script>
+    <script src="js/sovereign-case-bridge.js"></script>
+    <script src="js/smart-escrow-milestone.js"></script>
+    <!-- Sovereign Master Shell Engine (MSE) -->
+    <script src="./js/sr-master-shell.js"></script>
+<script src="js/sr-ar-numerals.js?v=20261120" defer></script>
+</body>
+</html>
