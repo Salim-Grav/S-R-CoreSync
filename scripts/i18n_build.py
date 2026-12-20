@@ -85,23 +85,34 @@ def apply_replacements(content, replacements, dry_run=True):
 
 
 def process_file(lang, strings, dry_run=True):
-    """معالجة ملف لغة واحد"""
-    index_path = ROOT / lang / "index.html"
-    if not index_path.exists():
+    """معالجة جميع ملفات HTML في مجلد لغة واحد"""
+    lang_dir = ROOT / lang
+    if not lang_dir.is_dir():
         return lang, "missing", 0, []
 
-    content = index_path.read_text(encoding="utf-8", errors="replace")
+    html_files = sorted(lang_dir.glob("*.html"))
+    if not html_files:
+        return lang, "missing", 0, []
 
     replacements = build_replacement_map(strings, lang)
-    new_content, changes = apply_replacements(content, replacements, dry_run)
+    total_changes = 0
+    updated_files = []
 
-    if not dry_run and changes > 0:
-        index_path.write_text(new_content, encoding="utf-8")
-        return lang, "updated", changes, []
+    for html_path in html_files:
+        content = html_path.read_text(encoding="utf-8", errors="replace")
+        new_content, changes = apply_replacements(content, replacements, dry_run)
+
+        if not dry_run and changes > 0:
+            html_path.write_text(new_content, encoding="utf-8")
+            total_changes += changes
+            updated_files.append(html_path.name)
+
+    if not dry_run and total_changes > 0:
+        return lang, "updated", total_changes, updated_files
     elif dry_run:
-        return lang, "check", changes, []
+        return lang, "check", total_changes, updated_files
     else:
-        return lang, "ok", changes, []
+        return lang, "ok", total_changes, updated_files
 
 
 def main():
@@ -128,11 +139,12 @@ def main():
         if lang not in LOCALES:
             print(f"⚠️  لغة غير مدعومة: {lang}")
             continue
-        result, state, changes, errors = process_file(lang, strings, dry_run=dry_run)
+        result, state, changes, updated_files = process_file(lang, strings, dry_run=dry_run)
         total_changes += changes
         total_processed += 1
-        icon = "✅" if state in ("ok", "check") else ("🛠️" if state == "updated" else "❌")
-        print(f"{icon} {lang}: {state} ({changes} استبدال)")
+        icon = "✅" if state in ("ok", "check") else (("🛠️" if state == "updated" else "❌"))
+        files_info = f" ({', '.join(updated_files[:3])}{'...' if len(updated_files) > 3 else ''})" if updated_files else ""
+        print(f"{icon} {lang}: {state} ({changes} استبدال){files_info}")
 
     print(f"\n{'='*70}")
     print(f"المجموع: {total_changes} استبدال عبر {total_processed} لغة")
