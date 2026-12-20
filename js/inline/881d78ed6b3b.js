@@ -33,7 +33,7 @@
         const portalUrl = 'https://sr-coresync.com/demo.html?client=mudar&contract=OF-2026-1022-FIN#invoices';
         const contractPdfUrl = 'https://sr-coresync.com/contract-of2026-fin-pdf.html?client=mudar&contract=OF-2026-1022-FIN';
         const CLIENT_MUDAR_EMAIL = 'mudar@nlbilarabi.nl';
-        const CLIENT_MUDAR_PHONE = '31631069433'; 
+        const CLIENT_MUDAR_PHONE = '31631069433'; // +31 6 31069433 (السيد مضر أبو فاشة)
 
         const waRawMsg = `السلام عليكم أستاذ مضر،\nأرفق لك وثيقة العرض المالي والمحاسبي المعتمد (مرجع: OF-2026-1022-FIN) الخاص بإدارة حسابات منصة NL بالعربي واسترداد كامل ضريبة الـ BTW (4,410 €) كاش من Belastingdienst بتخفيض شريك استثنائي 50%.\n\n📄 رابط معاينة العقد المالي والضريبي الرسمي:\n${contractPdfUrl}\n\n✍️ رابط التوقيع والاعتماد الإلكتروني وسداد الحزمة:\n${portalUrl}\n\nمع أطيب التحيات،\nأ. محمد رائد كعكة - المدير العام والشؤون المالية\nS&R CoreSync Intelligent Solutions - Connected Systems\n+31 6 1811 1116`;
         const waMsg = encodeURIComponent(waRawMsg);

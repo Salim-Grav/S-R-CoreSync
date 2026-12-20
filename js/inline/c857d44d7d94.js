@@ -32,6 +32,7 @@
             const maxVal = Math.max(...values) * 1.15;
             const stepX = chartW / (values.length - 1);
 
+            // تحديد الألوان
             let mainColor = '#d4af37';
             let gradStart = 'rgba(var(--sr-gold-rgb, 212, 175, 55), 0.45)';
             if (currentTheme === 'emerald') {
@@ -42,6 +43,7 @@
                 gradStart = 'rgba(56, 189, 248, 0.45)';
             }
 
+            // رسم شبكة أفقية خفيفة
             ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
             ctx.lineWidth = 1;
             for (let i = 0; i <= 4; i++) {
@@ -53,6 +55,7 @@
             }
 
             if (currentType === 'bar') {
+                // رسم مخطط الأعمدة
                 const barWidth = stepX * 0.55;
                 values.forEach((v, i) => {
                     const barH = (v / maxVal) * chartH;
@@ -69,6 +72,7 @@
                     ctx.fill();
                 });
             } else {
+                // رسم المخطط المساحي والانسيابي
                 const points = values.map((v, i) => ({
                     x: padding.left + i * stepX,
                     y: h - padding.bottom - (v / maxVal) * chartH
@@ -91,6 +95,7 @@
                     ctx.fill();
                 }
 
+                // الخط الرئيسي
                 ctx.beginPath();
                 ctx.moveTo(points[0].x, points[0].y);
                 for (let i = 1; i < points.length; i++) {
@@ -100,6 +105,7 @@
                 ctx.lineWidth = 3;
                 ctx.stroke();
 
+                // النقاط
                 points.forEach((p, i) => {
                     ctx.beginPath();
                     ctx.arc(p.x, p.y, (i === hoverIndex) ? 6 : 4, 0, Math.PI * 2);
@@ -111,6 +117,7 @@
                 });
             }
 
+            // أسماء الشهور في الأسفل
             ctx.fillStyle = '#64748b';
             ctx.font = '11px Alexandria, sans-serif';
             ctx.textAlign = 'center';

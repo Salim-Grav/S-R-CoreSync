@@ -241,7 +241,7 @@
                 input.setAttribute('placeholder', currentPrompt.substring(0, charIndex));
                 if (charIndex >= currentPrompt.length) {
                     isDeleting = true;
-                    typingTimeout = setTimeout(typeLoop, 3000); 
+                    typingTimeout = setTimeout(typeLoop, 3000); // 3 ثوانٍ كما طلب المستخدم
                     return;
                 }
                 typingTimeout = setTimeout(typeLoop, 45);

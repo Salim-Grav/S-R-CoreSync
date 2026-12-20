@@ -1,4 +1,5 @@
 
+        // تفاعل التتبع ثلاثي الأبعاد المخصص للمسرح
         const stageArea = document.getElementById('stageArea');
         const badge = document.getElementById('badgeObject');
 

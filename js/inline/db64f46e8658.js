@@ -319,7 +319,7 @@
       var link = location.origin + shared.url + (lang ? '?lang=' + encodeURIComponent(lang) : '');
       el('shareUrl').value = link;
       el('shareBox').classList.remove('hidden');
-      el('waBtn').href = 'https:
+      el('waBtn').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent('خطة ' + (el('client').value || '') + ': ' + link);
       el('steps').innerHTML = '<span class="ok">اعتُمدت الخطة. الرابط صالح 14 يوماً ويمكن إلغاؤه.</span>';
       state.locked = true;
     } catch (error) {

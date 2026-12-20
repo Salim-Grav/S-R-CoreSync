@@ -1,4 +1,5 @@
 
+        // إعداد Swiper لآراء العملاء
         let testimonialSwiper;
         document.addEventListener('DOMContentLoaded', function () {
             if (typeof Swiper !== 'undefined') {
@@ -27,11 +28,13 @@
                 });
             }
 
+            // تفعيل خصائص الفيديو على الهواتف والأجهزة الذكية برمجياً
             document.querySelectorAll('video').forEach(v => {
                 v.setAttribute('playsinline', '');
                 v.setAttribute('webkit-playsinline', '');
             });
 
+            // ضبط لون شريط المتصفح ديناميكياً
             if (!document.querySelector('meta[name="theme-color"]')) {
                 const metaTheme = document.createElement('meta');
                 metaTheme.name = 'theme-color';
@@ -40,6 +43,7 @@
             }
         });
 
+        // قاعدة بيانات کارەکان والمشاريع المختارة (Selected Work Database - عروض ومشاريع نموذجية)
         const projectsDB = {
             identity: [
                 {
@@ -392,6 +396,7 @@
                 }
             ]
 ,
+            // منصات S&R العامة القابلة للترخيص (White-Label Platforms)
             platforms: [
                 {
                     id: "civicsync",
@@ -450,6 +455,7 @@
             ]
         };
 
+        // تسميات مؤشرات الأداء الافتراضية (تُستبدل عند وجود kpiLabels في المشروع)
         const DEFAULT_KPI_LABELS = {
             strip: { speed: 'سرعة التحميل', conv: 'معدل التحويل', sales: 'نمو المبيعات' },
             modal: { speed: 'سرعة الاستجابة', conv: 'معدل التحويل', sales: 'نمو المبيعات' }
@@ -474,10 +480,12 @@
         let currentWorkCategory = 'websites';
         let currentWorkProjectIdx = 0;
 
+        // تبديل تبويب کارەکان وتحديث البيانات
         function switchWorkTab(category, btn) {
             currentWorkCategory = category;
             currentWorkProjectIdx = 0;
 
+            // تحديث حالة الأزرار
             document.querySelectorAll('.work-tab_btn .tf-btn-tab').forEach(b => {
                 b.classList.remove('active');
                 b.setAttribute('aria-selected', 'false');
@@ -497,6 +505,7 @@
             renderActiveWork();
         }
 
+        // عرض تفاصيل المشروع النشط في الواجهة الرئيسية لقسم کارەکان
         function renderActiveWork() {
             const list = projectsDB[currentWorkCategory] || [];
             if (!list.length) return;
@@ -507,6 +516,7 @@
             const activeProject = list[currentWorkProjectIdx];
             applyKpiLabels(activeProject);
 
+            // تأثير التحريك والانسيابية عند التبديل
             const workWrapper = document.getElementById('work-dynamic-pane') || document.querySelector('.work-pane');
             if (workWrapper) {
                 workWrapper.style.transition = 'opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1), transform 0.22s cubic-bezier(0.16, 1, 0.3, 1)';
@@ -515,6 +525,7 @@
             }
 
             setTimeout(() => {
+                // 1. تحديث قائمة أسماء المشاريع في الجانب
                 const navContainer = document.getElementById('work-project-names-nav');
                 if (navContainer) {
                     navContainer.innerHTML = '';
@@ -530,12 +541,14 @@
                     });
                 }
 
+                // 2. تحديث العنوان والوصف الفرعي
                 const titleEl = document.getElementById('work-project-title');
                 if (titleEl) titleEl.textContent = activeProject.name;
 
                 const subLabel = document.getElementById('project-subtitle-label');
                 if (subLabel) subLabel.textContent = activeProject.subtitle;
 
+                // 3. تحديث مؤشرات الأداء اللحظية (KPIs)
                 const kpiSpeed = document.getElementById('work-kpi-speed');
                 if (kpiSpeed) kpiSpeed.textContent = activeProject.kpiSpeed || '0.34s';
 
@@ -545,6 +558,7 @@
                 const kpiSales = document.getElementById('work-kpi-sales');
                 if (kpiSales) kpiSales.textContent = activeProject.kpiSales || '+4.2x';
 
+                // 4. تحديث شريط المتصفح ورابط المعاينة الحية
                 const browserUrl = document.getElementById('work-browser-url-text');
                 const liveBtn = document.getElementById('work-live-preview-btn');
                 const liveBadge = document.getElementById('work-live-badge');
@@ -590,12 +604,14 @@
                     }
                 }
 
+                // 5. تحديث صورة الكرت الرئيسي
                 const mainImg = document.getElementById('work-main-image');
                 if (mainImg) {
                     mainImg.src = activeProject.heroImg;
                     mainImg.alt = activeProject.name;
                 }
 
+                // 6. تحديث التاجات
                 const tagsContainer = document.getElementById('work-project-tags');
                 if (tagsContainer) {
                     tagsContainer.innerHTML = '';
@@ -607,6 +623,7 @@
                     });
                 }
 
+                // 7. تحديث عداد المشاريع (01 / 04)
                 const counterEl = document.getElementById('work-project-counter');
                 if (counterEl) {
                     const cur = String(currentWorkProjectIdx + 1).padStart(2, '0');
@@ -614,6 +631,7 @@
                     counterEl.textContent = `${cur} / ${tot}`;
                 }
 
+                // 8. تحديث السنة
                 const yearEl = document.getElementById('work-project-year');
                 if (yearEl && activeProject.year) {
                     const y = String(activeProject.year);
@@ -631,6 +649,7 @@
             }, 180);
         }
 
+        // تشغيل القسم تلقائياً فور تحميل الصفحة
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', () => {
                 switchWorkTab('websites');
@@ -639,6 +658,7 @@
             switchWorkTab('websites');
         }
 
+        // التنقل بين المشاريع داخل نفس التبويب (السابق / التالي)
         function cycleProject(step) {
             const list = projectsDB[currentWorkCategory] || [];
             if (!list.length) return;
@@ -646,6 +666,7 @@
             renderActiveWork();
         }
 
+        // فتح نافذة دراسة الحالة للمشروع النشط حالياً
         
         function navigateToPlatformWork(platformId) {
             const platBtn = document.getElementById('tab-btn-platforms');
@@ -673,9 +694,11 @@
             if (p) openProjectModalWithData(p);
         }
 
+        // فتح نافذة المشروع وتعبئة كافة البيانات ومعرض الصور العمودي
         function openProjectModalWithData(p) {
             if (!p) return;
 
+            // تعبئة النصوص والمعلومات
             document.getElementById('projectModalTitle').textContent = p.name;
             document.getElementById('projectModalDescription').textContent = p.desc;
             document.getElementById('projectModalClient').textContent = p.client;
@@ -684,6 +707,7 @@
             document.getElementById('projectModalLoc').textContent = p.loc;
             document.getElementById('projectModalQuote').textContent = `"${p.quote}"`;
 
+            // المعاينة ورابط الموقع الحي إن وُجد
             const previewRow = document.getElementById('projectModalPreviewRow');
             const previewLink = document.getElementById('projectModalPreview');
             if (previewRow && previewLink) {
@@ -696,6 +720,7 @@
                 }
             }
 
+            // تعبئة معرض الصور العمودي المتدفق (Presentation Gallery)
             const galleryContainer = document.getElementById('projectModalGallery');
             if (galleryContainer) {
                 galleryContainer.innerHTML = '';
@@ -718,10 +743,12 @@
                     };
                     galleryContainer.appendChild(item);
                 });
+                // إعادة التمرير للأعلى في المعرض
                 const mediaPanel = document.querySelector('.project-modal__media');
                 if (mediaPanel) mediaPanel.scrollTop = 0;
             }
 
+            // تعبئة مؤشرات الأداء (KPIs) الديناميكية مع تأثير تصاعدي
             const kpiConv = document.getElementById('projectModalKpiConversion');
             const kpiSpeed = document.getElementById('projectModalKpiSpeed');
             const kpiSales = document.getElementById('projectModalKpiSales');
@@ -763,12 +790,14 @@
             parseAndAnimate(kpiSpeed, p.kpiSpeed || '0.38s');
             parseAndAnimate(kpiSales, p.kpiSales || '+3.4x');
 
+            // تعبئة شرائح تەکنەلۆژیاکان المستخدمة
             const techPills = document.getElementById('projectModalTechPills');
             if (techPills) {
                 const techs = p.techs || ['Next.js 15', 'iDEAL & Stripe', 'TailwindCSS'];
                 techPills.innerHTML = techs.map(t => `<span class="project-tech-pill">${t}</span>`).join('');
             }
 
+            // ضبط وتحديث باقة الشعار القابلة للتنزيل
             if (window.setActiveBrandProject) {
                 window.setActiveBrandProject(p);
             }
@@ -781,6 +810,7 @@
             }
         }
 
+        // دعم الاستدعاء القديم للمشروع بالاسم
         function openProjectModal(key) {
             for (const cat in projectsDB) {
                 const found = projectsDB[cat].find(x => x.id === key || x.name.toLowerCase() === (key || '').toLowerCase());
@@ -792,6 +822,7 @@
             openCurrentProjectModal();
         }
 
+        // داخستن النافذة المنبثقة
         function closeProjectModal() {
             const modal = document.getElementById('projectModal');
             if (modal) {
@@ -804,6 +835,7 @@
             }
         }
 
+        // طلب مشروع مماثل - فتح نافذة حجز أو التمرير لقسم الاتصال
         function orderSimilarProject() {
             closeProjectModal();
             setTimeout(() => {
@@ -819,6 +851,7 @@
         }
 
         // -----------------------------------------------------===
+        // حاسبة الميزانية التفاعلية - منطق JS الكامل
         // -----------------------------------------------------===
         const _estimatorState = {
             type: { val: 'identity', price: 590, days: '5 - 7 أيام عمل', title: 'هوية بصرية متكاملة' },
@@ -832,10 +865,12 @@
             const group = btn.dataset.group;
             if (!group || !_estimatorState[group]) return;
 
+            // إلغاء تفعيل الأزرار الأخرى في نفس المجموعة
             const siblings = btn.closest('.estimator-options').querySelectorAll('.estimator-option');
             siblings.forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
 
+            // تحديث الحالة
             _estimatorState[group].val   = btn.dataset.val;
             _estimatorState[group].price = parseInt(btn.dataset.price) || 0;
             _estimatorState[group].title = btn.dataset.title || btn.querySelector('.option-title')?.textContent || '';
@@ -853,6 +888,7 @@
                 hj('event', 'estimator_option_selected_' + group);
             }
 
+            // حفظ الجلسة في localStorage
             try {
                 localStorage.setItem('sr_estimator_state', JSON.stringify(_estimatorState));
             } catch(e) {}
@@ -864,6 +900,7 @@
             const total = Object.values(_estimatorState).reduce((sum, g) => sum + (g.price || 0), 0);
             const timeline = _estimatorState.type.days || '5 - 7 أيام عمل';
 
+            // تحديث السعر مع تأثير انتقالي
             const amountEl = document.getElementById('estimatorTotalAmount');
             if (amountEl) {
                 amountEl.style.opacity = '0.4';
@@ -875,9 +912,11 @@
                 }, 180);
             }
 
+            // تحديث المدة
             const tlEl = document.getElementById('estimatorTimelineText');
             if (tlEl) tlEl.textContent = timeline;
 
+            // تحديث المواصفات
             const map = { type: 'summarySpecType', pages: 'summarySpecPages', lang: 'summarySpecLang', pay: 'summarySpecPay', speed: 'summarySpecSpeed' };
             Object.entries(map).forEach(([key, id]) => {
                 const el = document.getElementById(id);
@@ -903,11 +942,13 @@
         function transferEstimatorToVipBooking() {
             const vipModal = document.getElementById('executiveBookingModal');
             if (!vipModal) return;
+            // تحديد نوع الاستشارة كـ creative وإظهار حقل الباقة
             const sessionTypeEl = document.getElementById('bookingSessionType');
             if (sessionTypeEl) {
                 sessionTypeEl.value = 'creative';
                 if (typeof togglePackageField === 'function') togglePackageField(sessionTypeEl);
             }
+            // ملء حقل الملاحظات بالتقدير المختار
             const notesEl = document.getElementById('bookingNotes') || document.getElementById('executiveNotes');
             if (notesEl) {
                 const total = Object.values(_estimatorState).reduce((sum, g) => sum + (g.price || 0), 0);
@@ -917,6 +958,7 @@
             document.body.style.overflow = 'hidden';
         }
 
+        // تبديل وضع العرض الأوسع (Wide View)
         function toggleWideView() {
             const modal = document.getElementById('projectModal');
             const expandText = document.getElementById('projectModalExpandText');
@@ -928,6 +970,7 @@
             }
         }
 
+        // داخستن النافذة بزر الهروب Escape
         document.addEventListener('keydown', function(e) {
             if (e.key === 'Escape') {
                 closeProjectModal();
@@ -935,7 +978,9 @@
             }
         });
 
+        // تهيئة ميزات الواجهة المتقدمة عند التحميل
         document.addEventListener('DOMContentLoaded', function() {
+            // 1. شريط تقدم القراءة (Scroll Progress Bar)
             window.addEventListener('scroll', () => {
                 const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
                 const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
@@ -944,6 +989,7 @@
                 if(pb) pb.style.width = scrolled + '%';
             });
 
+            // 2. استرجاع حالة حاسبة الميزانية من الجلسة السابقة (Persistent Estimator)
             try {
                 const savedState = localStorage.getItem('sr_estimator_state');
                 if (savedState) {
@@ -951,6 +997,7 @@
                     Object.keys(parsed).forEach(key => {
                         if (_estimatorState[key]) {
                             _estimatorState[key] = parsed[key];
+                            // تحديث الزر المرئي
                             const groupWrapper = document.querySelector(`.estimator-options[data-group-parent="${key}"]`);
                             if (groupWrapper) {
                                 const btn = groupWrapper.querySelector(`[data-val="${parsed[key].val}"]`);
@@ -966,6 +1013,7 @@
             } catch (e) {}
         });
 
+        // تبديل تبويبات الأسعار
         function switchPricingTab(category, btn) {
             document.querySelectorAll('.pricing-tab_btn .tf-btn-tab').forEach(b => {
                 b.classList.remove('active');
@@ -996,6 +1044,8 @@
             }
         }
 
+        // القائمة الجانبية للهاتف
+        // إدارة فتح وداخستن القائمة الجانبية الفاخرة للهواتف والشاشات الصغيرة
         function openMobileMenu() {
             const m = document.getElementById('mobileMenu');
             if (m) {
@@ -1011,10 +1061,12 @@
             }
         }
 
+        // أكورديون الأسئلة الشائعة
         function toggleFaq(btn) {
             const body = btn.nextElementSibling;
             const isVisible = body.classList.contains('is-open');
 
+            // داخستن جميع الأسئلة
             document.querySelectorAll('.accordion-collapse-body').forEach(b => b.classList.remove('is-open'));
             document.querySelectorAll('.accordion-action').forEach(a => a.classList.add('collapsed'));
 
@@ -1024,6 +1076,7 @@
             }
         }
 
+        // نافذة الاتصال المباشر
         function openDirectCallModal() {
             document.getElementById('directCallModal').classList.add('active');
         }
@@ -1036,6 +1089,7 @@
             setTimeout(openDirectCallModal, 250);
         }
 
+        // أثر مؤشر الماوس (Cursor Trail Canvas)
         const canvas = document.getElementById('trail');
         if (canvas) {
             const ctx = canvas.getContext('2d');

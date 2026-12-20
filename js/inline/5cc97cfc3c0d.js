@@ -45,6 +45,7 @@
             toast.textContent = `✅ تم إرسال وتسليم حدث (${ev}) بنجاح (Status: 200 OK)!`;
             toast.style.display = 'block';
 
+            // إضافة السجل للجدول
             const tbody = document.getElementById('logsTableBody');
             const tr = document.createElement('tr');
             const timeStr = new Date().toLocaleTimeString('ar-SA');

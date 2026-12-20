@@ -35,7 +35,7 @@
         const portalUrl = 'https://sr-coresync.com/demo.html?client=mudar&contract=OF-2026-1021#invoices';
         const contractPdfUrl = 'https://sr-coresync.com/contract-of2026-pdf.html?client=mudar&contract=OF-2026-1021';
         const CLIENT_MUDAR_EMAIL = 'mudar@nlbilarabi.nl';
-        const CLIENT_MUDAR_PHONE = '31631069433'; 
+        const CLIENT_MUDAR_PHONE = '31631069433'; // +31 6 31069433 (السيد مضر أبو فاشة)
 
         // WhatsApp Share Link & Message
         const waRawMsg = `السلام عليكم أستاذ مضر،\nأرفق لك وثيقة العقد التجاري الرسمي المعتمد لتطوير منصة NL بالعربي (مرجع: OF-2026-1021) بقيمة 21,000 € عبر بوابة S&R CoreSync Intelligent Solutions - Connected Systems في هولندا.\n\n📄 رابط معاينة العقد الرسمي (نسخة A4 موثقة):\n${contractPdfUrl}\n\n✍️ رابط التوقيع الرقمي وسداد الدفعة الأولى عبر iDEAL:\n${portalUrl}\n\nمع أطيب التحيات،\nم. محمد سليم عزيزة - S&R CoreSync Intelligent Solutions - Connected Systems`;

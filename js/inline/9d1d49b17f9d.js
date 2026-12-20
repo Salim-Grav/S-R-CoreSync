@@ -1,4 +1,5 @@
 
+        // إعداد محرك العرض ثلاثي الأبعاد 60 FPS بـ Canvas الصافي
         const canvas = document.getElementById('productCanvas');
         const ctx = canvas.getContext('2d');
         const box = document.getElementById('canvasBox');
@@ -25,7 +26,7 @@
 
         const strapPalettes = {
             leather: { fill: '#3e2723', stitch: '#8d6e63' },
-            metal: { fill: null, stitch: null }, 
+            metal: { fill: null, stitch: null }, // يتبع الهيكل
             rubber: { fill: '#0f172a', stitch: '#1e293b' },
             emerald_leather: { fill: '#064e3b', stitch: '#10b981' }
         };
@@ -39,6 +40,7 @@
         window.addEventListener('resize', resizeCanvas);
         setTimeout(resizeCanvas, 100);
 
+        // تفاعل السحب بالماوس للتدوير 360
         box.addEventListener('mousedown', (e) => {
             isDragging = true;
             autoRotate = false;
@@ -60,6 +62,7 @@
 
         window.addEventListener('mouseup', () => { isDragging = false; });
 
+        // تفاعل اللمس للهواتف
         box.addEventListener('touchstart', (e) => {
             if (e.touches.length === 1) {
                 isDragging = true;
@@ -83,6 +86,7 @@
 
         window.addEventListener('touchend', () => { isDragging = false; });
 
+        // حلقة الرسم التفاعلية 60 FPS
         function renderScene() {
             if (autoRotate && !isDragging) {
                 angleY += 0.007;
@@ -99,6 +103,7 @@
             ctx.save();
             ctx.translate(cx, cy);
 
+            // ظل واقعي ساقط بالأسفل
             ctx.save();
             ctx.beginPath();
             ctx.ellipse(0, scale * 1.35, scale * 1.1, scale * 0.28, 0, 0, Math.PI * 2);
@@ -110,10 +115,12 @@
             const p = materialPalettes[currentCase];
             const s = strapPalettes[currentStrap];
 
+            // 1. رسم السوار الفاخر (Strap) العلوي والسفلي مع مراعاة المنظور 3D
             const strapWidth = scale * 0.72;
             const strapLength = scale * 1.3;
             const strapColor = (currentStrap === 'metal') ? p.dark : s.fill;
 
+            // الحزام العلوي
             ctx.save();
             ctx.rotate(angleY * 0.2);
             ctx.fillStyle = strapColor;
@@ -125,6 +132,7 @@
             ctx.stroke();
             ctx.restore();
 
+            // الحزام السفلي
             ctx.save();
             ctx.rotate(angleY * 0.2);
             ctx.fillStyle = strapColor;
@@ -136,9 +144,11 @@
             ctx.stroke();
             ctx.restore();
 
+            // 2. الهيكل المعدني ثلاثي الأبعاد (Case Bezel)
             ctx.save();
             ctx.rotate(angleY);
 
+            // الحافة الخارجية المتدرجة
             const caseGrad = ctx.createRadialGradient(
                 Math.sin(angleY) * scale * 0.4, -Math.cos(angleX) * scale * 0.4, scale * 0.2,
                 0, 0, scale * 1.1
@@ -156,6 +166,7 @@
             ctx.lineWidth = 4;
             ctx.stroke();
 
+            // الإطار الداخلي
             ctx.beginPath();
             ctx.arc(0, 0, scale * 0.86, 0, Math.PI * 2);
             ctx.fillStyle = '#050a07';
@@ -164,6 +175,7 @@
             ctx.lineWidth = 2;
             ctx.stroke();
 
+            // ميناء الساعة الداخلي (Dial Details)
             for (let i = 0; i < 12; i++) {
                 const rad = (i * Math.PI) / 6;
                 const r1 = scale * 0.74;
@@ -176,22 +188,26 @@
                 ctx.stroke();
             }
 
+            // شعار S&R المصغر بالمنتصف
             ctx.fillStyle = p.light;
             ctx.font = `bold ${Math.round(scale * 0.1)}px 'Space Grotesk', sans-serif`;
             ctx.textAlign = 'center';
             ctx.fillText('S&R CORESYNC', 0, -scale * 0.32);
 
+            // نص النقش المخصص بالليزر
             if (engravingText.trim().length > 0) {
                 ctx.fillStyle = 'rgba(var(--sr-gold-rgb, 212, 175, 55), 0.75)';
                 ctx.font = `600 ${Math.round(scale * 0.07)}px 'Space Grotesk', sans-serif`;
                 ctx.fillText(engravingText.toUpperCase(), 0, scale * 0.36);
             }
 
+            // عقارب الساعة الذكية
             const now = new Date();
             const secAngle = (now.getSeconds() / 60) * Math.PI * 2 - Math.PI / 2;
             const minAngle = (now.getMinutes() / 60) * Math.PI * 2 - Math.PI / 2;
             const hrAngle = ((now.getHours() % 12) / 12) * Math.PI * 2 - Math.PI / 2;
 
+            // عقرب الساعات
             ctx.beginPath();
             ctx.moveTo(0, 0);
             ctx.lineTo(Math.cos(hrAngle) * scale * 0.42, Math.sin(hrAngle) * scale * 0.42);
@@ -200,6 +216,7 @@
             ctx.lineCap = 'round';
             ctx.stroke();
 
+            // عقرب الدقائق
             ctx.beginPath();
             ctx.moveTo(0, 0);
             ctx.lineTo(Math.cos(minAngle) * scale * 0.6, Math.sin(minAngle) * scale * 0.6);
@@ -208,6 +225,7 @@
             ctx.lineCap = 'round';
             ctx.stroke();
 
+            // عقرب الثواني السيادي (Emerald Accent)
             ctx.beginPath();
             ctx.moveTo(-Math.cos(secAngle) * scale * 0.15, -Math.sin(secAngle) * scale * 0.15);
             ctx.lineTo(Math.cos(secAngle) * scale * 0.68, Math.sin(secAngle) * scale * 0.68);
@@ -215,11 +233,13 @@
             ctx.lineWidth = 2;
             ctx.stroke();
 
+            // سنتر العقارب
             ctx.beginPath();
             ctx.arc(0, 0, 7, 0, Math.PI * 2);
             ctx.fillStyle = p.light;
             ctx.fill();
 
+            // انعكاس زجاج الياقوت الكريستالي (Sapphire Crystal Reflection)
             const glassGrad = ctx.createLinearGradient(-scale, -scale, scale, scale);
             glassGrad.addColorStop(0, 'rgba(255,255,255,0.22)');
             glassGrad.addColorStop(0.4, 'rgba(255,255,255,0.02)');
@@ -238,6 +258,7 @@
 
         requestAnimationFrame(renderScene);
 
+        // دوال التحكم والتخصيص
         function setCaseMaterial(mat, name, price) {
             currentCase = mat;
             casePrice = price;

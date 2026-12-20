@@ -1,4 +1,5 @@
 
+        // === بيانات العرض (Demo Data) ===
         const clients = [
             { name:'شركة مجموعة الذهب', abbr:'م.ذ', project:'منصة ERP سيادية متكاملة', value:'€ 48,500', status:'active', date:'منذ 2 ساعة' },
             { name:'بنك الإمارات الرقمي', abbr:'ب.إ', project:'بوابة المدفوعات CBDC', value:'€ 92,000', status:'active', date:'أمس' },
@@ -21,6 +22,7 @@
             { ref:'INV-2026-0088', client:'صحارى للتقنية', amt:'€ 16,250', overdue:true },
         ];
 
+        // === تعبئة KPI ===
         function animateNum(el, target, prefix='', suffix='') {
             let cur = 0; const step = target / 60;
             const timer = setInterval(() => {
@@ -34,6 +36,7 @@
         animateNum(document.getElementById('kpiProjects'),  11);
         animateNum(document.getElementById('kpiInvoices'),  7);
 
+        // === جدول العملاء ===
         const tbody = document.getElementById('clientBody');
         clients.forEach(c => {
             const statusLabels = { active:'نشط', pending:'قيد التنفيذ', done:'مكتمل' };
@@ -47,6 +50,7 @@
                 </tr>`;
         });
 
+        // === المشاريع ===
         const pList = document.getElementById('projectList');
         projects.forEach(p => {
             pList.innerHTML += `
@@ -57,6 +61,7 @@
                 </div>`;
         });
 
+        // === الفواتير ===
         const iList = document.getElementById('invoiceList');
         let totalDue = 0;
         invoices.forEach(inv => {
@@ -73,6 +78,7 @@
         });
         document.getElementById('totalDue').textContent = `€ ${totalDue.toLocaleString('ar-SA', {minimumFractionDigits:2})}`;
 
+        // === مخطط المبيعات بـ Canvas ===
         const salesData   = [38200, 51400, 44800, 72300, 68900, 87400];
         const chartCanvas = document.getElementById('salesChart');
         const ctx         = chartCanvas.getContext('2d');
@@ -87,12 +93,14 @@
 
             ctx.clearRect(0, 0, W, H);
 
+            // رسم الأعمدة
             salesData.forEach((val, i) => {
                 const x  = pad.l + i * barW + barGap / 2;
                 const h  = ((val / max) * (H - pad.t - pad.b));
                 const y  = H - pad.b - h;
                 const bw = barW - barGap;
 
+                // تدرج لوني
                 const grad = ctx.createLinearGradient(0, y, 0, H - pad.b);
                 grad.addColorStop(0, 'rgba(var(--sr-gold-rgb, 212, 175, 55),0.9)');
                 grad.addColorStop(1, 'rgba(var(--sr-gold-rgb, 212, 175, 55),0.15)');
@@ -101,6 +109,7 @@
                 ctx.roundRect(x, y, bw, h, [6, 6, 0, 0]);
                 ctx.fill();
 
+                // القيمة
                 ctx.fillStyle = '#f8fafc';
                 ctx.font = `700 ${Math.max(10, Math.floor(bw * 0.3))}px 'Space Grotesk', sans-serif`;
                 ctx.textAlign = 'center';
@@ -109,9 +118,11 @@
             });
         }
 
+        // تأخير لضمان تهيئة الأبعاد
         setTimeout(drawSalesChart, 100);
         window.addEventListener('resize', drawSalesChart);
 
+        // === تحليلات واستشارات الاستوديوهات الحية ===
         function renderStudioTelemetry() {
             if (!window.SRStudioTelemetry) return;
             const stats = window.SRStudioTelemetry.getStats();

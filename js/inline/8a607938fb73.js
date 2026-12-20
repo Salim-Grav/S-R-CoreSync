@@ -1,4 +1,5 @@
 
+        // التبديل بين الشاشات في القائمة الجانبية
         function switchPortalTab(tabId, el) {
             document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
             if (el) {
@@ -15,10 +16,12 @@
             }
         }
 
+        // إعداد الرسوم البيانية التفاعلية بواسطة Chart.js
         let revenueChartInstance;
         let categoryChartInstance;
 
         document.addEventListener('DOMContentLoaded', function () {
+            // تفعيل التبويب المباشر عبر الهاش (#whitelabel, #invoices, إلخ)
             if (window.location.hash) {
                 const tabName = window.location.hash.replace('#', '');
                 const targetNav = document.querySelector(`.nav-item[onclick*="'${tabName}'"]`);
@@ -27,6 +30,7 @@
                 }
             }
 
+            // رسم بياني الإيرادات الشهرية
             const ctxRev = document.getElementById('revenueChart').getContext('2d');
             revenueChartInstance = new Chart(ctxRev, {
                 type: 'line',
@@ -79,6 +83,7 @@
                 }
             });
 
+            // رسم بياني توزيع القطاعات
             const ctxCat = document.getElementById('categoryChart').getContext('2d');
             categoryChartInstance = new Chart(ctxCat, {
                 type: 'doughnut',
@@ -107,6 +112,7 @@
             });
         });
 
+        // المساعد المالي الذكي (AI Chat Logic)
         function askAiPrompt(text) {
             document.getElementById('aiInput').value = text;
             sendAiMessage();
@@ -119,6 +125,7 @@
 
             const chat = document.getElementById('aiChatMessages');
 
+            // رسالة المستخدم
             const userMsg = document.createElement('div');
             userMsg.className = 'chat-bubble chat-user';
             userMsg.innerText = query;
@@ -126,6 +133,7 @@
             input.value = '';
             chat.scrollTop = chat.scrollHeight;
 
+            // توليد الرد الآلي الذكي بعد ثوانٍ معدودة
             setTimeout(() => {
                 let aiResponse = "";
                 if (query.includes('أكتوبر') || query.includes('التدفق')) {
@@ -144,6 +152,7 @@
             }, 600);
         }
 
+        // نافذة المعاملة الجديدة
         function openNewTxModal() {
             document.getElementById('newTxModal').classList.add('active');
         }
@@ -157,6 +166,7 @@
             const amount = parseFloat(document.getElementById('txAmount').value) || 0;
             const type = document.getElementById('txType').value;
 
+            // إضافة صف جديد للجدول
             const tbody = document.querySelector('#transactionsTable tbody');
             const tr = document.createElement('tr');
             const randomId = '#CS-' + Math.floor(1000 + Math.random() * 9000);
@@ -172,9 +182,11 @@
 
             tbody.prepend(tr);
 
+            // تحديث عداد الإيرادات
             const revEl = document.getElementById('stat-revenue');
             revEl.innerText = `€ ${(842500 + amount).toLocaleString()}`;
 
+            // تحديث الرسم البياني
             if (revenueChartInstance) {
                 const dataArr = revenueChartInstance.data.datasets[0].data;
                 dataArr[dataArr.length - 1] += amount;
@@ -186,6 +198,7 @@
         }
 
         // ==========================================
+        // 1. توليد ومعاينة الفواتير الإلكترونية (Feature 1)
         // ==========================================
         function openInvoiceGeneratorModal() {
             document.getElementById('newInvoiceModal').classList.add('active');
@@ -225,6 +238,7 @@
 
             tbody.prepend(tr);
 
+            // تحديث العدادات
             const pendingEl = document.getElementById('inv-stat-pending');
             const currentPending = 35000 + total;
             pendingEl.innerText = `€ ${currentPending.toLocaleString()}`;
@@ -244,6 +258,7 @@
             document.getElementById('pvStatus').innerText = status;
             document.getElementById('pvDate').innerText = date || '2026-10-06';
 
+            // تطبيق الهوية المخصصة إن وجدت
             const savedBrand = localStorage.getItem('sr_custom_brand_name');
             const savedLogo = localStorage.getItem('sr_custom_brand_logo') || uploadedLogoDataUrl;
             const effectiveIssuer = customIssuerName || savedBrand || 'S&R CoreSync';
@@ -310,6 +325,7 @@
         }
 
         // ==========================================
+        // 2. محاكي الدفع الفوري iDEAL الهولندي
         // ==========================================
         let currentPayingInv = { num: '', client: '', amount: 0 };
 
@@ -348,6 +364,7 @@
                 progress.style.width = '100%';
                 statusText.innerHTML = '<span class="ideal-success-msg">✓ تمت تسوية المبلغ وتحويله لحساب المؤسسة بنجاح!</span>';
 
+                // تحديث حالة الفاتورة في الجدول
                 const badge = document.getElementById('status-badge-' + currentPayingInv.num) || document.getElementById('status-badge-inv-82');
                 if (badge) {
                     badge.className = 'status-badge status-completed';
@@ -363,6 +380,7 @@
                     targetRow.setAttribute('data-status', 'paid');
                 }
 
+                // تحديث العدادات والرسوم البيانية
                 const paidStat = document.getElementById('inv-stat-paid');
                 if (paidStat) paidStat.innerText = `€ ${(142500 + currentPayingInv.amount).toLocaleString()}`;
                 
@@ -384,6 +402,7 @@
         }
 
         // ==========================================
+        // 3. وضع العرض التقديمي للزبائن (Presentation Mode)
         // ==========================================
         let isPresentationActive = false;
 
@@ -406,6 +425,7 @@
         }
 
         // ==========================================
+        // 4. مزامنة بيانات الديمو مع استمارة التواصل (Feature 3)
         // ==========================================
         function syncDemoToConsultation() {
             const activeTab = document.querySelector('.nav-item.active span')?.innerText || 'نظام ERP';
@@ -423,6 +443,7 @@
     
 
         // ==========================================
+        // 5. محرك تخصيص الهوية والعلامة البيضاء المتقدم مع الحفظ التلقائي (White-Label & LocalStorage)
         // ==========================================
         const themePalette = {
             gold: { name: 'gold', gold: '#d4af37', hover: '#e0c59e', glow: 'rgba(var(--sr-gold-rgb, 212, 175, 55), 0.25)', border: 'rgba(var(--sr-gold-rgb, 212, 175, 55), 0.18)' },
@@ -599,6 +620,7 @@
 
         
         // ==========================================
+        // 6. محرك سوق وتراخيص البرمجيات الحصرية (Software Marketplace Engine)
         // ==========================================
         const softwareCatalog = {
             taxsync: {
@@ -725,6 +747,7 @@
             });
         }
 
+        // حساب الضريبة الفورية المصغرة في بطاقة TaxSync
         function calcQuickTax() {
             const amountInput = document.getElementById('quickTaxAmount');
             const rateSelect = document.getElementById('quickTaxRate');
@@ -739,6 +762,7 @@
             if (totalEl) totalEl.innerText = `€ ${total.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
         }
 
+        // توليد مفتاح تجريبي فوري جديد
         function generateNewQuickKey() {
             const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
             const randomPart = () => Array.from({length: 4}, () => chars[Math.floor(Math.random() * chars.length)]).join('');
@@ -752,6 +776,7 @@
             showPortalToast(`✨ تم توليد مفتاح تجريبي جديد: ${newKey}`);
         }
 
+        // نسخ المفتاح التجريبي الفوري للحافظة
         function copyQuickTrialKey() {
             const keyEl = document.getElementById('quickTrialKeyDisplay');
             const key = keyEl ? keyEl.innerText : 'SRTX-2026-TRIAL-8849';
@@ -763,6 +788,7 @@
         }
 
         // -----------------------------------------------------====================
+        // 1. محاكي العملات والضرائب اللحظي (Multi-Currency & VAT Simulator Logic)
         // -----------------------------------------------------====================
         let currentCurrency = 'EUR';
         let currentVatRate = 0.21;
@@ -811,6 +837,7 @@
             if (vatEstEl) vatEstEl.innerText = `${conf.symbol} ${vatEst.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
             if (sym1) sym1.innerText = conf.symbol;
 
+            // تحديث محتوى نافذة الـ PDF
             const pdfRev = document.getElementById('pdfRevVal');
             const pdfCash = document.getElementById('pdfCashVal');
             const pdfVat = document.getElementById('pdfVatVal');
@@ -826,6 +853,7 @@
         }
 
         // -----------------------------------------------------====================
+        // 2. الجولة الإرشادية التفاعلية (Interactive Guided Tour Logic)
         // -----------------------------------------------------====================
         const tourSteps = [
             {
@@ -877,6 +905,7 @@
             const step = tourSteps[currentTourStep];
             if (!step) return;
 
+            // التبديل إلى التبويب المطلوب إذا لزم
             const tabBtn = document.querySelector(`.nav-item[onclick*="'${step.tab}'"]`);
             if (tabBtn) {
                 switchPortalTab(step.tab, tabBtn);
@@ -891,6 +920,7 @@
             if (prevBtn) prevBtn.style.visibility = currentTourStep === 0 ? 'hidden' : 'visible';
             if (nextBtn) nextBtn.innerText = currentTourStep === tourSteps.length - 1 ? 'إنهاء الجولة ✓' : 'التالي ➡️';
 
+            // تحديد وتأطير العنصر
             setTimeout(() => {
                 const target = document.getElementById(step.targetId);
                 const card = document.getElementById('tourCard');
@@ -946,6 +976,7 @@
         }
 
         // -----------------------------------------------------====================
+        // 3. تصدير ملخص العرض التنفيذي كـ PDF (One-Click Executive PDF Logic)
         // -----------------------------------------------------====================
         function openExecutivePdfModal() {
             updateGlobalFinancials();
@@ -964,6 +995,7 @@
             window.print();
         }
 
+        // تحديث اسم شركة العميل في تقرير الـ PDF المخصص
         function updatePdfClientName(name) {
             const displayEl = document.getElementById('pdfClientNameDisplay');
             if (displayEl) {
@@ -1016,6 +1048,7 @@
             const price = parseFloat(document.getElementById('pubPrice').value) || 99;
             const desc = document.getElementById('pubDesc').value;
 
+            // إضافة كرت جديد للحاوية ديناميكياً
             const id = 'custom_' + Date.now();
             softwareCatalog[id] = {
                 title: title,
@@ -1257,6 +1290,7 @@ STATUS: DEMO — SAMPLE XML GENERATED FOR REVIEW; NOT VERIFIED BY BELASTINGDIENS
             document.getElementById('chkTotalPrice').innerText = `€ ${total.toFixed(2)}`;
             document.getElementById('chkBtnText').innerText = `تأكيد الدفع الآمن وإصدار الفاتورة (€ ${total.toFixed(2)})`;
 
+            // إعادة ضبط حالة النجاح
             document.getElementById('chkSuccessBox').style.display = 'none';
             document.getElementById('chkBtnSubmit').style.display = 'flex';
             document.getElementById('chkBtnSpinner').style.display = 'none';
@@ -1295,10 +1329,12 @@ STATUS: DEMO — SAMPLE XML GENERATED FOR REVIEW; NOT VERIFIED BY BELASTINGDIENS
                 spinner.style.display = 'none';
                 btn.style.display = 'none';
 
+                // توليد مفتاح ترخيص تجاري
                 const proKey = generateCryptoLicenseKey(`PRO-${currentCheckoutApp.toUpperCase()}`);
                 document.getElementById('chkSuccessKey').innerText = proKey;
                 successBox.style.display = 'block';
 
+                // توليد وإضافة الفاتورة في جدول الفواتير
                 const netPrice = sw.price;
                 const vat = Math.round(netPrice * 0.21 * 100) / 100;
                 const total = Math.round((netPrice + vat) * 100) / 100;
@@ -1306,6 +1342,7 @@ STATUS: DEMO — SAMPLE XML GENERATED FOR REVIEW; NOT VERIFIED BY BELASTINGDIENS
                 const clientName = `S&R Enterprise Licensee (${sw.title})`;
                 const gwLabel = selectedGateway === 'ideal' ? 'Mollie iDEAL ✓' : selectedGateway === 'card' ? 'Stripe Card ✓' : 'SEPA B2B Direct ✓';
 
+                // إضافة الفاتورة لجدول الفواتير في الواجهة
                 const tbody = document.getElementById('invoicesTableBody');
                 if (tbody) {
                     const tr = document.createElement('tr');
@@ -1329,6 +1366,7 @@ STATUS: DEMO — SAMPLE XML GENERATED FOR REVIEW; NOT VERIFIED BY BELASTINGDIENS
                     if (countPaid) countPaid.innerText = parseInt(countPaid.innerText || '2') + 1;
                 }
 
+                // ربط زر معاينة الفاتورة في صندوق النجاح
                 const btnViewInv = document.getElementById('chkBtnViewInvoice');
                 btnViewInv.onclick = () => {
                     closeSoftwareCheckoutModal();
@@ -1339,6 +1377,7 @@ STATUS: DEMO — SAMPLE XML GENERATED FOR REVIEW; NOT VERIFIED BY BELASTINGDIENS
             }, 1200);
         }
 
+        // فحص الروابط المباشرة عند التحميل (URL Query Params Auto-Trigger)
         window.addEventListener('DOMContentLoaded', function() {
             const urlParams = new URLSearchParams(window.location.search);
             const hash = window.location.hash;
@@ -1360,9 +1399,11 @@ STATUS: DEMO — SAMPLE XML GENERATED FOR REVIEW; NOT VERIFIED BY BELASTINGDIENS
         });
 
 
+        // استعادة التخصيص المحفوظ عند تحميل الصفحة
         window.addEventListener('DOMContentLoaded', restoreSavedBrandSettings);
 
 
+        // تفعيل اختصارات لوحة المفاتيح لوضع العرض التقديمي (Key Shortcuts)
         document.addEventListener('keydown', function(e) {
             const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
             if (activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select') {

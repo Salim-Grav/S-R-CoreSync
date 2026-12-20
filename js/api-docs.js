@@ -1,9 +1,12 @@
 /**
+ * api-docs.js — منطق توثيق API السيادي
+ * S&R CoreSync * يدعم 29 لغة عالمية + ربط المستشار الذكي بالتدقيق الضريبي
  */
 
 'use strict';
 
 // ═══════════════════════════════════════════
+// 1. بيانات الـ 29 لغة وروابط بوابات API
 // ═══════════════════════════════════════════
 const LANG_PORTALS = [
     { code: 'ar', flag: '🇸🇦', name: 'العربية',          portal: './index.html',     dir: 'rtl' },
@@ -38,6 +41,7 @@ const LANG_PORTALS = [
 ];
 
 // ═══════════════════════════════════════════
+// 2. ترجمات العناوين الرئيسية
 // ═══════════════════════════════════════════
 const TRANSLATIONS = {
     ar: { title: '📡 توثيق API السيادي الموحّد', desc: 'الوصول الكامل لجميع نقاط نهاية منظومة S&R CoreSync بـ 29 لغة عالمية.', stat: 'لغة عالمية' },
@@ -53,6 +57,7 @@ const TRANSLATIONS = {
 };
 
 // ═══════════════════════════════════════════
+// 3. بناء شبكة بوابات الـ 29 لغة
 // ═══════════════════════════════════════════
 function buildLangGrid() {
     const grid = document.getElementById('lang-portal-grid');
@@ -66,6 +71,7 @@ function buildLangGrid() {
         </div>
     `).join('');
 
+    // ربط الكارت بتغيير اللغة
     grid.querySelectorAll('.lang-card').forEach(card => {
         card.addEventListener('click', () => {
             const code = card.dataset.code;
@@ -79,19 +85,24 @@ function buildLangGrid() {
 }
 
 // ═══════════════════════════════════════════
+// 4. تبديل اللغة
 // ═══════════════════════════════════════════
 function switchLanguage(code) {
+    // تحديث الـ select
     const sel = document.getElementById('lang-select');
     if (sel) sel.value = code;
 
+    // تحديث pills
     document.querySelectorAll('.lang-pill').forEach(p => {
         p.classList.toggle('active', p.dataset.lang === code);
     });
 
+    // تحديث grid
     document.querySelectorAll('.lang-card').forEach(c => {
         c.classList.toggle('active', c.dataset.code === code);
     });
 
+    // ترجمة العناوين
     const t = TRANSLATIONS[code] || TRANSLATIONS['en'];
     const heroTitle = document.getElementById('hero-title');
     const heroDesc = document.getElementById('hero-desc');
@@ -100,11 +111,13 @@ function switchLanguage(code) {
     if (heroDesc) heroDesc.textContent = t.desc;
     if (statLang) statLang.textContent = t.stat;
 
+    // تحديث dir للصفحة بناءً على اللغة
     const lang = LANG_PORTALS.find(l => l.code === code);
     if (lang) document.documentElement.setAttribute('dir', lang.dir);
 }
 
 // ═══════════════════════════════════════════
+// 5. فتح/إغلاق Endpoints
 // ═══════════════════════════════════════════
 function initEndpointToggles() {
     const pairs = [
@@ -154,8 +167,10 @@ function initSDKTabs() {
 }
 
 // ═══════════════════════════════════════════
+// 7. ربط المستشار الذكي بالتدقيق (Option 3)
 // ═══════════════════════════════════════════
 function initAdvisorAuditLink() {
+    // إذا وُجد session محفوظ من المستشار، نعرض رابط مباشر
     const savedSession = sessionStorage.getItem('coresync_advisor_session');
     const panel = document.getElementById('advisor-link-section');
     if (!panel) return;
@@ -168,6 +183,7 @@ function initAdvisorAuditLink() {
         panel.querySelector('.actions').before(extra);
     }
 
+    // زر الربط المباشر
     const auditBtn = panel.querySelector('a[href="autonomous-tax-audit.html"]');
     if (auditBtn && savedSession) {
         auditBtn.href = 'autonomous-tax-audit.html?advisor_session=' + JSON.parse(savedSession).id;
@@ -178,6 +194,7 @@ function initAdvisorAuditLink() {
 }
 
 // ═══════════════════════════════════════════
+// 8. Smooth scroll للـ sidebar
 // ═══════════════════════════════════════════
 function initSidebarNav() {
     document.querySelectorAll('.sidebar-nav a[href^="#"]').forEach(link => {
@@ -206,6 +223,7 @@ function initLangSwitchers() {
 }
 
 // ═══════════════════════════════════════════
+// 10. تهيئة كل شيء عند تحميل الصفحة
 // ═══════════════════════════════════════════
 document.addEventListener('DOMContentLoaded', () => {
     buildLangGrid();
@@ -215,6 +233,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initSidebarNav();
     initLangSwitchers();
 
+    // افتح أول endpoint تلقائياً
     const firstBody = document.getElementById('ep-auth-body');
     if (firstBody) firstBody.classList.add('open');
 });

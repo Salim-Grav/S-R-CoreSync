@@ -224,7 +224,7 @@ function getOfficialPdfUrl(contractRef) {
 }
 
 const CLIENT_MUDAR_EMAIL = 'mudar@nlbilarabi.nl';
-const CLIENT_MUDAR_PHONE = '31631069433'; 
+const CLIENT_MUDAR_PHONE = '31631069433'; // +31 6 31069433 (السيد مضر أبو فاشة)
 
 function shareContractViaWhatsApp() {
     const portalUrl = getOfficialShareUrl('OF-2026-1021');

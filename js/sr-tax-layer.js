@@ -136,6 +136,7 @@
     card.querySelector('.sr-tax-dl').addEventListener('click', function () { downloadInfo(key); });
   }
 
+  /* مزامنة القائمة الجانبية الأصلية (.sr-lm__card) مع الدولة المختارة.
      زر التحويل (.sr-lm__go) الذي بنته الخريطة الأصلية يُحفَظ كما هو عبر إعادة
      البناء: تبنّي الاختيار في الملاحِظ يضمن أن السوق المتزامن هو السوق المعروض،
      فبقي زر select() الأصلي صالحاً لهذا السوق. أما أسواق extraKeys فبلا بوابة
@@ -173,6 +174,7 @@
       b.classList.toggle('is-on', on);
       if (extra !== key && idx != null) { /* اترك الأصلي كما هو إن لم تكن إضافية */ }
     });
+    /* أبرز العنصر الإضافي المطابق، وأطفئ is-on عن الأصلي إن كنا على سوق إضافي */
     var isExtra = DATA.extraKeys.indexOf(key) !== -1;
     Array.prototype.forEach.call(r.querySelectorAll('.sr-lm__item'), function (b) {
       if (isExtra) {
@@ -255,6 +257,7 @@
     });
   }
 
+  /* ترجمة أسماء الأسواق الأصلية في القائمة الجانبية وعناوين النقاط */
   function localizeOriginal() {
     var r = root();
     if (!r || !DATA) { return; }
@@ -291,10 +294,12 @@
     var s = (input || '').trim();
     if (!s) { return null; }
     var keys = Object.keys(DATA.markets);
+    /* مطابقة اسم في أي لغة */
     for (var i = 0; i < keys.length; i++) {
       var m = DATA.markets[keys[i]];
       if (s === L(m.name) || s === m.name.ar || s === m.name.de || s === m.name.en) { return keys[i]; }
     }
+    /* أطول بادئة (عناوين النقاط الأصلية تبدأ باسم البلد) */
     var sorted = keys.slice().sort(function (a, b) { return L(DATA.markets[b].name).length - L(DATA.markets[a].name).length; });
     for (var j = 0; j < sorted.length; j++) {
       var nm = L(DATA.markets[sorted[j]].name);
@@ -439,6 +444,7 @@
         var mapBox = r.querySelector('.sr-lm__map');
         if (mapBox) { mapBox.appendChild(card); }
       }
+      /* تبنّي اختيار المستخدم: عندما تعيد الخريطة الأصلية بناء البطاقة لسوقٍ
          آخر (نقرة قائمة أو دبوس)، تبنَّ السوق المعروض حتى لا تعيده المزامنة
          التلقائية المُجدولة (enhance) إلى السوق القديم — بدون هذا كان النقر
          على أي سوق يُلغى بعد أجزاء من الثانية ويمحو زر التحويل معه. */
@@ -460,6 +466,7 @@
   }
 
   function loadData() {
+    /* مسار الملف relative لهذا السكربت، فيشتغل من / ومن /de/ */
     var self = document.currentScript ? document.currentScript.src : '';
     var url = self ? self.replace(/sr-tax-layer\.js.*$/, 'sr-tax-markets.json')
                    : 'js/sr-tax-markets.json';

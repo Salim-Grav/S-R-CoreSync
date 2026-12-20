@@ -1,8 +1,10 @@
 
+    // الحالة الافتراضية: التصميم الأول المعتمد
     let currentVariant = 0;
     let color1 = "#0ea5e9";
     let color2 = "#0284c7";
 
+    // دوال التهيئة الأولية
     window.onload = function() {
       lucide.createIcons();
       updateLogo();
@@ -10,6 +12,7 @@
 
     
     // ==========================================
+    // محرك التحكم بشدة التوهج والنبض (Glow Controls)
     // ==========================================
     let currentGlow = 12;
     let isPulseActive = true;
@@ -26,6 +29,7 @@
     }
 
     // ==========================================
+    // تفاعل بطاقة الأعمال ثلاثية الأبعاد (3D Card Tilt)
     // ==========================================
     function handleCard3dMove(e, card) {
       const rect = card.getBoundingClientRect();
@@ -101,6 +105,7 @@
       updateLogo();
     }
 
+    // توليد كود SVG حسب الإعدادات
     function generateSvgString(showText = true, size = 180) {
       const brand = document.getElementById('input-brand-name').value || "S&R";
       const sub = document.getElementById('input-sub-name').value || "CoreSync";
@@ -109,6 +114,7 @@
       let iconSvg = '';
 
       if (currentVariant === 0) {
+        // The Official Quantum Orbital & Sync Orb (التصميم الأول المعتمد)
         iconSvg = `
           <g>
             <defs>
@@ -165,6 +171,7 @@
           </g>
         `;
       } else if (currentVariant === 4) {
+        // Royal Neon Gold & Kinetic Star (النسخة النيونية الملكية للتصميم الأول)
         iconSvg = `
           <g>
             <defs>
@@ -185,6 +192,7 @@
                 .neon-pulse-4 { animation: neonPulse4 3s ease-in-out infinite; }
                 .star-glint-4 { transform-origin: 50px 25px; animation: starGlint4 2.2s ease-in-out infinite; }
               
+    /* تنسيقات الطباعة الدقيقة لبطاقات الأعمال */
     @media print {
       body * {
         visibility: hidden !important;
@@ -294,6 +302,7 @@
                 }
                 .neon-txt-4 { animation: textGlow4 3s ease-in-out infinite; }
               
+    /* تنسيقات الطباعة الدقيقة لبطاقات الأعمال */
     @media print {
       body * {
         visibility: hidden !important;
@@ -336,12 +345,14 @@
         `;
       }
 
+      // النمط الافتراضي للتصميم الأول
       return `
         <svg viewBox="0 0 100 138" width="${size}" height="${size * 1.38}" fill="none" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <style>
               @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&amp;family=Plus+Jakarta+Sans:wght@700;800&amp;display=swap');
             
+    /* تنسيقات الطباعة الدقيقة لبطاقات الأعمال */
     @media print {
       body * {
         visibility: hidden !important;
@@ -382,11 +393,13 @@
       `;
     }
 
+    // تحديث الشعار في كل الأماكن الحية
     function updateLogo() {
       const container = document.getElementById('svg-render-container');
       const fullSvg = generateSvgString(true, 200);
       container.innerHTML = fullSvg;
 
+      // تحديث المصغر في Navbar
       const brand = document.getElementById('input-brand-name').value || "S&R";
       const sub = document.getElementById('input-sub-name').value || "CoreSync";
       const miniNav = document.getElementById('mini-logo-nav');
@@ -395,13 +408,17 @@
         <div class="text-xs font-tech font-bold text-white tracking-tight leading-none">${brand} <span style="color:${color1}">${sub}</span></div>
       `;
 
+      // تحديث أيقونة التطبيق
       document.getElementById('mini-app-icon').innerHTML = generateSvgString(false, 34);
 
+      // تحديث هالة الضوء
       document.getElementById('ambient-glow').style.background = `radial-gradient(circle at center, ${color1}25 0%, transparent 65%)`;
 
+      // تحديث كود المعاينة النصي
       document.getElementById('code-display').textContent = fullSvg.trim();
     }
 
+    // تغيير خلفية المسرح
     function setThemeBg(type) {
       const stage = document.getElementById('canvas-stage');
       const b1 = document.getElementById('bg-btn-dark');
@@ -424,6 +441,7 @@
       }
     }
 
+    // تحميل ملف SVG
     function downloadSvg() {
       const svgData = generateSvgString(true, 400);
       const blob = new Blob([svgData], { type: "image/svg+xml;charset=utf-8" });
@@ -437,6 +455,7 @@
       showToast("تم تنزيل ملف SVG للتصميم الأول بدقة لا نهائية!");
     }
 
+    // نسخ الكود
     function copyCurrentSvgCode() {
       const svgData = generateSvgString(true, 240);
       copyToClipboard(svgData);
@@ -470,6 +489,7 @@
 
     
     // ==========================================
+    // 6. مودال وطباعة بطاقات الأعمال المعتمدة (Business Card Print & Export)
     // ==========================================
     function openCardPrintModal() {
       const modal = document.getElementById('card-print-modal');
@@ -497,6 +517,7 @@
     }
 
     function triggerCardPrint() {
+      // نسخ المحتوى إلى منطقة الطباعة المخصصة
       const frontSrc = document.getElementById('print-card-front').innerHTML;
       const backSrc = document.getElementById('print-card-back').innerHTML;
       const sheetFront = document.getElementById('print-sheet-front');
@@ -553,6 +574,7 @@
     }
 
     // ==========================================
+    // 7. محرك توليد وتنزيل حزمة أصول الهوية بالكامل (Instant ZIP Pack Generator)
     // ==========================================
     async function downloadAssetsZipPack() {
       const btn = document.getElementById('btn-zip-pack');
@@ -569,9 +591,11 @@
       try {
         const zip = new JSZip();
 
+        // 1. الشعار الأول المعتمد (SVG)
         const svgQuantum = generateSvgString(true, 300);
         zip.file("01-Logo-Official-Quantum-Orb.svg", svgQuantum);
 
+        // 2. الشعار النيوني الذهبي الملكي (SVG)
         const currentTmp = currentVariant;
         currentVariant = 4;
         const colorTmp1 = color1;
@@ -581,17 +605,21 @@
         const svgRoyalGold = generateSvgString(true, 300);
         zip.file("02-Logo-Royal-Neon-Gold.svg", svgRoyalGold);
         
+        // استعادة الحالة
         currentVariant = currentTmp;
         color1 = colorTmp1;
         color2 = colorTmp2;
 
+        // 3. رمز الشعار المستقل (Icon Only Vector)
         const svgIconOnly = generateSvgString(false, 180);
         zip.file("03-Logo-Emblem-Icon-Only.svg", svgIconOnly);
 
+        // 4. بطاقة الأعمال الفاخرة (SVG Vector 85x55mm)
         zip.file("04-Founders-Business-Card-85x55mm.svg", generateBusinessCardSvg('front'));
         zip.file("05-Eng-Mohammad-Salim-Aziza.vcf", generateVCardContent('salim'));
         zip.file("06-Mr-Mohammad-Raed-Kaakeh.vcf", generateVCardContent('raed'));
 
+        // 5. ملف أكواد الألوان والتوكنز الرسمية (JSON)
         const tokensJson = {
           brand: "S&R CoreSync",
           headquarters: "Keizersgracht 482, Amsterdam, The Netherlands",
@@ -611,6 +639,7 @@
         };
         zip.file("05-Brand-Design-Tokens.json", JSON.stringify(tokensJson, null, 2));
 
+        // 6. ملف متغيرات التصميم للمطورين (CSS Variables)
         const cssVariables = `/* S&R CoreSync - Official Brand Tokens */
 :root {
   --sr-royal-gold: #d4af37;
@@ -625,6 +654,7 @@
 `;
         zip.file("06-Brand-Design-Tokens.css", cssVariables);
 
+        // 7. دليل إرشادات الاستخدام المعتمد (README)
         const readmeContent = `-----------------------------------------------------
 S&R CORESYNC — OFFICIAL BRAND KIT
 -----------------------------------------------------
@@ -653,6 +683,7 @@ USAGE RULES:
 `;
         zip.file("README-Brand-Kit.txt", readmeContent);
 
+        // توليد ملف الـ ZIP وتنزيله
         const zipBlob = await zip.generateAsync({ type: "blob" });
         const downloadUrl = URL.createObjectURL(zipBlob);
         const link = document.createElement("a");
@@ -675,6 +706,7 @@ USAGE RULES:
 
     
     // ==========================================
+    // 8. محرك توليد بطاقات الاتصال الذكية للمؤسسين (vCard 3.0 Engine)
     // ==========================================
     function generateVCardContent(founder) {
       if (founder === 'salim') {

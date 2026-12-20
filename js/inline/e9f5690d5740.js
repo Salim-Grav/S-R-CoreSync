@@ -1,4 +1,5 @@
 
+        // إعداد لوحة التوقيع الإلكتروني (Canvas Signature)
         const canvas = document.getElementById('sigCanvas');
         const ctx = canvas.getContext('2d');
         let isDrawing = false;
@@ -73,6 +74,7 @@
             document.getElementById('party2SigPreview').innerHTML = `<img src="${dataUrl}" alt="توقيع الطرف الثاني">`;
         }
 
+        // تحديث الحقول المباشرة
         function updateSheet() {
             const p1 = document.getElementById('party1Name').value || 'S&R CoreSync Intelligent Solutions - Connected Systems';
             const p2 = document.getElementById('party2Name').value || 'الطرف الثاني الموقّع';
@@ -92,6 +94,7 @@
             generateHash();
         }
 
+        // تبديل أنواع العقود
         let currentType = 'nda';
         function setContractType(t) {
             currentType = t;

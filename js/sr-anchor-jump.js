@@ -1,3 +1,4 @@
+/* sr-anchor-jump.js — البند 27أ: هبوط فوري ونظيف على أقسام الجذر.
    المشكلة: مراسٍ صفرية الارتفاع على حافة الأقسام + منطقة ميتة داخل كل قسم
    (padding علوي + ظل داخلي أسود ~120px) فالهبوط الافتراضي يعرض فراغاً قبل
    المحتوى، والتمرير المتحرك العام يجعل القفزة بطيئة في صفحة ثقيلة.
@@ -15,6 +16,7 @@
     return h ? Math.max(h.offsetHeight, 0) : 90;
   }
 
+  /* أول أبناء الحاوية بارتفاع حقيقي — يتجاوز padding القسم والظل الداخلي
      وعناصر المرسى صفرية الارتفاع. */
   function contentTop(section) {
     var root = section.querySelector(".container") || section;
@@ -35,11 +37,13 @@
     if (!id) return false;
     var target = document.getElementById(id);
     if (!target) return false;
+    /* مرسى صفرية؟ القسم الفعلي هو الشقيق التالي لها */
     var section = (target.classList && target.classList.contains("section-scroll-anchor"))
       ? (target.nextElementSibling || target.parentElement)
       : target;
     if (!section || !section.getBoundingClientRect) return false;
     var top = contentTop(section) + window.pageYOffset - headerHeight() - RESPIRE;
+    /* [2026-12-06 — البند 27ب] صفحات اللغات تحمل
        html{scroll-behavior:smooth} فتُحوّل scrollTo إلى حركة. نُلزم
        اللحظية هنا ونُعيد القيمة الأصلية، لأن القفزة يجب أن تكون قفزة. */
     var root = document.documentElement;
@@ -65,6 +69,7 @@
     jumpTo(location.hash);
   }, false);
 
+  /* الفتح البارد بالهاش (مثل /#service): بعد اكتمال التحميل واستقرار التخطيط */
   window.addEventListener("load", function () {
     if (!location.hash) return;
     requestAnimationFrame(function () {

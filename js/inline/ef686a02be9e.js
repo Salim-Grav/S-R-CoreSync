@@ -1,4 +1,5 @@
 
+        // كاشف الشاشات الذكية وعتاد التلفاز (Smart TV / Low-Power Hardware Auto-Detector)
         (function() {
             const ua = (navigator.userAgent || '').toLowerCase();
             const isTv = /smart-tv|smarttv|googletv|appletv|hbbtv|pov_tv|netcast.tv|viera|roku|aftt|aftm|firetv|tizen|webos|boxee|kylo|crkey|bravia|playstation|xbox|android.*tv/i.test(ua)
@@ -9,11 +10,12 @@
             }
         })();
 
+        // المتغيرات العامة للسلايدر
         let currentSlideIndex = 0;
         const totalSlides = 3;
         let slideInterval = null;
         let progressInterval = null;
-        const slideDuration = 6000; 
+        const slideDuration = 6000; // 6 ثوانٍ لكل شريحة
         let progressPercent = 0;
         let isPlaying = true;
 
@@ -115,6 +117,7 @@
             }
         }
 
+        // دعم السحب باللمس على الجوال (Touch Swipe Support)
         let touchStartX = 0;
         let touchEndX = 0;
         const viewport = document.getElementById('sliderViewport');
@@ -133,13 +136,16 @@
             const swipeDistance = touchEndX - touchStartX;
             if (Math.abs(swipeDistance) > 40) {
                 if (swipeDistance > 0) {
+                    // سحب لليمين (السابق في RTL)
                     prevSlide();
                 } else {
+                    // سحب لليسار (التالي في RTL)
                     nextSlide();
                 }
             }
         }
 
+        // كونسول التبديل بين الأوضاع
         function setShowcaseView(mode) {
             const vSlider = document.getElementById('viewSlider');
             const vEmblem = document.getElementById('viewEmblem');
@@ -180,6 +186,7 @@
         }
 
 
+        // بيانات البطاقات الرقمية ورموز QR
         const qrRegistry = {
             salim: {
                 name: 'م. محمد سليم عزيزة',

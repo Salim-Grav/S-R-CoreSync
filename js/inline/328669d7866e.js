@@ -1,6 +1,7 @@
 
 (function(){
   'use strict';
+  /* يقيس ارتفاع الشريط السفلي الفعلي (الموافقة + الرصيف العائم) بعد كل تغيّر */
   function measure(){
     var h = 0;
     ['srPrivacyBannerWrap', 'srQuickDockContainer'].forEach(function(id){
