@@ -1012,7 +1012,6 @@
 
   function isOpen() { return !!(host && host.style.display !== 'none'); }
 
-  /* كل مدخل لغوي يفتح الخريطة: زر الكرة الأرضية في الدوك، ورابط +29، وقائمة الهيدر، واختصارات M و L */
   function wire() {
     var SEL = '[aria-label*="Languages"], [aria-label*="اللغات"], #srLangMenuBtn, ' +
               '#appleDockLaunchpadBtn, .sr-lang-menu-trigger, .hv2__flag.more, ' +
@@ -1021,7 +1020,6 @@
     document.addEventListener('click', function (e) {
       var el = e.target && e.target.closest ? e.target.closest(SEL) : null;
       if (!el) { return; }
-      /* لا نترك launchpad القديم يفتح في اللحظة نفسها */
       e.preventDefault();
       e.stopPropagation();
       if (typeof window.toggleAppleDockLaunchpad === 'function' && window.__srLaunchpadOpen) {

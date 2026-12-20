@@ -1,5 +1,4 @@
 
-        // إعداد محرك رسم كود QR على Canvas
         const canvas = document.getElementById('qrCanvas');
         const ctx = canvas.getContext('2d');
         let currentMode = 'url';
@@ -97,7 +96,6 @@
             document.getElementById('dispFrameTitle').textContent = document.getElementById('frameText').value;
         }
 
-        // رسم كود QR متقدم هندسياً على Canvas
         function renderQr() {
             canvas.width = 300;
             canvas.height = 300;
@@ -106,21 +104,17 @@
 
             ctx.fillStyle = primaryColor;
 
-            // رسم علامات التحديد الرئيسية الثلاث (Finder Patterns)
             function drawFinder(x, y) {
-                // المربع الخارجي
                 ctx.fillStyle = accentColor;
                 ctx.beginPath();
                 ctx.roundRect(x, y, 64, 64, 12);
                 ctx.fill();
 
-                // الإطار الأبيض الداخلي
                 ctx.fillStyle = '#ffffff';
                 ctx.beginPath();
                 ctx.roundRect(x + 10, y + 10, 44, 44, 8);
                 ctx.fill();
 
-                // المركز الملون
                 ctx.fillStyle = primaryColor;
                 ctx.beginPath();
                 ctx.roundRect(x + 18, y + 18, 28, 28, 6);
@@ -131,7 +125,6 @@
             drawFinder(220, 16);
             drawFinder(16, 220);
 
-            // مصفوفة النقاط والبيانات
             const seed = currentMode.length * 17 + (document.getElementById('inputUrl') ? document.getElementById('inputUrl').value.length : 25);
             const dotSize = 8;
             const cols = 26;
@@ -141,10 +134,8 @@
                     const px = 20 + c * 10;
                     const py = 20 + r * 10;
 
-                    // استثناء الزوايا المحجوزة
                     if ((r < 8 && c < 8) || (r < 8 && c > 17) || (r > 17 && c < 8)) continue;
 
-                    // استثناء المركز للشعار
                     if (showLogo && r > 9 && r < 16 && c > 9 && c < 16) continue;
 
                     if ((r * 11 + c * 19 + seed) % 3 === 0 || (r + c) % 5 === 0) {
@@ -157,7 +148,6 @@
             }
         }
 
-        // محاكاة أداة الفك والتشفير الفوري
         function testScan() {
             const typeEl = document.getElementById('scanTypeTxt');
             const contEl = document.getElementById('scanContentTxt');
@@ -199,6 +189,5 @@
             setTimeout(() => { toast.style.display = 'none'; }, 2600);
         }
 
-        // التهيئة المبدئية
         renderQr();
     

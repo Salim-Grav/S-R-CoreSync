@@ -1,6 +1,5 @@
 
         // ============================================================
-        // توليد QR Code بدون مكتبة خارجية (Matrix QR بسيط للعرض)
         // ============================================================
         function drawQR(canvas, text) {
             const ctx = canvas.getContext('2d');
@@ -8,14 +7,12 @@
             ctx.fillStyle = '#fff';
             ctx.fillRect(0, 0, size, size);
 
-            // نولد نمطاً بناءً على hash النص
             const hash = [...text].reduce((a, c) => a + c.charCodeAt(0), 0);
             const cells = 21;
             const cell  = Math.floor(size / cells);
 
             ctx.fillStyle = '#1a1a2e';
 
-            // إطار الكشف (Finder Patterns)
             [[0,0],[0,14],[14,0]].forEach(([r,c]) => {
                 ctx.fillRect(c*cell, r*cell, 7*cell, 7*cell);
                 ctx.fillStyle = '#fff';
@@ -24,7 +21,6 @@
                 ctx.fillRect((c+2)*cell, (r+2)*cell, 3*cell, 3*cell);
             });
 
-            // بيانات عشوائية محددة بالـ hash
             let seed = hash;
             for (let r = 0; r < cells; r++) {
                 for (let c = 0; c < cells; c++) {
@@ -38,21 +34,18 @@
         }
 
         // ============================================================
-        // توليد رقم فاتورة فريد
         // ============================================================
         let invoiceCounter = parseInt(localStorage.getItem('sr_inv_counter') || '0') + 1;
         localStorage.setItem('sr_inv_counter', invoiceCounter);
         const invNum = `INV-${new Date().getFullYear()}-${String(invoiceCounter).padStart(4, '0')}`;
         document.getElementById('previewInvNum').textContent = invNum;
 
-        // تعيين التاريخ الافتراضي
         const today = new Date();
         const dueD  = new Date(); dueD.setDate(dueD.getDate() + 30);
         document.getElementById('invoiceDate').value = today.toISOString().split('T')[0];
         document.getElementById('dueDate').value = dueD.toISOString().split('T')[0];
 
         // ============================================================
-        // إضافة وحذف بنود
         // ============================================================
         function addRow() {
             const tbody = document.getElementById('itemsBody');
@@ -72,7 +65,6 @@
         }
 
         // ============================================================
-        // توليد الفاتورة الكاملة
         // ============================================================
         function generateInvoice() {
             const curSymbols = { EUR: '€', SAR: '﷼', AED: 'د.إ', USD: '$' };
@@ -80,7 +72,6 @@
             const sym        = curSymbols[cur] || cur;
             const vatRate    = parseFloat(document.getElementById('vatRate').value) || 15;
 
-            // بيانات البائع والمشتري
             const sellerName = document.getElementById('sellerName').value;
             const sellerVAT  = document.getElementById('sellerVAT').value;
             const buyerName  = document.getElementById('buyerName').value  || 'العميل الكريم';
@@ -99,7 +90,6 @@
             document.getElementById('previewDue').textContent        = dueDate;
             document.getElementById('previewVATRate').textContent    = vatRate;
 
-            // بنود الفاتورة
             const descs  = document.querySelectorAll('.item-desc');
             const qtys   = document.querySelectorAll('.item-qty');
             const prices = document.querySelectorAll('.item-price');
@@ -133,11 +123,9 @@
             document.getElementById('previewVATAmt').textContent   = fmt(vatAmt);
             document.getElementById('previewTotal').textContent    = fmt(total);
 
-            // الختم الزمني
             const stamp = new Date().toISOString();
             document.getElementById('sealTimestamp').textContent = stamp;
 
-            // QR Code (يحمل بيانات الفاتورة مشفرة بـ Base64)
             const qrPayload = btoa(unescape(encodeURIComponent(JSON.stringify({
                 inv: invNum, seller: sellerName, vat: sellerVAT,
                 buyer: buyerName, total: total, cur: cur, ts: stamp
@@ -146,7 +134,6 @@
         }
 
         // ============================================================
-        // الطباعة وتصدير PDF
         // ============================================================
         function printInvoice() {
             const paperHTML = document.getElementById('invoicePaper').outerHTML;
@@ -204,6 +191,5 @@
             URL.revokeObjectURL(url);
         }
 
-        // توليد الفاتورة عند التحميل
         generateInvoice();
     

@@ -10,7 +10,6 @@
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion) return;
 
-    // 1. تفعيل الإمالة ثلاثية الأبعاد للبطاقات (3D Perspective Tilt)
     function initTiltCards() {
         const cards = document.querySelectorAll('.sr-tilt-card');
         
@@ -31,11 +30,9 @@
                 const centerX = boundingBox.width / 2;
                 const centerY = boundingBox.height / 2;
                 
-                // حساب زاوية الميلان (حد أقصى 12 درجة)
                 const rotateX = ((y - centerY) / centerY) * -10;
                 const rotateY = ((x - centerX) / centerX) * 10;
                 
-                // حساب موقع لمعان الإضاءة بالنسبة المئوية
                 const mousePercentX = (x / boundingBox.width) * 100;
                 const mousePercentY = (y / boundingBox.height) * 100;
                 
@@ -59,7 +56,6 @@
         });
     }
 
-    // 2. تفعيل الأزرار المغناطيسية الفاخرة (Magnetic Buttons)
     function initMagneticButtons() {
         const buttons = document.querySelectorAll('.sr-magnetic-btn');
 
@@ -84,7 +80,6 @@
         });
     }
 
-    // 3. كانفاس الشبكة الذكية المحيطية الخفيفة (Ambient Mesh Canvas)
     function initAmbientMesh() {
         const canvas = document.querySelector('.sr-ambient-mesh-canvas');
         if (!canvas) return;
@@ -120,7 +115,6 @@
         function render() {
             ctx.clearRect(0, 0, width, height);
 
-            // رسم وربط الجسيمات
             for (let i = 0; i < dots.length; i++) {
                 const d = dots[i];
                 d.x += d.vx;
@@ -134,7 +128,6 @@
                 ctx.fillStyle = 'rgba(212,175,55, 0.4)';
                 ctx.fill();
 
-                // خطوط التوصيل الشبكية
                 for (let j = i + 1; j < dots.length; j++) {
                     const d2 = dots[j];
                     const dist = Math.hypot(d.x - d2.x, d.y - d2.y);
@@ -153,7 +146,6 @@
         render();
     }
 
-    // تهيئة المحرك عند اكتمال تحميل الصفحة
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', () => {
             initTiltCards();
@@ -166,7 +158,6 @@
         initAmbientMesh();
     }
 
-    // تصدير واجهة المحرك لتمكين الاستدعاء الديناميكي
     window.SR3DEngine = {
         initTiltCards,
         initMagneticButtons,

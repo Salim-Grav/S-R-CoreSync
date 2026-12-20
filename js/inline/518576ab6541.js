@@ -10,7 +10,6 @@
             document.querySelectorAll('.pay-method-btn').forEach(b => b.classList.remove('active'));
             document.getElementById('pm-' + method).classList.add('active');
 
-            // إخفاء جميع النماذج
             document.getElementById('cardFormContent').style.display = 'none';
             document.getElementById('idealFormContent').style.display = 'none';
             document.getElementById('sepaFormContent').style.display = 'none';

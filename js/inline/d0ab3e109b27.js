@@ -1,5 +1,4 @@
 
-        // مزامنة اختيارات المنصة التجريبية (Demo Sync Handler)
         document.addEventListener('DOMContentLoaded', function() {
             try {
                 const params = new URLSearchParams(window.location.search);

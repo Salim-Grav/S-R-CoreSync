@@ -1,5 +1,4 @@
 
-    /* Nav More Dropdown toggle — قائمة المزيد */
     function toggleNavMore(e) {
         if (e) e.stopPropagation();
         var btn = document.getElementById('navMoreBtn');
@@ -54,7 +53,6 @@
         submitIdeaAnalysis();
     }
 
-    /* مستمعات النقر الخارجي ومفتاح Escape */
     document.addEventListener('click', function(e) {
         var wrap = document.getElementById('navMoreDropdown');
         if (wrap && !wrap.contains(e.target)) {
@@ -75,7 +73,6 @@
         }
     });
 
-    /* التوافق مع أي رابط خارجي قد يحمل الوسم #hero-idea-banner أو #demo-estimate */
     if (window.location.hash === '#hero-idea-banner') {
         setTimeout(openIdeaModal, 500);
     } else if (window.location.hash === '#demo-estimate') {

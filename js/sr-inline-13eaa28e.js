@@ -304,7 +304,6 @@ i.pitch = 0.88;const femaleKeywords = [
         i.pitch = 0.92;
         i.rate = 0.94;
     } else {
-        // If only Google عربي (which is female by default in Chrome) or general voice is available:
         // Lower pitch drastically to 0.62 to convert female formant into a deep masculine executive timbre!
         const nonExplicitFemale = targetVoices.find(v => {
             const n = (v.name || "").toLowerCase();

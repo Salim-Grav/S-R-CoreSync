@@ -37,7 +37,6 @@
     if (!id) return false;
     var target = document.getElementById(id);
     if (!target) return false;
-    /* مرسى صفرية؟ القسم الفعلي هو الشقيق التالي لها */
     var section = (target.classList && target.classList.contains("section-scroll-anchor"))
       ? (target.nextElementSibling || target.parentElement)
       : target;
@@ -69,7 +68,6 @@
     jumpTo(location.hash);
   }, false);
 
-  /* الفتح البارد بالهاش (مثل /#service): بعد اكتمال التحميل واستقرار التخطيط */
   window.addEventListener("load", function () {
     if (!location.hash) return;
     requestAnimationFrame(function () {

@@ -103,7 +103,6 @@
         }
 
         // ==========================================
-        // وظائف النوافذ التفاعلية (VIP Booking, ROI Calculator, Live Demo)
         // ==========================================
         function openExecutiveBookingModal(advisor = 'stage') {
             const modal = document.getElementById('executiveBookingModal');

@@ -689,8 +689,6 @@ S&R CoreSync Business Advisory Services & Partner (Rodin Accounting)</pre>
     runFinancialAdvisoryEngine();
 
     // ═══════════════════════════════════════════════════════════
-    // ربط المستشار الذكي بمحرك التدقيق الضريبي (Option 3)
-    // يحفظ الجلسة ويُتيح الانتقال المباشر مع الربط التلقائي
     // ═══════════════════════════════════════════════════════════
     function saveAdvisorSessionAndLink() {
         if (!latestEngineAnalysis) runFinancialAdvisoryEngine();
@@ -710,7 +708,6 @@ S&R CoreSync Business Advisory Services & Partner (Rodin Accounting)</pre>
         return session;
     }
 
-    // زر "إرسال إلى محرك التدقيق"
     var btnAuditLink = document.getElementById('btn-send-to-audit');
     if (btnAuditLink) {
         btnAuditLink.addEventListener('click', function () {
@@ -719,7 +716,6 @@ S&R CoreSync Business Advisory Services & Partner (Rodin Accounting)</pre>
         });
     }
 
-    // حفظ تلقائي عند كل تحليل
     var originalRun = runFinancialAdvisoryEngine;
     runFinancialAdvisoryEngine = function () {
         originalRun();

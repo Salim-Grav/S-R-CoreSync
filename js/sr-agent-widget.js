@@ -27,13 +27,10 @@
 
     const API_ENDPOINT = (typeof localStorage !== 'undefined' && localStorage.getItem('sr_agent_endpoint')) || 'http://127.0.0.1:8000/api/ai-concierge';
 
-    // مفتاح الواجهة العامة (دور client) — اختياري؛ لا يمنح أي صلاحية إدارة.
-    // وجوده يفعّل الخادم المُصادق (بدونه يعمل الويدجت على المحرك المحلي فقط).
     const API_KEY = (function () {
         try { return localStorage.getItem('sr_agent_key') || ''; } catch (e) { return ''; }
     })();
 
-    // --- النقل: WebSocket أولاً ثم HTTP ثم المحرك المحلي (Path 4) -----------------
     const WS_ENDPOINT = (function (endpoint) {
         try {
             const url = new URL(endpoint, window.location.href);
@@ -49,13 +46,11 @@
             if (typeof WebSocket === 'undefined' || !WS_ENDPOINT) return false;
             if (new URLSearchParams(window.location.search).get('transport') === 'http') return false;
             if (localStorage.getItem('sr_agent_transport') === 'http') return false;
-            // صفحة https إلى خادم ws:// محجوبة (Mixed Content) — نلجأ إلى HTTP مباشرة
             if (window.location.protocol === 'https:' && WS_ENDPOINT.indexOf('wss:') !== 0) return false;
             return true;
         } catch (e) { return false; }
     })();
 
-    // نفس الإجراءات التي يُرجعها الخادم في /api/ai-concierge، حتى لا تختفي عند مسار WS
     const WS_ACTIONS = [
         { label: '💬 محادثة واتساب VIP المباشرة', url: 'https://wa.me/31618111116' },
         { label: '📋 طلب عرض سعر مخصص (RFQ)', action: 'open_rfq' }
@@ -1183,7 +1178,6 @@
                     if (err) reject(err); else resolve(value);
                 }
 
-                // 5s للـ ready (المصادقة/الصلاحية تُرفض فوراً)، و90s للسقف الكلي
                 readyTimer = setTimeout(function () { finish(new Error('ws-ready-timeout')); }, 5000);
                 totalTimer = setTimeout(function () { finish(new Error('ws-total-timeout')); }, 90000);
 
@@ -1240,7 +1234,6 @@
             typingEl.style.display = 'inline-flex';
             messagesEl.scrollTop = messagesEl.scrollHeight;
 
-            // 1) WebSocket: بث لحظي مع فقاعة مؤقتة تُستبدل بالرسالة النهائية
             if (WS_TRANSPORT_ENABLED) {
                 const bubble = createStreamingBubble();
                 let streamed = false;
@@ -1260,17 +1253,13 @@
                     window.__srLastTransport = 'http-pending';
                     console.log('[S&R Sovereign Agent]: WS غير متاح (' + wsError.message + ') — تحويل إلى HTTP.');
                     if (streamed) {
-                        // وصل جزء من الرد ثم انقطع: نكمل عبر HTTP بدل عرض نص ناقص
                         console.log('[S&R Sovereign Agent]: انقطع البث بعد استلام جزء؛ يُعاد الطلب عبر HTTP.');
                     }
                 }
             }
 
-            // 2) HTTP (السلوك التاريخي كما هو، مع تمرير المفتاح إن وُجد)
             try {
                 const controller = new AbortController();
-                // 15s: مسار RAG السيادي يستغرق ~5s؛ مهلة 4s السابقة كانت تُسقط الطلب
-                // إلى المحرك المحلي دائماً. الاتصال الميت يفشل فوراً بأي حال.
                 const timeoutId = setTimeout(() => controller.abort(), 15000);
 
                 const headers = { 'Content-Type': 'application/json' };

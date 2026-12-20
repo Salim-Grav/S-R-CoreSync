@@ -31,7 +31,6 @@
     });
     if (!moved) { return; }
 
-    /* «المزيد» آخر عنصر دائماً، وإلا تصدّر القائمة بعد النقل */
     Array.prototype.forEach.call(ul.children, function (li) {
       if (li.querySelector('ul')) { ul.appendChild(li); }
     });

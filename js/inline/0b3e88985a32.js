@@ -324,7 +324,6 @@
             }, 3500);
         }
 
-        // تسجيل Service Worker للعمل في وضع عدم الاتصال PWA
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('./sw.js').then(reg => {

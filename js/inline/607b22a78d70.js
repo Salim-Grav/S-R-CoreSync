@@ -1,6 +1,5 @@
 
         // ==========================================
-        // مؤثرات صوتية فاخرة وخافتة (Subtle Luxury Audio Synthesizer)
         // ==========================================
         const LuxuryAudio = (function () {
             let audioCtx = null;
@@ -23,7 +22,6 @@
                     const now = ctx.currentTime;
 
                     if (type === 'open') {
-                        // رنين كريستالي دافئ وفاخر جداً (Chime)
                         const osc = ctx.createOscillator();
                         const gain = ctx.createGain();
                         osc.type = 'sine';
@@ -36,7 +34,6 @@
                         osc.start(now);
                         osc.stop(now + 0.55);
                     } else if (type === 'switch') {
-                        // نقرة ميكانيكية حريرية ناعمة لتبديل الثيمات
                         const osc = ctx.createOscillator();
                         const gain = ctx.createGain();
                         osc.type = 'triangle';
@@ -49,7 +46,6 @@
                         osc.start(now);
                         osc.stop(now + 0.12);
                     } else if (type === 'close') {
-                        // نقرة داخستن خافتة
                         const osc = ctx.createOscillator();
                         const gain = ctx.createGain();
                         osc.type = 'sine';
@@ -63,7 +59,6 @@
                         osc.stop(now + 0.15);
                     }
                 } catch (e) {
-                    // تجنب أي مقاطعة في حال منع المتصفح للصوت
                 }
             }
 
@@ -71,7 +66,6 @@
         })();
 
         // ==========================================
-        // وظائف استعراض الشعار بدقة كاملة (Logo Lightbox)
         // ==========================================
         function openLogoLightbox(e) {
             if (e) {
@@ -125,7 +119,6 @@
         }
 
         // ==========================================
-        // وظائف نافذة العرض السينمائي المكبر للشريكين المؤسسين (Executive Cinema Lightbox)
         // ==========================================
         const FOUNDER_CINEMA_DATA = {
             salim: {
@@ -291,7 +284,6 @@
             }
         }
 
-        // داخستن النوافذ بزر Esc
         window.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 closeFounderCinema();
@@ -304,7 +296,6 @@
         });
 
         // ==========================================
-        // محرك حاسبة الجدوى الاستثمارية والوفر المؤسسي (Smart ROI Engine)
         // ==========================================
         function setRoiTeamPreset(size) {
             const slider = document.getElementById('roiCompanySize');
@@ -336,16 +327,13 @@
 
             if (!teamSlider || !hoursSlider || !salarySlider || !solutionSelect) return;
 
-            // استعلام العملة النشطة
             const curCode = (typeof window.getActiveCurrency === 'function' ? window.getActiveCurrency() : (localStorage.getItem('coresync_currency') || 'EUR'));
             const cur = (window.CURRENCIES && window.CURRENCIES[curCode]) || { symbol: '€', rate: 1, name: 'Euro' };
 
-            // مزامنة حالة أزرار العملة
             document.querySelectorAll('.roi-currency-pill').forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.currency === curCode);
             });
 
-            // تحديث خط السحب الذهبي المتفاعل لكل شريط
             updateSliderTrack(teamSlider);
             updateSliderTrack(hoursSlider);
             updateSliderTrack(salarySlider);
@@ -356,12 +344,10 @@
             const convertedHourlyRate = Math.round(hourlyRateEur * cur.rate);
             const efficiencyRate = parseFloat(solutionSelect.value) || 0.75;
 
-            // مزامنة حالة أزرار الخيارات السريعة
             document.querySelectorAll('.roi-preset-btn').forEach(btn => {
                 btn.classList.toggle('active', btn.textContent.includes(`(${teamSize})`));
             });
 
-            // تحديث بطاقات القيم اللحظية (Badges)
             const isAr = document.documentElement.lang === 'ar' || !document.documentElement.lang;
             const isNl = document.documentElement.lang === 'nl';
 
@@ -392,20 +378,17 @@
                 salaryValBadge.textContent = isAr ? `${cur.symbol} ${convertedHourlyRate} / ساعة` : (isNl ? `${cur.symbol} ${convertedHourlyRate} / uur` : `${cur.symbol} ${convertedHourlyRate} / hr`);
             }
 
-            // تحديث تدريج شريط التكلفة للعملة المحددة
             const salaryScale = document.getElementById('roiSalaryScaleLabels');
             if (salaryScale) {
                 salaryScale.innerHTML = `<span>${cur.symbol} ${Math.round(15 * cur.rate)}</span><span>${cur.symbol} ${Math.round(45 * cur.rate)}</span><span>${cur.symbol} ${Math.round(80 * cur.rate)}+</span>`;
             }
 
-            // الحسابات الرياضية المعتمدة
             const weeksPerYear = 52;
             const totalAnnualManualHours = teamSize * manualHours * weeksPerYear;
             const annualHoursSaved = Math.round(totalAnnualManualHours * efficiencyRate);
             const grossAnnualSavingsEur = Math.round(annualHoursSaved * hourlyRateEur);
             const convertedAnnualSavings = Math.round(grossAnnualSavingsEur * cur.rate);
 
-            // حساب تقديري لفترة استرداد التكلفة (Payback Period)
             let baseCostEur = 10000;
             if (teamSize <= 10) baseCostEur = 7500;
             else if (teamSize <= 30) baseCostEur = 13500;
@@ -417,7 +400,6 @@
             if (paybackMonths < 0.8) paybackMonths = "0.8";
             if (paybackMonths > 6.0) paybackMonths = "5.5";
 
-            // عرض النتائج المحدثة في واجهة المستخدم
             const savingsElem = document.getElementById('roiAnnualSavings');
             if (savingsElem) {
                 savingsElem.innerHTML = `<span>${cur.symbol}</span>${convertedAnnualSavings.toLocaleString('en-US')}`;
@@ -448,7 +430,6 @@
         window.updateROICalculator = updateROICalculator;
         window.setRoiTeamPreset = setRoiTeamPreset;
 
-        // تفعيل النقر التلقائي على أي عنصر يحمل كلاس الشعار لفتح المعاينة وتفعيل فيزياء الميلان 3D
         document.addEventListener('DOMContentLoaded', () => {
             updateROICalculator();
 
@@ -458,7 +439,6 @@
                 });
             });
 
-            // 3D Tilt الفيزيائي التفاعلي لشارة الشعار الدوارة
             const centralBadge = document.getElementById('founderCentralBadge');
             if (centralBadge) {
                 centralBadge.addEventListener('mousemove', (e) => {
@@ -468,7 +448,6 @@
                     const centerX = rect.width / 2;
                     const centerY = rect.height / 2;
                     
-                    // حساب زوايا الميلان (بحد أقصى 15 درجة)
                     const rotX = -((y - centerY) / centerY) * 14;
                     const rotY = ((x - centerX) / centerX) * 14;
 
@@ -484,15 +463,12 @@
                 });
             }
 
-            // بدء المؤقت التلقائي لمسرح القيادة والحلول
             startExecStageAutoTimer();
         });
 
         // ==========================================
-        // محرك مسرح القيادة التنفيذية وحلول ERP والسحابة
         // ==========================================
         // ==========================================
-        // محرك مسرح القيادة التنفيذية وحلول ERP والسحابة
         // ==========================================
         const EXEC_STAGE_CONFIG = {
             salim: {
@@ -644,7 +620,6 @@
         }
 
         // ==========================================
-        // 1. نظام حجز استشارات VIP (VIP Executive Booking Modal)
         // ==========================================
         function openExecutiveBookingModal(advisor = 'stage') {
             const modal = document.getElementById('executiveBookingModal');
@@ -834,8 +809,6 @@
                 } catch(err) {}
             }
 
-            // التوجيه الذكي: إذا كان رائد (أو استشارة محاسبية/مالية) -> رقم رائد الشخصي (31618111116)
-            // وإذا كان سليم (أو أنظمة وبرمجيات) -> رقم سليم الشخصي (31618111116)
             let targetPhone = '31618111116';
             if (advisor === 'raed' || (notes && /محاسب|ضريب|مالي|btw|vat|فواتير|جدوى/i.test(notes))) {
                 targetPhone = '31618111116';
@@ -866,7 +839,6 @@
             submitExecutiveBooking(e);
         }
 
-        // إظهار / إخفاء حقل الباقة حسب نوع الاستشارة
         function togglePackageField() {
             const typeEl = document.getElementById('bookingSessionType');
             const group = document.getElementById('bookingPackageGroup');
@@ -875,7 +847,6 @@
         }
 
         // ==========================================
-        // 2. حاسبة التوفير والعائد الاستثماري (Interactive ROI Calculator)
         // ==========================================
         let calculatedRoiData = { annualSavings: 19500, hoursSaved: 96, costMonthly: 6500, teamSize: 12, multiplier: '3.8' };
 
@@ -933,7 +904,6 @@
             updateSliderBubble(costRange, document.getElementById('roiCostBubble'), `€ ${cost.toLocaleString()}`);
             updateSliderBubble(teamRange, document.getElementById('roiTeamBubble'), `${team} موظف`);
 
-            // الحسابات الذكية
             const annualCost = cost * 12;
             const annualSavings = Math.round(annualCost * factor);
             const hoursMonthly = Math.round(team * 16 * factor);
@@ -981,7 +951,6 @@ function applyRoiToConsultation() {
         }
 
         // ==========================================
-        // 3. نافذة العرض الحي السريع للنظام (Live Demo Quick Showcase Modal)
         // ==========================================
         function openRoiPdfModal() {
             const modal = document.getElementById('roiPdfModal');
@@ -1175,7 +1144,6 @@ function applyRoiToConsultation() {
             if (typeof LuxuryAudio !== 'undefined') LuxuryAudio.play('switch');
         }
 
-        // ربط مفتاح Escape لداخستن أي نافذة نشطة
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 closeExecutiveBookingModal();
@@ -1185,7 +1153,6 @@ function applyRoiToConsultation() {
         });
 
         // ==========================================
-        // 3. إدارة نافذة بوابة العملاء (Client Portal Hub)
         // ==========================================
         function openClientPortalModal() {
             const modal = document.getElementById('clientPortalModal');
@@ -1212,13 +1179,11 @@ function applyRoiToConsultation() {
             closeClientPortalModal();
         }
 
-        // ضمان تشغيل الفيديو بسلاسة على iOS Safari دون تحذيرات المعايير
         document.querySelectorAll('video').forEach(v => {
             v.setAttribute('playsinline', '');
             v.playsInline = true;
         });
 
-        // داخستن قائمة اللغات تلقائياً عند النقر خارجها
         document.addEventListener('click', (e) => {
             document.querySelectorAll('.header-language').forEach(el => {
                 if (el.hasAttribute('open') && !el.contains(e.target)) {
