@@ -227,7 +227,6 @@
                     gallery: ["./assets/service-ecommerce-3d.jpg", "./assets/work-3.webp"]
                 }
             ],
-            // منصات S&R العامة القابلة للترخيص (White-Label Platforms) مع نماذجها التطبيقية الرائدة
             platforms: [
                 {
                     id: "civicsync",
@@ -286,7 +285,6 @@
             ]
         };
 
-        // تسميات مؤشرات الأداء الافتراضية (تُستبدل عند وجود kpiLabels في المشروع)
         const DEFAULT_KPI_LABELS = {
             strip: { speed: 'سرعة التحميل', conv: 'معدل التحويل', sales: 'نمو المبيعات' },
             modal: { speed: 'سرعة الاستجابة', conv: 'معدل التحويل', sales: 'نمو المبيعات' }
@@ -338,7 +336,6 @@
 
             const activeProject = list[currentWorkProjectIdx];
 
-            // 1. تحديث قائمة أسماء المشاريع
             const navContainer = document.getElementById('work-project-names-nav');
             if (navContainer) {
                 navContainer.innerHTML = '';
@@ -354,14 +351,12 @@
                 });
             }
 
-            // 2. تحديث العنوان والوصف
             const titleEl = document.getElementById('work-project-title');
             if (titleEl) titleEl.textContent = activeProject.name;
 
             const subLabel = document.getElementById('project-subtitle-label');
             if (subLabel) subLabel.textContent = activeProject.subtitle;
 
-            // 3. تحديث مؤشرات الأداء
             const kpiSpeed = document.getElementById('work-kpi-speed');
             if (kpiSpeed) kpiSpeed.textContent = activeProject.kpiSpeed || '0.34s';
 
@@ -372,7 +367,6 @@
             if (kpiSales) kpiSales.textContent = activeProject.kpiSales || '+4.2x';
             applyKpiLabels(activeProject);
 
-            // 4. تحديث شريط المتصفح ورابط المعاينة
             const browserUrl = document.getElementById('work-browser-url-text');
             const liveBtn = document.getElementById('work-live-preview-btn');
             const liveBadge = document.getElementById('work-live-badge');
@@ -417,14 +411,12 @@
                 }
             }
 
-            // 5. تحديث الصورة
             const mainImg = document.getElementById('work-main-image');
             if (mainImg) {
                 mainImg.src = activeProject.heroImg;
                 mainImg.alt = activeProject.name;
             }
 
-            // 6. تحديث التاجات
             const tagsContainer = document.getElementById('work-project-tags');
             if (tagsContainer) {
                 tagsContainer.innerHTML = '';
@@ -436,7 +428,6 @@
                 });
             }
 
-            // 7. العداد
             const counterEl = document.getElementById('work-project-counter');
             if (counterEl) {
                 const cur = String(currentWorkProjectIdx + 1).padStart(2, '0');
@@ -444,7 +435,6 @@
                 counterEl.textContent = `${cur} / ${tot}`;
             }
 
-            // 8. السنة
             const yearEl = document.getElementById('work-project-year');
             if (yearEl && activeProject.year) {
                 const y = String(activeProject.year);
@@ -463,7 +453,6 @@
             renderActiveWork();
         }
 
-        // فتح نافذة دراسة الحالة للمشروع الحالي
         function openCurrentProjectModal() {
             const list = projectsDB[currentWorkCategory] || [];
             const p = list[currentWorkProjectIdx] || list[0];
@@ -533,7 +522,6 @@
                 techPills.innerHTML = techs.map(t => `<span class="project-tech-pill">${t}</span>`).join('');
             }
 
-            // تفعيل وتحديث باقة الشعار والهوية
             if (window.setActiveBrandProject) {
                 window.setActiveBrandProject(p);
             }
@@ -573,10 +561,8 @@
             if (e.key === 'Escape') closeProjectModal();
         });
 
-        // تشغيل فوري
         renderActiveWork();
 
-        // روابط مباشرة مثل #platforms أو #platforms-healthbridge لفتح التبويب والمشروع مباشرة
         function openWorkFromHash() {
             const hash = decodeURIComponent((location.hash || '').replace('#', ''));
             if (!hash) return;

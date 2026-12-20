@@ -2,7 +2,6 @@
         (function () {
             'use strict';
             function apply() {
-                /* 1) الشعار إلى اليسار: نقله ليكون آخر عمود في صف الهيدر (RTL: الأخير = يسار) */
                 var row = document.querySelector('.header-row-layout');
                 var brand = row && row.querySelector('.header-col-brand');
                 /* الشعار يقف عند بداية السطر: يميناً في العربية، يساراً في غيرها.
@@ -16,20 +15,17 @@
                     var heroEl = document.getElementById('hero');
                     if (heroEl) { heroEl.style.removeProperty('padding-bottom'); }
                 }
-                /* 2) رصيف التواصل إلى الحافة اليمنى — نمط مضمّن بـ!important يتفوّق على أي ورقة */
                 var rail = document.querySelector('.floating-follow');
                 if (rail) {
                     rail.style.setProperty('left', 'auto', 'important');
                     rail.style.setProperty('right', '14px', 'important');
                 }
-                /* 3) زر تثبيت التطبيق: من أسفل يسار إلى الحافة اليمنى (نفس حافة الدوك) */
                 var pwa = document.getElementById('srPwaFloatingWidget');
                 if (pwa) {
                     pwa.style.setProperty('left', 'auto', 'important');
                     pwa.style.setProperty('right', '24px', 'important');
                     pwa.style.setProperty('bottom', '24px', 'important');
                 }
-                /* 4) قياس الحزام السفلي بعد ظهور شريط الموافقة */
                 measureBelt();
             }
 
@@ -44,7 +40,6 @@
                 });
                 if (!h || h < 40) { h = 120; }
                 document.documentElement.style.setProperty('--chrome-h', Math.round(h + 16) + 'px');
-                /* شريطا الموافقة يُقاسان منفصلين: هما ما يحجز لهما الهيرو والدوك مكاناً */
                 var pb = document.getElementById('srPrivacyBannerWrap'), ph = 0;
                 if (pb) {
                     var ps = getComputedStyle(pb);
@@ -79,7 +74,6 @@
             setTimeout(apply, 600);
             setTimeout(apply, 1800);
             window.addEventListener('resize', measureBelt, { passive: true });
-            /* شريط الموافقة يُحقن لاحقاً (1.4s) — نعيد القياس عند ظهوره أو اختفائه */
             if (window.MutationObserver) {
                 new MutationObserver(function () { measureBelt(); })
                     .observe(document.body, { childList: true, attributes: true, attributeFilter: ['class', 'style'] });

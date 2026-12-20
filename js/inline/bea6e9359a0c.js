@@ -22,7 +22,6 @@
         }
 
         // ============================================================
-        // 🔥 الخيار الأول: مولّد حزم أصول الهوية ZIP (Brand Asset Pack)
         // ============================================================
         async function generateBrandAssetZip() {
             const btn = document.getElementById('zipGenBtn');
@@ -31,16 +30,12 @@
             btn.disabled = true;
 
             try {
-                // --- 1. SVG المتجه الرسمي ---
                 const svgResponse = await fetch('./assets/sr-core-emblem.svg');
                 const svgText = await svgResponse.ok ? await svgResponse.text() : generateFallbackSVG();
 
-                // --- 2. ملف متغيرات الـ CSS ---
                 const cssVars = `/* S&R CoreSync — متغيرات الألوان الرسمية (Brand Color Tokens) */
-/* تاريخ الإصدار: ${new Date().toLocaleDateString('ar-SA')} */
 
 :root {
-  /* الألوان الأساسية */
   --sr-gold:          #d4af37;   /* الذهب السيادي الملكي */
   --sr-gold-light:    #f3dfba;   /* الذهب الفاتح للنصوص */
   --sr-gold-dark:     #8c734b;   /* الذهب الداكن للتدرجات */
@@ -53,7 +48,6 @@
   --sr-text-muted:    #94a3b8;
 }`;
 
-                // --- 3. ملف رموز التصميم JSON (Design Tokens) ---
                 const designTokens = JSON.stringify({
                     "brand": "S&R CoreSync",
                     "version": "2026-sovereign",
@@ -77,10 +71,8 @@
                     "generated": new Date().toISOString()
                 }, null, 2);
 
-                // --- 4. ملف README دليل الاستخدام ---
                 const readme = `# S&R CoreSync — دليل الهوية البصرية السيادية (Brand Identity Guide)
 
-## 📁 محتويات حزمة الأصول
 
 | الملف | الوصف |
 |-------|-------|
@@ -88,20 +80,17 @@
 | variables.css | متغيرات الألوان وقيم التصميم (CSS Custom Properties) |
 | tokens.json | رموز التصميم الكاملة بصيغة JSON للمطورين |
 
-## 🎨 لوحة الألوان المعتمدة
 
 - **الذهب السيادي:** #d4af37 | Pantone 7508 C
 - **خلفية الزمرد الليلي:** #040806
 - **السيان السيبراني:** #38bdf8
 - **الأخضر المؤسسي:** #10b981
 
-## 🖋️ الخطوط الرسمية
 
 - **العناوين والعرض:** Alexandria (900)
 - **النصوص العربية:** IBM Plex Sans Arabic (400 / 600)
 - **الأرقام والتقنية:** Space Grotesk (700)
 
-## ⚠️ قواعد الاستخدام
 
 1. لا يجوز تعديل شكل أو ألوان الشعار المتجه.
 2. استخدم الشعار دائماً على خلفية داكنة أو بيضاء فاخرة فقط.
@@ -113,8 +102,6 @@
 *Sovereign Digital Excellence Since 2020*
 `;
 
-                // --- بناء الـ ZIP يدوياً (بدون مكتبة خارجية) ---
-                // استخدام JSZip إن كانت متاحة، وإلا تنزيل الملفات منفردة
                 if (window.JSZip) {
                     const zip = new JSZip();
                     const folder = zip.folder('SR-CoreSync-Brand-Assets-2026');
@@ -132,7 +119,6 @@
                     URL.revokeObjectURL(url);
                     showToast('✅ تم تنزيل حزمة الهوية البصرية ZIP بنجاح!');
                 } else {
-                    // بديل: تنزيل الملفات منفردة
                     [
                         { name: 'variables.css', content: cssVars, type: 'text/css' },
                         { name: 'tokens.json', content: designTokens, type: 'application/json' },

@@ -105,7 +105,6 @@
                 }
             };
 
-            // دعم السحب باللمس على شاشات الجوال
             let touchStartX = 0;
             let touchEndX = 0;
             const viewport = document.getElementById('sliderViewport');
@@ -127,7 +126,6 @@
                 }, { passive: true });
             }
 
-            // التبديل بين أنماط العرض
             window.setShowcaseView = function(mode) {
                 const vSlider = document.getElementById('viewSlider');
                 const vEmblem = document.getElementById('viewEmblem');
@@ -168,7 +166,6 @@
             };
 
 
-            // سجل البطاقات الرقمية ورموز الـ QR
             const foundersQrRegistry = {
                 salim: {
                     name: 'م. محمد سليم عزيزة',
@@ -270,7 +267,6 @@
                 if (e.key === 'Escape') window.closeFoundersLightbox();
             });
 
-            // بدء السلايدر التلقائي عند جاهزية الصفحة
             if (document.readyState === 'loading') {
                 document.addEventListener('DOMContentLoaded', () => { window.setShowcaseView('slider'); });
             } else {
@@ -278,7 +274,6 @@
             }
 
             // -----------------------------------------------------===========
-            // تفاعل الشعار الملكي ثلاثي الأبعاد مع مؤشر الماوس واللمس (3D Hero Emblem Parallax & Glare)
             // -----------------------------------------------------===========
             (function initHeroEmblem3D() {
                 const card = document.getElementById('heroEmblemCard');
@@ -343,7 +338,6 @@
             })();
 
             // -----------------------------------------------------===========
-            // محرك الجزيئات والأمواج الضوئية التفاعلية لخلفية الهيرو (Hero Motion Canvas)
             // -----------------------------------------------------===========
             (function initHeroMotionCanvas() {
                 const canvas = document.getElementById('heroMotionCanvas');
@@ -384,7 +378,6 @@
                 function draw() {
                     ctx.clearRect(0, 0, width, height);
 
-                    // رسم الروابط بين الجزيئات المتقاربة
                     for (let i = 0; i < particles.length; i++) {
                         for (let j = i + 1; j < particles.length; j++) {
                             const dx = particles[i].x - particles[j].x;
@@ -402,7 +395,6 @@
                         }
                     }
 
-                    // تحديث ورسم الجزيئات
                     for (let i = 0; i < particles.length; i++) {
                         const p = particles[i];
                         p.x += p.vx;
@@ -413,7 +405,6 @@
                         if (p.y < 0) p.y = height;
                         if (p.y > height) p.y = 0;
 
-                        // تفاعل لطيف مع الماوس
                         if (mouse.x !== null && mouse.y !== null) {
                             const mdx = mouse.x - p.x;
                             const mdy = mouse.y - p.y;
@@ -465,7 +456,6 @@
             })();
 
             // -----------------------------------------------------===========
-            // نظام الصوت المحيطي والتأثيرات الصوتية الذكية (Hero Ambient Sound Engine)
             // -----------------------------------------------------===========
             (function initHeroAmbientSound() {
                 let audioCtx = null;
@@ -495,13 +485,11 @@
                     masterGain.gain.setValueAtTime(0.001, ctx.currentTime);
                     masterGain.gain.exponentialRampToValueAtTime(0.14, ctx.currentTime + 2.5);
 
-                    // مرشح تردد منخفض لإعطاء طابع فضائي ناعم ودافئ
                     filterNode = ctx.createBiquadFilter();
                     filterNode.type = 'lowpass';
                     filterNode.frequency.setValueAtTime(420, ctx.currentTime);
                     filterNode.Q.setValueAtTime(2, ctx.currentTime);
 
-                    // مذبذب بطيء لتعديل تردد المرشح (Breathing LFO)
                     lfoNode = ctx.createOscillator();
                     lfoNode.frequency.setValueAtTime(0.12, ctx.currentTime);
                     const lfoGain = ctx.createGain();
@@ -510,7 +498,6 @@
                     lfoGain.connect(filterNode.frequency);
                     lfoNode.start();
 
-                    // نغمات متوافقة في السلم الخماسي الدافئ (A-Major 9th chord: A2, E3, A3, C#4, G#4)
                     const freqs = [110.00, 164.81, 220.00, 277.18, 415.30];
                     nodes = [];
 

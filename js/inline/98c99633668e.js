@@ -1,5 +1,4 @@
 
-        // === التهيئة ===
         const curSyms = { EUR:'€', SAR:'﷼', AED:'د.إ', USD:'$' };
         let propCounter = parseInt(localStorage.getItem('sr_prop_cnt') || '0') + 1;
         localStorage.setItem('sr_prop_cnt', propCounter);
@@ -8,7 +7,6 @@
         document.getElementById('propDate').textContent = new Date().toLocaleDateString('ar-SA');
         document.getElementById('propSealTS').textContent = new Date().toISOString();
 
-        // === بنود العرض ===
         function addPropRow() {
             const tbody = document.getElementById('propItemsBody');
             const tr = document.createElement('tr');
@@ -20,7 +18,6 @@
             if (rows.length > 1) btn.closest('tr').remove();
         }
 
-        // === توليد العرض ===
         function generateProposal() {
             const sym      = curSyms[document.getElementById('pCurrency').value] || '€';
             const vatRate  = parseFloat(document.getElementById('pVAT').value) || 15;
@@ -64,13 +61,11 @@
             document.getElementById('pVATamt').textContent   = fmt(vatAmt);
             document.getElementById('pTotal').textContent    = fmt(total);
 
-            // تحديث مؤشر الخطوات
             document.getElementById('dot1').className = 'step-dot done'; document.getElementById('dot1').textContent = '✓';
             document.getElementById('line1').className = 'step-line done';
             document.getElementById('dot2').className = 'step-dot active';
         }
 
-        // === التوقيع الإلكتروني ===
         const sigCanvas = document.getElementById('sigCanvas');
         const sigCtx    = sigCanvas.getContext('2d');
         const sigBox    = document.getElementById('sigBox');
@@ -114,7 +109,6 @@
             preview.getContext('2d').clearRect(0, 0, preview.width, preview.height);
         }
 
-        // === اعتماد العقد ===
         function finalizeContract() {
             generateProposal();
             const contractId = `CTRCT-${new Date().getFullYear()}-${String(propCounter).padStart(4,'0')}`;
@@ -126,7 +120,6 @@
             document.getElementById('proposalSheet').scrollIntoView({ behavior: 'smooth' });
         }
 
-        // === الإجراءات الخارجية ===
         function printProposal() {
             window.print();
         }
@@ -149,6 +142,5 @@
             alert('تم نسخ رابط العرض: ' + ref);
         }
 
-        // توليد تلقائي عند التحميل
         generateProposal();
     

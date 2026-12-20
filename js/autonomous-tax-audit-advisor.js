@@ -8,7 +8,6 @@
  * script needs no CSP hash, so the published hash manifest stays shorter and
  * the engine can be cached across visits.
  */
-// ربط جلسة المستشار الذكي بمحرك التدقيق تلقائياً
 (function () {
     var params = new URLSearchParams(window.location.search);
     var sessionId = params.get('advisor_session');

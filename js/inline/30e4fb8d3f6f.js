@@ -1,5 +1,4 @@
 
-        // تفاعل إمالة 3D بالماوس (3D Tilt Effect)
         const container = document.getElementById('cardContainer');
         const cardInner = document.getElementById('cardInner');
 
@@ -38,7 +37,6 @@
             event.currentTarget.classList.add('active');
         }
 
-        // تحديث بيانات البطاقة فورياً
         function updateCard() {
             const nameAr = document.getElementById('execNameAr').value || 'م. سلطان الرويلي';
             const nameEn = document.getElementById('execNameEn').value || 'Eng. Sultan Al-Ruwaili';
@@ -64,7 +62,6 @@
             drawQrCode();
         }
 
-        // رسم كود QR ذكي ومبسط على Canvas
         function drawQrCode() {
             const qrCanvas = document.getElementById('qrCanvas');
             const qctx = qrCanvas.getContext('2d');
@@ -74,10 +71,8 @@
             qctx.fillStyle = '#ffffff';
             qctx.fillRect(0, 0, 160, 160);
 
-            // نمط مربعات QR المحاكاة المتقنة هندسياً
             qctx.fillStyle = '#0f172a';
             
-            // علامات الزوايا الكبيرة (Corner Finders)
             function drawFinder(x, y) {
                 qctx.fillRect(x, y, 36, 36);
                 qctx.fillStyle = '#ffffff';
@@ -90,13 +85,11 @@
             drawFinder(114, 10);
             drawFinder(10, 114);
 
-            // شبكة بيانات مصفوفية
             const seed = document.getElementById('execEmail').value.length;
             for (let i = 0; i < 14; i++) {
                 for (let j = 0; j < 14; j++) {
                     const px = 10 + i * 10;
                     const py = 10 + j * 10;
-                    // تخطي علامات الزوايا
                     if ((i < 5 && j < 5) || (i > 9 && j < 5) || (i < 5 && j > 9)) continue;
                     if ((i * 7 + j * 13 + seed) % 3 === 0) {
                         qctx.fillRect(px, py, 7, 7);
@@ -104,12 +97,10 @@
                 }
             }
 
-            // شعار مصغر بالمنتصف
             qctx.fillStyle = '#d4af37';
             qctx.fillRect(72, 72, 16, 16);
         }
 
-        // توليد وتنزيل ملف vCard (.vcf)
         function downloadVCard() {
             const nameAr = document.getElementById('execNameAr').value;
             const nameEn = document.getElementById('execNameEn').value;
@@ -153,6 +144,5 @@
             setTimeout(() => { toast.style.display = 'none'; }, 2600);
         }
 
-        // تهيئة فورية
         updateCard();
     

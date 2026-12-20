@@ -1,17 +1,10 @@
 /**
- * [Phase 2026-12-14 · CSP Delegation — المرحلة 1]
- * الموزّع الإضافي للسمات الجديدة الناتجة عن migrate_inline_to_delegation.py:
- *   - data-sr-lang="xx"     → حفظ تفضيل اللغة ثم الانتقال إلى رابط العنصر (href أصلاً موجود)
- *   - data-sr-chain="a,b:x" → تنفيذ سلسلة دوال بالترتيب (تدعم :arg و __EVENT__ و __THIS__)
- *   - الأفعال الخاصة: __scrollToTop__ / __scrollTo__:id / __hideBanner__:id /
  *     __copyCheckoutKey__ / __invoiceSentClose__ / __swiper_prev__ / __swiper_next__
- * يعمل جنباً إلى جنب مع js/sr-events.js (الموزّع الأصلي لـ data-sr-call).
- * لا يعرّف أي دالة عامة جديدة عدا الموزّعات الداخلية — يُحمَّل defer بعد sr-events.js.
  */
 (function () {
   "use strict";
 
-  var WA_NUM = "31618111116"; // نفس الرقم المستخدم في services-enhancements.js
+  var WA_NUM = "31618111116"; 
 
   function callByName(name, args) {
     var fn = window[name];
@@ -142,7 +135,6 @@
         var t = ev.target;
         if (!t || !t.closest) return;
 
-        // 1) سلسلة أوامر
         var chain = t.closest("[data-sr-chain]");
         if (chain) {
           ev.preventDefault();
@@ -150,14 +142,12 @@
           return;
         }
 
-        // 2) تفضيل اللغة: احفظ ثم اترك المتصفح يتابع الرابط <a href>
         var lang = t.closest("[data-sr-lang]");
         if (lang) {
           try { localStorage.setItem("sr_lang_pref", lang.getAttribute("data-sr-lang")); } catch (e) {}
-          return; // لا preventDefault — الرابط يعمل طبيعياً
+          return; 
         }
 
-        // 3) backdrop-close (النقر على الخلفية فقط)
         var bd = t.closest("[data-sr-backdrop-call]");
         if (bd && ev.target === bd) {
           callByName(bd.getAttribute("data-sr-backdrop-call"), []);
@@ -169,7 +159,6 @@
 
   ["click", "submit"].forEach(delegate);
 
-  // —— عوائل أحداث أخرى: onvalue (this.value/checked) + Enter + mouseenter ——
   function resolveDotted(name) {
     var parts = (name || "").split("."), obj = window;
     for (var i = 0; i < parts.length - 1; i++) { obj = obj && obj[parts[i]]; }

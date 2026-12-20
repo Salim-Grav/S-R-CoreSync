@@ -63,7 +63,7 @@
                 assetFile: "./assets/social-8k-branding/youtube/youtube-channel-banner-8k.png",
                 shareUrl: "https://youtube.com/@SRCoreSync",
                 texts: {
-                    ar: `شاهد العرض السينمائي الرسمي لشركة S&R CoreSync.\n\nنستعرض في هذا الفيديو بنية الأنظمة السحابية لعام 2026، كيفية إدارة وتوليد الفواتير والضرائب تلقائياً، وتجربة ديمو حي لأنظمة الـ ERP المخصصة.\n\nاشترك في القناة الرسمية: https://youtube.com/@SRCoreSync\nجرب النظام التجريبي: https://sr-coresync.com`,
+                    ar: `شاهد العرض السينمائي الرسمي لشركة S&R CoreSync.\n\nنستعرض في هذا الفيديو بنية الأنظمة السحابية لعام 2026، كيفية إدارة وتوليد الفواتير والضرائب تلقائياً، وتجربة ديمو حي لأنظمة الـ ERP المخصصة.\n\nاشترك في القناة الرسمية: https:
                     en: `Watch the official cinematic showcase of S&R CoreSync.\n\nExploring 2026 cloud infrastructure, automated European invoicing, and live enterprise ERP demonstrations.\n\nSubscribe: https://youtube.com/@SRCoreSync\nLive Demo: https://sr-coresync.com`,
                     nl: `Bekijk de officiële presentatievideo van S&R CoreSync.\n\nOntdek hoe onze Cloud ERP software bedrijfsprocessen stroomlijnt.\n\nAbonneer u: https://youtube.com/@SRCoreSync\nBezoek: https://sr-coresync.com`
                 }
@@ -95,7 +95,7 @@
                 assetTitle: "غلاف قناة تيليجرام 8K",
                 assetImg: "./assets/social-8k-branding/telegram/telegram-channel-cover-8k.webp",
                 assetFile: "./assets/social-8k-branding/telegram/telegram-channel-cover-8k.png",
-                shareUrl: "https://t.me/share/url?url=" + encodeURIComponent("https://sr-coresync.com") + "&text=" + encodeURIComponent("انضم لقناة S&R CoreSync الرسمية: @SRCoreSync"),
+                shareUrl: "https:
                 texts: {
                     ar: `مرحباً بكم في القناة الرسمية لشركة S&R CoreSync 🏛️\n\nستكون هذه القناة منصتكم المباشرة للحصول على:\n✓ تحديثات الأنظمة السحابية والـ ERP\n✓ نصائح وإرشادات الضرائب والفوترة الأوروبية (BTW)\n✓ عروض حصرية على حزم الهوية وتطوير البرمجيات\n\nللتواصل المباشر مع المؤسسين: https://t.me/SRCoreSync`,
                     en: `Welcome to the official S&R CoreSync Telegram Channel 🏛️\n\nYour direct broadcast hub for sovereign cloud updates, ERP automation tips, and VIP technical consultations.\n\nOfficial channel: https://t.me/SRCoreSync`,
@@ -112,7 +112,7 @@
                 assetTitle: "بانر واتساب للأعمال 8K",
                 assetImg: "./assets/social-8k-branding/whatsapp/whatsapp-business-banner-8k.webp",
                 assetFile: "./assets/social-8k-branding/whatsapp/whatsapp-business-banner-8k.png",
-                shareUrl: "https://wa.me/31636279435?text=" + encodeURIComponent("مرحباً فريق S&R CoreSync، أود الاطلاع على باقات الأعمال والأنظمة السحابية 2026."),
+                shareUrl: "https:
                 texts: {
                     ar: `تم تدشين حساب واتساب للأعمال المعتمد لشركة S&R CoreSync!\n\nيمكنكم الآن تصفح كتالوج الخدمات، طلب عروض الأسعار، وحجز جلسة تنفيذ فورية مع المؤسسين بنقرة واحدة.\n\nتواصل معنا مباشرة: https://wa.me/31636279435`,
                     en: `Official WhatsApp Business account launched for S&R CoreSync!\n\nBrowse certified services, request formal quotes, and schedule immediate VIP technical sessions.\n\nMessage us: https://wa.me/31636279435`,

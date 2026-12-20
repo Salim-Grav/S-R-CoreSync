@@ -1,5 +1,4 @@
 
-        // 1. محرك النقط والخيوط الذهبية التفاعلية مع الماوس (Golden Constellation Network)
         (function() {
             const canvas = document.getElementById("heroMotionCanvas");
             if (!canvas) return;
@@ -36,7 +35,6 @@
             function draw() {
                 ctx.clearRect(0, 0, width, height);
 
-                // رسم الخيوط الذهبية الواصلة بين النقط القريبة
                 for (let i = 0; i < particles.length; i++) {
                     for (let j = i + 1; j < particles.length; j++) {
                         const dx = particles[i].x - particles[j].x;
@@ -55,7 +53,6 @@
                     }
                 }
 
-                // رسم النقط وتفاعلها مع الماوس
                 for (let i = 0; i < particles.length; i++) {
                     const p = particles[i];
                     p.x += p.vx;
@@ -66,7 +63,6 @@
                     if (p.y < 0) p.y = height;
                     if (p.y > height) p.y = 0;
 
-                    // جذب النقط إلى حركة مؤشر الماوس
                     if (mouse.x !== null && mouse.y !== null) {
                         const dx = mouse.x - p.x;
                         const dy = mouse.y - p.y;
@@ -107,7 +103,6 @@
             draw();
         })();
 
-        // 2. التبديل الفوري بين خيارات الهيرو الثلاثة
         function switchConcept(index) {
             document.querySelectorAll('.preview-tab-btn').forEach((btn, idx) => {
                 btn.classList.toggle('active', idx + 1 === index);

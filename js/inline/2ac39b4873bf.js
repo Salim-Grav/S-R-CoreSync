@@ -2,7 +2,7 @@
         function sendReq() {
             const ep = document.getElementById('ep').value;
             const resp = document.getElementById('resp');
-            resp.innerText = '// جاري الاستدعاء...';
+            resp.innerText = '
             setTimeout(() => {
                 resp.innerText = JSON.stringify({
                     status: "success",
