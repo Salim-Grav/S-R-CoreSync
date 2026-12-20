@@ -24,7 +24,7 @@ def locale_inline_css(code):
         return "inline-en.css"
     return "inline-ltr.css"
 INLINE_STYLESHEET = re.compile(
-    r'<link\b[^>]*href=(["\'])\.\./css/inline-[^"\']+\.css\1[^>]*>',
+    r'<link\b[^>]*href=(["\'])\.\./css/inline-[^"\']+\.css(?:\?[^\"\']*)?\1[^>]*>',
     re.IGNORECASE,
 )
 DIV_TAG = re.compile(r"</?div\b[^>]*>", re.IGNORECASE)
@@ -85,12 +85,14 @@ class HeroGridParser(HTMLParser):
         classes = set(attributes.get("class", "").split())
         if tag == "div" and "hero-reference__grid" in classes:
             if self.grid_depth is None:
-                self.grid_depth = len(self.stack)
+                self.stack.append((tag, classes))
+                self.grid_depth = len(self.stack) - 1
                 self.grid_children = []
         elif (
             self.grid_depth is not None
             and tag == "div"
-            and len(self.stack) == self.grid_depth + 1
+            and len(self.stack) >= self.grid_depth + 2
+            and "hero-reference__grid" in self.stack[self.grid_depth][1]
         ):
             self.grid_children.append(classes)
         if "hero-reference__emblem-col" in classes and any(
