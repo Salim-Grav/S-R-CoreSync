@@ -44,21 +44,29 @@ def load_strings():
 
 def build_replacement_map(strings, target_lang):
     """
-    يبني خريطة استبدال: النص العربي -> النص المترجم للغة المستهدفة
+    يبني خريطة استبدال: النص العربي والنص الإنجليزي -> النص المترجم للغة المستهدفة
     فقط للمسارات التي لها ترجمة في اللغة المستهدفة
     """
     replacements = {}
     for xpath, entry in strings.items():
         ar_text = entry.get("ar", "").strip()
+        en_text = entry.get("en", "").strip()
         target_text = entry.get(target_lang, "").strip()
         kind = entry.get("kind", "text")
 
-        if not ar_text or not target_text:
+        if not target_text:
             continue
         if ar_text == target_text:
             continue
 
-        replacements[ar_text] = target_text
+        # إضافة النص العربي كمفتاح للاستبدال (إذا كان مختلفاً عن الهدف)
+        if ar_text and ar_text != target_text:
+            replacements[ar_text] = target_text
+
+        # إضافة النص الإنجليزي كمفتاح للاستبدال (إذا كان مختلفاً عن الهدف)
+        # هذا مهم لأن الصفحات قد تحتوي على النص الإنجليزي بعد بناء سابق
+        if en_text and en_text != target_text and en_text != ar_text:
+            replacements[en_text] = target_text
 
     # ترتيب الأطوال من الأطول للأقصر لتجنب استبدال جزئي لنص طويل بنص قصير
     sorted_repls = sorted(replacements.items(), key=lambda x: -len(x[0]))
