@@ -44,6 +44,7 @@ CHECK = [
     ('i18n project audit', ['scripts/i18n_project_audit.py']),
     ('script-tag sync', ['scripts/check_script_tags.py']),
     ('local hero order', ['scripts/check_locale_header_order.py']),
+    ('language purity', ['scripts/audit_language_purity.py']),
     ('form interactions', ['node', 'scripts/check_form_runtime.mjs']),
 ]
 
