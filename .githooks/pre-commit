@@ -6,12 +6,18 @@
 # ==============================================================================
 
 # Resolve Python binary (prefer project virtualenv, then py launcher, then python)
+PY_BIN=""
 if [ -f ".venv/Scripts/python.exe" ]; then
     PY_BIN=".venv/Scripts/python.exe"
+elif command -v python3 >/dev/null 2>&1; then
+    PY_BIN="python3"
 elif command -v py >/dev/null 2>&1; then
     PY_BIN="py"
-else
+elif command -v python >/dev/null 2>&1; then
     PY_BIN="python"
+fi
+if [ -z "$PY_BIN" ]; then
+    echo "❌ No usable Python found for the pre-commit audit."; exit 1
 fi
 
 echo "🔒 [S&R CoreSync] Executing Sovereign Secret & Credential Pre-Commit Audit..."
