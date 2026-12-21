@@ -26,7 +26,7 @@ LOCALES = [
 
 # اتجاه النصوص لكل لغة
 DIR_MAP = {
-    "ar": "rtl", "ckb": "rtl", "fa": "rtl",
+    "ar": "rtl", "ckb": "rtl", "fa": "rtl", "ku": "rtl",
     # جميع اللغات الأخرى ltr
 }
 

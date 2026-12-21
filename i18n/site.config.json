@@ -23,7 +23,7 @@
     "ga":  { "path": "/ga/",   "dir": "ltr" },
     "hr":  { "path": "/hr/",   "dir": "ltr" },
     "hu":  { "path": "/hu/",   "dir": "ltr" },
-    "ku":  { "path": "/ku/",  "dir": "ltr" },
+    "ku":  { "path": "/ku/",  "dir": "rtl" },
     "lt":  { "path": "/lt/",   "dir": "ltr" },
     "lv":  { "path": "/lv/",   "dir": "ltr" },
     "mt":  { "path": "/mt/",   "dir": "ltr" },
