@@ -125,7 +125,8 @@
     "sk": "",
     "sl": "",
     "sv": "",
-    "ckb": ""
+    "ckb": "",
+    "fa": "info@sr-coresync.com"
   },
   "/body[0]/aside[0]/button[0]/@aria-label": {
     "kind": "text",
@@ -221,7 +222,8 @@
     "sk": "",
     "sl": "",
     "sv": "",
-    "ckb": ""
+    "ckb": "",
+    "fa": "واتس‌اپ بیزینس (WhatsApp Business)"
   },
   "/body[0]/aside[0]/div[0]/a[0]/@title": {
     "kind": "attr",
@@ -253,7 +255,8 @@
     "sk": "",
     "sl": "",
     "sv": "",
-    "ckb": ""
+    "ckb": "",
+    "fa": "واتس‌اپ بیزینس (WhatsApp Business)"
   },
   "/body[0]/aside[0]/div[0]/a[1]/@aria-label": {
     "kind": "attr",
@@ -285,7 +288,8 @@
     "sk": "",
     "sl": "",
     "sv": "",
-    "ckb": ""
+    "ckb": "",
+    "fa": "لینکدین (LinkedIn)"
   },
   "/body[0]/aside[0]/div[0]/a[1]/@title": {
     "kind": "text",
@@ -349,7 +353,8 @@
     "sk": "",
     "sl": "",
     "sv": "",
-    "ckb": ""
+    "ckb": "",
+    "fa": "فیس‌بوک (Facebook)"
   },
   "/body[0]/aside[0]/div[0]/a[2]/@title": {
     "kind": "text",
@@ -413,7 +418,8 @@
     "sk": "",
     "sl": "",
     "sv": "",
-    "ckb": ""
+    "ckb": "",
+    "fa": "اینستاگرام (Instagram)"
   },
   "/body[0]/aside[0]/div[0]/a[3]/@title": {
     "kind": "text",
@@ -477,7 +483,8 @@
     "sk": "",
     "sl": "",
     "sv": "",
-    "ckb": ""
+    "ckb": "",
+    "fa": "ایکس (توییتر سابق)"
   },
   "/body[0]/aside[0]/div[0]/a[4]/@title": {
     "kind": "text",
@@ -541,7 +548,8 @@
     "sk": "",
     "sl": "",
     "sv": "",
-    "ckb": ""
+    "ckb": "",
+    "fa": "یوتیوب (YouTube)"
   },
   "/body[0]/aside[0]/div[0]/a[5]/@title": {
     "kind": "text",
@@ -605,7 +613,8 @@
     "sk": "",
     "sl": "",
     "sv": "",
-    "ckb": ""
+    "ckb": "",
+    "fa": "تیک‌تاک (TikTok)"
   },
   "/body[0]/aside[0]/div[0]/a[6]/@title": {
     "kind": "text",
@@ -669,7 +678,8 @@
     "sk": "",
     "sl": "",
     "sv": "",
-    "ckb": ""
+    "ckb": "",
+    "fa": "اسنپ‌چت (Snapchat)"
   },
   "/body[0]/aside[0]/div[0]/a[7]/@title": {
     "kind": "text",
@@ -733,7 +743,8 @@
     "sk": "",
     "sl": "",
     "sv": "",
-    "ckb": ""
+    "ckb": "",
+    "fa": "تلگرام (Telegram)"
   },
   "/body[0]/aside[0]/div[0]/a[8]/@title": {
     "kind": "attr",
@@ -765,7 +776,8 @@
     "sk": "",
     "sl": "",
     "sv": "",
-    "ckb": ""
+    "ckb": "",
+    "fa": "تلگرام: @SRCoreSync"
   },
   "/body[0]/aside[0]/span[1]/text()": {
     "kind": "text",
@@ -797,7 +809,8 @@
     "sk": "",
     "sl": "",
     "sv": "",
-    "ckb": ""
+    "ckb": "",
+    "fa": "S&R CORESYNC"
   },
   "/body[0]/aside[1]/@aria-label": {
     "kind": "attr",
@@ -829,7 +842,8 @@
     "sk": "",
     "sl": "",
     "sv": "",
-    "ckb": ""
+    "ckb": "",
+    "fa": "Sovereign Language Quick Dock"
   },
   "/body[0]/aside[1]/div[0]/a[0]/@aria-label": {
     "kind": "attr",
@@ -861,7 +875,8 @@
     "sk": "",
     "sl": "",
     "sv": "",
-    "ckb": ""
+    "ckb": "",
+    "fa": "آلمانی (Deutsch)"
   },
   "/body[0]/aside[1]/div[0]/a[0]/span[0]/@aria-label": {
     "kind": "attr",
@@ -893,7 +908,8 @@
     "sk": "",
     "sl": "",
     "sv": "",
-    "ckb": ""
+    "ckb": "",
+    "fa": "DE"
   },
   "/body[0]/aside[1]/div[0]/a[1]/@aria-label": {
     "kind": "attr",
@@ -925,7 +941,8 @@
     "sk": "",
     "sl": "",
     "sv": "",
-    "ckb": ""
+    "ckb": "",
+    "fa": "فرانسوی (Français)"
   },
   "/body[0]/aside[1]/div[0]/a[1]/span[0]/@aria-label": {
     "kind": "attr",
@@ -957,7 +974,8 @@
     "sk": "",
     "sl": "",
     "sv": "",
-    "ckb": ""
+    "ckb": "",
+    "fa": "FR"
   },
   "/body[0]/aside[1]/div[0]/a[2]/@aria-label": {
     "kind": "attr",
@@ -989,7 +1007,8 @@
     "sk": "",
     "sl": "",
     "sv": "",
-    "ckb": ""
+    "ckb": "",
+    "fa": "هلندی (Nederlands)"
   },
   "/body[0]/aside[1]/div[0]/a[2]/span[0]/@aria-label": {
     "kind": "attr",
@@ -1021,7 +1040,8 @@
     "sk": "",
     "sl": "",
     "sv": "",
-    "ckb": ""
+    "ckb": "",
+    "fa": "NL"
   },
   "/body[0]/aside[1]/div[0]/a[3]/@aria-label": {
     "kind": "attr",
@@ -15005,7 +15025,8 @@
     "sk": "",
     "sl": "",
     "sv": "",
-    "ckb": ""
+    "ckb": "",
+    "fa": "DE"
   },
   "/body[0]/div[24]/div[1]/div[2]/div[0]/a[0]/span[0]/text()": {
     "kind": "text",
@@ -16413,7 +16434,8 @@
     "sk": "",
     "sl": "",
     "sv": "",
-    "ckb": ""
+    "ckb": "",
+    "fa": "FR"
   },
   "/body[0]/div[24]/div[1]/div[2]/div[0]/a[1]/span[0]/text()": {
     "kind": "text",
@@ -17693,7 +17715,8 @@
     "sk": "",
     "sl": "",
     "sv": "",
-    "ckb": ""
+    "ckb": "",
+    "fa": "NL"
   },
   "/body[0]/div[24]/div[1]/div[2]/div[0]/a[2]/span[0]/text()": {
     "kind": "text",
@@ -18941,7 +18964,8 @@
     "sk": "",
     "sl": "",
     "sv": "",
-    "ckb": ""
+    "ckb": "",
+    "fa": "info@sr-coresync.com"
   },
   "/body[0]/div[2]/div[0]/a[2]/span[0]/text()": {
     "kind": "text",
@@ -28285,7 +28309,8 @@
     "sk": "",
     "sl": "",
     "sv": "",
-    "ckb": ""
+    "ckb": "",
+    "fa": "info@sr-coresync.com"
   },
   "/body[0]/footer[0]/div[0]/nav[0]/div[3]/ul[0]/li[1]/a[0]/text()": {
     "kind": "text",
@@ -74909,7 +74934,8 @@
     "sk": "",
     "sl": "",
     "sv": "",
-    "ckb": ""
+    "ckb": "",
+    "fa": "info@sr-coresync.com"
   },
   "/body[0]/main[0]/section[13]/div[2]/div[0]/div[0]/div[1]/p[0]/span[0]/text()": {
     "kind": "text",
@@ -100349,7 +100375,8 @@
     "sk": "",
     "sl": "",
     "sv": "",
-    "ckb": ""
+    "ckb": "",
+    "fa": "info@sr-coresync.com"
   },
   "/head[0]/link[32]/@title": {
     "kind": "text",
