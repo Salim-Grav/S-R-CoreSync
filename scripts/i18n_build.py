@@ -33,7 +33,7 @@ STRINGS = ROOT / "i18n" / "strings.json"
 # اللغات الـ 29 المدعومة
 LOCALES = [
     "ar", "en", "nl", "de", "fr", "tr", "es", "it", "pt",
-    "bg", "cs", "da", "el", "et", "fi", "ga", "hr", "hu",
+    "bg", "cs", "da", "el", "fa", "et", "fi", "ga", "hr", "hu",
     "ku", "lt", "lv", "mt", "no", "pl", "ro", "sk", "sl", "sv", "ckb",
 ]
 

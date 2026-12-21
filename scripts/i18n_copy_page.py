@@ -20,13 +20,13 @@ ROOT = Path(__file__).resolve().parent.parent
 # اللغات الـ 28 غير العربية (نستثني ar لأنها الجذر، وckb لأنها rtl مثل ar)
 LOCALES = [
     "en", "nl", "de", "fr", "tr", "es", "it", "pt",
-    "bg", "cs", "da", "el", "et", "fi", "ga", "hr", "hu",
+    "bg", "cs", "da", "el", "fa", "et", "fi", "ga", "hr", "hu",
     "ku", "lt", "lv", "mt", "no", "pl", "ro", "sk", "sl", "sv",
 ]
 
 # اتجاه النصوص لكل لغة
 DIR_MAP = {
-    "ar": "rtl", "ckb": "rtl",
+    "ar": "rtl", "ckb": "rtl", "fa": "rtl",
     # جميع اللغات الأخرى ltr
 }
 

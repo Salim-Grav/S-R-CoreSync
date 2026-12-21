@@ -17,6 +17,7 @@
     "cs":  { "path": "/cs/",   "dir": "ltr" },
     "da":  { "path": "/da/",   "dir": "ltr" },
     "el":  { "path": "/el/",   "dir": "ltr" },
+    "fa":  { "path": "/fa/",   "dir": "rtl" },
     "et":  { "path": "/et/",   "dir": "ltr" },
     "fi":  { "path": "/fi/",   "dir": "ltr" },
     "ga":  { "path": "/ga/",   "dir": "ltr" },

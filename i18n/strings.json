@@ -100541,7 +100541,8 @@
     "sk": "1 - 5 core users",
     "sl": "1 - 5 core users",
     "sv": "1 - 5 core users",
-    "ckb": "1 - 5 مستخدمين أساسيين"
+    "ckb": "1 - 5 مستخدمين أساسيين",
+    "fa": "۱ تا ۵ کاربر اصلی"
   },
   "1️⃣ نوع المنظومة والحلول المطلوبة:": {
     "kind": "text",
@@ -100573,7 +100574,8 @@
     "sk": "1️⃣ System type and required solutions:",
     "sl": "1️⃣ System type and required solutions:",
     "sv": "1️⃣ System type and required solutions:",
-    "ckb": "1️⃣ نوع المنظومة والحلول المطلوبة:"
+    "ckb": "1️⃣ نوع المنظومة والحلول المطلوبة:",
+    "fa": "۱️⃣ نوع سیستم و راهکارهای مورد نیاز:"
   },
   "2 - 3 أسابيع": {
     "kind": "text",
@@ -100605,7 +100607,8 @@
     "sk": "2 - 3 weeks",
     "sl": "2 - 3 weeks",
     "sv": "2 - 3 weeks",
-    "ckb": "2 - 3 أسابيع"
+    "ckb": "2 - 3 أسابيع",
+    "fa": "۲ تا ۳ هفته"
   },
   "2️⃣ نطاق وحجم العمليات (Scale):": {
     "kind": "text",
@@ -100637,7 +100640,8 @@
     "sk": "2️⃣ Scope and scale of operations:",
     "sl": "2️⃣ Scope and scale of operations:",
     "sv": "2️⃣ Scope and scale of operations:",
-    "ckb": "2️⃣ نطاق وحجم العمليات (Scale):"
+    "ckb": "2️⃣ نطاق وحجم العمليات (Scale):",
+    "fa": "۲️⃣ دامنه و مقیاس عملیات:"
   },
   "3️⃣ الوحدات والمميزات المتقدمة (Add-ons):": {
     "kind": "text",
@@ -100669,7 +100673,8 @@
     "sk": "3️⃣ Advanced modules and features (Add-ons):",
     "sl": "3️⃣ Advanced modules and features (Add-ons):",
     "sv": "3️⃣ Advanced modules and features (Add-ons):",
-    "ckb": "3️⃣ الوحدات والمميزات المتقدمة (Add-ons):"
+    "ckb": "3️⃣ الوحدات والمميزات المتقدمة (Add-ons):",
+    "fa": "۳️⃣ ماژول‌ها و قابلیت‌های پیشرفته (افزونه‌ها):"
   },
   "4 - 6 أسابيع": {
     "kind": "text",
@@ -100701,7 +100706,8 @@
     "sk": "4 - 6 weeks",
     "sl": "4 - 6 weeks",
     "sv": "4 - 6 weeks",
-    "ckb": "4 - 6 أسابيع"
+    "ckb": "4 - 6 أسابيع",
+    "fa": "۴ تا ۶ هفته"
   },
   "4-5 أسابيع": {
     "kind": "text",
@@ -100733,7 +100739,8 @@
     "sk": "4-5 weeks",
     "sl": "4-5 weeks",
     "sv": "4-5 weeks",
-    "ckb": "4-5 أسابيع"
+    "ckb": "4-5 أسابيع",
+    "fa": "۴ تا ۵ هفته"
   },
   "4️⃣ الجدول الزمني والتسليم (Timeline):": {
     "kind": "text",
@@ -100765,7 +100772,8 @@
     "sk": "4️⃣ Timeline and delivery:",
     "sl": "4️⃣ Timeline and delivery:",
     "sv": "4️⃣ Timeline and delivery:",
-    "ckb": "4️⃣ الجدول الزمني والتسليم (Timeline):"
+    "ckb": "4️⃣ الجدول الزمني والتسليم (Timeline):",
+    "fa": "۴️⃣ زمان‌بندی و تحویل:"
   },
   "6 - 30 مستخدم مع صلاحيات متقدمة": {
     "kind": "text",
@@ -100797,7 +100805,8 @@
     "sk": "6 - 30 users with advanced permissions",
     "sl": "6 - 30 users with advanced permissions",
     "sv": "6 - 30 users with advanced permissions",
-    "ckb": "6 - 30 مستخدم مع صلاحيات متقدمة"
+    "ckb": "6 - 30 مستخدم مع صلاحيات متقدمة",
+    "fa": "۶ تا ۳۰ کاربر با دسترسی‌های پیشرفته"
   },
   "7 - 10 أيام عمل": {
     "kind": "text",
@@ -100829,7 +100838,8 @@
     "sk": "7 - 10 business days",
     "sl": "7 - 10 business days",
     "sv": "7 - 10 business days",
-    "ckb": "7 - 10 أيام عمل"
+    "ckb": "7 - 10 أيام عمل",
+    "fa": "۷ تا ۱۰ روز کاری"
   },
   "S&R CoreSync — حاسبة التكلفة والتقدير": {
     "kind": "text",
