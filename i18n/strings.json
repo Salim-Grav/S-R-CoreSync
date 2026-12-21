@@ -29,7 +29,8 @@
     "sk": "Prejsť na hlavný obsah",
     "sl": "Skoči na glavno vsebino",
     "sv": "Hoppa till huvudinnehåll",
-    "ckb": ""
+    "ckb": "",
+    "fa": "پرش به محتوای اصلی"
   },
   "/body[0]/aside[0]/@aria-label": {
     "kind": "text",
@@ -61,7 +62,8 @@
     "sk": "Follow S&R CoreSync on social media",
     "sl": "Follow S&R CoreSync on social media",
     "sv": "Follow S&R CoreSync on social media",
-    "ckb": ""
+    "ckb": "",
+    "fa": "دنبال کردن S&R CoreSync در شبکه‌های اجتماعی"
   },
   "/body[0]/aside[0]/a[0]/@aria-label": {
     "kind": "text",
@@ -93,7 +95,8 @@
     "sk": "Official Corporate Email",
     "sl": "Official Corporate Email",
     "sv": "Official Corporate Email",
-    "ckb": ""
+    "ckb": "",
+    "fa": "ایمیل رسمی"
   },
   "/body[0]/aside[0]/a[0]/@title": {
     "kind": "attr",
@@ -158,7 +161,8 @@
     "sk": "AI Concierge & Live Chat",
     "sl": "AI Concierge & Live Chat",
     "sv": "AI Concierge & Live Chat",
-    "ckb": ""
+    "ckb": "",
+    "fa": "دستیار هوشمند و گفتگوی زنده"
   },
   "/body[0]/aside[0]/button[0]/@title": {
     "kind": "text",
@@ -190,7 +194,8 @@
     "sk": "AI Concierge | Live Chat",
     "sl": "AI Concierge | Live Chat",
     "sv": "AI Concierge | Live Chat",
-    "ckb": ""
+    "ckb": "",
+    "fa": "دستیار هوشمند سازمانی | گفتگوی فوری"
   },
   "/body[0]/aside[0]/div[0]/a[0]/@aria-label": {
     "kind": "attr",
@@ -289,7 +294,7 @@
     "sl": "",
     "sv": "",
     "ckb": "",
-    "fa": "لینکدین (LinkedIn)"
+    "fa": "لینکدین"
   },
   "/body[0]/aside[0]/div[0]/a[1]/@title": {
     "kind": "text",
@@ -321,7 +326,8 @@
     "sk": "LinkedIn",
     "sl": "LinkedIn",
     "sv": "LinkedIn",
-    "ckb": ""
+    "ckb": "",
+    "fa": "لینکدین: @SRCoreSync"
   },
   "/body[0]/aside[0]/div[0]/a[2]/@aria-label": {
     "kind": "attr",
@@ -354,7 +360,7 @@
     "sl": "",
     "sv": "",
     "ckb": "",
-    "fa": "فیس‌بوک (Facebook)"
+    "fa": "فیس‌بوک"
   },
   "/body[0]/aside[0]/div[0]/a[2]/@title": {
     "kind": "text",
@@ -386,7 +392,8 @@
     "sk": "Facebook",
     "sl": "Facebook",
     "sv": "Facebook",
-    "ckb": ""
+    "ckb": "",
+    "fa": "فیس‌بوک: @SRCoreSync"
   },
   "/body[0]/aside[0]/div[0]/a[3]/@aria-label": {
     "kind": "attr",
@@ -419,7 +426,7 @@
     "sl": "",
     "sv": "",
     "ckb": "",
-    "fa": "اینستاگرام (Instagram)"
+    "fa": "اینستاگرام"
   },
   "/body[0]/aside[0]/div[0]/a[3]/@title": {
     "kind": "text",
@@ -451,7 +458,8 @@
     "sk": "Instagram",
     "sl": "Instagram",
     "sv": "Instagram",
-    "ckb": ""
+    "ckb": "",
+    "fa": "اینستاگرام: @SRCoreSync"
   },
   "/body[0]/aside[0]/div[0]/a[4]/@aria-label": {
     "kind": "attr",
@@ -484,7 +492,7 @@
     "sl": "",
     "sv": "",
     "ckb": "",
-    "fa": "ایکس (توییتر سابق)"
+    "fa": "ایکس (توییتر)"
   },
   "/body[0]/aside[0]/div[0]/a[4]/@title": {
     "kind": "text",
@@ -516,7 +524,8 @@
     "sk": "X (Twitter)",
     "sl": "X (Twitter)",
     "sv": "X (Twitter)",
-    "ckb": ""
+    "ckb": "",
+    "fa": "ایکس (توییتر): @SRCoreSync"
   },
   "/body[0]/aside[0]/div[0]/a[5]/@aria-label": {
     "kind": "attr",
@@ -549,7 +558,7 @@
     "sl": "",
     "sv": "",
     "ckb": "",
-    "fa": "یوتیوب (YouTube)"
+    "fa": "یوتیوب"
   },
   "/body[0]/aside[0]/div[0]/a[5]/@title": {
     "kind": "text",
@@ -581,7 +590,8 @@
     "sk": "YouTube",
     "sl": "YouTube",
     "sv": "YouTube",
-    "ckb": ""
+    "ckb": "",
+    "fa": "یوتیوب: @SRCoreSync"
   },
   "/body[0]/aside[0]/div[0]/a[6]/@aria-label": {
     "kind": "attr",
@@ -614,7 +624,7 @@
     "sl": "",
     "sv": "",
     "ckb": "",
-    "fa": "تیک‌تاک (TikTok)"
+    "fa": "تیک‌تاک"
   },
   "/body[0]/aside[0]/div[0]/a[6]/@title": {
     "kind": "text",
@@ -646,7 +656,8 @@
     "sk": "TikTok",
     "sl": "TikTok",
     "sv": "TikTok",
-    "ckb": ""
+    "ckb": "",
+    "fa": "تیک‌تاک: @SRCoreSync"
   },
   "/body[0]/aside[0]/div[0]/a[7]/@aria-label": {
     "kind": "attr",
