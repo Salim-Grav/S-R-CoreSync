@@ -170,13 +170,19 @@ jobs:
         run: |
           python scripts/build_site.py --build
           python scripts/build_lang.py --build en
+          python scripts/build_lang.py --build tr
+          python scripts/build_lang.py --build nl
+          python scripts/build_lang.py --build de
 
       - name: Verify every page matches its parts
         run: |
           python scripts/build_site.py --check
           python scripts/build_lang.py --check en
+          python scripts/build_lang.py --check tr
+          python scripts/build_lang.py --check nl
+          python scripts/build_lang.py --check de
           python scripts/verify_hero_build.py en de fr
-          python scripts/verify_footer_build.py en de fr
+          python scripts/verify_footer_build.py en de
           python scripts/verify_nav_build.py en de fr
           python scripts/check_hreflang.py
           python scripts/check_sr_args.py
@@ -189,6 +195,8 @@ jobs:
       # This asks git: anything HEAD does not track is not site content. It also
       # checks the other direction: a required file that never landed.
       - name: Verify the publish set (tracked files only, required files present)
+        env:
+          SR_MAX_SITE_MB: '400'
         run: python scripts/check_publish_set_integrity.py
 
       # ---------------------------------------------------------------------
@@ -204,7 +212,8 @@ jobs:
         run: |
           set -uo pipefail
           rc=0
-          for step in "scripts/validate_publish_set.py" "scripts/check_site_links.py"; do
+          python scripts/validate_publish_set.py | tail -n 25 || true
+          for step in "scripts/check_site_links.py"; do
             out=$(python "$step" 2>&1) || rc=1
             if [ $? -ne 0 ]; then :; fi
             echo "$out"

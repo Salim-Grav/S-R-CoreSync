@@ -19,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 'https://sr-coresync.com'
 # Kurmanji (ku) is written in Latin letters, so it is LTR; Sorani (ckb) is not.
 
-RTL = {'ar', 'ckb'}
+RTL = {'ar', 'ckb', 'fa'}
 
 PAGES = ['ar']
 SKIP = {'_site', 'build', 'node_modules', 'scripts', 'docs', 'partials', 'assets', 'i18n', 'js', 'css', 'workers', '.git', '.githooks', '.zwork', 'SR-CoreSync-For-Intelgent-Solutions'}
