@@ -1,462 +1,364 @@
 <section class="section-founders-showcase flat-spacing" id="founders-showcase" data-section>
             <div class="showcase-container">
-
-                <!-- رأس القسم -->
+                
+                <!-- Section Header -->
                 <div class="showcase-header">
                     <div class="showcase-badge">
                         <span class="showcase-badge-dot"></span>
-                        <span>القيادة التنفيذية ورؤية المؤسسين • S&R CoreSync</span>
+                        <span>Executive Leadership &amp; Founders Vision • S&amp;R CoreSync</span>
                     </div>
                     <h2 class="showcase-title">
-                        رؤية مؤسسية تقود <span class="gold-accent">التحول الرقمي وهندسة نظم المؤسسات</span>
+                        Visionary Leadership Driving <span class="gold-accent">Digital Transformation &amp; ERP</span>
                     </h2>
                     <p class="showcase-subtitle">
-                        نجمع بين هندسة السحابة المتقدمة والذكاء الاصطناعي مع الخبرة المالية والاستشارات المحاسبية ونظم
-                        ERP، لتقديم حلول أعمال استثنائية للشركات في أوروبا والشرق الأوسط.
+                        Merging advanced cloud architecture and generative AI with high-precision financial acumen, managerial accounting, and enterprise ERP solutions for ambitious companies across Europe and the Middle East.
                     </p>
 
-                    <!-- كونسول التبديل بين أنماط العرض -->
+                    <!-- Showcase Controls -->
                     <div class="showcase-controls">
-                        <button type="button" class="showcase-tab-btn active" id="tabSlider"
-                            data-sr-call="setShowcaseView" data-sr-args='["slider"]'>
+                        <button type="button" class="showcase-tab-btn active" id="tabSlider" data-sr-call="setShowcaseView" data-sr-args='["slider"]'>
                             <span class="showcase-tab-dot"></span>
-                            <span>استعراض تفاعلي متحرك 🔄</span>
+                            <span>Interactive Auto Slider 🔄</span>
                         </button>
-                        <button type="button" class="showcase-tab-btn" id="tabEmblem" data-sr-call="setShowcaseView"
-                            data-sr-args='["emblem"]'>
+                        <button type="button" class="showcase-tab-btn" id="tabEmblem" data-sr-call="setShowcaseView" data-sr-args='["emblem"]'>
                             <span class="showcase-tab-dot"></span>
-                            <span>شعار الهوية الفاخر (S&amp;R Emblem) 👑</span>
+                            <span>Corporate Emblem 👑</span>
                         </button>
-                        <button type="button" class="showcase-tab-btn" id="tabSalim" data-sr-call="setShowcaseView"
-                            data-sr-args='["salim"]'>
+                        <button type="button" class="showcase-tab-btn" id="tabSalim" data-sr-call="setShowcaseView" data-sr-args='["salim"]'>
                             <span class="showcase-tab-dot"></span>
-                            <span>م. محمد سليم عزيزة (CTO)</span>
+                            <span>Eng. Mohammad Salim Aziza (CTO)</span>
                         </button>
-                        <button type="button" class="showcase-tab-btn" id="tabRaed" data-sr-call="setShowcaseView"
-                            data-sr-args='["raed"]'>
+                        <button type="button" class="showcase-tab-btn" id="tabRaed" data-sr-call="setShowcaseView" data-sr-args='["raed"]'>
                             <span class="showcase-tab-dot"></span>
-                            <span>أ. رائد كعكة (CFO)</span>
+                            <span>Mr. Mohammad Raed Kaaka (CFO)</span>
                         </button>
-                        <button type="button" class="showcase-tab-btn" id="tabDual" data-sr-call="setShowcaseView"
-                            data-sr-args='["dual"]'>
+                        <button type="button" class="showcase-tab-btn" id="tabDual" data-sr-call="setShowcaseView" data-sr-args='["dual"]'>
                             <span class="showcase-tab-dot"></span>
-                            <span>استعراض المنظومة بالكامل</span>
+                            <span>Full Suite Showcase</span>
                         </button>
-                        <a href="assets/SR-CoreSync-Corporate-Profile-2026.pdf"
-                            download="SR-CoreSync-Corporate-Profile-2026.pdf"
-                            class="showcase-tab-btn showcase-tab-btn-pdf"
-                            title="تحميل الملف التعريفي المؤسسي المعتمد PDF">
+                        <a href="../assets/SR-CoreSync-Corporate-Profile-2026.pdf" download="SR-CoreSync-Corporate-Profile-2026.pdf" class="showcase-tab-btn showcase-tab-btn-pdf" title="Download Official Corporate Profile (PDF)">
                             <span class="showcase-tab-dot"></span>
-                            <span>الملف التعريفي المؤسسي المعتمد 📄</span>
+                            <span>Corporate Profile (PDF) 📄</span>
                         </a>
-                        <a href="card.html" target="_blank" class="showcase-tab-btn showcase-tab-btn-nfc"
-                            title="عرض وتجربة بطاقة الهوية الرقمية وتقنية NFC">
+                        <a href="../card.html?lang=en" target="_blank" class="showcase-tab-btn showcase-tab-btn-nfc" title="View Smart NFC Digital Business Card">
                             <span class="showcase-tab-dot"></span>
-                            <span>بطاقة الهوية الرقمية الذكية 📲</span>
+                            <span>Smart NFC Card 📲</span>
                         </a>
-                        <a href="social-8k-studio.html" target="_blank"
+                    <a href="../social-8k-studio.html" target="_blank"
                             class="showcase-tab-btn showcase-tab-btn-social8k" title="8K Social Branding Suite">
                             <span class="showcase-tab-dot"></span>
-                            <span>استوديو الهوية الرقمية المعتمدة 🎬</span>
-                        </a>
-                    </div>
+                            <span>Certified Brand Identity Studio 🎬</span>
+                        </a></div>
                 </div>
 
-                <!-- 1. وضع السلايدر التفاعلي (Interactive Slider Mode - الافتراضي) -->
+                <!-- 1. Interactive Slider Mode -->
                 <div id="viewSlider" class="showcase-slider-wrapper">
-                    <!-- أزرار التنقل السريعة -->
-                    <button type="button" class="showcase-nav-btn showcase-nav-prev" data-sr-call="prevSlide"
-                        aria-label="السابق">›</button>
-                    <button type="button" class="showcase-nav-btn showcase-nav-next" data-sr-call="nextSlide"
-                        aria-label="التالي">‹</button>
+                    <button type="button" class="showcase-nav-btn showcase-nav-prev" data-sr-call="prevSlide" aria-label="Previous">‹</button>
+                    <button type="button" class="showcase-nav-btn showcase-nav-next" data-sr-call="nextSlide" aria-label="Next">›</button>
 
-                    <!-- مسار الشرائح المتلاشية -->
-                    <div class="showcase-slider-viewport" id="sliderViewport" data-sr-call="pauseSliderAutoPlay"
-                        data-sr-on="mouseenter" data-sr-call="resumeSliderAutoPlay" data-sr-on="mouseleave">
+                    <!-- Slides Track -->
+                    <div class="showcase-slider-viewport" id="sliderViewport" data-sr-call="pauseSliderAutoPlay" data-sr-on="mouseenter" data-sr-call="resumeSliderAutoPlay" data-sr-on="mouseleave">
                         <div class="showcase-slides-track" id="slidesTrack">
-                            <!-- الشريحة 0: شعار وهوية النخبة المؤسسية الفاخرة (S&R CoreSync Emblem) -->
+                            <!-- Slide 0: S&R CoreSync Luxury Official Emblem -->
                             <div class="showcase-slide-item active">
                                 <div class="showcase-banner-card">
-                                    <div class="showcase-img-wrap" data-sr-call="openFoundersLightbox"
-                                        data-sr-args='["./assets/sr-badge-banner.jpg", "S&amp;R CoreSync - Official Luxury Sovereign Emblem"]'>
+                                    <div class="showcase-img-wrap" data-sr-call="openFoundersLightbox" data-sr-args='["../assets/i18n/en/sr-emblem-gold-luxury.jpg", "S&amp;R CoreSync • Official Corporate Emblem"]'>
                                         <picture>
-                                            <source srcset="./assets/sr-badge-banner-512w.webp 512w, ./assets/sr-badge-banner-768w.webp 768w, ./assets/sr-badge-banner-1024w.webp 1024w" type="image/webp">
-                                            <img src="./assets/sr-badge-banner.jpg"
-                                                alt="S&amp;R CoreSync Official Sovereign Emblem" class="showcase-img"
-                                                width="1024" height="576" loading="eager">
+                                            <source srcset="../assets/i18n/en/sr-emblem-gold-luxury.webp" type="image/webp">
+                                            <img src="../assets/i18n/en/sr-emblem-gold-luxury.jpg" alt="S&amp;R CoreSync Official Luxury Emblem" class="showcase-img" width="1024" height="576" loading="eager">
                                         </picture>
                                     </div>
                                     <div class="showcase-banner-footer">
                                         <div class="showcase-footer-meta">
                                             <div class="showcase-footer-avatar avatar-crown">👑</div>
                                             <div>
-                                                <div class="showcase-footer-title">S&amp;R CoreSync • Official Sovereign Emblem</div>
-                                                <div class="showcase-footer-role"> • المنظومة
-                                                    السحابية والذكاء الاصطناعي وهندسة ERP</div>
+                                                <div class="showcase-footer-title">S&amp;R CoreSync • Official Corporate Emblem</div>
+                                                <div class="showcase-footer-role"> • Cloud Architecture, AI &amp; Enterprise ERP Systems</div>
                                                 <div class="showcase-credentials-badges">
-                                                    <span class="cred-badge"><i class="badge-dot"></i> الهوية المؤسسية
-                                                        الرسمية المعتمدة</span>
-                                                    <span class="cred-badge"><i class="badge-dot"></i> رمز الابتكار
-                                                        والريادة السحابية</span>
-                                                    <span class="cred-badge"><i class="badge-dot"></i> أمستردام •
-                                                        هولندا</span>
+                                                    <span class="cred-badge"><i class="badge-dot"></i> Certified Corporate Emblem</span>
+                                                    <span class="cred-badge"><i class="badge-dot"></i> Enterprise Innovation Symbol</span>
+                                                    <span class="cred-badge"><i class="badge-dot"></i> Amsterdam, Netherlands</span>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="showcase-footer-actions">
-                                            <button type="button" class="showcase-action-btn"
-                                                data-sr-call="openFoundersLightbox"
-                                                data-sr-args='["./assets/sr-badge-banner.jpg", "S&R CoreSync Official Sovereign Emblem", "emblem"]'>
-                                                <span>تكبير 🔍</span>
+                                            <button type="button" class="showcase-action-btn" data-sr-call="openFoundersLightbox" data-sr-args='["../assets/i18n/en/sr-emblem-gold-luxury.jpg", "S&amp;R CoreSync Official Emblem", "emblem"]'>
+                                                <span>Inspect 🔍</span>
                                             </button>
-                                            <a href="./assets/sr-badge-official.png"
-                                                download="SR-CoreSync-Luxury-Emblem-4K.jpg"
-                                                class="showcase-action-btn showcase-action-4k"
-                                                title="تحميل الشعار الرسمي بدقة 4K فائقة">
-                                                <span>تحميل 4K 🌟</span>
+                                            <a href="../assets/i18n/en/sr-emblem-gold-luxury-4k.jpg" download="SR-CoreSync-Luxury-Emblem-4K.jpg" class="showcase-action-btn showcase-action-4k" title="Download Ultra HD 4K Emblem">
+                                                <span>Download 4K 🌟</span>
                                             </a>
-                                            <button type="button" class="showcase-action-btn showcase-action-qr"
-                                                data-sr-call="openFoundersQrModal" data-sr-args='["emblem"]'
-                                                title="عرض رمز QR المؤسسي المعتمد">
-                                                <span>بطاقة QR 📲</span>
+                                            <button type="button" class="showcase-action-btn showcase-action-qr" data-sr-call="openFoundersQrModal" data-sr-args='["emblem"]' title="View Corporate Contact Card QR">
+                                                <span>vCard QR 📲</span>
                                             </button>
                                             <a href="#services" class="showcase-action-btn">
-                                                <span>المنظومة 🚀</span>
+                                                <span>Services 🚀</span>
                                             </a>
                                         </div>
                                     </div>
                                 </div>
                             </div>
 
-                            <!-- الشريحة 1: م. محمد سليم عزيزة -->
+                            <!-- Slide 1: Eng. Mohammad Salim Aziza -->
                             <div class="showcase-slide-item">
                                 <div class="showcase-banner-card">
-                                    <div class="showcase-img-wrap" data-sr-call="openFoundersLightbox"
-                                        data-sr-args='["assets/founder-banner-salim.jpg"]' ["salim"]' role="button"
-                                        tabindex="0" aria-label="cinema"><img
-                                            src="assets/founder-banner-salim-1280.webp" alt="م. محمد سليم عزيزة"
-                                            srcset="assets/founder-banner-salim-640.webp 640w, assets/founder-banner-salim-1280.webp 1280w, assets/founder-banner-salim-1440.webp 1440w, assets/founder-banner-salim-2560.webp 2560w"
-                                            sizes="(max-width: 1360px) 100vw, 1298px"
-                                            loading="eager" decoding="async"
-                                            style="width:100%;height:auto;display:block">
+                                    <div class="showcase-img-wrap" data-sr-call="openFoundersLightbox" data-sr-args='["../assets/i18n/en/founder-banner-salim.jpg", "Eng. Mohammad Salim Aziza - Chief Technology Officer & Principal Cloud & AI Architect"]'>
+                                        <picture>
+                                            <source srcset="../assets/i18n/en/founder-banner-salim-4k.webp 3840w, ../assets/i18n/en/founder-banner-salim.webp 2560w" sizes="(max-width: 1200px) 100vw, 1920px" type="image/webp">
+                                            <source srcset="https://raw.githubusercontent.com/S-R-CoreSync/SR-CoreSync-For-Intelgent-Solutions/main/assets/i18n/en/founder-banner-salim-4k.jpg 3840w, ../assets/i18n/en/founder-banner-salim.jpg 2560w" sizes="(max-width: 1200px) 100vw, 1920px" type="image/jpeg">
+                                            <img src="../assets/i18n/en/founder-banner-salim.jpg" alt="Eng. Mohammad Salim Aziza Executive Banner" class="showcase-img" width="2560" height="1440" loading="eager" data-sr-call="openFounderCinema" data-sr-args='["salim"]' role="button" tabindex="0" aria-label="cinema">
+                                        </picture>
                                     </div>
                                     <div class="showcase-banner-footer">
                                         <div class="showcase-footer-meta">
                                             <div class="showcase-footer-avatar">S</div>
                                             <div>
-                                                <div class="showcase-footer-title">م. محمد سليم عزيزة</div>
-                                                <div class="showcase-footer-role">المسؤول التقني // CTO</div>
+                                                <div class="showcase-footer-title">Eng. Mohammad Salim Aziza</div>
+                                                <div class="showcase-footer-role">Chief Technology Officer &amp; Principal Cloud &amp; AI Architect &amp; CTO</div>
                                                 <div class="showcase-credentials-badges">
-                                                    <span class="cred-badge"><i class="badge-dot"></i> (CTO)ظمة
-                                                        الموزعة</span>
-                                                    <span class="cred-badge"><i class="badge-dot"></i> أتمتة الذكاء
-                                                        الاصطناعي والنماذج اللغوية المتقدمة</span>
-                                                    <span class="cred-badge"><i class="badge-dot"></i> خبرة +12 عاماً في
-                                                        هندسة البرمجيات</span>
+                                                    <span class="cred-badge"><i class="badge-dot"></i> Certified Principal Cloud Architect</span>
+                                                    <span class="cred-badge"><i class="badge-dot"></i> Enterprise AI &amp; LLM Automation</span>
+                                                    <span class="cred-badge"><i class="badge-dot"></i> 12+ Years Software Systems Engineering</span>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="showcase-footer-actions">
-                                            <button type="button" class="showcase-action-btn"
-                                                data-sr-call="openFoundersLightbox"
-                                                data-sr-args='["assets/founder-banner-salim.jpg", "م. محمد سليم عزيزة", "salim"]'>
-                                                <span>تكبير 🔍</span>
+                                            <button type="button" class="showcase-action-btn" data-sr-call="openFoundersLightbox" data-sr-args='["../assets/i18n/en/founder-banner-salim.jpg", "Eng. Mohammad Salim Aziza", "salim"]'>
+                                                <span>Inspect 🔍</span>
                                             </button>
-                                            <a href="assets/founder-banner-salim.jpg"
-                                                download="SR-CoreSync-Founder-Salim-Aziza-4K.jpg"
-                                                class="showcase-action-btn showcase-action-4k"
-                                                title="تحميل البانر بدقة 4K فائقة">
-                                                <span>تحميل 4K 🌟</span>
+                                            <a href="https://raw.githubusercontent.com/S-R-CoreSync/SR-CoreSync-For-Intelgent-Solutions/main/assets/i18n/en/founder-banner-salim-4k.jpg" download="SR-CoreSync-Founder-Salim-Aziza-4K.jpg" class="showcase-action-btn showcase-action-4k" title="Download Ultra HD 4K Banner (3840×2160)">
+                                                <span>Download 4K 🌟</span>
                                             </a>
-                                            <button type="button" class="showcase-action-btn showcase-action-qr"
-                                                data-sr-call="openFoundersQrModal" data-sr-args='["salim"]'
-                                                title="عرض بطاقة الاتصال الرقمية الذكية">
-                                                <span>بطاقة QR 📲</span>
+                                            <button type="button" class="showcase-action-btn showcase-action-qr" data-sr-call="openFoundersQrModal" data-sr-args='["salim"]' title="View Smart Digital Contact Card (vCard)">
+                                                <span>vCard QR 📲</span>
                                             </button>
-                                            <button type="button" class="showcase-action-btn"
-                                                data-sr-call="openExecutiveBookingModal" data-sr-args='["cloud"]'>
-                                                <span>استشارة 👔</span>
+                                            <button type="button" class="showcase-action-btn" data-sr-call="openExecutiveBookingModal" data-sr-args='["cloud"]'>
+                                                <span>Consultation 👔</span>
                                             </button>
-                                            <a href="https://wa.me/31618111116?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%85.%D8%B3%D9%84%D9%8A%D9%85%D8%8C%20%D8%A3%D9%88%D8%AF%20%D8%A7%D8%B3%D8%AA%D8%B4%D8%A7%D8%B1%D8%A9%20%D8%AA%D9%82%D9%86%D9%8A%D8%A9%20%D8%AD%D9%88%D9%84%20%D9%87%D9%86%D8%AF%D8%B3%D8%A9%20%D8%A7%D9%84%D8%B3%D8%AD%D8%A7%D8%A8%D8%A9%20%D9%88%D8%A7%D9%84%D8%B0%D9%83%D8%A7%D8%A1%20%D8%A7%D9%84%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A"
+                                        <a href="https://wa.me/31618111116?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%85.%D8%B3%D9%84%D9%8A%D9%85%D8%8C%20%D8%A3%D9%88%D8%AF%20%D8%A7%D8%B3%D8%AA%D8%B4%D8%A7%D8%B1%D8%A9%20%D8%AA%D9%82%D9%86%D9%8A%D8%A9%20%D8%AD%D9%88%D9%84%20%D9%87%D9%86%D8%AF%D8%B3%D8%A9%20%D8%A7%D9%84%D8%B3%D8%AD%D8%A7%D8%A8%D8%A9%20%D9%88%D8%A7%D9%84%D8%B0%D9%83%D8%A7%D8%A1%20%D8%A7%D9%84%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A"
                                                 target="_blank" rel="noopener noreferrer"
                                                 class="showcase-action-btn showcase-action-wa"
-                                                title="محادثة واتساب مباشرة مع م. محمد سليم عزيزة">
-                                                <span>واتساب م. سليم 💬</span>
-                                            </a>
-                                        </div>
+                                                title="WhatsApp M. Salim 💬">
+                                                <span>WhatsApp M. Salim 💬</span>
+                                            </a></div>
                                     </div>
                                 </div>
                             </div>
 
-                            <!-- الشريحة 2: أ. رائد كعكة -->
+                            <!-- Slide 2: Mr. Mohammad Raed Kaaka -->
                             <div class="showcase-slide-item">
                                 <div class="showcase-banner-card">
-                                    <div class="showcase-img-wrap" data-sr-call="openFoundersLightbox"
-                                        data-sr-args='["assets/founder-banner-raed.jpg", "أ. رائد كعكة - المستشار المالي ومطور نظم ERP"]'>
-                                        <img src="assets/founder-banner-raed-1280.webp"
-                                            srcset="assets/founder-banner-raed-640.webp 640w, assets/founder-banner-raed-1280.webp 1280w, assets/founder-banner-raed-1440.webp 1440w, assets/founder-banner-raed-2560.webp 2560w"
-                                            sizes="(max-width: 1360px) 100vw, 1298px"
-                                            alt="أ. رائد كعكة Executive Banner" class="showcase-img" width="2560"
-                                            height="1440" loading="eager" data-sr-call="openFounderCinema"
-                                            data-sr-args='["raed"]' role="button" tabindex="0" aria-label="cinema">
+                                    <div class="showcase-img-wrap" data-sr-call="openFoundersLightbox" data-sr-args='["../assets/i18n/en/founder-banner-raed.jpg", "Mr. Mohammad Raed Kaaka - Chief Financial Officer & Financial ERP Systems Architect"]'>
+                                        <picture>
+                                            <source srcset="../assets/i18n/en/founder-banner-raed-4k.webp 3840w, ../assets/i18n/en/founder-banner-raed.webp 2560w" sizes="(max-width: 1200px) 100vw, 1920px" type="image/webp">
+                                            <source srcset="https://raw.githubusercontent.com/S-R-CoreSync/SR-CoreSync-For-Intelgent-Solutions/main/assets/i18n/en/founder-banner-raed-4k.jpg 3840w, ../assets/i18n/en/founder-banner-raed.jpg 2560w" sizes="(max-width: 1200px) 100vw, 1920px" type="image/jpeg">
+                                            <img src="../assets/i18n/en/founder-banner-raed.jpg" alt="Mr. Mohammad Raed Kaaka Executive Banner" class="showcase-img" width="2560" height="1440" loading="eager" data-sr-call="openFounderCinema" data-sr-args='["raed"]' role="button" tabindex="0" aria-label="cinema">
+                                        </picture>
                                     </div>
                                     <div class="showcase-banner-footer">
                                         <div class="showcase-footer-meta">
                                             <div class="showcase-footer-avatar">R</div>
                                             <div>
-                                                <div class="showcase-footer-title">أ. رائد كعكة</div>
-                                                <div class="showcase-footer-role">المدير المالي // CFO
-                                                </div>
+                                                <div class="showcase-footer-title">Mr. Mohammad Raed Kaaka</div>
+                                                <div class="showcase-footer-role">Chief Financial Officer &amp; Financial ERP Systems Architect &amp; CFO</div>
                                                 <div class="showcase-credentials-badges">
-                                                    <span class="cred-badge"><i class="badge-dot"></i> مستشار مالي
-                                                        ومحاسبي معتمد</span>
-                                                    <span class="cred-badge"><i class="badge-dot"></i> استشارات وتكامل
-                                                        نظم تخطيط الموارد وإدارة المؤسسات</span>
-                                                    <span class="cred-badge"><i class="badge-dot"></i> الامتثال المالي
-                                                        والمعايير الأوروبية</span>
+                                                    <span class="cred-badge"><i class="badge-dot"></i> Senior Financial &amp; ERP Consultant</span>
+                                                    <span class="cred-badge"><i class="badge-dot"></i> Odoo &amp; Enterprise ERP Systems Architect</span>
+                                                    <span class="cred-badge"><i class="badge-dot"></i> IFRS &amp; European Corporate Tax Compliance</span>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="showcase-footer-actions">
-                                            <button type="button" class="showcase-action-btn"
-                                                data-sr-call="openFoundersLightbox"
-                                                data-sr-args='["assets/founder-banner-raed.jpg", "أ. رائد كعكة", "raed"]'>
-                                                <span>تكبير 🔍</span>
+                                            <button type="button" class="showcase-action-btn" data-sr-call="openFoundersLightbox" data-sr-args='["../assets/i18n/en/founder-banner-raed.jpg", "Mr. Mohammad Raed Kaaka", "raed"]'>
+                                                <span>Inspect 🔍</span>
                                             </button>
-                                            <a href="assets/founder-banner-raed.jpg"
-                                                download="SR-CoreSync-Founder-Raed-Kaaka-4K.jpg"
-                                                class="showcase-action-btn showcase-action-4k"
-                                                title="تحميل البانر بدقة 4K فائقة">
-                                                <span>تحميل 4K 🌟</span>
+                                            <a href="https://raw.githubusercontent.com/S-R-CoreSync/SR-CoreSync-For-Intelgent-Solutions/main/assets/i18n/en/founder-banner-raed-4k.jpg" download="SR-CoreSync-Founder-Raed-Kaaka-4K.jpg" class="showcase-action-btn showcase-action-4k" title="Download Ultra HD 4K Banner (3840×2160)">
+                                                <span>Download 4K 🌟</span>
                                             </a>
-                                            <button type="button" class="showcase-action-btn showcase-action-qr"
-                                                data-sr-call="openFoundersQrModal" data-sr-args='["raed"]'
-                                                title="عرض بطاقة الاتصال الرقمية الذكية">
-                                                <span>بطاقة QR 📲</span>
+                                            <button type="button" class="showcase-action-btn showcase-action-qr" data-sr-call="openFoundersQrModal" data-sr-args='["raed"]' title="View Smart Digital Contact Card (vCard)">
+                                                <span>vCard QR 📲</span>
                                             </button>
-                                            <button type="button" class="showcase-action-btn"
-                                                data-sr-call="openExecutiveBookingModal" data-sr-args='["erp"]'>
-                                                <span>استشارة 👔</span>
+                                            <button type="button" class="showcase-action-btn" data-sr-call="openExecutiveBookingModal" data-sr-args='["erp"]'>
+                                                <span>Consultation 👔</span>
                                             </button>
-                                            <a href="https://wa.me/31618111116?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D8%A3.%D8%B1%D8%A7%D8%A6%D8%AF%D8%8C%20%D8%A3%D9%88%D8%AF%20%D8%A7%D8%B3%D8%AA%D8%B4%D8%A7%D8%B1%D8%A9%20%D9%85%D8%A7%D9%84%D9%8A%D8%A9%20%D8%AD%D9%88%D9%84%20%D9%86%D8%B8%D9%85%20ERP%20%D9%88%D8%A7%D9%84%D8%A7%D9%85%D8%AA%D8%AB%D8%A7%D9%84%20%D8%A7%D9%84%D8%B6%D8%B1%D9%8A%D8%A8%D9%8A%20%D9%88%D8%A7%D9%84%D9%85%D8%AD%D8%A7%D8%B3%D8%A8%D9%8A"
+                                        <a href="https://wa.me/31618111116?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D8%A3.%D8%B1%D8%A7%D8%A6%D8%AF%D8%8C%20%D8%A3%D9%88%D8%AF%20%D8%A7%D8%B3%D8%AA%D8%B4%D8%A7%D8%B1%D8%A9%20%D9%85%D8%A7%D9%84%D9%8A%D8%A9%20%D8%AD%D9%88%D9%84%20%D9%86%D8%B8%D9%85%20ERP%20%D9%88%D8%A7%D9%84%D8%A7%D9%85%D8%AA%D8%AB%D8%A7%D9%84%20%D8%A7%D9%84%D8%B6%D8%B1%D9%8A%D8%A8%D9%8A%20%D9%88%D8%A7%D9%84%D9%85%D8%AD%D8%A7%D8%B3%D8%A8%D9%8A"
                                                 target="_blank" rel="noopener noreferrer"
                                                 class="showcase-action-btn showcase-action-wa"
-                                                title="محادثة واتساب مباشرة مع أ. رائد كعكة">
-                                                <span>واتساب أ. رائد 💬</span>
-                                            </a>
-                                        </div>
+                                                title="WhatsApp A. Raed 💬">
+                                                <span>WhatsApp A. Raed 💬</span>
+                                            </a></div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- شريط التقدم الزمني والأزرار التفاعلية للسلايدر -->
+                    <!-- Timeline Progress Bar & Playback -->
                     <div class="showcase-slider-timeline">
                         <div class="showcase-dots-group">
-                            <button type="button" class="showcase-dot-item active" id="slideDot0"
-                                data-sr-call="goToSlide" data-sr-args='[0]'>
+                            <button type="button" class="showcase-dot-item active" id="slideDot0" data-sr-call="goToSlide" data-sr-args='[0]'>
                                 <span class="showcase-dot-indicator"></span>
-                                <span>شعار الهوية الفاخر (S&amp;R Emblem) 👑</span>
+                                <span>Corporate Emblem 👑</span>
                             </button>
-                            <button type="button" class="showcase-dot-item" id="slideDot1" data-sr-call="goToSlide"
-                                data-sr-args='[1]'>
+                            <button type="button" class="showcase-dot-item" id="slideDot1" data-sr-call="goToSlide" data-sr-args='[1]'>
                                 <span class="showcase-dot-indicator"></span>
-                                <span>م. محمد سليم عزيزة (CTO)</span>
+                                <span>Eng. Mohammad Salim Aziza (CTO)</span>
                             </button>
-                            <button type="button" class="showcase-dot-item" id="slideDot2" data-sr-call="goToSlide"
-                                data-sr-args='[2]'>
+                            <button type="button" class="showcase-dot-item" id="slideDot2" data-sr-call="goToSlide" data-sr-args='[2]'>
                                 <span class="showcase-dot-indicator"></span>
-                                <span>أ. رائد كعكة (CFO)</span>
+                                <span>Mr. Mohammad Raed Kaaka (CFO)</span>
                             </button>
                         </div>
 
-                        <div class="showcase-progress-bar-container" title="شريط التبديل التلقائي">
+                        <div class="showcase-progress-bar-container" title="Auto-slide progression">
                             <div class="showcase-progress-bar-fill" id="sliderProgressBar"></div>
                         </div>
 
-                        <button type="button" class="showcase-slider-playback-btn" id="playbackToggleBtn"
-                            data-sr-call="togglePlayback">
+                        <button type="button" class="showcase-slider-playback-btn" id="playbackToggleBtn" data-sr-call="togglePlayback">
                             <span id="playbackIcon">⏸</span>
-                            <span id="playbackText">إيقاف مؤقت</span>
+                            <span id="playbackText">Pause</span>
                         </button>
                     </div>
                 </div>
 
-                <!-- مسرح العرض الفردي: شعار الهوية المؤسسية الفاخرة -->
+                <!-- Single View: Official Corporate Emblem -->
                 <div id="viewEmblem" class="showcase-single-view showcase-is-hidden">
                     <div class="showcase-banner-card">
-                        <div class="showcase-img-wrap" data-sr-call="openFoundersLightbox"
-                            data-sr-args='["./assets/sr-badge-banner.jpg", "S&amp;R CoreSync - Official Luxury Sovereign Emblem"]'>
+                        <div class="showcase-img-wrap" data-sr-call="openFoundersLightbox" data-sr-args='["../assets/i18n/en/sr-emblem-gold-luxury.jpg", "S&amp;R CoreSync • Official Corporate Emblem"]'>
                             <picture>
-                                <source srcset="./assets/sr-badge-banner-512w.webp 512w, ./assets/sr-badge-banner-768w.webp 768w, ./assets/sr-badge-banner-1024w.webp 1024w" type="image/webp">
-                                <img src="./assets/sr-badge-banner.jpg"
-                                    alt="S&amp;R CoreSync Official Sovereign Emblem" class="showcase-img" width="1024"
-                                    height="576" loading="lazy">
+                                <source srcset="../assets/i18n/en/sr-emblem-gold-luxury.webp" type="image/webp">
+                                <img src="../assets/i18n/en/sr-emblem-gold-luxury.jpg" alt="S&amp;R CoreSync Official Luxury Emblem" class="showcase-img" width="1024" height="576" loading="lazy">
                             </picture>
                         </div>
                         <div class="showcase-banner-footer">
                             <div class="showcase-footer-meta">
                                 <div class="showcase-footer-avatar avatar-crown">👑</div>
                                 <div>
-                                    <div class="showcase-footer-title">S&amp;R CoreSync •
-                                        Official Sovereign Emblem</div>
-                                    <div class="showcase-footer-role"> • المنظومة السحابية
-                                        والذكاء الاصطناعي وهندسة ERP</div>
+                                    <div class="showcase-footer-title">S&amp;R CoreSync • Official Corporate Emblem</div>
+                                    <div class="showcase-footer-role"> • Cloud Architecture, AI &amp; Enterprise ERP Systems</div>
                                     <div class="showcase-credentials-badges">
-                                        <span class="cred-badge"><i class="badge-dot"></i> الهوية المؤسسية الرسمية
-                                            المعتمدة</span>
-                                        <span class="cred-badge"><i class="badge-dot"></i> رمز الابتكار والريادة
-                                            السحابية</span>
-                                        <span class="cred-badge"><i class="badge-dot"></i> أمستردام • هولندا</span>
+                                        <span class="cred-badge"><i class="badge-dot"></i> Certified Corporate Emblem</span>
+                                        <span class="cred-badge"><i class="badge-dot"></i> Enterprise Innovation Symbol</span>
+                                        <span class="cred-badge"><i class="badge-dot"></i> Amsterdam, Netherlands</span>
                                     </div>
                                 </div>
                             </div>
                             <div class="showcase-footer-actions">
-                                <button type="button" class="showcase-action-btn" data-sr-call="openFoundersLightbox"
-                                    data-sr-args='["./assets/sr-badge-banner.jpg", "S&R CoreSync Official Sovereign Emblem", "emblem"]'>
-                                    <span>تكبير 🔍</span>
-                                </button>
-                                <a href="./assets/sr-badge-official.png"
-                                    download="SR-CoreSync-Luxury-Emblem-4K.jpg"
-                                    class="showcase-action-btn showcase-action-4k"
-                                    title="تحميل الشعار الرسمي بدقة 4K فائقة">
-                                    <span>تحميل 4K 🌟</span>
-                                </a>
-                                <button type="button" class="showcase-action-btn showcase-action-qr"
-                                    data-sr-call="openFoundersQrModal" data-sr-args='["emblem"]'
-                                    title="عرض رمز QR المؤسسي المعتمد">
-                                    <span>بطاقة QR 📲</span>
-                                </button>
-                                <a href="#services" class="showcase-action-btn">
-                                    <span>المنظومة 🚀</span>
-                                </a>
-                            </div>
+                                            <button type="button" class="showcase-action-btn" data-sr-call="openFoundersLightbox" data-sr-args='["../assets/i18n/en/sr-emblem-gold-luxury.jpg", "S&amp;R CoreSync Official Emblem", "emblem"]'>
+                                                <span>Inspect 🔍</span>
+                                            </button>
+                                            <a href="../assets/i18n/en/sr-emblem-gold-luxury-4k.jpg" download="SR-CoreSync-Luxury-Emblem-4K.jpg" class="showcase-action-btn showcase-action-4k" title="Download Ultra HD 4K Emblem">
+                                                <span>Download 4K 🌟</span>
+                                            </a>
+                                            <button type="button" class="showcase-action-btn showcase-action-qr" data-sr-call="openFoundersQrModal" data-sr-args='["emblem"]' title="View Corporate Contact Card QR">
+                                                <span>vCard QR 📲</span>
+                                            </button>
+                                            <a href="#services" class="showcase-action-btn">
+                                                <span>Services 🚀</span>
+                                            </a>
+                                        </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- 2. مسرح العرض الفردي: م. محمد سليم عزيزة -->
+                <!-- 2. Single View: Eng. Mohammad Salim Aziza -->
                 <div id="viewSalim" class="showcase-single-view showcase-is-hidden">
                     <div class="showcase-banner-card">
-                        <div class="showcase-img-wrap" data-sr-call="openFoundersLightbox"
-                            data-sr-args='["assets/founder-banner-salim.jpg"]' ["salim"]' role="button" tabindex="0"
-                            aria-label="cinema">
+                        <div class="showcase-img-wrap" data-sr-call="openFoundersLightbox" data-sr-args='["../assets/i18n/en/founder-banner-salim.jpg", "Eng. Mohammad Salim Aziza"]'>
+                            <picture>
+                                <source srcset="../assets/i18n/en/founder-banner-salim.webp" type="image/webp">
+                                <img src="../assets/i18n/en/founder-banner-salim.jpg" alt="Eng. Mohammad Salim Aziza" class="showcase-img" width="1024" height="576" loading="lazy" data-sr-call="openFounderCinema" data-sr-args='["salim"]' role="button" tabindex="0" aria-label="cinema">
+                            </picture>
                         </div>
                         <div class="showcase-banner-footer">
                             <div class="showcase-footer-meta">
                                 <div class="showcase-footer-avatar">S</div>
                                 <div>
-                                    <div class="showcase-footer-title">م. محمد سليم عزيزة</div>
-                                    <div class="showcase-footer-role">المسؤول التقني // CTO</div>
-                                    <div class="showcase-credentials-badges">
-                                        <span class="cred-badge"><i class="badge-dot"></i> (CTO)</span>
-                                        <span class="cred-badge"><i class="badge-dot"></i> أتمتة الذكاء الاصطناعي
-                                            والنماذج اللغوية المتقدمة</span>
-                                        <span class="cred-badge"><i class="badge-dot"></i> خبرة +12 عاماً في هندسة
-                                            البرمجيات</span>
-                                    </div>
+                                    <div class="showcase-footer-title">Eng. Mohammad Salim Aziza</div>
+                                    <div class="showcase-footer-role">Chief Technology Officer &amp; Principal Cloud &amp; AI Architect &amp; CTO</div>
+                                                <div class="showcase-credentials-badges">
+                                                    <span class="cred-badge"><i class="badge-dot"></i> Certified Principal Cloud Architect</span>
+                                                    <span class="cred-badge"><i class="badge-dot"></i> Enterprise AI &amp; LLM Automation</span>
+                                                    <span class="cred-badge"><i class="badge-dot"></i> 12+ Years Software Systems Engineering</span>
+                                                </div>
                                 </div>
                             </div>
                             <div class="showcase-footer-actions">
-                                <button type="button" class="showcase-action-btn" data-sr-call="openFoundersLightbox"
-                                    data-sr-args='["assets/founder-banner-salim.jpg", "م. محمد سليم عزيزة", "salim"]'>
-                                    <span>تكبير 🔍</span>
-                                </button>
-                                <a href="assets/founder-banner-salim.jpg"
-                                    download="SR-CoreSync-Founder-Salim-Aziza-4K.jpg"
-                                    class="showcase-action-btn showcase-action-4k" title="تحميل البانر بدقة 4K فائقة">
-                                    <span>تحميل 4K 🌟</span>
-                                </a>
-                                <button type="button" class="showcase-action-btn showcase-action-qr"
-                                    data-sr-call="openFoundersQrModal" data-sr-args='["salim"]'
-                                    title="عرض بطاقة الاتصال الرقمية الذكية">
-                                    <span>بطاقة QR 📲</span>
-                                </button>
-                                <button type="button" class="showcase-action-btn"
-                                    data-sr-call="openExecutiveBookingModal" data-sr-args='["cloud"]'>
-                                    <span>استشارة 👔</span>
-                                </button>
-                                <a href="https://wa.me/31618111116?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%85.%D8%B3%D9%84%D9%8A%D9%85%D8%8C%20%D8%A3%D9%88%D8%AF%20%D8%A7%D8%B3%D8%AA%D8%B4%D8%A7%D8%B1%D8%A9%20%D8%AA%D9%82%D9%86%D9%8A%D8%A9%20%D8%AD%D9%88%D9%84%20%D9%87%D9%86%D8%AF%D8%B3%D8%A9%20%D8%A7%D9%84%D8%B3%D8%AD%D8%A7%D8%A8%D8%A9%20%D9%88%D8%A7%D9%84%D8%B0%D9%83%D8%A7%D8%A1%20%D8%A7%D9%84%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A"
-                                    target="_blank" rel="noopener noreferrer"
-                                    class="showcase-action-btn showcase-action-wa"
-                                    title="محادثة واتساب مباشرة مع م. محمد سليم عزيزة">
-                                    <span>واتساب م. سليم 💬</span>
-                                </a>
-                            </div>
+                                            <button type="button" class="showcase-action-btn" data-sr-call="openFoundersLightbox" data-sr-args='["../assets/i18n/en/founder-banner-salim.jpg", "Eng. Mohammad Salim Aziza", "salim"]'>
+                                                <span>Inspect 🔍</span>
+                                            </button>
+                                            <a href="https://raw.githubusercontent.com/S-R-CoreSync/SR-CoreSync-For-Intelgent-Solutions/main/assets/i18n/en/founder-banner-salim-4k.jpg" download="SR-CoreSync-Founder-Salim-Aziza-4K.jpg" class="showcase-action-btn showcase-action-4k" title="Download Ultra HD 4K Banner (3840×2160)">
+                                                <span>Download 4K 🌟</span>
+                                            </a>
+                                            <button type="button" class="showcase-action-btn showcase-action-qr" data-sr-call="openFoundersQrModal" data-sr-args='["salim"]' title="View Smart Digital Contact Card (vCard)">
+                                                <span>vCard QR 📲</span>
+                                            </button>
+                                            <button type="button" class="showcase-action-btn" data-sr-call="openExecutiveBookingModal" data-sr-args='["cloud"]'>
+                                                <span>Consultation 👔</span>
+                                            </button>
+                                        <a href="https://wa.me/31618111116?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%85.%D8%B3%D9%84%D9%8A%D9%85%D8%8C%20%D8%A3%D9%88%D8%AF%20%D8%A7%D8%B3%D8%AA%D8%B4%D8%A7%D8%B1%D8%A9%20%D8%AA%D9%82%D9%86%D9%8A%D8%A9%20%D8%AD%D9%88%D9%84%20%D9%87%D9%86%D8%AF%D8%B3%D8%A9%20%D8%A7%D9%84%D8%B3%D8%AD%D8%A7%D8%A8%D8%A9%20%D9%88%D8%A7%D9%84%D8%B0%D9%83%D8%A7%D8%A1%20%D8%A7%D9%84%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A"
+                                                target="_blank" rel="noopener noreferrer"
+                                                class="showcase-action-btn showcase-action-wa"
+                                                title="WhatsApp M. Salim 💬">
+                                                <span>WhatsApp M. Salim 💬</span>
+                                            </a></div>
                         </div>
                     </div>
                 </div>
 
-                <!-- 3. مسرح العرض الفردي: أ. رائد كعكة -->
+                <!-- 3. Single View: Mr. Mohammad Raed Kaaka -->
                 <div id="viewRaed" class="showcase-single-view showcase-is-hidden">
                     <div class="showcase-banner-card">
-                        <div class="showcase-img-wrap" data-sr-call="openFoundersLightbox"
-                            data-sr-args='["assets/founder-banner-raed.jpg", "أ. رائد كعكة - المستشار المالي ومطور نظم ERP"]'>
-                            <img src="./assets/founder-banner-raed-1280.webp" alt="أ. رائد كعكة Executive Banner"
-                            srcset="./assets/founder-banner-raed-640.webp 640w, ./assets/founder-banner-raed-1280.webp 1280w, ./assets/founder-banner-raed-1440.webp 1440w, ./assets/founder-banner-raed-2560.webp 2560w"
-                            sizes="(max-width: 1360px) 100vw, 1298px"
-                                class="showcase-img" width="1024" height="576" loading="lazy"
-                                data-sr-call="openFounderCinema" data-sr-args='["raed"]' role="button" tabindex="0"
-                                aria-label="cinema">
+                        <div class="showcase-img-wrap" data-sr-call="openFoundersLightbox" data-sr-args='["../assets/i18n/en/founder-banner-raed.jpg", "Mr. Mohammad Raed Kaaka"]'>
+                            <picture>
+                                <source srcset="../assets/i18n/en/founder-banner-raed.webp" type="image/webp">
+                                <img src="../assets/i18n/en/founder-banner-raed.jpg" alt="Mr. Mohammad Raed Kaaka" class="showcase-img" width="1024" height="576" loading="lazy" data-sr-call="openFounderCinema" data-sr-args='["raed"]' role="button" tabindex="0" aria-label="cinema">
+                            </picture>
                         </div>
                         <div class="showcase-banner-footer">
                             <div class="showcase-footer-meta">
                                 <div class="showcase-footer-avatar">R</div>
                                 <div>
-                                    <div class="showcase-footer-title">أ. رائد كعكة</div>
-                                    <div class="showcase-footer-role">المدير المالي // CFO</div>
-                                    <div class="showcase-credentials-badges">
-                                        <span class="cred-badge"><i class="badge-dot"></i> مستشار مالي ومحاسبي
-                                            معتمد</span>
-                                        <span class="cred-badge"><i class="badge-dot"></i> استشارات وتكامل نظم تخطيط
-                                            الموارد وإدارة المؤسسات</span>
-                                        <span class="cred-badge"><i class="badge-dot"></i> الامتثال المالي والمعايير
-                                            الأوروبية</span>
-                                    </div>
+                                    <div class="showcase-footer-title">Mr. Mohammad Raed Kaaka</div>
+                                    <div class="showcase-footer-role">Chief Financial Officer &amp; Financial ERP Systems Architect &amp; CFO</div>
+                                                <div class="showcase-credentials-badges">
+                                                    <span class="cred-badge"><i class="badge-dot"></i> Senior Financial &amp; ERP Consultant</span>
+                                                    <span class="cred-badge"><i class="badge-dot"></i> Odoo &amp; Enterprise ERP Systems Architect</span>
+                                                    <span class="cred-badge"><i class="badge-dot"></i> IFRS &amp; European Corporate Tax Compliance</span>
+                                                </div>
                                 </div>
                             </div>
                             <div class="showcase-footer-actions">
-                                <button type="button" class="showcase-action-btn" data-sr-call="openFoundersLightbox"
-                                    data-sr-args='["assets/founder-banner-raed.jpg", "أ. رائد كعكة", "raed"]'>
-                                    <span>تكبير 🔍</span>
-                                </button>
-                                <a href="assets/founder-banner-raed.jpg"
-                                    download="SR-CoreSync-Founder-Raed-Kaaka-4K.jpg"
-                                    class="showcase-action-btn showcase-action-4k" title="تحميل البانر بدقة 4K فائقة">
-                                    <span>تحميل 4K 🌟</span>
-                                </a>
-                                <button type="button" class="showcase-action-btn showcase-action-qr"
-                                    data-sr-call="openFoundersQrModal" data-sr-args='["raed"]'
-                                    title="عرض بطاقة الاتصال الرقمية الذكية">
-                                    <span>بطاقة QR 📲</span>
-                                </button>
-                                <button type="button" class="showcase-action-btn"
-                                    data-sr-call="openExecutiveBookingModal" data-sr-args='["erp"]'>
-                                    <span>استشارة 👔</span>
-                                </button>
-                                <a href="https://wa.me/31618111116?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D8%A3.%D8%B1%D8%A7%D8%A6%D8%AF%D8%8C%20%D8%A3%D9%88%D8%AF%20%D8%A7%D8%B3%D8%AA%D8%B4%D8%A7%D8%B1%D8%A9%20%D9%85%D8%A7%D9%84%D9%8A%D8%A9%20%D8%AD%D9%88%D9%84%20%D9%86%D8%B8%D9%85%20ERP%20%D9%88%D8%A7%D9%84%D8%A7%D9%85%D8%AA%D8%AB%D8%A7%D9%84%20%D8%A7%D9%84%D8%B6%D8%B1%D9%8A%D8%A8%D9%8A%20%D9%88%D8%A7%D9%84%D9%85%D8%AD%D8%A7%D8%B3%D8%A8%D9%8A"
-                                    target="_blank" rel="noopener noreferrer"
-                                    class="showcase-action-btn showcase-action-wa"
-                                    title="محادثة واتساب مباشرة مع أ. رائد كعكة">
-                                    <span>واتساب أ. رائد 💬</span>
-                                </a>
-                            </div>
+                                            <button type="button" class="showcase-action-btn" data-sr-call="openFoundersLightbox" data-sr-args='["../assets/i18n/en/founder-banner-raed.jpg", "Mr. Mohammad Raed Kaaka", "raed"]'>
+                                                <span>Inspect 🔍</span>
+                                            </button>
+                                            <a href="https://raw.githubusercontent.com/S-R-CoreSync/SR-CoreSync-For-Intelgent-Solutions/main/assets/i18n/en/founder-banner-raed-4k.jpg" download="SR-CoreSync-Founder-Raed-Kaaka-4K.jpg" class="showcase-action-btn showcase-action-4k" title="Download Ultra HD 4K Banner (3840×2160)">
+                                                <span>Download 4K 🌟</span>
+                                            </a>
+                                            <button type="button" class="showcase-action-btn showcase-action-qr" data-sr-call="openFoundersQrModal" data-sr-args='["raed"]' title="View Smart Digital Contact Card (vCard)">
+                                                <span>vCard QR 📲</span>
+                                            </button>
+                                            <button type="button" class="showcase-action-btn" data-sr-call="openExecutiveBookingModal" data-sr-args='["erp"]'>
+                                                <span>Consultation 👔</span>
+                                            </button>
+                                        <a href="https://wa.me/31618111116?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D8%A3.%D8%B1%D8%A7%D8%A6%D8%AF%D8%8C%20%D8%A3%D9%88%D8%AF%20%D8%A7%D8%B3%D8%AA%D8%B4%D8%A7%D8%B1%D8%A9%20%D9%85%D8%A7%D9%84%D9%8A%D8%A9%20%D8%AD%D9%88%D9%84%20%D9%86%D8%B8%D9%85%20ERP%20%D9%88%D8%A7%D9%84%D8%A7%D9%85%D8%AA%D8%AB%D8%A7%D9%84%20%D8%A7%D9%84%D8%B6%D8%B1%D9%8A%D8%A8%D9%8A%20%D9%88%D8%A7%D9%84%D9%85%D8%AD%D8%A7%D8%B3%D8%A8%D9%8A"
+                                                target="_blank" rel="noopener noreferrer"
+                                                class="showcase-action-btn showcase-action-wa"
+                                                title="WhatsApp A. Raed 💬">
+                                                <span>WhatsApp A. Raed 💬</span>
+                                            </a></div>
                         </div>
                     </div>
                 </div>
 
-                <!-- 4. مسرح العرض المتكامل: الشعار الرسمي والبانران معاً -->
+                <!-- 4. Full Showcase Grid -->
                 <div id="viewDual" class="showcase-dual-grid showcase-is-hidden">
-                    <!-- بانر الشعار الفاخر -->
+                    <!-- Emblem Card -->
                     <div class="showcase-banner-card">
-                        <div class="showcase-img-wrap" data-sr-call="openFoundersLightbox"
-                            data-sr-args='["./assets/sr-badge-banner.jpg", "S&R CoreSync Official Sovereign Emblem"]'>
+                        <div class="showcase-img-wrap" data-sr-call="openFoundersLightbox" data-sr-args='["../assets/i18n/en/sr-emblem-gold-luxury.jpg", "S&amp;R CoreSync • Official Corporate Emblem"]'>
                             <picture>
-                                <source srcset="./assets/sr-badge-banner-512w.webp 512w, ./assets/sr-badge-banner-768w.webp 768w, ./assets/sr-badge-banner-1024w.webp 1024w" type="image/webp">
-                                <img src="./assets/sr-badge-banner.jpg"
-                                    alt="S&amp;R CoreSync Official Sovereign Emblem" class="showcase-img" width="1024"
-                                    height="576" loading="lazy">
+                                <source srcset="../assets/i18n/en/sr-emblem-gold-luxury.webp" type="image/webp">
+                                <img src="../assets/i18n/en/sr-emblem-gold-luxury.jpg" alt="S&amp;R CoreSync Official Luxury Emblem" class="showcase-img" width="1024" height="576" loading="lazy">
                             </picture>
                         </div>
                         <div class="showcase-banner-footer">
@@ -464,89 +366,73 @@
                                 <div class="showcase-footer-avatar avatar-crown">👑</div>
                                 <div>
                                     <div class="showcase-footer-title">S&amp;R CoreSync</div>
-                                    <div class="showcase-footer-role">Official Sovereign Emblem • For Intelligent
-                                        Solutions</div>
+                                    <div class="showcase-footer-role">Official Corporate Emblem • </div>
                                     <div class="showcase-credentials-badges">
-                                        <span class="cred-badge"><i class="badge-dot"></i> الهوية المؤسسية
-                                            الرسمية</span>
+                                        <span class="cred-badge"><i class="badge-dot"></i> Certified Corporate Emblem</span>
                                     </div>
                                 </div>
                             </div>
                             <div class="showcase-footer-actions">
-                                <button type="button" class="showcase-action-btn" data-sr-call="openFoundersLightbox"
-                                    data-sr-args='["./assets/sr-badge-banner.jpg", "S&R CoreSync Official Sovereign Emblem"]'>
-                                    <span>تكبير 🔍</span>
+                                <button type="button" class="showcase-action-btn" data-sr-call="openFoundersLightbox" data-sr-args='["../assets/i18n/en/sr-emblem-gold-luxury.jpg", "S&amp;R CoreSync Official Emblem"]'>
+                                    <span>Inspect 🔍</span>
                                 </button>
                             </div>
                         </div>
                     </div>
 
-                    <!-- بانر سليم -->
+                    <!-- Salim Card -->
                     <div class="showcase-banner-card">
-                        <div class="showcase-img-wrap" data-sr-call="openFoundersLightbox"
-                            data-sr-args='["assets/founder-banner-salim.jpg", "م. محمد سليم عزيزة"]'>
-                            <img src="./assets/founder-banner-salim-1280.webp" alt="م. محمد سليم عزيزة Executive Banner"
-                            srcset="./assets/founder-banner-salim-640.webp 640w, ./assets/founder-banner-salim-1280.webp 1280w, ./assets/founder-banner-salim-1440.webp 1440w, ./assets/founder-banner-salim-2560.webp 2560w"
-                            sizes="(max-width: 1360px) 100vw, 1298px"
-                                class="showcase-img" width="1024" height="576" loading="lazy"
-                                data-sr-call="openFounderCinema" data-sr-args='["salim"]' role="button" tabindex="0"
-                                aria-label="cinema">
+                        <div class="showcase-img-wrap" data-sr-call="openFoundersLightbox" data-sr-args='["../assets/i18n/en/founder-banner-salim.jpg", "Eng. Mohammad Salim Aziza"]'>
+                            <picture>
+                                <source srcset="../assets/i18n/en/founder-banner-salim.webp" type="image/webp">
+                                <img src="../assets/i18n/en/founder-banner-salim.jpg" alt="Eng. Mohammad Salim Aziza" class="showcase-img" width="1024" height="576" loading="lazy" data-sr-call="openFounderCinema" data-sr-args='["salim"]' role="button" tabindex="0" aria-label="cinema">
+                            </picture>
                         </div>
                         <div class="showcase-banner-footer">
                             <div class="showcase-footer-meta">
                                 <div class="showcase-footer-avatar">S</div>
                                 <div>
-                                    <div class="showcase-footer-title">م. محمد سليم عزيزة (CTO)</div>
-                                    <div class="showcase-footer-role">أنظمة برمجية متكاملة وحلول ذكاء اصطناعي</div>
-                                    <div class="showcase-credentials-badges">
-                                        <span class="cred-badge"><i class="badge-dot"></i> (CTO)</span>
-                                        <span class="cred-badge"><i class="badge-dot"></i> أتمتة الذكاء الاصطناعي
-                                            والنماذج اللغوية المتقدمة</span>
-                                        <span class="cred-badge"><i class="badge-dot"></i> خبرة +12 عاماً في هندسة
-                                            البرمجيات</span>
-                                    </div>
+                                    <div class="showcase-footer-title">Eng. Mohammad Salim Aziza (CTO)</div>
+                                    <div class="showcase-footer-role">Enterprise Cloud Systems &amp; Autonomous AI</div>
+                                                <div class="showcase-credentials-badges">
+                                                    <span class="cred-badge"><i class="badge-dot"></i> Certified Principal Cloud Architect</span>
+                                                    <span class="cred-badge"><i class="badge-dot"></i> Enterprise AI &amp; LLM Automation</span>
+                                                    <span class="cred-badge"><i class="badge-dot"></i> 12+ Years Software Systems Engineering</span>
+                                                </div>
                                 </div>
                             </div>
                             <div class="showcase-footer-actions">
-                                <button type="button" class="showcase-action-btn" data-sr-call="openFoundersLightbox"
-                                    data-sr-args='["assets/founder-banner-salim.jpg", "م. محمد سليم عزيزة"]'>
-                                    <span>تكبير 🔍</span>
+                                <button type="button" class="showcase-action-btn" data-sr-call="openFoundersLightbox" data-sr-args='["../assets/i18n/en/founder-banner-salim.jpg", "Eng. Mohammad Salim Aziza"]'>
+                                    <span>Inspect 🔍</span>
                                 </button>
                             </div>
                         </div>
                     </div>
 
-                    <!-- بانر رائد -->
+                    <!-- Raed Card -->
                     <div class="showcase-banner-card">
-                        <div class="showcase-img-wrap" data-sr-call="openFoundersLightbox"
-                            data-sr-args='["assets/founder-banner-raed.jpg", "أ. رائد كعكة"]'>
-                            <img src="./assets/founder-banner-raed-1280.webp" alt="أ. رائد كعكة Executive Banner"
-                            srcset="./assets/founder-banner-raed-640.webp 640w, ./assets/founder-banner-raed-1280.webp 1280w, ./assets/founder-banner-raed-1440.webp 1440w, ./assets/founder-banner-raed-2560.webp 2560w"
-                            sizes="(max-width: 1360px) 100vw, 1298px"
-                                class="showcase-img" width="1024" height="576" loading="lazy"
-                                data-sr-call="openFounderCinema" data-sr-args='["raed"]' role="button" tabindex="0"
-                                aria-label="cinema">
+                        <div class="showcase-img-wrap" data-sr-call="openFoundersLightbox" data-sr-args='["../assets/i18n/en/founder-banner-raed.jpg", "Mr. Mohammad Raed Kaaka"]'>
+                            <picture>
+                                <source srcset="../assets/i18n/en/founder-banner-raed.webp" type="image/webp">
+                                <img src="../assets/i18n/en/founder-banner-raed.jpg" alt="Mr. Mohammad Raed Kaaka" class="showcase-img" width="1024" height="576" loading="lazy" data-sr-call="openFounderCinema" data-sr-args='["raed"]' role="button" tabindex="0" aria-label="cinema">
+                            </picture>
                         </div>
                         <div class="showcase-banner-footer">
                             <div class="showcase-footer-meta">
                                 <div class="showcase-footer-avatar">R</div>
                                 <div>
-                                    <div class="showcase-footer-title">أ. رائد كعكة (CFO)</div>
-                                    <div class="showcase-footer-role">أنظمة برمجية متقدمة وحلول ERP</div>
-                                    <div class="showcase-credentials-badges">
-                                        <span class="cred-badge"><i class="badge-dot"></i> مستشار مالي ومحاسبي
-                                            معتمد</span>
-                                        <span class="cred-badge"><i class="badge-dot"></i> استشارات وتكامل نظم تخطيط
-                                            الموارد وإدارة المؤسسات</span>
-                                        <span class="cred-badge"><i class="badge-dot"></i> الامتثال المالي والمعايير
-                                            الأوروبية</span>
-                                    </div>
+                                    <div class="showcase-footer-title">Mr. Mohammad Raed Kaaka (CFO)</div>
+                                    <div class="showcase-footer-role">Advanced Software Systems &amp; Financial ERP</div>
+                                                <div class="showcase-credentials-badges">
+                                                    <span class="cred-badge"><i class="badge-dot"></i> Senior Financial &amp; ERP Consultant</span>
+                                                    <span class="cred-badge"><i class="badge-dot"></i> Odoo &amp; Enterprise ERP Systems Architect</span>
+                                                    <span class="cred-badge"><i class="badge-dot"></i> IFRS &amp; European Corporate Tax Compliance</span>
+                                                </div>
                                 </div>
                             </div>
                             <div class="showcase-footer-actions">
-                                <button type="button" class="showcase-action-btn" data-sr-call="openFoundersLightbox"
-                                    data-sr-args='["assets/founder-banner-raed.jpg", "أ. رائد كعكة"]'>
-                                    <span>تكبير 🔍</span>
+                                <button type="button" class="showcase-action-btn" data-sr-call="openFoundersLightbox" data-sr-args='["../assets/i18n/en/founder-banner-raed.jpg", "Mr. Mohammad Raed Kaaka"]'>
+                                    <span>Inspect 🔍</span>
                                 </button>
                             </div>
                         </div>
