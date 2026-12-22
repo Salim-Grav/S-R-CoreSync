@@ -2110,3 +2110,130 @@ body.sr-qdock-on .apple-macos-dock-wrapper{opacity:0 !important;pointer-events:n
 @media (max-width: 480px) {
     html, body { overflow-x: hidden !important; }
 }
+
+/* ==========================================================
+   Sovereign Mobile Root Fix — résolution racine du problème d'affichage mobile
+   강화된 모바일 루트 수정 — 해결 근본 원인
+   1. Toutes les images : responsive, pas de déformation
+   2. Grilles et sections : empilement vertical sur mobile
+   3. Espacements et marges : réduits pour petits écrans
+   ========================================================== */
+
+/* 1. Base universelle des images : responsive par défaut, pas de distorsion */
+img {
+    max-width: 100% !important;
+    height: auto !important;
+    display: block !important;
+}
+
+/* Cas particuliers déjà présents : ne pas les casser, les assouplir */
+img[style*="object-fit: cover"] {
+    object-fit: cover !important;
+    object-position: center center !important;
+}
+
+/* 2. Conteneurs : pas de largeur fixe qui déborde sur mobile */
+.sr-unified-container,
+.container,
+.sr-container {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+    box-sizing: border-box !important;
+}
+
+/* 3. Grilles : empilement vertical sur mobile (< 768px) */
+@media (max-width: 768px) {
+    .sr-footer-grid,
+    .footer-grid,
+    .grid-4,
+    .grid-3,
+    .grid-2 {
+        grid-template-columns: 1fr !important;
+        gap: 24px !important;
+    }
+
+    .hero-banner {
+        padding: 40px 16px 30px !important;
+    }
+
+    .hero-banner h1 {
+        font-size: 1.75rem !important;
+        line-height: 1.4 !important;
+    }
+
+    .hero-banner p {
+        font-size: 1rem !important;
+        max-width: 100% !important;
+    }
+
+    .sr-master-drawer {
+        width: 100vw !important;
+        max-width: 100vw !important;
+        right: -100vw !important;
+    }
+
+    .sr-master-drawer.open {
+        right: 0 !important;
+    }
+
+    .sr-ai-modal-content {
+        max-width: 92vw !important;
+        width: 92vw !important;
+        padding: 24px 20px !important;
+        margin: 16px !important;
+    }
+
+    .ai-prompt-box {
+        flex-direction: column !important;
+        padding: 12px !important;
+        gap: 10px !important;
+    }
+
+    .ai-prompt-box input[type="text"] {
+        width: 100% !important;
+    }
+
+    .ai-prompt-box .btn-primary {
+        width: 100% !important;
+        justify-content: center !important;
+    }
+
+    section {
+        padding-left: 16px !important;
+        padding-right: 16px !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+}
+
+/* 4. Ajustements supplémentaires pour très petits écrans (< 560px) */
+@media (max-width: 560px) {
+    .hero-banner h1 {
+        font-size: 1.5rem !important;
+    }
+
+    .hero-banner {
+        padding: 32px 16px 24px !important;
+    }
+
+    .sr-master-footer {
+        padding: 40px 16px 20px !important;
+    }
+
+    .sr-footer-grid {
+        gap: 20px !important;
+    }
+
+    html, body {
+        overflow-x: hidden !important;
+    }
+}
+
+/* 5. Ajustements pour écrans moyens (560px–768px) */
+@media (max-width: 768px) and (min-width: 561px) {
+    .hero-banner h1 {
+        font-size: 2rem !important;
+    }
+}

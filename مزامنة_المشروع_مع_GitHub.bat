@@ -3,7 +3,7 @@ chcp 65001 > nul
 title مزامنة مشروع S&R CoreSync مع GitHub
 color 0b
 
-cd /d "d:\I-Ai\App\S&R CoreSync For Intelligent Solutions\Project"
+cd /d "K:\I-Ai\App\S&R CoreSync\Project"
 
 :menu
 cls

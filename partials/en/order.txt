@@ -6,6 +6,7 @@
 21-services
 03-gap
 22-pricing
+04-gap
 23-store
 05-gap
 24-about

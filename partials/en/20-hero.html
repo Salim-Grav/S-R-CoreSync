@@ -1,5 +1,9 @@
 <section id="hero" class="section-hero-v1 hero-reference">
-<!-- SR:BEGIN hero -->
+                <!-- Interactive light motion canvas for hero background -->
+                <canvas id="heroMotionCanvas" class="hero-motion-canvas" aria-hidden="true"></canvas>
+                <div class="overlay"></div>
+
+                <!-- SR:BEGIN hero -->
 <div class="hv2" id="hv2-hero">
                     <!-- Responsive Video Hero Component (Autoplay, Muted, Playsinline, Loop, Object-Fit Cover) -->
                     <div class="sr-hero-video-wrapper" aria-hidden="true">
@@ -112,88 +116,57 @@
                     </div>
                 </div>
 <!-- SR:END hero -->
-
-                <!-- Interactive Dynamic Motion Canvas -->
-                <canvas id="heroMotionCanvas" class="hero-motion-canvas" aria-hidden="true"></canvas>
-                <div class="overlay"></div>
                 <div class="content-wrap">
                     <div class="container container-hero-luxury">
                         <div class="hero-reference__grid">
                             <div class="hero-reference__copy">
-                                <div class="hero-top-meta-row d-flex flex-wrap align-items-center gap-3">
-                                    <div class="hero-brand-presenter">
-                                        <span class="hero-brand-presenter__logo">S&amp;R CoreSync</span>
-                                        <span class="hero-brand-presenter__tag">PRESENTS</span>
-                                    </div>
-                                    <p class="hero-availability hero-intro m-0">
-                                        <span class="hero-availability__dot"></span>
-                                        Available for New Enterprise Architecture Engagements 2026
-                                    </p>
-                                </div>
-                                <h1 class="hero-reference__title">
-                                    <span class="hero-title-line"><span class="hero-title-line__text">Enterprise Systems</span></span>
-                                    <span class="hero-title-line"><span class="hero-title-line__text">&amp; <span class="hero-title-accent">Autonomous AI</span> Architectures</span></span>
-                                </h1>
-                                <div class="hero-reference__bottom hero-intro">
-                                    <p class="hero-vision-lead"><strong>Integrated Software Systems &amp; AI Solutions</strong> engineered with sovereign cloud resilience and automated financial ERP workflows for modern global enterprises across Europe and the Middle East.</p>
-                                    
-                                    <!-- Hero Ambient Soundscape Controller -->
-                                    <div class="hero-audio-ctrl-row">
-                                        
-                                    </div>
-                                    <div class="hero-reference__actions hero-actions-2x2">
-                                        <!-- Row 1: Gold Luxury Pair (Live Demo & VIP Executive Consultation) -->
-                                        <div class="hero-actions-row">
-                                            <a href="demo.html" class="tf-btn hero-reference__action hero-btn-gold-pair hero-btn-demo hero-btn-primary-highlight hero-btn-quiet" title="Test Live Cloud ERP Platform Now">
-                                            <span>⚡ Live Cloud ERP Demo</span>
+                                <div class="hero-reference__actions hero-actions-2x2">
+                                    <!-- Row 1: Gold Luxury Pair (Live Demo & VIP Executive Consultation) -->
+                                    <div class="hero-actions-row">
+                                        <a href="demo.html"
+                                            class="tf-btn hero-reference__action hero-btn-gold-pair hero-btn-demo hero-btn-primary-highlight hero-btn-quiet"
+                                            title="تجربة نظام ERP المالي الحي">
+                                            <span>تجربة النظام المؤسسي ديمو ⚡</span>
                                         </a>
-                                            <button type="button" class="tf-btn hero-reference__action hero-btn-gold-pair hero-btn-vip hero-btn-primary-highlight" data-sr-call="openExecutiveBookingModal" title="Request Executive VIP Consultation">
-                                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                                            <span>Request VIP Session 👔</span>
+                                        <button type="button"
+                                            class="tf-btn hero-reference__action hero-btn-gold-pair hero-btn-vip hero-btn-primary-highlight"
+                                            data-sr-call="openExecutiveBookingModal" title="حجز استشارة تنفيذية VIP">
+                                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none"
+                                                stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                                                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                                                <circle cx="9" cy="7" r="4" />
+                                                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                                                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                                            </svg>
+                                            <span>حجز استشارة خاصة 👔</span>
                                         </button>
-                                        </div>
+                                    </div>
 
-                                        <!-- Row 2: Dark Emerald Portal Pair (Developer Portal & Partner Portal) -->
-                                        <div class="hero-actions-row">
-                                            <a href="../developer-portal.html" class="tf-btn hero-reference__action hero-btn-portal-pair hero-btn-dev-portal" title="Developer Portal, APIs, and Interactive 3D Hologram">
-                                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M16 18l6-6-6-6"/><path d="M8 6l-6 6 6 6"/></svg>
-                                                <span>Developer Portal & 3D Interactive ⚡</span>
-                                            </a>
-                                            <a href="../partner-portal.html" class="tf-btn hero-reference__action hero-btn-portal-pair hero-btn-partner-portal" title="Global Partner Network, Exclusive Agency, and Enterprise Licensing">
-                                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-                                                <span>Partners & Licensing Portal 💼</span>
-                                            </a>
-                                        </div>
+                                    <!-- Row 2: Dark Emerald Portal Pair (Developer Portal & Partner Portal) -->
+                                    <div class="hero-actions-row">
+                                        <a href="developer-portal.html"
+                                            class="tf-btn hero-reference__action hero-btn-portal-pair hero-btn-dev-portal"
+                                            title="بوابة المطوّرين، واجهات API، والهولوغرام ثلاثي الأبعاد التفاعلي">
+                                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none"
+                                                stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                                                <path d="M16 18l6-6-6-6" />
+                                                <path d="M8 6l-6 6 6 6" />
+                                            </svg>
+                                            <span>بوابة المطورين ⚡</span>
+                                        </a>
+                                        <a href="partner-portal.html"
+                                            class="tf-btn hero-reference__action hero-btn-portal-pair hero-btn-partner-portal"
+                                            title="الشبكة العالمية للشركاء والوكلاء، الوكالة الحصرية، والترخيص المؤسسي">
+                                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none"
+                                                stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                                                <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
+                                                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+                                            </svg>
+                                            <span>بوابة الوكلاء والتراخيص 💼</span>
+                                        </a>
                                     </div>
-                                    </div>
-                                    <!-- Hero AI Idea Prompt Bar: instant AI idea & project engineering input -->
-                                    <div class="hero-ai-idea-bar" id="heroAiIdeaBar">
-                                        <form class="hero-ai-idea-form" data-sr-call="submitHeroAiIdea" data-sr-on="submit" data-sr-prevent="1">
-                                            <div class="hero-ai-idea-icon-wrap" aria-hidden="true">
-                                                <span class="hero-ai-idea-sparkle">✨</span>
-                                            </div>
-                                            <div class="hero-ai-idea-input-wrap">
-                                                <input type="text" id="heroAiIdeaInput" class="hero-ai-idea-input" placeholder="Type your project idea here (e.g. E-Commerce store, Cloud ERP, AI SaaS)..." autocomplete="off" aria-label="Project Idea AI Input">
-                                            </div>
-                                            <div class="hero-ai-idea-btns">
-                                                
-                                                
-                                            </div>
-                                        </form>
-                                        <!-- Executive Sector Chips: idea cards and specialist sectors -->
-                                        <div class="hero-ai-chips-wrap" aria-label="Executive Sectors:">
-                                            <span class="hero-ai-chips-label">Executive Sectors:</span>
-                                            
-                                            
-                                            
-                                            
-                                            
-                                        </div>
-                                    </div>
-<div class="sr-intent"><a href="#software-hub">I need a store</a><a href="#pricing">I need ERP</a><a href="#roi-calculator">How much can I save?</a></div>
                                 </div>
-                            <!-- Right Column: Interactive 3D Luxury Master Emblem Showcase -->
-                            
+                            </div>
                         </div>
                     </div>
                 </div>
