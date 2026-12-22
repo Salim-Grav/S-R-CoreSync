@@ -41,8 +41,8 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install "lxml>=5.0"
 
-      - name: Build publish set
-        run: python scripts/prepare_publish_set.py
+      - name: Build all pages from single templates
+        run: python scripts/build_i18n_pages.py --all --langs ar,en,nl,de,tr --write
 
       - name: Verify publish artifact
         run: python scripts/check_publish_set_integrity.py
