@@ -81,16 +81,16 @@ def render(template: str, translation: dict, lang: str) -> str:
         placeholder = f"{{{{{key}}}}}"
         result = result.replace(placeholder, value)
 
-    # إصلاح canonical URL: أضف /<lang>/ قبل اسم الصفحة
-    #pattern: href="{{siteUrl}}/page.html" أو href="https://sr-coresync.com/page.html"
-    #يجب أن يصبح: href="{{siteUrl}}/lang/page.html" أو href="https://sr-coresync.com/lang/page.html"
+    # إصلاح canonical URL فقط (ليس hreflang alternate)
+    #pattern: <link rel="canonical" href="{{siteUrl}}/page.html> أو href="https://sr-coresync.com/page.html>
+    #يجب أن يصبح: href="{{siteUrl}}/lang/page.html> أو href="https://sr-coresync.com/lang/page.html>
     result = re.sub(
-        r'(href\s*=\s*["\']{{siteUrl}}/)([^"\']+)(["\'])',
+        r'(<link\s+rel\s*=\s*["\']canonical["\']\s+href\s*=\s*["\']{{siteUrl}}/)([^"\']*)(["\'])',
         rf'\1{lang}/\2\3',
         result
     )
     result = re.sub(
-        r'(href\s*=\s*["\']https://sr-coresync\.com/)([^"\']+)(["\'])',
+        r'(<link\s+rel\s*=\s*["\']canonical["\']\s+href\s*=\s*["\']https://sr-coresync\.com/)([^"\']*)(["\'])',
         rf'\1{lang}/\2\3',
         result
     )
