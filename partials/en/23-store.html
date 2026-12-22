@@ -1,713 +1,500 @@
 <section class="flat-spacing section-software-hub" id="software-hub" data-section>
             <div class="container">
-                <div class="sr-market-hero-banner">
-                    <div class="sr-market-hero-backdrop"></div>
-                    <div class="sr-market-hero-content">
-                        <div class="sr-market-tag-badge">
-                            <span class="sr-pulse-dot"></span>
-                            <span>S&R SOVEREIGN SOFTWARE ECOSYSTEM • AMSTERDAM AMS-IX</span>
-                        </div>
-                        <h2 class="sr-market-hero-title">
-                            سوق البرمجيات الحصرية ومختبر حلول التطبيقات
-                        </h2>
-                        <p class="sr-market-hero-subtitle">
-                            منظومة برمجيات مستقلة مطورة حصرياً لشركتنا بإشراف م. سليم عزيزة وأ. رائد كعكة. برامج محاسبية
-                            وضريبية أوفلاين، حزم مطورين وذكاء اصطناعي، وبوابة نشر وتوزيع مشاريع المطور بتراخيص رقمية
-                            معتمدة وتحميل فوري مباشر على جهازكم.
-                        </p>
+                <div class="s-header text-center mb-4">
+                    <span class="about-hero-tag font-latin mb-2 software-hub-tag">
+                        S&R EXCLUSIVE SOFTWARE PRODUCTS &amp; ARCHITECT LAB • READY TO DEPLOY
+                    </span>
+                    <h2 class="text-display-2 letter-space--3 mb-3 text-white">
+                        Exclusive Software Marketplace &amp; Architect Lab
+                    </h2>
+                    <p class="desc text-white-64 mx-auto software-hub-desc">
+                        Proprietary software suites engineered and certified exclusively by our firm, directed by Eng. Salim Aziza and Raed Kaaka. Standalone offline tax ERP solutions, developer SDKs, cloud agents, and our founder release portal with verified digital licenses and immediate desktop deployment.
+                    </p>
+                </div>
 
-                        <!-- أشرطة الضمانات والمعايير في منتصف البنر -->
-                        <div class="sr-market-guarantees">
-                            <div class="sr-guarantee-pill">
-                                <span>🇳🇱</span>
-                                <span>سيرفرات أمستردام AMS-IX</span>
+                <!-- Category Filtering Bar -->
+                <div class="software-filter-bar">
+                    <button type="button" id="sp-tab-store" class="software-filter-pill active" data-sr-call="filterSoftwareMarketplace" data-sr-args='["all"]' data-sr-this="last">
+                        <span>🗂️ All Software &amp; Systems</span>
+                        <span class="pill-count">6 Products</span>
+                    </button>
+                    <button type="button" id="sp-tab-wl" class="software-filter-pill software-filter-pill--platforms" data-sr-call="filterSoftwareMarketplace" data-sr-args='["platforms"]' data-sr-this="last">
+                        <span>🏛️ White-Label Platforms</span>
+                        <span class="pill-count">3 platforms</span>
+                    </button>
+                    <button type="button" class="software-filter-pill" data-sr-call="filterSoftwareMarketplace" data-sr-args='["accounting"]' data-sr-this="last">
+                        <span>📊 Financial &amp; Tax Solutions</span>
+                        <span class="pill-count">3 Solutions</span>
+                    </button>
+                    <button type="button" class="software-filter-pill" data-sr-call="filterSoftwareMarketplace" data-sr-args='["developer"]' data-sr-this="last">
+                        <span>💻 Developer Tools &amp; Cloud SDK</span>
+                        <span class="pill-count">3 Tools</span>
+                    </button>
+                    <button type="button" id="sp-tab-lab" class="software-filter-pill" data-sr-call="filterSoftwareMarketplace" data-sr-args='["lab"]' data-sr-this="last">
+                        <span>🚀 Founder Eng. Salim's Lab</span>
+                        <span class="pill-count">Exclusive</span>
+                    </button>
+                </div>
+
+                <!-- Structured 3x2 Product Grid -->
+                <div class="row g-4 mb-4" id="softwareGridContainer" data-sr-panel="store"><span id="sp-panel-store" class="visually-hidden">Software store panel</span>
+                    
+                    <!-- 1. S&R TaxSync Desktop -->
+                    <div class="col-lg-4 col-md-6 software-grid-item" data-category="accounting">
+                        <div class="founder-editorial-card h-100 p-4 d-flex flex-col justify-content-between software-product-card software-product-card--featured">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <span class="software-card-icon">💻</span>
+                                    <span class="status-badge status-completed software-card-badge">Most Popular ★ • Offline Desktop</span>
+                                </div>
+                                <h4 class="text-white fw-bold mb-1 software-card-title">S&R TaxSync Desktop</h4>
+                                <div class="text-caption text-white-64 font-latin mb-2 software-card-ver">
+                                    v2.4 Pro • Windows 11/10 (64-bit) &amp; macOS
+                                </div>
+                                <p class="text-white-64 software-card-desc" data-i18n="software.01.desc">
+                                    Standalone offline accounting &amp; tax desktop software to calculate BTW/VAT 21% &amp; 9% and generate XML tax filings compliant with Belastingdienst and GCC standards.
+                                </p>
+                                <ul class="software-card-specs">
+                                    <li>✓ Local AES-256 encrypted database (zero cloud dependency)</li>
+                                    <li>✓ Official XML tax returns &amp; audit reports</li>
+                                    <li>✓ Standard EN 16931 compliant invoice printing</li>
+                                </ul>
                             </div>
-                            <div class="sr-guarantee-pill">
-                                <span>🛡️</span>
-                                <span>تشفير عسكري AES-256 GCM</span>
-                            </div>
-                            <div class="sr-guarantee-pill">
-                                <span>📑</span>
-                                <span>معايير Belastingdienst &amp; GDPR</span>
-                            </div>
-                            <div class="sr-guarantee-pill">
-                                <span>📷</span>
-                                <span>دعم كاميرات الموبايل والباركود</span>
-                            </div>
-                            <div class="sr-guarantee-pill">
-                                <span>⚡</span>
-                                <span>تشغيل أوفلاين وسحابي</span>
+                            <div class="pt-3 border-top border-white-10 d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                <div>
+                                    <span class="text-white font-latin fw-bold software-card-price">€ 189</span>
+                                    <span class="text-caption text-white-64 d-block software-card-license-type">Annual License / Device</span>
+                                </div>
+                                <div class="software-card-actions">
+                                    <button type="button" class="software-btn-download" data-sr-call="openSoftwareDownloadModal" data-sr-args='["taxsync"]' title="Download and install offline software package">
+                                        <span>Download App 📥</span>
+                                    </button>
+                                    <a href="demo.html#software" class="btn-live-preview software-btn-sim" title="Test in interactive cloud sandbox">
+                                        <span>Simulator ⚡</span>
+                                    </a>
+                                </div>
                             </div>
                         </div>
+                    </div>
 
-                        <!-- أزرار الإجراءات الرئيسية في منتصف البنر -->
-                        <div class="sr-market-hero-actions">
-                            <button type="button" class="sr-hero-btn sr-hero-btn-primary"
-                                data-sr-call="openSoftwareDocsModal" data-sr-args='["taxsync", "ar"]'>
-                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
-                                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
-                                </svg>
-                                <span>📖 دليل الاستخدام والتشغيل الشامل (6 لغات)</span>
-                            </button>
-                            <button type="button" class="sr-hero-btn sr-hero-btn-secondary"
-                                data-sr-call="openPublishSoftwareModal">
-                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <line x1="12" y1="5" x2="12" y2="19"></line>
-                                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                                </svg>
-                                <span>🚀 نشر وتوزيع البرمجيات المؤسسية</span>
-                            </button>
+                    <!-- 2. S&R CloudPOS Connector -->
+                    <div class="col-lg-4 col-md-6 software-grid-item" data-category="accounting">
+                        <div class="founder-editorial-card h-100 p-4 d-flex flex-col justify-content-between software-product-card">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <span class="software-card-icon">⚡</span>
+                                    <span class="status-badge status-in-progress software-card-badge">POS Bridge • Native Sync</span>
+                                </div>
+                                <h4 class="text-white fw-bold mb-1 software-card-title">S&R CloudPOS Connector</h4>
+                                <div class="text-caption text-white-64 font-latin mb-2 software-card-ver">
+                                    v3.1 Agent • Windows POS Terminal &amp; Linux
+                                </div>
+                                <p class="text-white-64 software-card-desc" data-i18n="software.02.desc">
+                                    Lightweight middleware bridging point-of-sale cash registers directly with cloud ERP accounting without replacing legacy hardware.
+                                </p>
+                                <ul class="software-card-specs">
+                                    <li>✓ Receipt printer &amp; optical barcode scanner integration</li>
+                                    <li>✓ Resilient offline buffer with auto-reconnect sync</li>
+                                    <li>✓ Instant shift-close cash reconciliation reports</li>
+                                </ul>
+                            </div>
+                            <div class="pt-3 border-top border-white-10 d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                <div>
+                                    <span class="text-white font-latin fw-bold software-card-price">€ 25</span>
+                                    <span class="text-caption text-white-64 d-block software-card-license-type">Monthly / Register Terminal</span>
+                                </div>
+                                <div class="software-card-actions">
+                                    <button type="button" class="software-btn-download" data-sr-call="openSoftwareDownloadModal" data-sr-args='["cloudpos"]' title="Download POS Terminal Agent">
+                                        <span>Download Agent 📥</span>
+                                    </button>
+                                    <a href="demo.html#software" class="btn-live-preview software-btn-sim" title="Test POS bridge in sandbox">
+                                        <span>Simulator ⚡</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. S&R FlowScan AI Mobile -->
+                    <div class="col-lg-4 col-md-6 software-grid-item" data-category="accounting">
+                        <div class="founder-editorial-card h-100 p-4 d-flex flex-col justify-content-between software-product-card">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <span class="software-card-icon">📱</span>
+                                    <span class="status-badge status-in-progress software-card-badge">AI Mobile App • OCR Vision</span>
+                                </div>
+                                <h4 class="text-white fw-bold mb-1 software-card-title">S&R FlowScan AI Mobile</h4>
+                                <div class="text-caption text-white-64 font-latin mb-2 software-card-ver">
+                                    v1.8 • iOS 17+ &amp; Android 14 • PWA
+                                </div>
+                                <p class="text-white-64 software-card-desc" data-i18n="software.03.desc">
+                                    Intelligent mobile camera app scanning paper invoices, fuel slips, and receipts, extracting BTW tax rates with 99.4% OCR precision.
+                                </p>
+                                <ul class="software-card-specs">
+                                    <li>✓ Instant optical recognition &amp; table parsing</li>
+                                    <li>✓ Automated categorization for operations &amp; fleet fuel</li>
+                                    <li>✓ Encrypted cloud dispatch to executive management board</li>
+                                </ul>
+                            </div>
+                            <div class="pt-3 border-top border-white-10 d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                <div>
+                                    <span class="text-white font-latin fw-bold software-card-price">€ 9.99</span>
+                                    <span class="text-caption text-white-64 d-block software-card-license-type">Monthly / User Seat</span>
+                                </div>
+                                <div class="software-card-actions">
+                                    <button type="button" class="software-btn-download" data-sr-call="openSoftwareDownloadModal" data-sr-args='["flowscan"]' title="Download Mobile App Package">
+                                        <span>Download App 📥</span>
+                                    </button>
+                                    <a href="demo.html#software" class="btn-live-preview software-btn-sim" title="Launch Mobile OCR Simulator">
+                                        <span>Simulator ⚡</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. S&R Financial AI SDK -->
+                    <div class="col-lg-4 col-md-6 software-grid-item" data-category="developer">
+                        <div class="founder-editorial-card h-100 p-4 d-flex flex-col justify-content-between software-product-card">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <span class="software-card-icon">🧩</span>
+                                    <span class="status-badge status-planned software-card-badge">Developer SDK • REST &amp; Node</span>
+                                </div>
+                                <h4 class="text-white fw-bold mb-1 software-card-title">S&R Financial AI SDK</h4>
+                                <div class="text-caption text-white-64 font-latin mb-2 software-card-ver">
+                                    v1.2 Dev • Node.js / Python / C# / REST
+                                </div>
+                                <p class="text-white-64 software-card-desc" data-i18n="software.04.desc">
+                                    High-performance software library enabling developers and enterprises to integrate European tax compliance and cashflow forecasting into their applications.
+                                </p>
+                                <ul class="software-card-specs">
+                                    <li>✓ Automated European UBL &amp; PEPPOL invoice generation</li>
+                                    <li>✓ Cashflow runway forecasting engine</li>
+                                    <li>✓ Microsecond execution speed with complete test suites</li>
+                                </ul>
+                            </div>
+                            <div class="pt-3 border-top border-white-10 d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                <div>
+                                    <span class="text-white font-latin fw-bold software-card-price">€ 99</span>
+                                    <span class="text-caption text-white-64 d-block software-card-license-type">Monthly (50k API Calls)</span>
+                                </div>
+                                <div class="software-card-actions">
+                                    <button type="button" class="software-btn-download" data-sr-call="openSoftwareDownloadModal" data-sr-args='["sdk"]' title="Download SDK Package">
+                                        <span>Download SDK 📥</span>
+                                    </button>
+                                    <a href="demo.html#software" class="btn-live-preview software-btn-sim" title="SDK API Sandbox">
+                                        <span>Sandbox ⚡</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5. S&R SecureVault B2B -->
+                    <div class="col-lg-4 col-md-6 software-grid-item" data-category="developer">
+                        <div class="founder-editorial-card h-100 p-4 d-flex flex-col justify-content-between software-product-card">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <span class="software-card-icon">🛡️</span>
+                                    <span class="status-badge status-completed software-card-badge">Security • Military Grade</span>
+                                </div>
+                                <h4 class="text-white fw-bold mb-1 software-card-title">S&R SecureVault B2B</h4>
+                                <div class="text-caption text-white-64 font-latin mb-2 software-card-ver">
+                                    v2.0 • Win Server / Linux / Cloud
+                                </div>
+                                <p class="text-white-64 software-card-desc" data-i18n="software.05.desc">
+                                    Military-grade AES-256 encryption engine protecting database backups and sensitive contracts, with automated zero-knowledge European cloud sync.
+                                </p>
+                                <ul class="software-card-specs">
+                                    <li>✓ Client-side zero-knowledge AES-256 encryption</li>
+                                    <li>✓ Automatic scheduled backup rotations &amp; hashing</li>
+                                    <li>✓ Redundant encrypted backup node in Amsterdam (AMS-01)</li>
+                                </ul>
+                            </div>
+                            <div class="pt-3 border-top border-white-10 d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                <div>
+                                    <span class="text-white font-latin fw-bold software-card-price">€ 49</span>
+                                    <span class="text-caption text-white-64 d-block software-card-license-type">Monthly (1TB Encrypted)</span>
+                                </div>
+                                <div class="software-card-actions">
+                                    <button type="button" class="software-btn-download" data-sr-call="openSoftwareDownloadModal" data-sr-args='["vault"]' title="Download SecureVault Utility">
+                                        <span>Download Vault 📥</span>
+                                    </button>
+                                    <a href="demo.html#software" class="btn-live-preview software-btn-sim" title="Vault Test Environment">
+                                        <span>Sandbox ⚡</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 6. S&R Cloud Terminal Agent -->
+                    <div class="col-lg-4 col-md-6 software-grid-item" data-category="developer">
+                        <div class="founder-editorial-card h-100 p-4 d-flex flex-col justify-content-between software-product-card">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <span class="software-card-icon">🖥️</span>
+                                    <span class="status-badge status-in-progress software-card-badge">Cloud Agent • Ops Watcher</span>
+                                </div>
+                                <h4 class="text-white fw-bold mb-1 software-card-title">S&R Cloud Terminal Agent</h4>
+                                <div class="text-caption text-white-64 font-latin mb-2 software-card-ver">
+                                    v1.0 Pro • Windows / Linux Server
+                                </div>
+                                <p class="text-white-64 software-card-desc" data-i18n="software.06.desc">
+                                    Ultra-lightweight microservices daemon tracking CPU, memory, and database connection pools, executing automated auto-recovery.
+                                </p>
+                                <ul class="software-card-specs">
+                                    <li>✓ Real-time heartbeat telemetry and SLA compliance metrics</li>
+                                    <li>✓ Ultra-low footprint (&lt; 15MB RAM consumption)</li>
+                                    <li>✓ Direct encrypted tunnel to Amsterdam AMS-01 cluster</li>
+                                </ul>
+                            </div>
+                            <div class="pt-3 border-top border-white-10 d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                <div>
+                                    <span class="text-white font-latin fw-bold software-card-price">€ 39</span>
+                                    <span class="text-caption text-white-64 d-block software-card-license-type">Monthly / Cloud Node</span>
+                                </div>
+                                <div class="software-card-actions">
+                                    <button type="button" class="software-btn-download" data-sr-call="openSoftwareDownloadModal" data-sr-args='["terminal"]' title="Download Cloud Terminal Agent">
+                                        <span>Download Agent 📥</span>
+                                    </button>
+                                    <a href="demo.html#software" class="btn-live-preview software-btn-sim" title="Monitor Simulator">
+                                        <span>Sandbox ⚡</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                
+
+<!-- ===== Universal White-Label Platforms (S&R public platforms) ===== -->
+                    <div class="col-12 software-grid-item" data-category="platforms">
+                        <div class="sr-platforms-heading">
+                            <span class="sr-platforms-eyebrow">S&amp;R UNIVERSAL PLATFORMS • WHITE-LABEL</span>
+                            <h3 class="sr-platforms-title">White-Label Platforms Ready for Your Organization</h3>
+                            <p class="sr-platforms-sub">Complete software engines built and operated in live production in the Netherlands, now available for any community, clinic, or bakery worldwide — under your brand, logo, and language.</p>
+                            <div class="sr-platforms-calc-cta">
+                                <a href="../whitelabel-calculator.html" class="sr-platforms-calc-btn">
+                                    <span>🧮 Instant White-Label License Calculator &amp; Quote (PDF)</span>
+                                    <span>→</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 7. S&R CivicSync -->
+                    <div class="col-lg-4 col-md-6 software-grid-item" data-category="platforms">
+                        <div class="founder-editorial-card h-100 p-4 d-flex flex-column justify-content-between software-product-card software-product-card--platform">
+                            <div>
+                                <div class="sr-platform-cover">
+                                    <img src="../assets/work-civicsync-hero.webp" alt="S&amp;R CivicSync - Communities & Organizations Platform" loading="lazy" decoding="async">
+                                    <span class="sr-platform-flag">Flagship Model: Syrian Community in NL</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <span class="software-card-icon">🌐</span>
+                                    <span class="status-badge status-completed software-card-badge">Civic Tech • White-Label</span>
+                                </div>
+                                <h4 class="text-white fw-bold mb-1 software-card-title">S&amp;R CivicSync™</h4>
+                                <div class="text-caption text-white-64 font-latin mb-2 software-card-ver">
+                                    Web (Next.js) • iOS &amp; Android (Expo) • AR / NL / EN
+                                </div>
+                                <p class="text-white-64 software-card-desc" data-i18n="software.07.desc">
+                                    Universal platform for any community, association, or federation: custom web portal and mobile app under your identity, to manage members, events, and services with an AI legal assistant.
+                                </p>
+                                <ul class="software-card-specs">
+                                    <li>✓ Digital membership cards with instant QR verification</li>
+                                    <li>✓ Legal AI assistant (RAG) & secure document vault</li>
+                                    <li>✓ Trilingual service directory, news, events & volunteering</li>
+                                </ul>
+                            </div>
+                            <div class="pt-3 border-top border-white-10 d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                <div>
+                                    <span class="text-white fw-bold software-card-price sr-platform-price">Custom Quote</span>
+                                    <span class="text-caption text-white-64 d-block software-card-license-type">White-Label License / Org</span>
+                                </div>
+                                <div class="software-card-actions">
+                                    <button type="button" class="software-btn-download" data-sr-call="openSoftwareLiveApp" data-sr-args='["civicsync"]' title="Instant interactive launch in browser">
+                                        <span>⚡ Live Launch</span>
+                                    </button>
+                                    <a href="#work" data-sr-call="navigateToPlatformWork" data-sr-args='["civicsync"]' data-sr-prevent="1" class="btn-live-preview software-btn-sim" title="Explore full case study">
+                                        <span>📄 Case Study</span>
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="software-card-consult-bar">
+                                <button type="button" class="btn-consult-advisor btn-advisor-salim" data-sr-call="openExecutiveContactModal" data-sr-args='["systems", "S&R CivicSync - Demo Request"]' title="Request a demo with Eng. Mohammad Salim Aziza">
+                                    <span class="advisor-dot"></span>
+                                    <span>💬 Request Demo (Eng. Salim)</span>
+                                </button>
+                                <button type="button" class="btn-consult-email" data-sr-call="sendDirectInfoEmail" data-sr-args='["S&R CivicSync"]' title="Send direct email to info@sr-coresync.com">
+                                    <span>📧 Email info</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 8. S&R HealthBridge -->
+                    <div class="col-lg-4 col-md-6 software-grid-item" data-category="platforms">
+                        <div class="founder-editorial-card h-100 p-4 d-flex flex-column justify-content-between software-product-card software-product-card--platform">
+                            <div>
+                                <div class="sr-platform-cover">
+                                    <img src="../assets/work-healthbridge-hero.webp" alt="S&amp;R HealthBridge - Clinic & Telehealth Ecosystem" loading="lazy" decoding="async">
+                                    <span class="sr-platform-flag">Flagship Model: HealthBridge Europe</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <span class="software-card-icon">🏥</span>
+                                    <span class="status-badge status-completed software-card-badge">HealthTech • GDPR</span>
+                                </div>
+                                <h4 class="text-white fw-bold mb-1 software-card-title">S&amp;R HealthBridge™</h4>
+                                <div class="text-caption text-white-64 font-latin mb-2 software-card-ver">
+                                    Web + PWA • WebRTC • iDEAL / SEPA • AR / NL / EN
+                                </div>
+                                <p class="text-white-64 software-card-desc" data-i18n="software.08.desc">
+                                    Cloud ecosystem for any clinic, medical network, or telehealth center: video consultations, appointments, e-pharmacy, and patient/doctor portals with full GDPR compliance.
+                                </p>
+                                <ul class="software-card-specs">
+                                    <li>✓ 16 medical departments & AI health assistant</li>
+                                    <li>✓ Medication reminders & drug interaction checker</li>
+                                    <li>✓ MFA authentication, audit logs & GDPR privacy tools</li>
+                                </ul>
+                            </div>
+                            <div class="pt-3 border-top border-white-10 d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                <div>
+                                    <span class="text-white fw-bold software-card-price sr-platform-price">Custom Quote</span>
+                                    <span class="text-caption text-white-64 d-block software-card-license-type">White-Label License / Clinic</span>
+                                </div>
+                                <div class="software-card-actions">
+                                    <button type="button" class="software-btn-download" data-sr-call="openSoftwareLiveApp" data-sr-args='["healthbridge"]' title="Instant interactive launch in browser">
+                                        <span>⚡ Live Launch</span>
+                                    </button>
+                                    <a href="#work" data-sr-call="navigateToPlatformWork" data-sr-args='["healthbridge"]' data-sr-prevent="1" class="btn-live-preview software-btn-sim" title="Explore full case study">
+                                        <span>📄 Case Study</span>
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="software-card-consult-bar">
+                                <button type="button" class="btn-consult-advisor btn-advisor-salim" data-sr-call="openExecutiveContactModal" data-sr-args='["systems", "S&R HealthBridge - Demo Request"]' title="Request a demo with Eng. Mohammad Salim Aziza">
+                                    <span class="advisor-dot"></span>
+                                    <span>💬 Request Demo (Eng. Salim)</span>
+                                </button>
+                                <button type="button" class="btn-consult-email" data-sr-call="sendDirectInfoEmail" data-sr-args='["S&R HealthBridge"]' title="Send direct email to info@sr-coresync.com">
+                                    <span>📧 Email info</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 9. S&R OmniBakery -->
+                    <div class="col-lg-4 col-md-6 software-grid-item" data-category="platforms">
+                        <div class="founder-editorial-card h-100 p-4 d-flex flex-column justify-content-between software-product-card software-product-card--platform">
+                            <div>
+                                <div class="sr-platform-cover">
+                                    <img src="../assets/work-omnibakery-hero.webp" alt="S&amp;R OmniBakery - Bakery & Logistics ERP" loading="lazy" decoding="async">
+                                    <span class="sr-platform-flag">Flagship Model: Queen Bakery — NL</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <span class="software-card-icon">🥖</span>
+                                    <span class="status-badge status-completed software-card-badge">Bakery ERP • Fleet</span>
+                                </div>
+                                <h4 class="text-white fw-bold mb-1 software-card-title">S&amp;R OmniBakery™</h4>
+                                <div class="text-caption text-white-64 font-latin mb-2 software-card-ver">
+                                    Cloud POS • Driver Web App • HACCP • BTW 9% / 21%
+                                </div>
+                                <p class="text-white-64 software-card-desc" data-i18n="software.09.desc">
+                                    Complete ERP for any bakery or chain: cloud POS, production & oven scheduling, inventory, and driver app with route optimization & proof of delivery.
+                                </p>
+                                <ul class="software-card-specs">
+                                    <li>✓ 3 operating profiles: Oriental • Turkish • European Artisan</li>
+                                    <li>✓ Google Maps routing & digital proof of delivery</li>
+                                    <li>✓ BTW 9% / 21% invoicing & HACCP allergen labeling</li>
+                                </ul>
+                            </div>
+                            <div class="pt-3 border-top border-white-10 d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                <div>
+                                    <span class="text-white fw-bold software-card-price sr-platform-price">Custom Quote</span>
+                                    <span class="text-caption text-white-64 d-block software-card-license-type">White-Label License / Bakery</span>
+                                </div>
+                                <div class="software-card-actions">
+                                    <button type="button" class="software-btn-download" data-sr-call="openSoftwareLiveApp" data-sr-args='["omnibakery"]' title="Instant interactive launch in browser">
+                                        <span>⚡ Live Launch</span>
+                                    </button>
+                                    <a href="#work" data-sr-call="navigateToPlatformWork" data-sr-args='["omnibakery"]' data-sr-prevent="1" class="btn-live-preview software-btn-sim" title="Explore full case study">
+                                        <span>📄 Case Study</span>
+                                    </a>
+                                </div>
+                            </div>
+                            
+                            <div class="software-card-consult-bar">
+                                <button type="button" class="btn-consult-advisor btn-advisor-salim" data-sr-call="openExecutiveContactModal" data-sr-args='["systems", "S&R OmniBakery - Demo Request"]' title="System, POS & fleet with Eng. Mohammad Salim Aziza">
+                                    <span class="advisor-dot"></span>
+                                    <span>💻 System (Eng. Salim)</span>
+                                </button>
+                                <button type="button" class="btn-consult-advisor btn-advisor-raed" data-sr-call="openExecutiveContactModal" data-sr-args='["accounting", "S&R OmniBakery - Billing & Taxes"]' title="Invoicing & BTW tax compliance with Mr. Mohammad Raed Kaaka">
+                                    <span class="advisor-dot"></span>
+                                    <span>📊 Tax & ERP (Mr. Raed)</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+</div>
+
+                <!-- Dedicated Architect's Software Lab & Commercial Releases -->
+                <div class="software-architect-lab" id="softwareArchitectLab">
+                    <div class="row align-items-center g-4">
+                        <div class="col-lg-7">
+                            <div class="lab-badge">
+                                <span>🚀 FOUNDER'S LAB &amp; COMMERCIAL DISTRIBUTION PORTAL</span>
+                            </div>
+                            <h3 class="lab-title">
+                                Have Proprietary Software or Systems You Want to License &amp; Distribute Commercially?
+                            </h3>
+                            <p class="lab-desc">
+                                S&R CoreSync delivers an enterprise-grade commercialization infrastructure engineered for software architects and senior engineers. Deploy your standalone desktop tools, APIs, and SaaS projects under our verified legal framework, cryptographic licensing keys, automated SEPA &amp; iDEAL billing, and European enterprise compliance.
+                            </p>
+                            <div class="lab-pipeline-grid">
+                                <div class="pipeline-card">
+                                    <span class="p-icon">🔒</span>
+                                    <div class="p-title">Hardware-Bound Licensing</div>
+                                    <div class="p-desc">Automated offline node-locking &amp; subscription token validation.</div>
+                                </div>
+                                <div class="pipeline-card">
+                                    <span class="p-icon">💳</span>
+                                    <div class="p-title">Automated Billing &amp; VAT</div>
+                                    <div class="p-desc">Global payment settlement via SEPA, iDEAL, and credit cards with 21% BTW handling.</div>
+                                </div>
+                                <div class="pipeline-card">
+                                    <span class="p-icon">🌐</span>
+                                    <div class="p-title">High-Availability Hosting</div>
+                                    <div class="p-desc">Fast redundant download mirrors across Amsterdam and Frankfurt clusters.</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-5">
+                            <div class="lab-action-box">
+                                <div class="lab-action-badge">Exclusive Partner Program</div>
+                                <h4 class="text-white fw-bold mb-2">Publish &amp; Monetize Your Software</h4>
+                                <p class="text-white-64 mb-4 lab-action-desc">
+                                    Connect directly with Lead Systems Architect Eng. Salim Aziza to review your system, define commercial licensing tiers, and publish it on our marketplace.
+                                </p>
+                                <div class="d-flex flex-column gap-3">
+                                    <button type="button" class="tf-btn w-100 justify-content-center" data-sr-call="openExecutiveBookingModal" data-sr-args='["dev"]'>
+                                        <span>Apply to Publish Your Software Project ←</span>
+                                    </button>
+                                    <a href="demo.html#software" class="btn-live-preview w-100 justify-content-center btn-live-preview--pad">
+                                        <span>Test Interactive Software Simulator ⚡</span>
+                                    </a>
+                                </div>
+                                <div class="text-center mt-3 text-caption text-white-64">
+                                    Strict NDAs, full IP ownership protection &amp; transparent revenue share.
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
-                <div class="sp-tabs" role="tablist"><button type="button" class="sp-tab is-active" role="tab"
-                        data-key="store" id="sp-tab-store" aria-controls="sp-panel-store" aria-selected="true"><span>سوق
-                            البرمجيات</span></button><button type="button" class="sp-tab" role="tab" data-key="wl"
-                        id="sp-tab-wl" aria-controls="sp-panel-wl" aria-selected="false" tabindex="-1"><span>ترخيص
-                            White-Label</span></button><button type="button" class="sp-tab" role="tab" data-key="lab"
-                        id="sp-tab-lab" aria-controls="sp-panel-lab" aria-selected="false" tabindex="-1"><span>المختبر
-                            والشراكات</span></button></div>
-                <div class="sp-panel" id="sp-panel-store" role="tabpanel" aria-labelledby="sp-tab-store">
-                    <div class="software-filter-bar">
-                        <button type="button" class="software-filter-pill active"
-                            data-sr-call="filterSoftwareMarketplace" data-sr-args='["all"]' data-sr-this="last">
-                            <span>🗂️ جميع البرمجيات والأنظمة</span>
-                            <span class="pill-count">9 منتجات</span>
-                        </button>
-                        <button type="button" class="software-filter-pill software-filter-pill--platforms"
-                            data-sr-call="filterSoftwareMarketplace" data-sr-args='["platforms"]' data-sr-this="last">
-                            <span>🏛️ منصات الهوية المؤسسية الجاهزة للترخيص</span>
-                            <span class="pill-count">3 منصات</span>
-                        </button>
-                        <button type="button" class="software-filter-pill" data-sr-call="filterSoftwareMarketplace"
-                            data-sr-args='["accounting"]' data-sr-this="last">
-                            <span>📊 الحلول المحاسبية والمالية المستقلة</span>
-                            <span class="pill-count">3 حلول</span>
-                        </button>
-                        <button type="button" class="software-filter-pill" data-sr-call="filterSoftwareMarketplace"
-                            data-sr-args='["developer"]' data-sr-this="last">
-                            <span>💻 برمجيات المطورين والسحابة وحزم البرمجة</span>
-                            <span class="pill-count">3 أدوات</span>
-                        </button>
-                        <button type="button" class="software-filter-pill" data-sr-call="filterSoftwareMarketplace"
-                            data-sr-args='["lab"]' data-sr-this="last">
-                            <span>🚀 مختبر مشاريع المؤسس م. سليم</span>
-                            <span class="pill-count">حصري</span>
-                        </button>
-                    </div>
-                    <div class="row g-4 mb-4" id="softwareGridContainer">
 
-                        <!-- 1. S&R TaxSync Desktop -->
-                        <div class="col-lg-4 col-md-6 software-grid-item" data-category="accounting">
-                            <div
-                                class="founder-editorial-card h-100 p-4 d-flex flex-col justify-content-between software-product-card software-product-card--featured">
-                                <div>
-                                    <div class="d-flex justify-content-between align-items-center mb-3">
-                                        <span class="software-card-icon">💻</span>
-                                        <span class="status-badge status-completed software-card-badge">الأكثر طلباً ★ •
-                                            Offline Desktop</span>
-                                    </div>
-                                    <h4 class="text-white fw-bold mb-1 software-card-title">S&R TaxSync Desktop</h4>
-                                    <div class="text-caption text-white-64 font-latin mb-2 software-card-ver">
-                                        v2.4 Pro • Windows 11/10 (64-bit) &amp; macOS
-                                    </div>
-                                    <p class="text-white-64 software-card-desc" data-i18n="software.01.desc">
-                                        برنامج سطح مكتب محاسبي وضريبي مستقل يعمل أوفلاين لحساب ضريبة BTW/VAT 21% و 9%
-                                        وإصدار
-                                        إقرارات XML لمصلحة الضرائب الهولندية والخليجية وفق معايير Belastingdienst.
-                                    </p>
-                                    <ul class="software-card-specs">
-                                        <li>✓ تشفير البيانات والعمليات محلياً دون اتصال</li>
-                                        <li>✓ توليد وتصدير إقرارات XML الضريبية المعتمدة</li>
-                                        <li>✓ طباعة فواتير رسمية متوافقة مع معيار EN 16931</li>
-                                    </ul>
-                                </div>
-                                <div
-                                    class="pt-3 border-top border-white-10 d-flex align-items-center justify-content-between flex-wrap gap-2">
-                                    <div>
-                                        <span class="text-white font-latin fw-bold software-card-price">€ 189</span>
-                                        <span
-                                            class="text-caption text-white-64 d-block software-card-license-type">ترخيص
-                                            سنوي / جهاز</span>
-                                    </div>
-                                    <div class="software-card-actions">
-                                        <button type="button" class="software-btn-download"
-                                            data-sr-call="openSoftwareLiveApp" data-sr-args='["taxsync"]'
-                                            title="تشغيل فوري سحابي داخل المتصفح">
-                                            <span>⚡ تشغيل فوري</span>
-                                        </button>
-                                        <a href="downloads/SR-TaxSync-Web-App.html" download="SR-TaxSync-Web-App.html"
-                                            class="tf-btn software-btn-sim"
-                                            title="تحميل التطبيق للتشغيل أوفلاين بدون نت">
-                                            <span>أوفلاين 📥</span>
-                                        </a>
-                                        <a href="https://wa.me/31618111116?text=مرحباً%20مهندس%20سليم%20وأستاذ%20رائد،%20أود%20الاستفسار%20عن%20ترخيص%20برنامج%20S%26R%20TaxSync%20Desktop%20لشركتنا"
-                                            target="_blank" rel="noopener noreferrer" class="software-btn-wa"
-                                            title="استفسار مباشر عن ترخيص TaxSync عبر واتساب">
-                                            <span>واتساب 💬</span>
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- 2. S&R CloudPOS Connector -->
-                        <div class="col-lg-4 col-md-6 software-grid-item" data-category="accounting">
-                            <div
-                                class="founder-editorial-card h-100 p-4 d-flex flex-col justify-content-between software-product-card software-product-card--green">
-                                <div>
-                                    <div class="d-flex justify-content-between align-items-center mb-3">
-                                        <span class="software-card-icon">⚡</span>
-                                        <span class="status-badge software-card-badge--green">نقاط البيع • POS
-                                            Agent</span>
-                                    </div>
-                                    <h4 class="text-white fw-bold mb-1 software-card-title">S&R CloudPOS Connector</h4>
-                                    <div class="text-caption text-white-64 font-latin mb-2 software-card-ver">
-                                        v3.1 Agent Service • Windows POS Terminal
-                                    </div>
-                                    <p class="text-white-64 software-card-desc" data-i18n="software.02.desc">
-                                        وسيط برمجي خفيف يربط كاشيرات ونقاط بيع المتاجر والمطاعم بنظام الـ ERP السحابي
-                                        لمزامنة حركة المخزون والسيولة النقدية دون تغيير الأجهزة القائمة.
-                                    </p>
-                                    <ul class="software-card-specs">
-                                        <li>✓ تكامل مع طابعات الإيصالات الحرارية والباركود</li>
-                                        <li>✓ تخزين ومبيعات أوفلاين واسترجاع تلقائي</li>
-                                        <li>✓ تسوية نقدية وجرد لحظي بنهاية كل وردية</li>
-                                    </ul>
-                                </div>
-                                <div
-                                    class="pt-3 border-top border-white-10 d-flex align-items-center justify-content-between flex-wrap gap-2">
-                                    <div>
-                                        <span class="text-white font-latin fw-bold software-card-price--green">€
-                                            25</span>
-                                        <span
-                                            class="text-caption text-white-64 d-block software-card-license-type">شهرياً
-                                            /
-                                            نقطة بيع</span>
-                                    </div>
-                                    <div class="software-card-actions">
-                                        <button type="button" class="software-btn-download"
-                                            data-sr-call="openSoftwareLiveApp" data-sr-args='["cloudpos"]'
-                                            title="تشغيل محطة الكاشير ونقاط البيع في المتصفح">
-                                            <span>⚡ تشغيل فوري</span>
-                                        </button>
-                                        <a href="downloads/SR-CloudPOS-Terminal.html"
-                                            download="SR-CloudPOS-Terminal.html" class="tf-btn software-btn-sim"
-                                            title="تحميل محطة الكاشير للتشغيل أوفلاين">
-                                            <span>أوفلاين 📥</span>
-                                        </a>
-                                        <a href="https://wa.me/31618111116?text=مرحباً%20مهندس%20سليم%20وأستاذ%20رائد،%20أود%20الاستفسار%20عن%20ربط%20نقاط%20البيع%20CloudPOS%20Connector%20بفروعنا"
-                                            target="_blank" rel="noopener noreferrer" class="software-btn-wa"
-                                            title="استفسار مباشر عن CloudPOS عبر واتساب">
-                                            <span>واتساب 💬</span>
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- 3. S&R FlowScan AI Mobile -->
-                        <div class="col-lg-4 col-md-6 software-grid-item" data-category="accounting">
-                            <div
-                                class="founder-editorial-card h-100 p-4 d-flex flex-col justify-content-between software-product-card software-product-card--blue">
-                                <div>
-                                    <div class="d-flex justify-content-between align-items-center mb-3">
-                                        <span class="software-card-icon">📱</span>
-                                        <span class="status-badge software-card-badge--blue">مسح ضوئي ذكي • Mobile OCR
-                                            AI</span>
-                                    </div>
-                                    <h4 class="text-white fw-bold mb-1 software-card-title">S&R FlowScan AI Mobile</h4>
-                                    <div class="text-caption text-white-64 font-latin mb-2 software-card-ver">
-                                        v1.8 AI Engine • iOS 17+ &amp; Android 14+ PWA
-                                    </div>
-                                    <p class="text-white-64 software-card-desc" data-i18n="software.03.desc">
-                                        تطبيق هاتف ذكي للمسح الضوئي الذكي للإيصالات والفواتير الورقية بالكاميرا واستخراج
-                                        بيانات الضريبة والمبالغ آلياً وترحيلها لحظياً للـ ERP.
-                                    </p>
-                                    <ul class="software-card-specs">
-                                        <li>✓ استخراج ضوئي OCR بدقة 99.4%</li>
-                                        <li>✓ فرز آلي لمصاريف التشغيل والوقود</li>
-                                        <li>✓ مزامنة سحابية مع لوحة تحكم الإدارة</li>
-                                    </ul>
-                                </div>
-                                <div
-                                    class="pt-3 border-top border-white-10 d-flex align-items-center justify-content-between flex-wrap gap-2">
-                                    <div>
-                                        <span class="text-white font-latin fw-bold software-card-price--blue">€
-                                            9.99</span>
-                                        <span
-                                            class="text-caption text-white-64 d-block software-card-license-type">شهرياً
-                                            /
-                                            مستخدم</span>
-                                    </div>
-                                    <div class="software-card-actions">
-                                        <button type="button" class="software-btn-download"
-                                            data-sr-call="openSoftwareLiveApp" data-sr-args='["flowscan", "mobile"]'
-                                            title="تشغيل ماسح الإيصالات الذكي في المتصفح">
-                                            <span>⚡ تشغيل فوري</span>
-                                        </button>
-                                        <a href="downloads/SR-FlowScan-Mobile-App.html"
-                                            download="SR-FlowScan-Mobile-App.html" class="tf-btn software-btn-sim"
-                                            title="تحميل تطبيق الهاتف للتشغيل أوفلاين">
-                                            <span>أوفلاين 📥</span>
-                                        </a>
-                                        <a href="https://wa.me/31618111116?text=مرحباً%20مهندس%20سليم%20وأستاذ%20رائد،%20أود%20الاستفسار%20عن%20حزمة%20تطبيق%20FlowScan%20AI%20Mobile%20لإدارة%20فواتيرنا"
-                                            target="_blank" rel="noopener noreferrer" class="software-btn-wa"
-                                            title="استفسار مباشر عن FlowScan AI عبر واتساب">
-                                            <span>واتساب 💬</span>
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- 4. S&R Financial AI SDK -->
-                        <div class="col-lg-4 col-md-6 software-grid-item" data-category="developer">
-                            <div
-                                class="founder-editorial-card h-100 p-4 d-flex flex-col justify-content-between software-product-card">
-                                <div>
-                                    <div class="d-flex justify-content-between align-items-center mb-3">
-                                        <span class="software-card-icon">🧩</span>
-                                        <span class="status-badge software-card-badge">للمطورين والشركات • Developer
-                                            SDK</span>
-                                    </div>
-                                    <h4 class="text-white fw-bold mb-1 software-card-title">S&R Financial AI SDK</h4>
-                                    <div class="text-caption text-white-64 font-latin mb-2 software-card-ver">
-                                        v1.2 Dev • Python / Node.js / C# / REST
-                                    </div>
-                                    <p class="text-white-64 software-card-desc" data-i18n="software.04.desc">
-                                        مكتبة برمجية للمطورين والشركات لدمج خوارزميات التنبؤ المالي والفوترة والامتثال
-                                        في
-                                        تطبيقاتهم الخاصة بسهولة وسرعة فائقة.
-                                    </p>
-                                    <ul class="software-card-specs">
-                                        <li>✓ حزم جاهزة لـ Node.js (npm) و Python (pip)</li>
-                                        <li>✓ خوارزميات تنبؤ بالسيولة ومطابقة الفواتير بالـ AI</li>
-                                        <li>✓ توثيق برمجي كامل مع أمثلة تشغيل فورية</li>
-                                    </ul>
-                                </div>
-                                <div
-                                    class="pt-3 border-top border-white-10 d-flex align-items-center justify-content-between flex-wrap gap-2">
-                                    <div>
-                                        <span class="text-white font-latin fw-bold software-card-price">€ 99</span>
-                                        <span
-                                            class="text-caption text-white-64 d-block software-card-license-type">شهرياً
-                                            (50k API Calls)</span>
-                                    </div>
-                                    <div class="software-card-actions">
-                                        <button type="button" class="software-btn-download"
-                                            data-sr-call="openSoftwareLiveApp" data-sr-args='["sdk"]'
-                                            title="تشغيل كونسول تجربة الـ API في المتصفح">
-                                            <span>⚡ تشغيل فوري</span>
-                                        </button>
-                                        <a href="downloads/SR-Financial-AI-SDK.html" download="SR-Financial-AI-SDK.html"
-                                            class="tf-btn software-btn-sim"
-                                            title="تحميل كونسول المطورين للتشغيل أوفلاين">
-                                            <span>أوفلاين 📥</span>
-                                        </a>
-                                        <a href="https://wa.me/31618111116?text=مرحباً%20م.%20سليم،%20أود%20الاستفسار%20عن%20مكتبة%20Financial%20AI%20SDK%20وحزم%20الـ%20API%20للمطورين"
-                                            target="_blank" rel="noopener noreferrer" class="software-btn-wa"
-                                            title="استفسار مباشر عن الـ SDK عبر واتساب">
-                                            <span>واتساب 💬</span>
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- 5. S&R SecureVault B2B -->
-                        <div class="col-lg-4 col-md-6 software-grid-item" data-category="developer">
-                            <div
-                                class="founder-editorial-card h-100 p-4 d-flex flex-col justify-content-between software-product-card software-product-card--purple">
-                                <div>
-                                    <div class="d-flex justify-content-between align-items-center mb-3">
-                                        <span class="software-card-icon">🛡️</span>
-                                        <span class="status-badge software-card-badge--purple">تشفير عسكري • AES-256
-                                            GDPR</span>
-                                    </div>
-                                    <h4 class="text-white fw-bold mb-1 software-card-title">S&R SecureVault B2B</h4>
-                                    <div class="text-caption text-white-64 font-latin mb-2 software-card-ver">
-                                        v2.0 • Win Server / Linux / Cloud Docker
-                                    </div>
-                                    <p class="text-white-64 software-card-desc" data-i18n="software.05.desc">
-                                        تشفير وحماية النسخ الاحتياطية لقواعد البيانات والمستندات الحساسة بمعيار AES-256
-                                        العسكري مع خوادم معزولة في أمستردام متوافقة 100% مع قانون GDPR.
-                                    </p>
-                                    <ul class="software-card-specs">
-                                        <li>✓ تشفير وفك تشفير محلي بنقرة واحدة</li>
-                                        <li>✓ حماية متقدمة لقواعد بيانات SQL والمستندات</li>
-                                        <li>✓ أداة سطر أوامر CLI للأتمتة والنسخ المجدول</li>
-                                    </ul>
-                                </div>
-                                <div
-                                    class="pt-3 border-top border-white-10 d-flex align-items-center justify-content-between flex-wrap gap-2">
-                                    <div>
-                                        <span class="text-white font-latin fw-bold software-card-price--purple">€
-                                            49</span>
-                                        <span
-                                            class="text-caption text-white-64 d-block software-card-license-type">شهرياً
-                                            (1TB Encrypted)</span>
-                                    </div>
-                                    <div class="software-card-actions">
-                                        <button type="button" class="software-btn-download"
-                                            data-sr-call="openSoftwareLiveApp" data-sr-args='["vault"]'
-                                            title="تشغيل أداة التشفير العسكري في المتصفح">
-                                            <span>⚡ تشغيل فوري</span>
-                                        </button>
-                                        <a href="downloads/SR-SecureVault-App.html" download="SR-SecureVault-App.html"
-                                            class="tf-btn software-btn-sim" title="تحميل أداة التشفير للتشغيل أوفلاين">
-                                            <span>أوفلاين 📥</span>
-                                        </a>
-                                        <a href="https://wa.me/31618111116?text=مرحباً%20م.%20سليم،%20أود%20الاستفسار%20عن%20تطبيق%20SecureVault%20B2B%20لحماية%20وتشفير%20بياناتنا"
-                                            target="_blank" rel="noopener noreferrer" class="software-btn-wa"
-                                            title="استفسار مباشر عن SecureVault عبر واتساب">
-                                            <span>واتساب 💬</span>
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- 6. S&R Cloud Terminal Agent -->
-                        <div class="col-lg-4 col-md-6 software-grid-item" data-category="developer">
-                            <div
-                                class="founder-editorial-card h-100 p-4 d-flex flex-col justify-content-between software-product-card software-product-card--featured">
-                                <div>
-                                    <div class="d-flex justify-content-between align-items-center mb-3">
-                                        <span class="software-card-icon">⚙️</span>
-                                        <span class="status-badge software-card-badge">إدارة السيرفرات • DevOps
-                                            Agent</span>
-                                    </div>
-                                    <h4 class="text-white fw-bold mb-1 software-card-title">S&R Cloud Terminal Agent
-                                    </h4>
-                                    <div class="text-caption text-white-64 font-latin mb-2 software-card-ver">
-                                        v1.0 DevOps • Windows / Linux CLI
-                                    </div>
-                                    <p class="text-white-64 software-card-desc" data-i18n="software.06.desc">
-                                        وكيل سحابي متطور لمراقبة خوادم الـ Microservices وتتبع استهلاك المعالج والذاكرة
-                                        وإعادة تشغيل الخدمات تلقائياً مع تنبيهات فورية.
-                                    </p>
-                                    <ul class="software-card-specs">
-                                        <li>✓ مراقبة لحظية بنبضات الـ Heartbeat ومقاييس SLA</li>
-                                        <li>✓ استهلاك فائق الخفة للذاكرة (أقل من 15MB)</li>
-                                        <li>✓ ربط فوري ومباشر مع كلوستر أمستردام AMS-01</li>
-                                    </ul>
-                                </div>
-                                <div
-                                    class="pt-3 border-top border-white-10 d-flex align-items-center justify-content-between flex-wrap gap-2">
-                                    <div>
-                                        <span class="text-white font-latin fw-bold software-card-price">€ 39</span>
-                                        <span
-                                            class="text-caption text-white-64 d-block software-card-license-type">شهرياً
-                                            /
-                                            Cluster</span>
-                                    </div>
-                                    <div class="software-card-actions">
-                                        <button type="button" class="software-btn-download"
-                                            data-sr-call="openSoftwareLiveApp" data-sr-args='["terminal"]'
-                                            title="تشغيل مراقبة السيرفرات في المتصفح">
-                                            <span>⚡ تشغيل فوري</span>
-                                        </button>
-                                        <a href="downloads/SR-Financial-AI-SDK.html" download="SR-Financial-AI-SDK.html"
-                                            class="tf-btn software-btn-sim"
-                                            title="تحميل وكيل السيرفرات للتشغيل أوفلاين">
-                                            <span>أوفلاين 📥</span>
-                                        </a>
-                                        <a href="https://wa.me/31618111116?text=مرحباً%20م.%20سليم،%20أود%20الاستفسار%20عن%20خدمة%20Cloud%20Terminal%20DevOps%20Agent%20لإدارة%20سيرفراتنا"
-                                            target="_blank" rel="noopener noreferrer" class="software-btn-wa"
-                                            title="استفسار مباشر عن وكيل السيرفرات عبر واتساب">
-                                            <span>واتساب 💬</span>
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-
-
-                        <!-- ===== منصات S&R العامة القابلة للترخيص (Universal White-Label Platforms) ===== -->
-
-                        <!-- 7. S&R CivicSync -->
-                        <div class="col-lg-4 col-md-6 software-grid-item" data-category="platforms">
-                            <div
-                                class="founder-editorial-card h-100 p-4 d-flex flex-column justify-content-between software-product-card software-product-card--platform">
-                                <div>
-                                    <div class="sr-platform-cover">
-                                        <img src="./assets/work-civicsync-hero.webp" alt="S&amp;R CivicSync - منصة الجاليات والمنظمات"
-                                            loading="lazy" decoding="async">
-                                        <span class="sr-platform-flag">النموذج الرائد: الجالية السورية في هولندا</span>
-                                    </div>
-                                    <div class="d-flex justify-content-between align-items-center mb-3">
-                                        <span class="software-card-icon">🌐</span>
-                                        <span class="status-badge status-completed software-card-badge">Civic Tech •
-                                            White-Label</span>
-                                    </div>
-                                    <h4 class="text-white fw-bold mb-1 software-card-title">S&amp;R CivicSync™</h4>
-                                    <div class="text-caption text-white-64 font-latin mb-2 software-card-ver">
-                                        Web (Next.js) • iOS &amp; Android (Expo) • AR / NL / EN
-                                    </div>
-                                    <p class="text-white-64 software-card-desc" data-i18n="software.07.desc">
-                                        منظومة عامة لأي جالية أو جمعية أو اتحاد: بوابة ويب وتطبيق موبايل بهويتك، لإدارة
-                                        الأعضاء والفعاليات والخدمات مع مساعد ذكاء اصطناعي للأسئلة القانونية والإدارية.
-                                    </p>
-                                    <ul class="software-card-specs">
-                                        <li>✓ بطاقات عضوية رقمية مع رمز QR للتحقق الفوري</li>
-                                        <li>✓ مساعد AI قانوني (RAG) وخزانة مستندات آمنة</li>
-                                        <li>✓ دليل خدمات وأخبار وفعاليات وتطوع بثلاث لغات</li>
-                                    </ul>
-                                </div>
-                                <div
-                                    class="pt-3 border-top border-white-10 d-flex align-items-center justify-content-between flex-wrap gap-2">
-                                    <div>
-                                        <span class="text-white fw-bold software-card-price sr-platform-price">عرض سعر
-                                            مخصص</span>
-                                        <span class="text-caption text-white-64 d-block software-card-license-type">ترخيص
-                                            White-Label / جهة</span>
-                                    </div>
-                                    <div class="software-card-actions">
-                                        <a href="./whitelabel-calculator.html?platform=civicsync"
-                                            class="btn-live-preview software-btn-sim software-btn-calc"
-                                            title="حساب تكلفة ترخيص CivicSync الفورية">
-                                            <span>حساب السعر 🧮</span>
-                                        </a>
-                                        <button type="button" class="software-btn-download" data-sr-call="openSoftwareLiveApp"
-                                            data-sr-args='["civicsync"]' title="تشغيل فوري تفاعلي في المتصفح">
-                                            <span>⚡ تشغيل فوري</span>
-                                        </button>
-                                        <a href="#work" data-sr-call="navigateToPlatformWork" data-sr-args='["civicsync"]' data-sr-prevent
-                                            class="btn-live-preview software-btn-sim" title="استعراض دراسة الحالة الكاملة">
-                                            <span>📄 دراسة الحالة</span>
-                                        </a>
-                                    </div>
-                                </div>
-                                <div class="software-card-consult-bar">
-                                    <button type="button" class="btn-consult-advisor btn-advisor-salim"
-                                        data-sr-call="openExecutiveContactModal"
-                                        data-sr-args='["systems", "S&R CivicSync - طلب عرض توضيحي"]'
-                                        title="طلب عرض توضيحي مع م. محمد سليم عزيزة">
-                                        <span class="advisor-dot"></span>
-                                        <span>💬 طلب عرض توضيحي (م. سليم)</span>
-                                    </button>
-                                    <button type="button" class="btn-consult-email" data-sr-call="sendDirectInfoEmail"
-                                        data-sr-args='["S&R CivicSync"]' title="إرسال إيميل فوري إلى info@sr-coresync.com">
-                                        <span>📧 إيميل info</span>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- 8. S&R HealthBridge -->
-                        <div class="col-lg-4 col-md-6 software-grid-item" data-category="platforms">
-                            <div
-                                class="founder-editorial-card h-100 p-4 d-flex flex-column justify-content-between software-product-card software-product-card--platform">
-                                <div>
-                                    <div class="sr-platform-cover">
-                                        <img src="./assets/work-healthbridge-hero.webp"
-                                            alt="S&amp;R HealthBridge - منظومة العيادات والطب عن بعد" loading="lazy" decoding="async">
-                                        <span class="sr-platform-flag">النموذج الرائد: HealthBridge Europe</span>
-                                    </div>
-                                    <div class="d-flex justify-content-between align-items-center mb-3">
-                                        <span class="software-card-icon">🏥</span>
-                                        <span class="status-badge status-completed software-card-badge">HealthTech •
-                                            GDPR</span>
-                                    </div>
-                                    <h4 class="text-white fw-bold mb-1 software-card-title">S&amp;R HealthBridge™</h4>
-                                    <div class="text-caption text-white-64 font-latin mb-2 software-card-ver">
-                                        Web + PWA • WebRTC • iDEAL / SEPA • AR / NL / EN
-                                    </div>
-                                    <p class="text-white-64 software-card-desc" data-i18n="software.08.desc">
-                                        منظومة سحابية لأي عيادة أو شبكة أطباء أو مركز طبي: استشارات فيديو، مواعيد، صيدلية
-                                        إلكترونية، ولوحات للمريض والطبيب والإدارة مع امتثال كامل لـ GDPR.
-                                    </p>
-                                    <ul class="software-card-specs">
-                                        <li>✓ 16 قسماً طبياً ومساعد صحي بالذكاء الاصطناعي</li>
-                                        <li>✓ تذكير بالأدوية وفحص التداخلات الدوائية</li>
-                                        <li>✓ مصادقة MFA وسجل تدقيق وأدوات خصوصية GDPR</li>
-                                    </ul>
-                                </div>
-                                <div
-                                    class="pt-3 border-top border-white-10 d-flex align-items-center justify-content-between flex-wrap gap-2">
-                                    <div>
-                                        <span class="text-white fw-bold software-card-price sr-platform-price">عرض سعر
-                                            مخصص</span>
-                                        <span class="text-caption text-white-64 d-block software-card-license-type">ترخيص
-                                            White-Label / عيادة أو شبكة</span>
-                                    </div>
-                                    <div class="software-card-actions">
-                                        <a href="./whitelabel-calculator.html?platform=healthbridge"
-                                            class="btn-live-preview software-btn-sim software-btn-calc"
-                                            title="حساب تكلفة ترخيص HealthBridge الفورية">
-                                            <span>حساب السعر 🧮</span>
-                                        </a>
-                                        <button type="button" class="software-btn-download" data-sr-call="openSoftwareLiveApp"
-                                            data-sr-args='["healthbridge"]' title="تشغيل فوري تفاعلي في المتصفح">
-                                            <span>⚡ تشغيل فوري</span>
-                                        </button>
-                                        <a href="#work" data-sr-call="navigateToPlatformWork" data-sr-args='["healthbridge"]' data-sr-prevent
-                                            class="btn-live-preview software-btn-sim" title="استعراض دراسة الحالة الكاملة">
-                                            <span>📄 دراسة الحالة</span>
-                                        </a>
-                                    </div>
-                                </div>
-                                <div class="software-card-consult-bar">
-                                    <button type="button" class="btn-consult-advisor btn-advisor-salim"
-                                        data-sr-call="openExecutiveContactModal"
-                                        data-sr-args='["systems", "S&R HealthBridge - طلب عرض توضيحي"]'
-                                        title="طلب عرض توضيحي مع م. محمد سليم عزيزة">
-                                        <span class="advisor-dot"></span>
-                                        <span>💬 طلب عرض توضيحي (م. سليم)</span>
-                                    </button>
-                                    <button type="button" class="btn-consult-email" data-sr-call="sendDirectInfoEmail"
-                                        data-sr-args='["S&R HealthBridge"]' title="إرسال إيميل فوري إلى info@sr-coresync.com">
-                                        <span>📧 إيميل info</span>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- 9. S&R OmniBakery -->
-                        <div class="col-lg-4 col-md-6 software-grid-item" data-category="platforms">
-                            <div
-                                class="founder-editorial-card h-100 p-4 d-flex flex-column justify-content-between software-product-card software-product-card--platform">
-                                <div>
-                                    <div class="sr-platform-cover">
-                                        <img src="./assets/work-omnibakery-hero.webp"
-                                            alt="S&amp;R OmniBakery - منظومة ERP للمخابز والتوزيع" loading="lazy" decoding="async">
-                                        <span class="sr-platform-flag">النموذج الرائد: مخبز الملكة — هولندا</span>
-                                    </div>
-                                    <div class="d-flex justify-content-between align-items-center mb-3">
-                                        <span class="software-card-icon">🥖</span>
-                                        <span class="status-badge status-completed software-card-badge">Bakery ERP •
-                                            Fleet</span>
-                                    </div>
-                                    <h4 class="text-white fw-bold mb-1 software-card-title">S&amp;R OmniBakery™</h4>
-                                    <div class="text-caption text-white-64 font-latin mb-2 software-card-ver">
-                                        Cloud POS • Driver Web App • HACCP • BTW 9% / 21%
-                                    </div>
-                                    <p class="text-white-64 software-card-desc" data-i18n="software.09.desc">
-                                        منظومة ERP لأي مخبز أو سلسلة مخابز: كاشير سحابي، جدولة الإنتاج والأفران، المخزون،
-                                        وتطبيق للسائقين مع مسارات التوزيع وإثبات التسليم.
-                                    </p>
-                                    <ul class="software-card-specs">
-                                        <li>✓ 3 ملفات تشغيل: شرقي • تركي • أوروبي حرفي</li>
-                                        <li>✓ مسارات Google Maps وإثبات تسليم رقمي</li>
-                                        <li>✓ فوترة BTW 9% / 21% وملصقات حساسية HACCP</li>
-                                    </ul>
-                                </div>
-                                <div
-                                    class="pt-3 border-top border-white-10 d-flex align-items-center justify-content-between flex-wrap gap-2">
-                                    <div>
-                                        <span class="text-white fw-bold software-card-price sr-platform-price">عرض سعر
-                                            مخصص</span>
-                                        <span class="text-caption text-white-64 d-block software-card-license-type">ترخيص
-                                            White-Label / مخبز أو سلسلة</span>
-                                    </div>
-                                    <div class="software-card-actions">
-                                        <a href="./whitelabel-calculator.html?platform=omnibakery"
-                                            class="btn-live-preview software-btn-sim software-btn-calc"
-                                            title="حساب تكلفة ترخيص OmniBakery الفورية">
-                                            <span>حساب السعر 🧮</span>
-                                        </a>
-                                        <button type="button" class="software-btn-download" data-sr-call="openSoftwareLiveApp"
-                                            data-sr-args='["omnibakery"]' title="تشغيل فوري تفاعلي في المتصفح">
-                                            <span>⚡ تشغيل فوري</span>
-                                        </button>
-                                        <a href="#work" data-sr-call="navigateToPlatformWork" data-sr-args='["omnibakery"]' data-sr-prevent
-                                            class="btn-live-preview software-btn-sim" title="استعراض دراسة الحالة الكاملة">
-                                            <span>📄 دراسة الحالة</span>
-                                        </a>
-                                    </div>
-                                </div>
-                                <div class="software-card-consult-bar">
-                                    <button type="button" class="btn-consult-advisor btn-advisor-salim"
-                                        data-sr-call="openExecutiveContactModal"
-                                        data-sr-args='["systems", "S&R OmniBakery - طلب عرض توضيحي"]'
-                                        title="النظام ونقاط البيع والأسطول مع م. محمد سليم عزيزة">
-                                        <span class="advisor-dot"></span>
-                                        <span>💻 النظام (م. سليم)</span>
-                                    </button>
-                                    <button type="button" class="btn-consult-advisor btn-advisor-raed"
-                                        data-sr-call="openExecutiveContactModal"
-                                        data-sr-args='["accounting", "S&R OmniBakery - الفوترة والضرائب"]'
-                                        title="الفوترة وضريبة BTW مع أ. رائد كعكة">
-                                        <span class="advisor-dot"></span>
-                                        <span>📊 الضرائب (أ. رائد)</span>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div><!-- /#softwareGridContainer -->
-
-                    <!-- مختبر المؤسس وبوابة التوزيع التجاري والشراكات التقنية -->
-                    <div class="software-architect-lab" id="softwareArchitectLab">
-                        <div class="lab-header text-center mb-4">
-                            <div class="lab-badge">
-                                <span class="sr-pulse-dot"></span>
-                                <span>🚀 مختبر المؤسس وبوابة التوزيع التجاري والشراكات التقنية</span>
-                            </div>
-                            <h3 class="lab-title">
-                                هل لديك برمجيات أو أنظمة خاصة تريد ترخيصها وتوزيعها تجارياً؟
-                            </h3>
-                            <p class="lab-desc mx-auto">
-                                تُقدّم S&amp;R CoreSync بنية تحتية للتوزيع التجاري بمستوى المؤسسات، مصمّمة لمهندسي البرمجيات وكبار المطورين. انشر أدواتك المستقلة وواجهاتك البرمجية ومشاريعك السحابية داخل إطارنا القانوني الموثّق: حماية التراخيص وربطها بالعتاد، وفوترة آلية عبر SEPA وiDEAL وضريبة BTW، واستضافة عالية التوافر.
-                            </p>
-                        </div>
-
-                        <div class="lab-pipeline-grid mb-4">
-                            <div class="pipeline-card">
-                                <span class="p-icon">🔒</span>
-                                <div class="p-title">ترخيص مشفّر مرتبط بالعتاد</div>
-                                <div class="p-desc">قفل آلي دون اتصال، وربط الترخيص بمعرف الجهاز (Hardware Fingerprint)، وتوليد مفاتيح ترخيص مشفرة 256-bit ضد القرصنة وإعادة الاستخدام.</div>
-                            </div>
-                            <div class="pipeline-card">
-                                <span class="p-icon">💳</span>
-                                <div class="p-title">فوترة أوروبية وضريبة آلية</div>
-                                <div class="p-desc">تحصيل عالمي آمن عبر SEPA وiDEAL وبطاقات الائتمان، مع معالجة ضريبة BTW الهولندية (21% / 9%) وإصدار فواتير UBL رقمية معتمدة ضريبياً.</div>
-                            </div>
-                            <div class="pipeline-card">
-                                <span class="p-icon">🌐</span>
-                                <div class="p-title">استضافة سحابية عالية التوافر</div>
-                                <div class="p-desc">شبكة مرايا تنزيل سريعة ومتكرّرة في عنقودَي أمستردام (AMS-IX) وفرانكفورت، مع تحديثات تلقائية آمنة وضمان جاهزية 99.9%.</div>
-                            </div>
-                        </div>
-
-                        <div class="lab-action-box">
-                            <div class="row align-items-center g-3">
-                                <div class="col-lg-7">
-                                    <div class="lab-action-badge mb-2">برنامج شركاء حصري • Partnership Ecosystem</div>
-                                    <h4 class="text-white fw-bold mb-2">انشر برمجياتك عبر منصتنا وحقّق عوائد تجارية مستدامة</h4>
-                                    <p class="text-white-64 mb-0 lab-action-desc">
-                                        تواصل مباشرة مع الإدارة الهندسية والمالية لمراجعة نظامك واعتماده، وتحديد فئات الترخيص التجاري، ونشره في سوقنا المعتمد.
-                                    </p>
-                                </div>
-                                <div class="col-lg-5">
-                                    <div class="lab-action-buttons">
-                                        <button type="button" class="tf-btn w-100 justify-content-center"
-                                            data-sr-call="openPartnerIntakeModal" data-sr-args='["salim"]'
-                                            title="مراجعة واعتماد النظام مع م. محمد سليم عزيزة">
-                                            <span>💼 تقدّم لنشر مشروعك البرمجي (م. سليم) ←</span>
-                                        </button>
-                                        <button type="button" class="btn-consult-advisor btn-advisor-raed w-100 justify-content-center"
-                                            data-sr-call="openPartnerIntakeModal" data-sr-args='["raed"]'
-                                            title="الفوترة وضريبة BTW مع أ. رائد كعكة">
-                                            <span class="advisor-dot"></span>
-                                            <span>📊 استشارة الضرائب والتراخيص (أ. رائد)</span>
-                                        </button>
-                                        <a href="demo.html#software"
-                                            class="btn-live-preview w-100 justify-content-center btn-live-preview--pad">
-                                            <span>⚡ جرّب المحاكي البرمجي التفاعلي</span>
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="text-center mt-3 text-caption text-white-64 border-top border-white-10 pt-2">
-                                🛡️ اتفاقيات سرية صارمة (NDA) • حماية كاملة للملكية الفكرية 100% • تقاسم إيرادات شفّاف وموثّق رسمياً في هولندا.
-                            </div>
-                        </div>
-                    </div>
-                </div><!-- /#sp-panel-store -->
-            </div><!-- /.container -->
+            
         </section>
