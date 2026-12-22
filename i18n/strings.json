@@ -128,7 +128,7 @@
     "sk": "info@sr-coresync.com",
     "sl": "info@sr-coresync.com",
     "sv": "info@sr-coresync.com",
-    "ckb": "",
+    "ckb": "info@sr-coresync.com",
     "fa": "info@sr-coresync.com"
   },
   "/body[0]/aside[0]/button[0]/@aria-label": {
@@ -227,7 +227,7 @@
     "sk": "WhatsApp Business",
     "sl": "WhatsApp Business",
     "sv": "WhatsApp Business",
-    "ckb": "",
+    "ckb": "بزنسی واتسئەپ (WhatsApp Business)",
     "fa": "واتس‌اپ بیزینس (WhatsApp Business)"
   },
   "/body[0]/aside[0]/div[0]/a[0]/@title": {
@@ -260,7 +260,7 @@
     "sk": "WhatsApp Business",
     "sl": "WhatsApp Business",
     "sv": "WhatsApp Business",
-    "ckb": "",
+    "ckb": "بزنسی واتسئەپ (WhatsApp Business)",
     "fa": "واتس‌اپ بیزینس (WhatsApp Business)"
   },
   "/body[0]/aside[0]/div[0]/a[1]/@aria-label": {
@@ -293,7 +293,7 @@
     "sk": "LinkedIn",
     "sl": "LinkedIn",
     "sv": "LinkedIn",
-    "ckb": "",
+    "ckb": "لینکیدئین (LinkedIn)",
     "fa": "لینکدین"
   },
   "/body[0]/aside[0]/div[0]/a[1]/@title": {
@@ -359,7 +359,7 @@
     "sk": "Facebook",
     "sl": "Facebook",
     "sv": "Facebook",
-    "ckb": "",
+    "ckb": "فەیسبووک (Facebook)",
     "fa": "فیس‌بوک"
   },
   "/body[0]/aside[0]/div[0]/a[2]/@title": {
@@ -425,7 +425,7 @@
     "sk": "Instagram",
     "sl": "Instagram",
     "sv": "Instagram",
-    "ckb": "",
+    "ckb": "ئینستاگرام (Instagram)",
     "fa": "اینستاگرام"
   },
   "/body[0]/aside[0]/div[0]/a[3]/@title": {
@@ -491,7 +491,7 @@
     "sk": "X (Twitter)",
     "sl": "X (Twitter)",
     "sv": "X (Twitter)",
-    "ckb": "",
+    "ckb": "X (تویتەر)",
     "fa": "ایکس (توییتر)"
   },
   "/body[0]/aside[0]/div[0]/a[4]/@title": {
@@ -557,7 +557,7 @@
     "sk": "YouTube",
     "sl": "YouTube",
     "sv": "YouTube",
-    "ckb": "",
+    "ckb": "یوتیوب (YouTube)",
     "fa": "یوتیوب"
   },
   "/body[0]/aside[0]/div[0]/a[5]/@title": {
@@ -623,7 +623,7 @@
     "sk": "TikTok",
     "sl": "TikTok",
     "sv": "TikTok",
-    "ckb": "",
+    "ckb": "تیک تۆک (TikTok)",
     "fa": "تیک‌تاک"
   },
   "/body[0]/aside[0]/div[0]/a[6]/@title": {
@@ -689,7 +689,7 @@
     "sk": "Snapchat",
     "sl": "Snapchat",
     "sv": "Snapchat",
-    "ckb": "",
+    "ckb": "سناپچات (Snapchat)",
     "fa": "اسنپ‌چت (Snapchat)"
   },
   "/body[0]/aside[0]/div[0]/a[7]/@title": {
@@ -754,7 +754,7 @@
     "sk": "Telegram",
     "sl": "Telegram",
     "sv": "Telegram",
-    "ckb": "",
+    "ckb": "تێلێگرام (Telegram)",
     "fa": "تلگرام (Telegram)"
   },
   "/body[0]/aside[0]/div[0]/a[8]/@title": {
@@ -787,7 +787,7 @@
     "sk": "Telegram: @SRCoreSync",
     "sl": "Telegram: @SRCoreSync",
     "sv": "Telegram: @SRCoreSync",
-    "ckb": "",
+    "ckb": "تەلەگرام: @SRCoreSync",
     "fa": "تلگرام: @SRCoreSync"
   },
   "/body[0]/aside[0]/span[1]/text()": {
@@ -820,7 +820,7 @@
     "sk": "S&R CORESYNC",
     "sl": "S&R CORESYNC",
     "sv": "S&R CORESYNC",
-    "ckb": "",
+    "ckb": "S&R CORESYNC",
     "fa": "S&R CORESYNC"
   },
   "/body[0]/aside[1]/@aria-label": {
@@ -853,7 +853,7 @@
     "sk": "Sovereign Language Quick Dock",
     "sl": "",
     "sv": "",
-    "ckb": "",
+    "ckb": "زمانی سەروەری دۆکی خێرا",
     "fa": "Sovereign Language Quick Dock"
   },
   "/body[0]/aside[1]/div[0]/a[0]/@aria-label": {
@@ -886,7 +886,7 @@
     "sk": "Nemčina",
     "sl": "Deutsch (nemščina)",
     "sv": "Deutsch (tyska)",
-    "ckb": "",
+    "ckb": "دۆیچ (ئەڵمانی)",
     "fa": "آلمانی (Deutsch)"
   },
   "/body[0]/aside[1]/div[0]/a[0]/span[0]/@aria-label": {
@@ -919,7 +919,7 @@
     "sk": "DE",
     "sl": "DE",
     "sv": "DE",
-    "ckb": "",
+    "ckb": "DE",
     "fa": "DE"
   },
   "/body[0]/aside[1]/div[0]/a[1]/@aria-label": {
@@ -952,7 +952,7 @@
     "sk": "Francúzština",
     "sl": "Français (francoščina)",
     "sv": "Français (franska)",
-    "ckb": "",
+    "ckb": "فرانسا (فەرەنسی)",
     "fa": "فرانسوی (Français)"
   },
   "/body[0]/aside[1]/div[0]/a[1]/span[0]/@aria-label": {
@@ -985,7 +985,7 @@
     "sk": "FR",
     "sl": "FR",
     "sv": "FR",
-    "ckb": "",
+    "ckb": "FR",
     "fa": "FR"
   },
   "/body[0]/aside[1]/div[0]/a[2]/@aria-label": {
@@ -1018,7 +1018,7 @@
     "sk": "Holandčina",
     "sl": "Nederlands (nizozemščina)",
     "sv": "Nederlands (nederländska)",
-    "ckb": "",
+    "ckb": "نێدەرلاندز (هۆڵەندی)",
     "fa": "هلندی (Nederlands)"
   },
   "/body[0]/aside[1]/div[0]/a[2]/span[0]/@aria-label": {
@@ -1051,7 +1051,7 @@
     "sk": "NL",
     "sl": "NL",
     "sv": "NL",
-    "ckb": "",
+    "ckb": "ن.ل",
     "fa": "NL"
   },
   "/body[0]/aside[1]/div[0]/a[3]/@aria-label": {
@@ -15036,7 +15036,7 @@
     "sk": "DE",
     "sl": "DE",
     "sv": "DE",
-    "ckb": "",
+    "ckb": "DE",
     "fa": "DE"
   },
   "/body[0]/div[24]/div[1]/div[2]/div[0]/a[0]/span[0]/text()": {
@@ -16445,7 +16445,7 @@
     "sk": "FR",
     "sl": "FR",
     "sv": "FR",
-    "ckb": "",
+    "ckb": "FR",
     "fa": "FR"
   },
   "/body[0]/div[24]/div[1]/div[2]/div[0]/a[1]/span[0]/text()": {
@@ -17726,7 +17726,7 @@
     "sk": "NL",
     "sl": "NL",
     "sv": "NL",
-    "ckb": "",
+    "ckb": "ن.ل",
     "fa": "NL"
   },
   "/body[0]/div[24]/div[1]/div[2]/div[0]/a[2]/span[0]/text()": {
@@ -18975,7 +18975,7 @@
     "sk": "info@sr-coresync.com",
     "sl": "info@sr-coresync.com",
     "sv": "info@sr-coresync.com",
-    "ckb": "",
+    "ckb": "info@sr-coresync.com",
     "fa": "info@sr-coresync.com"
   },
   "/body[0]/div[2]/div[0]/a[2]/span[0]/text()": {
@@ -28320,7 +28320,7 @@
     "sk": "info@sr-coresync.com",
     "sl": "info@sr-coresync.com",
     "sv": "info@sr-coresync.com",
-    "ckb": "",
+    "ckb": "info@sr-coresync.com",
     "fa": "info@sr-coresync.com"
   },
   "/body[0]/footer[0]/div[0]/nav[0]/div[3]/ul[0]/li[1]/a[0]/text()": {
@@ -74945,7 +74945,7 @@
     "sk": "info@sr-coresync.com",
     "sl": "info@sr-coresync.com",
     "sv": "info@sr-coresync.com",
-    "ckb": "",
+    "ckb": "info@sr-coresync.com",
     "fa": "info@sr-coresync.com"
   },
   "/body[0]/main[0]/section[13]/div[2]/div[0]/div[0]/div[1]/p[0]/span[0]/text()": {
@@ -100386,7 +100386,7 @@
     "sk": "info@sr-coresync.com",
     "sl": "info@sr-coresync.com",
     "sv": "info@sr-coresync.com",
-    "ckb": "",
+    "ckb": "info@sr-coresync.com",
     "fa": "info@sr-coresync.com"
   },
   "/head[0]/link[32]/@title": {
