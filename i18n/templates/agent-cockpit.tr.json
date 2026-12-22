@@ -1,0 +1,13 @@
+{
+  "page_title": "S&R CoreSync – Executive Cockpit",
+  "og_title": "S&R CoreSync – Executive Cockpit",
+  "og_description": "Operations monitoring and sub-agent management center for S&R CoreSync",
+  "og_image_alt": "S&R CoreSync – Executive Cockpit",
+  "h1_title": "Executive Cockpit",
+  "h2_rag_stats": "RAG Index Statistics",
+  "rag_stats": "Loading…",
+  "h2_subagent_health": "Sub-agent Health",
+  "subagent_status": "Loading…",
+  "h2_recent_sessions": "Recent Sessions",
+  "sessions_list": "Loading…"
+}

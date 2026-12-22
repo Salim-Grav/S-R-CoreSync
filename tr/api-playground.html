@@ -3,28 +3,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>بيئة اختبار واجهات البرمجة التفاعلية • S&R CoreSync</title>
-    <meta name="description" content="استوديو ومحاكي تقني تفاعلي لاختبار واستدعاء واجهات البرمجة (APIs) للمنصة السيادية وتوليد أكواد التكامل في المتصفح.">
+    <title>Interactive API Testing Environment • S&R CoreSync</title>
+    <meta name="description" content="Interactive technical studio and simulator for testing and calling platform APIs (APIs) and generating integration code in the browser.">
     <link rel="canonical" href="https://sr-coresync.com/api-playground.html">
     <meta name="robots" content="index, follow">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="S&amp;R CoreSync">
-    <meta property="og:title" content="بيئة اختبار واجهات البرمجة التفاعلية • S&amp;R CoreSync">
-    <meta property="og:description" content="استوديو ومحاكي تقني تفاعلي لاختبار واستدعاء واجهات البرمجة (APIs) للمنصة السيادية وتوليد أكواد التكامل في المتصفح.">
+    <meta property="og:title" content="Interactive API Testing Environment • S&R CoreSync">
+    <meta property="og:description" content="Interactive technical studio and simulator for testing and calling platform APIs (APIs) and generating integration code in the browser.">
     <meta property="og:url" content="https://sr-coresync.com/api-playground.html">
     <meta property="og:image" content="https://sr-coresync.com/assets/og/og-software.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="S&amp;R CoreSync - بيئة اختبار واجهات البرمجة التفاعلية • S&amp;R CoreSync">
+    <meta property="og:image:alt" content="S&R CoreSync - Interactive API Testing Environment • S&R CoreSync">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:image" content="https://sr-coresync.com/assets/og/og-software.jpg">
-    <link rel="icon" type="image/svg+xml" href="../assets/sr-core-emblem.svg?v=sovereign2026">
-    <link rel="stylesheet" href="../assets/fonts/gf/fonts.css?v=20261122">
-    
+    <link rel="icon" type="image/svg+xml" href="./assets/sr-core-emblem.svg?v=sovereign2026">
+    <link rel="stylesheet" href="./assets/fonts/gf/fonts.css?v=20261122">
+
     <!-- Sovereign Unified Design System (UDS) -->
-    <link rel="stylesheet" href="../css/sr-unified-design-system.css">
-    <link rel="stylesheet" href="../css/sr-core-bundle.min.css">
-    <link rel="stylesheet" href="../css/sr-3d-interactions.css">
+    <link rel="stylesheet" href="./css/sr-unified-design-system.css">
+    <link rel="stylesheet" href="./css/sr-core-bundle.min.css">
+    <link rel="stylesheet" href="./css/sr-3d-interactions.css">
 
     <style>
         :root {
@@ -311,27 +311,27 @@
 
     <!-- شريط التنقل -->
     <header class="navbar">
-        <a href="index.html" class="nav-brand">
-            <img src="../assets/sr-core-emblem.svg" alt="S&R CoreSync" width="34" height="34">
+        <a href="./index.html" class="nav-brand">
+            <img src="./assets/sr-core-emblem.svg" alt="S&R CoreSync Logo" width="34" height="34">
             <div>
-                <strong style="display:block; font-size:1rem; font-weight:800; color:var(--sr-gold-light);">S&R CoreSync</strong>
-                <span style="display:block; font-size:0.72rem; color:#94a3b8;">بيئة اختبار واجهات البرمجة API</span>
+                <strong style="display:block; font-size:1rem; font-weight:800; color:var(--sr-gold-light);">S&amp;R CoreSync</strong>
+                <span style="display:block; font-size:0.72rem; color:#94a3b8;">API Testing Environment</span>
             </div>
         </a>
 
         <nav class="nav-links">
-            <a href="api-docs.html" class="nav-link">توثيق OpenAPI</a>
-            <a href="webhook-integration-hub.html" class="nav-link">مركز الـ Webhooks</a>
-            <a href="invoice-engine.html" class="nav-link">محرك الفواتير</a>
-            <a href="payment-gateway.html" class="nav-link">بوابة المدفوعات</a>
+            <a href="./api-docs.html" class="nav-link" data-i18n="nav.api_docs">OpenAPI Documentation</a>
+            <a href="./webhook-integration-hub.html" class="nav-link" data-i18n="nav.webhooks">Webhooks Hub</a>
+            <a href="./invoice-engine.html" class="nav-link" data-i18n="nav.invoice_engine">Invoice Engine</a>
+            <a href="./payment-gateway.html" class="nav-link" data-i18n="nav.payment_gateway">Payment Gateway</a>
         </nav>
     </header>
 
     <!-- واجهة التقديم -->
     <section class="hero">
-        <div class="hero-badge">🌐 استوديو المطورين التفاعلي — Interactive API Playground</div>
-        <h1>بيئة اختبار واستدعاء واجهات البرمجة السيادية</h1>
-        <p>قم بتجربة نقاط النهاية (Endpoints) لخدمات الفوترة ZATCA، المدفوعات، والعقود الذكية مباشرة من المتصفح مع توليد أمثلة أكواد فورية بلغات JavaScript و Python و cURL.</p>
+        <div class="hero-badge" data-i18n="hero.badge">🌐 Interactive Developer Studio — Interactive API Playground</div>
+        <h1 data-i18n="hero.title">Sovereign API Testing and Calling Environment</h1>
+        <p data-i18n="hero.description">Try out endpoints (Endpoints) for ZATCA billing, payments, and smart contracts services directly from the browser with instant code examples in JavaScript, Python, and cURL.</p>
     </section>
 
     <!-- منصة العمل -->
@@ -341,13 +341,13 @@
         <div>
             <div class="panel-card sr-tilt-card sr-holographic-card">
                 <div class="panel-heading">
-                    <span>📡</span> نقاط النهاية المتاحة (Endpoints)
+                    <span>📡</span> <span data-i18n="endpoints.heading">Available Endpoints</span>
                 </div>
 
                 <div class="endpoint-list">
                     <button type="button" class="endpoint-btn active" data-sr-call="selectEndpoint" data-sr-args="[&quot;invoices&quot;]">
                         <div>
-                            <div style="font-size:0.85rem; font-weight:800; color:#ffffff;">إصدار فاتورة ZATCA</div>
+                            <div style="font-size:0.85rem; font-weight:800; color:#ffffff;" data-i18n="endpoint.invoices.title">Create ZATCA Invoice</div>
                             <div class="endpoint-path">/v1/invoices/create</div>
                         </div>
                         <span class="method-badge post">POST</span>
@@ -355,7 +355,7 @@
 
                     <button type="button" class="endpoint-btn" data-sr-call="selectEndpoint" data-sr-args="[&quot;payments&quot;]">
                         <div>
-                            <div style="font-size:0.85rem; font-weight:800; color:#ffffff;">معالجة عملية دفع</div>
+                            <div style="font-size:0.85rem; font-weight:800; color:#ffffff;" data-i18n="endpoint.payments.title">Process Payment</div>
                             <div class="endpoint-path">/v1/payments/charge</div>
                         </div>
                         <span class="method-badge post">POST</span>
@@ -363,7 +363,7 @@
 
                     <button type="button" class="endpoint-btn" data-sr-call="selectEndpoint" data-sr-args="[&quot;contracts&quot;]">
                         <div>
-                            <div style="font-size:0.85rem; font-weight:800; color:#ffffff;">توقيع عقد إلكتروني</div>
+                            <div style="font-size:0.85rem; font-weight:800; color:#ffffff;" data-i18n="endpoint.contracts.title">Sign Electronic Contract</div>
                             <div class="endpoint-path">/v1/contracts/sign</div>
                         </div>
                         <span class="method-badge post">POST</span>
@@ -371,7 +371,7 @@
 
                     <button type="button" class="endpoint-btn" data-sr-call="selectEndpoint" data-sr-args="[&quot;health&quot;]">
                         <div>
-                            <div style="font-size:0.85rem; font-weight:800; color:#ffffff;">فحص حالة الخوادم</div>
+                            <div style="font-size:0.85rem; font-weight:800; color:#ffffff;" data-i18n="endpoint.health.title">Check Server Status</div>
                             <div class="endpoint-path">/v1/system/health</div>
                         </div>
                         <span class="method-badge get">GET</span>
@@ -382,12 +382,10 @@
             <!-- مفتاح التفويض السريع -->
             <div class="panel-card sr-tilt-card">
                 <div class="panel-heading">
-                    <span>🔑</span> مفتاح التفويض (API Key)
+                    <span>🔑</span> <span data-i18n="api_key.heading">Authorization Key (API Key)</span>
                 </div>
-                <div style="font-size:0.8rem; color:#94a3b8; margin-bottom:8px;">يتم تضمينه تلقائياً في الترويسة:</div>
-                <div style="background:#020503; border:1px solid rgba(255,255,255,0.1); border-radius:10px; padding:10px; font-family:'JetBrains Mono',monospace; font-size:0.75rem; color:var(--sr-gold-light); direction:ltr;">
-                    Bearer sk_live_98a4120b...
-                </div>
+                <div style="font-size:0.8rem; color:#94a3b8; margin-bottom:8px;" data-i18n="api_key.note">Included automatically in headers:</div>
+                <div style="background:#020503; border:1px solid rgba(255,255,255,0.1); border-radius:10px; padding:10px; font-family:'JetBrains Mono',monospace; font-size:0.75rem; color:var(--sr-gold-light); direction:ltr;">Bearer «redacted:sk_live_…»...</div>
             </div>
         </div>
 
@@ -399,16 +397,16 @@
                     <span id="currentMethodBadge" class="method-badge post">POST</span>
                     <input type="text" class="url-bar-input" id="apiUrlInput" value="https://api.sr-coresync.com/v1/invoices/create" readonly>
                     <button type="button" class="btn-send-request sr-magnetic-btn" data-sr-call="executeMockRequest">
-                        <span>إرسال الطلب ⚡</span>
+                        <span data-i18n="actions.send_request">Send Request ⚡</span>
                     </button>
                 </div>
 
                 <!-- حمولة الطلب وكود الاستدعاء -->
                 <div style="margin-bottom:20px;">
                     <div class="tabs-header">
-                        <button type="button" class="tab-btn active" data-sr-call="switchCodeTab" data-sr-args="[&quot;js&quot;]">JavaScript (Fetch)</button>
-                        <button type="button" class="tab-btn" data-sr-call="switchCodeTab" data-sr-args="[&quot;python&quot;]">Python (Requests)</button>
-                        <button type="button" class="tab-btn" data-sr-call="switchCodeTab" data-sr-args="[&quot;curl&quot;]">cURL</button>
+                        <button type="button" class="tab-btn active" data-sr-call="switchCodeTab" data-sr-args="[&quot;js&quot;]" data-i18n="tabs.js">JavaScript (Fetch)</button>
+                        <button type="button" class="tab-btn" data-sr-call="switchCodeTab" data-sr-args="[&quot;python&quot;]" data-i18n="tabs.python">Python (Requests)</button>
+                        <button type="button" class="tab-btn" data-sr-call="switchCodeTab" data-sr-args="[&quot;curl&quot;]" data-i18n="tabs.curl">cURL</button>
                     </div>
 
                     <pre class="code-display" id="codeSnippetDisplay"></pre>
@@ -417,9 +415,9 @@
                 <!-- استجابة الخادم الفورية -->
                 <div>
                     <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
-                        <span style="font-size:0.9rem; font-weight:800; color:var(--sr-gold-light);">استجابة الخادم (Response):</span>
+                        <span style="font-size:0.9rem; font-weight:800; color:var(--sr-gold-light);">Server Response:</span>
                         <div style="display:flex; align-items:center; gap:10px;">
-                            <span id="responseDurum" style="font-size:0.78rem; font-weight:800; color:#10b981; font-family:'JetBrains Mono',monospace;">Durum: 200 OK</span>
+                            <span id="responseStatus" style="font-size:0.78rem; font-weight:800; color:#10b981; font-family:'JetBrains Mono',monospace;">Status: 200 OK</span>
                             <span id="responseLatency" style="font-size:0.75rem; color:#94a3b8; font-family:'JetBrains Mono',monospace;">54ms</span>
                         </div>
                     </div>
@@ -433,16 +431,15 @@
 
     <!-- إشعار التنفيذ -->
     <div id="toastNotification" style="position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:#10b981; color:#040806; padding:12px 28px; border-radius:999px; font-weight:800; font-size:0.95rem; display:none; z-index:999; box-shadow:0 10px 30px rgba(0,0,0,0.8);">
-        ✅ تم استدعاء نقطة النهاية والحصول على استجابة JSON فورية!
+        ✅ Endpoint called and instant JSON response received!
     </div>
 
-    <script src="../js/sr-3d-interactions.js"></script>
-    <script src="../js/inline/eca5a9044bce.js"></script>
+    <script src="./js/sr-3d-interactions.js"></script>
+    <script src="./js/inline/eca5a9044bce.js"></script>
     <!-- Sovereign Master Shell Engine (MSE) -->
-    <script src="../js/sr-master-shell.js"></script>
-<script src="../js/sr-ar-numerals.js?v=20261120" defer></script>
-<script src="../js/sr-events.js" defer></script>
-<script src="../js/sr-csp-delegation.js?v=20261214a" defer></script>
+    <script src="./js/sr-master-shell.js"></script>
+<script src="js/sr-ar-numerals.js?v=20261120" defer></script>
+<script src="./js/sr-events.js" defer></script>
+<script src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
 </body>
 </html>
-

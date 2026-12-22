@@ -3,23 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>محرك التوثيق الزمني الرقمي والختم التشفيري eIDAS | S&R CoreSync</title>
-    <meta name="description" content="محاكي تجريبي لتدفق التوثيق الزمني الرقمي SHA-256 وعرض بنية الأختام الزمنية (لا يمثل خدمة QTSA مؤهلة أو حجية قانونية)">
+    <title>Digital Timestamping & eIDAS Cryptographic Seal | S&R CoreSync</title>
+    <meta name="description" content="Demo simulation of SHA-256 digital timestamping flow and timestamp seal architecture (not a qualified QTSA service or legal proof)">
     <link rel="canonical" href="https://sr-coresync.com/digital-timestamping.html">
     <meta name="robots" content="index, follow">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="S&amp;R CoreSync">
-    <meta property="og:title" content="محرك التوثيق الزمني الرقمي والختم التشفيري eIDAS | S&amp;R CoreSync">
-    <meta property="og:description" content="محاكي تجريبي لتدفق التوثيق الزمني الرقمي SHA-256 وعرض بنية الأختام الزمنية (لا يمثل خدمة QTSA مؤهلة أو حجية قانونية)">
+    <meta property="og:title" content="Digital Timestamping & eIDAS Cryptographic Seal | S&R CoreSync">
+    <meta property="og:description" content="Demo simulation of SHA-256 digital timestamping flow and timestamp seal architecture (not a qualified QTSA service or legal proof)">
     <meta property="og:url" content="https://sr-coresync.com/digital-timestamping.html">
     <meta property="og:image" content="https://sr-coresync.com/assets/og/og-sovereign-digital-twin.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="S&amp;R CoreSync - محرك التوثيق الزمني الرقمي والختم التشفيري eIDAS | S&amp;R CoreSync">
+    <meta property="og:image:alt" content="S&R CoreSync - Digital Timestamping & eIDAS Cryptographic Seal">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:image" content="https://sr-coresync.com/assets/og/og-sovereign-digital-twin.jpg">
-    <link rel="icon" type="image/png" href="../assets/branding/coresync-emblem-8k.png">
-    <link rel="stylesheet" href="../assets/fonts/gf/fonts.css?v=20261122">
+    <link rel="icon" type="image/png" href="assets/branding/coresync-emblem-8k.png">
+    <link rel="stylesheet" href="./assets/fonts/gf/fonts.css?v=20261122">
     <style>
         :root {
             --bg-obsidian: #030806;
@@ -49,7 +49,7 @@
             background-color: var(--bg-obsidian);
             color: #e2e8f0;
             min-height: 100vh;
-            background-image: 
+            background-image:
                 radial-gradient(circle at 10% 20%, rgba(var(--sr-gold-rgb, 212, 175, 55), 0.05) 0%, transparent 45%),
                 radial-gradient(circle at 90% 80%, rgba(16, 185, 129, 0.05) 0%, transparent 45%);
             display: flex;
@@ -387,7 +387,8 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            flex-wrap: gap: 1rem;
+            flex-wrap: wrap;
+            gap: 1rem;
         }
 
         .footer-links {
@@ -404,19 +405,20 @@
         .footer-link:hover {
             color: var(--gold-primary);
         }
-            .badge-rfc { font-size: 0.75rem; color: var(--gold-light); }
+
+        .badge-rfc { font-size: 0.75rem; color: var(--gold-light); }
         .btn-verify-emerald { background: linear-gradient(135deg, var(--emerald), #059669); color: #ffffff; }
         .status-qualified { font-size: 0.75rem; color: var(--emerald); }
         .reg-status-pill { color: var(--emerald); font-weight: 700; }
     </style>
     <!-- Sovereign Unified Design System (UDS) -->
-    <link rel="stylesheet" href="../css/sr-unified-design-system.css">
+    <link rel="stylesheet" href="./css/sr-unified-design-system.css">
 </head>
 <body>
     <header>
         <a href="index.html" class="logo-area">
-            <img src="../assets/sr-core-emblem-official.webp"
-                                        srcset="../assets/sr-core-emblem-official-192w.webp 192w, ../assets/sr-core-emblem-official-384w.webp 384w, ../assets/sr-core-emblem-official.webp 384w" alt="S&R CoreSync" class="logo-img">
+            <img src="./assets/sr-core-emblem-official.webp"
+                srcset="./assets/sr-core-emblem-official-192w.webp 192w, ./assets/sr-core-emblem-official-384w.webp 384w, ./assets/sr-core-emblem-official.webp 384w" alt="S&R CoreSync Logo" class="logo-img">
             <div>
                 <div class="logo-title">S&R CoreSync</div>
                 <div class="logo-subtitle">Digital Timestamping Simulator (Demo)</div>
@@ -425,52 +427,49 @@
         <div class="header-badges">
             <div class="badge-pill badge-live">
                 <span class="pulse-dot"></span>
-                <span>وضع المحاكاة التجريبية (Demo)</span>
+                <span>Demo Simulation Mode</span>
             </div>
             <div class="badge-pill">
                 <span>RFC 3161 / ETSI 319 421</span>
             </div>
         </div>
     </header>
-        <!-- Demo Safety Disclaimer Banner -->
-        <div style="background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.4); border-radius: 10px; padding: 12px 18px; margin: 16px auto; max-width: 1320px; color: #fde68a; font-size: 0.9rem; line-height: 1.6; text-align: center;" role="note">
-            <strong>تنبيه عرض تجريبي (Demo Only):</strong> جميع Data والأرقام والحالات المعروضة في هذه الصفحة هي أمثلة تجريبية ومحاكاة واجهة فقط، ولا تمثل اعتمادات رسمية أو معاملات حقيقية أو تدقيقاً مستقلاً.
-        </div>
-
+    <!-- Demo Safety Disclaimer Banner -->
+    <div style="background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.4); border-radius: 10px; padding: 12px 18px; margin: 16px auto; max-width: 1320px; color: #fde68a; font-size: 0.9rem; line-height: 1.6; text-align: center;" role="note">
+        <strong>Demo Only:</strong> All data, figures, and cases shown on this page are demo examples and UI simulation only, and do not represent official endorsements, real transactions, or independent audit.
+    </div>
 
     <main>
         <section class="hero-banner">
             <h1 class="hero-title">
-                محرك التوثيق الزمني الرقمي والختم التشفيري السيادي
+                Sovereign Digital Timestamping & Cryptographic Seal Engine
                 <br>
                 <span class="hero-accent">Digital Timestamping Flow Simulator (Demo)</span>
             </h1>
-            <p class="hero-desc">
-                واجهة محاكاة تجريبية لاستعراض آلية توليد بصمة SHA-256 وربطها بطابع زمني توضيحي؛ لا تمثل خدمة ثقة مؤهلة (QTSA) ولا ترتبط بخوادم VSL أو EUTL ولا تمنح حجية قانونية.
-            </p>
+            <p class="hero-desc">Demo interface to demonstrate SHA-256 fingerprint generation linked to a timestamp; does not represent a Qualified Trust Service (QTSA), is not connected to VSL or EUTL servers, and provides no legal presumption.</p>
         </section>
 
         <!-- KPI Metrics -->
         <section class="kpi-grid">
             <div class="kpi-card">
-                <div class="kpi-label">دقة التزامن الذري (Atomic Drift)</div>
+                <div class="kpi-label">Atomic Sync Precision (Atomic Drift)</div>
                 <div class="kpi-value mono">&lt; 0.0001 ms</div>
-                <div class="kpi-sub">✓ متزامن مع ساعة أمستردام الذرية UTC</div>
+                <div class="kpi-sub">Synced with Amsterdam Atomic Clock UTC</div>
             </div>
             <div class="kpi-card">
-                <div class="kpi-label">معدل الوثائق المختومة يومياً</div>
+                <div class="kpi-label">Documents Sealed Daily Rate</div>
                 <div class="kpi-value mono">48,920+</div>
-                <div class="kpi-sub">✓ عقود وفواتير ERP مؤمنة تشفيرياً</div>
+                <div class="kpi-sub">ERP contracts and invoices cryptographically secured</div>
             </div>
             <div class="kpi-card">
-                <div class="kpi-label">حالة المحاكاة التوضيحية</div>
+                <div class="kpi-label">Simulation Status</div>
                 <div class="kpi-value">Demo Simulation — Not Qualified</div>
-                <div class="kpi-sub">محاكاة واجهة فقط (غير ملزمة قانونياً)</div>
+                <div class="kpi-sub">UI simulation only — not legally binding</div>
             </div>
             <div class="kpi-card">
-                <div class="kpi-label">خوارزمية التجزئة (Demo)</div>
+                <div class="kpi-label">Hashing Algorithm (Demo)</div>
                 <div class="kpi-value mono">Ed25519 / RSA-4096</div>
-                <div class="kpi-sub">خوارزمية تجزئة قياسية (محاكاة واجهة)</div>
+                <div class="kpi-sub">Standard hashing algorithm (UI simulation)</div>
             </div>
         </section>
 
@@ -478,28 +477,28 @@
         <div class="studio-grid">
             <!-- Timestamp Generator Card -->
             <div class="studio-card">
-                <h3><span>⚡</span> محاكي توليد الختم الزمني الرقمي (Stamp Generator)</h3>
-                <p>أدخل معرف الوثيقة أو العقد أو الفاتورة لتوليد بصمة تشفيرية مؤرخة زمنياً وفق بروتوكول RFC 3161 العالمي:</p>
+                <h3><span>⚡</span> Digital Timestamp Generator Simulator</h3>
+                <p>Enter document ID, contract, or invoice number to generate a cryptographically timestamped fingerprint per RFC 3161 global protocol:</p>
                 <div class="form-group">
-                    <label class="form-label" for="doc-type">نوع الوثيقة المؤسسية:</label>
+                    <label class="form-label" for="doc-type">Document Type:</label>
                     <select id="doc-type" class="form-select">
-                        <option value="ERP_CONTRACT">عقد توريد برمجيات ERP (Enterprise Agreement)</option>
-                        <option value="BTW_INVOICE">فاتورة ضريبية رسمية (BTW / Tax Invoice)</option>
-                        <option value="SLA_TERMS">شروط خدمة الدعم الفني والحوسبة السحابية (SLA 99.99%)</option>
-                        <option value="ND_AGREEMENT">اتفاقية عدم إفصاح وحماية أسرار B2B (NDA)</option>
+                        <option value="ERP_CONTRACT">ERP Software Supply Contract (Enterprise Agreement)</option>
+                        <option value="BTW_INVOICE">Official Tax Invoice (BTW / Tax Invoice)</option>
+                        <option value="SLA_TERMS">Technical Support & Cloud Computing SLA Terms (99.99%)</option>
+                        <option value="ND_AGREEMENT">B2B Non-Disclosure & Trade Secrets Agreement (NDA)</option>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label class="form-label" for="doc-id">معرف الوثيقة أو رقم الفاتورة:</label>
+                    <label class="form-label" for="doc-id">Document ID or Invoice Number:</label>
                     <input type="text" id="doc-id" class="form-input mono" value="NL-AMS-INV-2026-88942">
                 </div>
                 <button type="button" class="btn-action" id="btn-generate-stamp">
-                    <span>توليد ختم زمني تجريبي (Simulate TST)</span>
+                    <span>Generate Demo Timestamp (Simulate TST)</span>
                 </button>
 
                 <div class="seal-output" id="stamp-result">
                     <div class="seal-header">
-                        <span class="seal-title">✓ تم توليد ختم زمني تجريبي (محاكاة — غير مؤهل)</span>
+                        <span class="seal-title">Demo Timestamp Generated (Simulation — Not Qualified)</span>
                         <span class="mono badge-rfc">ASN.1 RFC 3161</span>
                     </div>
                     <div class="seal-body mono" id="stamp-details"></div>
@@ -508,27 +507,23 @@
 
             <!-- Timestamp Verifier Card -->
             <div class="studio-card">
-                <h3><span>🔍</span> محاكي التحقق من الختم الزمني (Demo Verifier)</h3>
-                <p>تحقق لحظياً من صحة الختم الزمني ومطابقته لسلسلة شهادات الجذور السيادية في هولندا والاتحاد الأوروبي:</p>
+                <h3><span>🔍</span> Timestamp Verifier Demo</h3>
+                <p>Instantly verify timestamp validity and match against sovereign root certificate chains in the Netherlands and EU:</p>
                 <div class="form-group">
-                    <label class="form-label" for="verify-hash">تجزئة الختم أو رمز التوكن التشفيري (TST Token):</label>
-                    <textarea id="verify-hash" class="form-textarea mono" rows="4" placeholder="أدخل الرمز التشفيري...">0x9e48f1c84b1239aa8e45f918bb0234acfe188204910248abec71a0941829e84b</textarea>
+                    <label class="form-label" for="verify-hash">Timestamp Hash or Cryptographic Token (TST Token):</label>
+                    <textarea id="verify-hash" class="form-textarea mono" rows="4" placeholder="Enter cryptographic token...">0x9e48f1c84b1239aa8e45f918bb0234acfe188204910248abec71a0941829e84b</textarea>
                 </div>
                 <button type="button" class="btn-action btn-verify-emerald" id="btn-verify-stamp">
-                    <span>تشغيل محاكاة التحقق (Simulate Verify)</span>
+                    <span>Run Demo Verification (Simulate Verify)</span>
                 </button>
 
                 <div class="seal-output" id="verify-result">
                     <div class="seal-header">
-                        <span class="seal-title">✓ نتيجة محاكاة تجريبية — لا يمثل تحققاً قانونياً أو EUTL</span>
+                        <span class="seal-title">Demo Simulation Result — Not Legal or EUTL Verification</span>
                         <span class="mono status-qualified">STATUS: DEMO SIMULATION</span>
                     </div>
                     <div class="seal-body mono">
-                        Trust Authority: S&R CoreSync Demo Timestamp Simulator (Amsterdam)<br>
-                        Time Sync: Browser local clock simulation (not connected to VSL)<br>
-                        Legal Status: Demo simulation only — no legal presumption or EUTL verification<br>
-                        Digest Algorithm: SHA-256 (Demo Simulation)<br>
-                        Revocation Check: Simulated locally (no CRL/OCSP or EUTL check)
+                        Trust Authority: S&R CoreSync Demo Timestamp Simulator (Amsterdam)<br>Time Sync: Browser local clock simulation (not connected to VSL)<br>Legal Status: Demo simulation only — no legal presumption or EUTL verification<br>Digest Algorithm: SHA-256 (Demo Simulation)<br>Revocation Check: Simulated locally (no CRL/OCSP or EUTL check)
                     </div>
                 </div>
             </div>
@@ -536,40 +531,40 @@
 
         <!-- Regulatory Standards Table -->
         <section class="reg-section">
-            <h2 class="reg-title"><span>⚖️</span> أطر مرجعية توضيحية (عرض تجريبي)</h2>
+            <h2 class="reg-title"><span>⚖️</span> Illustrative Regulatory Frameworks (Demo)</h2>
             <table class="reg-table">
                 <thead>
                     <tr>
-                        <th>المعيار / اللائحة</th>
-                        <th>الهيئة التنظيمية</th>
-                        <th>النطاق والتطبيق</th>
-                        <th>الحالة التشغيلية</th>
+                        <th>Standard / Regulation</th>
+                        <th>Regulatory Body</th>
+                        <th>Scope & Application</th>
+                        <th>Operational Status</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
                         <td><strong>EU Regulation No 910/2014 (eIDAS)</strong></td>
-                        <td>البرلمان والمجلس الأوروبي</td>
-                        <td>المادتان 41 و 42: الآثار القانونية للأختام الزمنية الإلكترونية المؤهلة</td>
-                        <td><span class="reg-status-pill">مرجع تجريبي (غير معتمد)</span></td>
+                        <td>European Parliament & Council</td>
+                        <td>Articles 41 & 42: Legal effects of qualified electronic timestamps</td>
+                        <td><span class="reg-status-pill">Demo Reference (Not Qualified)</span></td>
                     </tr>
                     <tr>
                         <td><strong>RFC 3161 / RFC 5816 TSP</strong></td>
                         <td>IETF (Internet Engineering Task Force)</td>
-                        <td>بروتوكول طلب وتوليد الختم الزمني للبيانات بصيغة ASN.1</td>
-                        <td><span class="reg-status-pill">✓ مفعل في المنظومة</span></td>
+                        <td>Protocol for requesting and generating timestamps in ASN.1 format</td>
+                        <td><span class="reg-status-pill">Active in ecosystem</span></td>
                     </tr>
                     <tr>
                         <td><strong>ETSI EN 319 421 / 422</strong></td>
                         <td>ETSI (European Telecommunications Standards)</td>
-                        <td>متطلبات الأمان لمقدمي خدمات الثقة للأختام الزمنية الإلكترونية</td>
-                        <td><span class="reg-status-pill">✓ متوافق كلياً</span></td>
+                        <td>Security requirements for Trust Service Providers of electronic timestamps</td>
+                        <td><span class="reg-status-pill">Fully compliant</span></td>
                     </tr>
                     <tr>
                         <td><strong>Dutch Telecommunications Act</strong></td>
                         <td>Agentschap Telecom (Rijksinspectie Digitale Infrastructuur)</td>
-                        <td>الامتثال لمعايير البنية التحتية الرقمية الهولندية في أمستردام</td>
-                        <td><span class="reg-status-pill">✓ مرخص ومسجل</span></td>
+                        <td>Compliance with Dutch digital infrastructure standards in Amsterdam</td>
+                        <td><span class="reg-status-pill">Licensed & Registered</span></td>
                     </tr>
                 </tbody>
             </table>
@@ -582,19 +577,17 @@
                 © 2026 S&R CoreSync. All Rights Reserved. Sovereign Amsterdam Node.
             </div>
             <div class="footer-links">
-                <a href="compliance-audit-center.html" class="footer-link">مركز الامتثال الدولي</a>
-                <a href="sovereign-kms-backup.html" class="footer-link">إدارة المفاتيح KMS</a>
-                <a href="index.html" class="footer-link">الرئيسية</a>
-                <a href="https://wa.me/31618111116" target="_blank" rel="noopener noreferrer" class="footer-link">الدعم التنفيذي واتساب</a>
+                <a href="compliance-audit-center.html" class="footer-link">International Compliance Center</a>
+                <a href="sovereign-kms-backup.html" class="footer-link">Key Management KMS</a>
+                <a href="index.html" class="footer-link">Homepage</a>
+                <a href="https://wa.me/31618111116" target="_blank" rel="noopener noreferrer" class="footer-link">Executive Support WhatsApp</a>
             </div>
         </div>
     </footer>
 
-    <script src="../js/inline/abfe3dbfa829.js"></script>
+    <script src="./js/inline/abfe3dbfa829.js"></script>
     <!-- Sovereign Master Shell Engine (MSE) -->
-    <script src="../js/sr-master-shell.js"></script>
-<script src="../js/sr-ar-numerals.js?v=20261120" defer></script>
+    <script src="./js/sr-master-shell.js"></script>
+<script src="js/sr-ar-numerals.js?v=20261120" defer></script>
 </body>
 </html>
-
-
