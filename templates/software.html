@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<!-- S&R CoreSync Software Preview - Clean Build -->
+<html lang="{{lang}}" dir="{{dir}}" data-page-language="{{lang}}">
+<head><script  src="/js/sr-payments-off.js?v=1"></script>
+    <meta  charset="utf-8">
+    <title>{{software_00001}}</title>
+    <meta  name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta  name="description" content="سوق وتوزيع البرمجيات الحصرية ومختبر المطور م. سليم عزيزة - برامج محاسبية وضريبية مستقلة، تكاملات ERP سحابية، وحزم SDK وتراخيص رقمية فورية.">
+    <link  rel="canonical" href="https://sr-coresync.com/software.html">
+    <link  rel="icon" type="image/svg+xml" href="./assets/sr-core-emblem.svg?v=sovereign2026">
+    <!-- Sovereign Unified Design System (UDS) -->
+    <link  rel="stylesheet" href="./css/sr-unified-design-system.css">
+    <link  rel="stylesheet" href="./css/sr-core-bundle.min.css">
+    <link  rel="stylesheet" href="./css/enterprise-suite.css?v=20261111-print">
+    <link  rel="stylesheet" href="./css/sr-software-apps.css?v=20261020_center">
+    <style>
+        body {
+            background-color: #010907;
+            color: #ffffff;
+            font-family: 'Alexandria', 'Figtree', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 30px 20px;
+            min-height: 100vh;
+        }
+        .preview-container {
+            max-width: 1320px;
+            margin: 0 auto;
+        }
+
+        /* Executive Advisor Direct Contact Bars & Buttons */
+        .software-card-consult-bar {
+            display: flex;
+            gap: 8px;
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px dashed rgba(255, 255, 255, 0.12);
+        }
+        .btn-consult-advisor {
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.25s ease;
+            white-space: nowrap;
+        }
+        .btn-advisor-raed {
+            background: rgba(16, 185, 129, 0.12);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+        .btn-advisor-raed:hover {
+            background: rgba(16, 185, 129, 0.22);
+            border-color: #10b981;
+            color: #ffffff;
+            box-shadow: 0 0 16px rgba(16, 185, 129, 0.35);
+            transform: translateY(-1px);
+        }
+        .btn-advisor-salim {
+            background: rgba(56, 189, 248, 0.12);
+            color: #7dd3fc;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+        }
+        .btn-advisor-salim:hover {
+            background: rgba(56, 189, 248, 0.22);
+            border-color: #38bdf8;
+            color: #ffffff;
+            box-shadow: 0 0 16px rgba(56, 189, 248, 0.35);
+            transform: translateY(-1px);
+        }
+        .btn-consult-email {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 9px 12px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            background: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.1);
+            color: #dfc299;
+            border: 1px solid rgba(var(--sr-gold-rgb, 212, 175, 55), 0.3);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        .btn-consult-email:hover {
+            background: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.22);
+            border-color: #dfc299;
+            color: #ffffff;
+            box-shadow: 0 0 14px rgba(var(--sr-gold-rgb, 212, 175, 55), 0.3);
+            transform: translateY(-1px);
+        }
+        .advisor-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .btn-advisor-raed .advisor-dot {
+            background: #10b981;
+            box-shadow: 0 0 6px #10b981;
+        }
+        .btn-advisor-salim .advisor-dot {
+            background: #38bdf8;
+            box-shadow: 0 0 6px #38bdf8;
+        }
+
+        /* Hero Executive Contact Strip */
+        .sr-hero-executive-contact-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 18px;
+            padding: 10px 16px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(var(--sr-gold-rgb, 212, 175, 55), 0.25);
+            border-radius: 999px;
+            max-width: 980px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .contact-bar-label {
+            font-size: 0.82rem;
+            color: #e2e8f0;
+            font-weight: 700;
+        }
+        .sr-hero-contact-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            border: 1px solid transparent;
+        }
+        .sr-hero-contact-chip.raed {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border-color: rgba(16, 185, 129, 0.4);
+        }
+        .sr-hero-contact-chip.raed:hover {
+            background: rgba(16, 185, 129, 0.3);
+            color: #ffffff;
+            box-shadow: 0 0 12px rgba(16, 185, 129, 0.4);
+        }
+        .sr-hero-contact-chip.salim {
+            background: rgba(56, 189, 248, 0.15);
+            color: #7dd3fc;
+            border-color: rgba(56, 189, 248, 0.4);
+        }
+        .sr-hero-contact-chip.salim:hover {
+            background: rgba(56, 189, 248, 0.3);
+            color: #ffffff;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+        }
+        .sr-hero-contact-chip.email {
+            background: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.15);
+            color: #dfc299;
+            border-color: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.4);
+        }
+        .sr-hero-contact-chip.email:hover {
+            background: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.3);
+            color: #ffffff;
+            box-shadow: 0 0 12px rgba(var(--sr-gold-rgb, 212, 175, 55), 0.4);
+        }
+
+        /* Executive Contact Modal Styling */
+        .exec-contact-modal-container {
+            max-width: 660px;
+            background: linear-gradient(150deg, #051410, #010604);
+            border: 1px solid rgba(var(--sr-gold-rgb, 212, 175, 55), 0.35);
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85);
+        }
+        .exec-advisor-toggle-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 18px 0;
+        }
+        .exec-advisor-toggle-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 14px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            text-align: right;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .exec-advisor-toggle-card.active.raed {
+            background: rgba(16, 185, 129, 0.15);
+            border-color: #10b981;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.25);
+        }
+        .exec-advisor-toggle-card.active.salim {
+            background: rgba(56, 189, 248, 0.15);
+            border-color: #38bdf8;
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.25);
+        }
+        .exec-advisor-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            background: rgba(255, 255, 255, 0.06);
+            flex-shrink: 0;
+        }
+        .exec-advisor-info h4 {
+            margin: 0 0 2px 0;
+            font-size: 0.92rem;
+            color: #ffffff;
+            font-weight: 700;
+        }
+        .exec-advisor-info p {
+            margin: 0;
+            font-size: 0.76rem;
+            color: rgba(255, 255, 255, 0.65);
+            line-height: 1.35;
+        }
+        .exec-contact-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 18px;
+        }
+        .exec-btn-action {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 13px 20px;
+            border-radius: 12px;
+            font-size: 0.92rem;
+            font-weight: 800;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.25s ease;
+            border: none;
+        }
+        .exec-btn-whatsapp-raed {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #ffffff;
+            box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35);
+        }
+        .exec-btn-whatsapp-raed:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(16, 185, 129, 0.5);
+            color: #ffffff;
+        }
+        .exec-btn-whatsapp-salim {
+            background: linear-gradient(135deg, #0ea5e9, #0284c7);
+            color: #ffffff;
+            box-shadow: 0 8px 24px rgba(14, 165, 233, 0.35);
+        }
+        .exec-btn-whatsapp-salim:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(14, 165, 233, 0.5);
+            color: #ffffff;
+        }
+        .exec-btn-email {
+            background: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.15);
+            color: #f1ddbf;
+            border: 1px solid rgba(var(--sr-gold-rgb, 212, 175, 55), 0.4);
+        }
+        .exec-btn-email:hover {
+            background: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.3);
+            border-color: #dfc299;
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(var(--sr-gold-rgb, 212, 175, 55), 0.25);
+        }
+        @media (max-width: 640px) {
+            .exec-advisor-toggle-grid {
+                grid-template-columns: 1fr;
+            }
+            .sr-hero-executive-contact-bar {
+                border-radius: 16px;
+                padding: 12px;
+            }
+        }
+        .exec-modal-main-icon {
+            font-size: 28px;
+        }
+        .exec-modal-top-badge {
+            background: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.15);
+            color: #dfc299;
+            border: 1px solid rgba(var(--sr-gold-rgb, 212, 175, 55), 0.35);
+        }
+        .exec-modal-title {
+            color: #ffffff;
+            margin: 4px 0 0 0;
+            font-size: 1.25rem;
+            font-weight: 800;
+        }
+        .exec-target-context-badge {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 10px 14px;
+            margin-top: 14px;
+            font-size: 0.85rem;
+            color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .exec-target-product-label {
+            color: #dfc299;
+        }
+        .exec-routing-notice {
+            font-size: 0.76rem;
+            color: #10b981;
+            font-weight: 700;
+        }
+        .exec-advisor-section {
+            margin-top: 18px;
+        }
+        .exec-advisor-section-label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #cbd5e1;
+            margin-bottom: 8px;
+        }
+        .exec-advisor-avatar-raed {
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #34d399;
+        }
+        .exec-advisor-phone-raed {
+            display: inline-block;
+            margin-top: 4px;
+            font-size: 0.72rem;
+            color: #10b981;
+            font-weight: 700;
+        }
+        .exec-advisor-avatar-salim {
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            color: #38bdf8;
+        }
+        .exec-advisor-phone-salim {
+            display: inline-block;
+            margin-top: 4px;
+            font-size: 0.72rem;
+            color: #38bdf8;
+            font-weight: 700;
+        }
+        .exec-notes-section {
+            margin-top: 14px;
+        }
+        .exec-notes-label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #cbd5e1;
+            margin-bottom: 6px;
+        }
+        .exec-notes-textarea {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(var(--sr-gold-rgb, 212, 175, 55), 0.25);
+            border-radius: 10px;
+            padding: 10px 14px;
+            color: #ffffff;
+            font-size: 0.86rem;
+            outline: none;
+            font-family: inherit;
+            resize: vertical;
+            box-sizing: border-box;
+        }
+        .exec-modal-footer-note {
+            text-align: center;
+            margin-top: 16px;
+            font-size: 0.76rem;
+            color: rgba(255, 255, 255, 0.55);
+        }
+
+        /* ===== منصات S&R العامة القابلة للترخيص (White-Label Platforms) ===== */
+        .sr-platforms-heading {
+            text-align: center;
+            padding: 34px 20px 10px;
+            margin-top: 18px;
+            border-top: 1px solid rgba(var(--sr-gold-rgb, 212, 175, 55), 0.18);
+        }
+        .sr-platforms-eyebrow {
+            display: inline-block;
+            font-family: 'Figtree', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            color: #dfc299;
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(var(--sr-gold-rgb, 212, 175, 55), 0.35);
+            background: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.08);
+            margin-bottom: 14px;
+        }
+        .sr-platforms-title {
+            font-size: clamp(1.4rem, 2.6vw, 2rem);
+            font-weight: 800;
+            margin: 0 0 10px;
+            background: linear-gradient(135deg, #ffffff 30%, #dfc299);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .sr-platforms-sub {
+            max-width: 720px;
+            margin: 0 auto;
+            color: rgba(255, 255, 255, 0.68);
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+        .software-product-card {
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: space-between !important;
+        }
+        .software-product-card--platform {
+            border-color: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.32) !important;
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+        }
+        .software-product-card--platform:hover {
+            transform: translateY(-6px);
+            border-color: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.6) !important;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 34px rgba(var(--sr-gold-rgb, 212, 175, 55), 0.16);
+        }
+        .sr-platform-cover {
+            position: relative;
+            border-radius: 14px;
+            overflow: hidden;
+            aspect-ratio: 16 / 9;
+            margin-bottom: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .sr-platform-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .software-product-card--platform:hover .sr-platform-cover img {
+            transform: scale(1.06);
+        }
+        .sr-platform-flag {
+            position: absolute;
+            inset-inline-start: 10px;
+            bottom: 10px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #010907;
+            background: linear-gradient(135deg, #dfc299, #d4af37);
+            padding: 5px 10px;
+            border-radius: 999px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+        }
+        .sr-platform-price {
+            font-size: 1rem !important;
+            color: #dfc299 !important;
+        }
+        .software-filter-pill--platforms {
+            border-color: rgba(var(--sr-gold-rgb, 212, 175, 55), 0.45) !important;
+        }
+        .software-product-card--platform .software-card-consult-bar .btn-consult-advisor {
+            font-size: 0.74rem;
+        }
+    </style>
+    <meta  property="og:type" content="website">
+    <meta  property="og:site_name" content="S&amp;R CoreSync">
+    <meta  property="og:title" content="معاينة سوق البرمجيات ومختبر المبرمج م. سليم">
+    <meta  property="og:url" content="https://sr-coresync.com/software.html">
+    <meta  property="og:image" content="https://sr-coresync.com/assets/og/og-software.jpg">
+    <meta  property="og:image:width" content="1200">
+    <meta  property="og:image:height" content="630">
+    <meta  property="og:image:alt" content="S&R CoreSync — البرمجيات والحلول">
+    <meta  name="twitter:card" content="summary_large_image">
+    <meta  name="twitter:image" content="https://sr-coresync.com/assets/og/og-software.jpg">
+</head>
+<body>
+    <!-- شريط الملاحة والرجوع الفاخر العلوي -->
+    <header  class="sr-preview-navbar">
+        <div  class="sr-preview-navbar__inner">
+            <a  href="./index.html#software-hub" class="sr-btn-back-link" title="{software_00002}">
+                <svg  viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path  d="M19 12H5M12 19l-7-7 7-7"/ /></svg>
+                <span>{{software_00002}}</span>
+            </a>
+            <div  class="sr-preview-navbar__brand">
+                <img  src="./assets/sr-core-emblem.svg?v=sovereign2026" alt="{software_00003}" width="28" height="28">
+                <span  class="sr-brand-name">{{software_00003}}</span>
+                <span  class="sr-preview-chip">{{software_00004}}</span>
+            </div>
+            <div  class="sr-preview-navbar-actions">
+                <a  href="./whitelabel-calculator.html" class="sr-btn-home-link sr-nav-calc-btn" title="{software_00005}">
+                    <span>{{software_00006}}</span>
+                </a>
+                <a  href="./work.html#platforms" class="sr-btn-home-link" title="{software_00007}">
+                    <span>{{software_00008}}</span>
+                </a>
+            </div>
+        </div>
+    </header>
+    <div  class="preview-container">
+        <!-- سوق البرمجيات الحصرية ومختبر حلول التطبيقات -->
+        <section  class="flat-spacing section-software-hub section-software-hub--preview" id="software-hub" data-section>
+            <div  class="container">
+                <!-- البنر الرئيسي الفخم والمتوسط هندسياً (Sovereign Centered Software Hub Banner) -->
+                <div  class="sr-market-hero-banner">
+                    <div  class="sr-market-hero-backdrop"></div>
+                    <div  class="sr-market-hero-content">
+                        <div  class="sr-market-tag-badge">
+                            <span  class="sr-pulse-dot"></span>
+                            <span>{{software_00009}}</span>
+                        </div>
+                        <h2  class="sr-market-hero-title">
+                            {{software_00010}}
+                        </h2>
+                        <p  class="sr-market-hero-subtitle">
+                            {{software_00011}}
+                        </p>
+                        
+                        <!-- أشرطة الضمانات والمعايير في منتصف البنر -->
+                        <div  class="sr-market-guarantees">
+                            <div  class="sr-guarantee-pill">
+                                <span>{{software_00012}}</span>
+                                <span>{{software_00013}}</span>
+                            </div>
+                            <div  class="sr-guarantee-pill">
+                                <span>{{software_00014}}</span>
+                                <span>{{software_00015}}</span>
+                            </div>
+                            <div  class="sr-guarantee-pill">
+                                <span>{{software_00016}}</span>
+                                <span>{{software_00017}}</span>
+                            </div>
+                            <div  class="sr-guarantee-pill">
+                                <span>{{software_00018}}</span>
+                                <span>{{software_00019}}</span>
+                            </div>
+                            <div  class="sr-guarantee-pill">
+                                <span>{{software_00020}}</span>
+                                <span>{{software_00021}}</span>
+                            </div>
+                        </div>
+
+                        <!-- أزرار الإجراءات الرئيسية في منتصف البنر -->
+                        <div  class="sr-market-hero-actions">
+                            <a  href="./whitelabel-calculator.html" class="sr-hero-btn sr-hero-calc-btn">
+                                <svg  viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><rect  x="4" y="2" width="16" height="20" rx="2"></rect><line  x1="8" y1="6" x2="16" y2="6"></line><line  x1="16" y1="14" x2="16" y2="18"></line><path  d="M16 10h.01"></path><path  d="M12 10h.01"></path><path  d="M8 10h.01"></path><path  d="M12 14h.01"></path><path  d="M8 14h.01"></path><path  d="M12 18h.01"></path><path  d="M8 18h.01"></path></svg>
+                                <span>{{software_00022}} <bdi>{{software_00023}}</bdi> {{software_00024}}</span>
+                            </a>
+                            <button  type="button" class="sr-hero-btn sr-hero-btn-primary" data-sr-call="openSoftwareDocsModal" data-sr-args='["taxsync", "ar"]'>
+                                <svg  viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path  d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path  d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+                                <span>{{software_00025}}</span>
+                            </button>
+                            <button  type="button" class="sr-hero-btn sr-hero-btn-secondary" data-sr-call="openPublishSoftwareModal">
+                                <svg  viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line  x1="12" y1="5" x2="12" y2="19"></line><line  x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                <span>{{software_00026}}</span>
+                            </button>
+                        </div>
+
+                        <!-- شريط التوجيه والاستشارات التنفيذية المباشرة (رائد للمحاسبة / سليم للأنظمة / إيميل info) -->
+                        <div  class="sr-hero-executive-contact-bar">
+                            <span  class="contact-bar-label">{{software_00027}}</span>
+                            <button  type="button" class="sr-hero-contact-chip raed" data-sr-call="openExecutiveContactModal" data-sr-args='["accounting", "استشارة محاسبية وضريبية عامة"]' title="{software_00028}">
+                                <span  class="chip-avatar">{{software_00029}}</span>
+                                <span>{{software_00030}}</span>
+                            </button>
+                            <button  type="button" class="sr-hero-contact-chip salim" data-sr-call="openExecutiveContactModal" data-sr-args='["systems", "استشارة تطوير برمجيات وأنظمة سحابية"]' title="{software_00031}">
+                                <span  class="chip-avatar">{{software_00032}}</span>
+                                <span>{{software_00033}}</span>
+                            </button>
+                            <button  type="button" class="sr-hero-contact-chip email" data-sr-call="sendDirectInfoEmail" data-sr-args='["استفسار تنفيذي عام حول برمجيات S&R CoreSync"]' title="{software_00034}">
+                                <span  class="chip-avatar">{{software_00035}}</span>
+                                <span>{{software_00036}}</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- شريط التبويب والفصل المعماري المستقل -->
+                <div  class="software-filter-bar">
+                    <button  type="button" class="software-filter-pill active" data-sr-call="filterSoftwareMarketplace" data-sr-args='["all"]' data-sr-this="last">
+                        <span>{{software_00037}}</span>
+                        <span  class="pill-count">{{software_00038}}</span>
+                    </button>
+                    <button  type="button" class="software-filter-pill software-filter-pill--platforms" data-sr-call="filterSoftwareMarketplace" data-sr-args='["platforms"]' data-sr-this="last">
+                        <span>{{software_00039}}</span>
+                        <span  class="pill-count">{{software_00040}}</span>
+                    </button>
+                    <button  type="button" class="software-filter-pill" data-sr-call="filterSoftwareMarketplace" data-sr-args='["accounting"]' data-sr-this="last">
+                        <span>{{software_00041}}</span>
+                        <span  class="pill-count">{{software_00042}}</span>
+                    </button>
+                    <button  type="button" class="software-filter-pill" data-sr-call="filterSoftwareMarketplace" data-sr-args='["developer"]' data-sr-this="last">
+                        <span>{{software_00043}}</span>
+                        <span  class="pill-count">{{software_00044}}</span>
+                    </button>
+                    <button  type="button" class="software-filter-pill" data-sr-call="filterSoftwareMarketplace" data-sr-args='["lab"]' data-sr-this="last">
+                        <span>{{software_00045}}</span>
+                        <span  class="pill-count">{{software_00046}}</span>
+                    </button>
+                </div>
+
+                <!-- شبكة كروت المنتجات البرمجية المنظمة بدقة 3x2 -->
+                <div  class="row g-4 mb-4" id="softwareGridContainer">
+                    
+                    <!-- 1. S&R TaxSync Desktop -->
+                    <div  class="col-lg-4 col-md-6 software-grid-item" data-category="accounting">
+                        <div  class="founder-editorial-card h-100 p-4 d-flex flex-column justify-content-between software-product-card software-product-card--featured">
+                            <div>
+                                <div  class="d-flex justify-content-between align-items-center mb-3">
+                                    <span  class="software-card-icon">{{software_00032}}</span>
+                                    <span  class="status-badge status-completed software-card-badge">{{software_00047}}</span>
+                                </div>
+                                <h4  class="text-white fw-bold mb-1 software-card-title">{{software_00048}}</h4>
+                                <div  class="text-caption text-white-64 font-latin mb-2 software-card-ver">
+                                    {{software_00049}}
+                                </div>
+                                <p  class="text-white-64 software-card-desc">
+                                    {{software_00050}}
+                                </p>
+                                <ul  class="software-card-specs">
+                                    <li>{{software_00051}}</li>
+                                    <li>{{software_00052}}</li>
+                                    <li>{{software_00053}}</li>
+                                </ul>
+                            </div>
+                            <div  class="pt-3 border-top border-white-10 d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                <div>
+                                    <span  class="text-white font-latin fw-bold software-card-price">{{software_00054}}</span>
+                                    <span  class="text-caption text-white-64 d-block software-card-license-type">{{software_00055}}</span>
+                                </div>
+                                <div  class="software-card-actions">
+                                    <button  type="button" class="software-btn-download" data-sr-call="openSoftwareLiveApp" data-sr-args='["taxsync"]' title="{software_00056}">
+                                        <span>{{software_00057}}</span>
+                                    </button>
+                                    <a  href="downloads/SR-TaxSync-Web-App.html" download="SR-TaxSync-Web-App.html" class="btn-live-preview software-btn-sim" title="{software_00058}">
+                                        <span>{{software_00059}}</span>
+                                    </a>
+                                </div>
+                            </div>
+                            <!-- شريط التواصل والاستشارة المحاسبية الخاصة مع أ. رائد كعكة وإيميل info -->
+                            <div  class="software-card-consult-bar">
+                                <button  type="button" class="btn-consult-advisor btn-advisor-raed" data-sr-call="openExecutiveContactModal" data-sr-args='["accounting", "S&R TaxSync Desktop"]' title="{software_00060}">
+                                    <span  class="advisor-dot"></span>
+                                    <span>{{software_00061}}</span>
+                                </button>
+                                <button  type="button" class="btn-consult-email" data-sr-call="sendDirectInfoEmail" data-sr-args='["S&R TaxSync Desktop"]' title="{software_00062}">
+                                    <span>{{software_00063}}</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. S&R CloudPOS Connector -->
+                    <div  class="col-lg-4 col-md-6 software-grid-item" data-category="accounting">
+                        <div  class="founder-editorial-card h-100 p-4 d-flex flex-column justify-content-between software-product-card">
+                            <div>
+                                <div  class="d-flex justify-content-between align-items-center mb-3">
+                                    <span  class="software-card-icon">{{software_00020}}</span>
+                                    <span  class="status-badge status-in-progress software-card-badge">{{software_00064}}</span>
+                                </div>
+                                <h4  class="text-white fw-bold mb-1 software-card-title">{{software_00065}}</h4>
+                                <div  class="text-caption text-white-64 font-latin mb-2 software-card-ver">
+                                    {{software_00066}}
+                                </div>
+                                <p  class="text-white-64 software-card-desc">
+                                    {{software_00067}}
+                                </p>
+                                <ul  class="software-card-specs">
+                                    <li>{{software_00068}}</li>
+                                    <li>{{software_00069}}</li>
+                                    <li>{{software_00070}}</li>
+                                </ul>
+                            </div>
+                            <div  class="pt-3 border-top border-white-10 d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                <div>
+                                    <span  class="text-white font-latin fw-bold software-card-price">{{software_00071}}</span>
+                                    <span  class="text-caption text-white-64 d-block software-card-license-type">{{software_00072}}</span>
+                                </div>
+                                <div  class="software-card-actions">
+                                    <button  type="button" class="software-btn-download" data-sr-call="openSoftwareLiveApp" data-sr-args='["cloudpos"]' title="{software_00073}">
+                                        <span>{{software_00057}}</span>
+                                    </button>
+                                    <a  href="downloads/SR-CloudPOS-Terminal.html" download="SR-CloudPOS-Terminal.html" class="btn-live-preview software-btn-sim" title="{software_00074}">
+                                        <span>{{software_00059}}</span>
+                                    </a>
+                                </div>
+                            </div>
+                            <!-- شريط التواصل والاستشارة المحاسبية الخاصة مع أ. رائد كعكة وإيميل info -->
+                            <div  class="software-card-consult-bar">
+                                <button  type="button" class="btn-consult-advisor btn-advisor-raed" data-sr-call="openExecutiveContactModal" data-sr-args='["accounting", "S&R CloudPOS Connector"]' title="{software_00075}">
+                                    <span  class="advisor-dot"></span>
+                                    <span>{{software_00076}}</span>
+                                </button>
+                                <button  type="button" class="btn-consult-email" data-sr-call="sendDirectInfoEmail" data-sr-args='["S&R CloudPOS Connector"]' title="{software_00062}">
+                                    <span>{{software_00063}}</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. S&R FlowScan AI Mobile -->
+                    <div  class="col-lg-4 col-md-6 software-grid-item" data-category="accounting">
+                        <div  class="founder-editorial-card h-100 p-4 d-flex flex-column justify-content-between software-product-card">
+                            <div>
+                                <div  class="d-flex justify-content-between align-items-center mb-3">
+                                    <span  class="software-card-icon">{{software_00077}}</span>
+                                    <span  class="status-badge status-in-progress software-card-badge">{{software_00078}}</span>
+                                </div>
+                                <h4  class="text-white fw-bold mb-1 software-card-title">{{software_00079}}</h4>
+                                <div  class="text-caption text-white-64 font-latin mb-2 software-card-ver">
+                                    {{software_00080}}
+                                </div>
+                                <p  class="text-white-64 software-card-desc">
+                                    {{software_00081}}
+                                </p>
+                                <ul  class="software-card-specs">
+                                    <li>{{software_00082}}</li>
+                                    <li>{{software_00083}}</li>
+                                    <li>{{software_00084}}</li>
+                                </ul>
+                            </div>
+                            <div  class="pt-3 border-top border-white-10 d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                <div>
+                                    <span  class="text-white font-latin fw-bold software-card-price">{{software_00085}}</span>
+                                    <span  class="text-caption text-white-64 d-block software-card-license-type">{{software_00086}}</span>
+                                </div>
+                                <div  class="software-card-actions">
+                                    <button  type="button" class="software-btn-download" data-sr-call="openSoftwareLiveApp" data-sr-args='["flowscan", "mobile"]' title="{software_00087}">
+                                        <span>{{software_00057}}</span>
+                                    </button>
+                                    <a  href="downloads/SR-FlowScan-Mobile-App.html" download="SR-FlowScan-Mobile-App.html" class="btn-live-preview software-btn-sim" title="{software_00058}">
+                                        <span>{{software_00059}}</span>
+                                    </a>
+                                </div>
+                            </div>
+                            <!-- شريط التواصل والاستشارة المحاسبية الخاصة مع أ. رائد كعكة وإيميل info -->
+                            <div  class="software-card-consult-bar">
+                                <button  type="button" class="btn-consult-advisor btn-advisor-raed" data-sr-call="openExecutiveContactModal" data-sr-args='["accounting", "S&R FlowScan AI Mobile"]' title="{software_00088}">
+                                    <span  class="advisor-dot"></span>
+                                    <span>{{software_00089}}</span>
+                                </button>
+                                <button  type="button" class="btn-consult-email" data-sr-call="sendDirectInfoEmail" data-sr-args='["S&R FlowScan AI Mobile"]' title="{software_00062}">
+                                    <span>{{software_00063}}</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. S&R Financial AI SDK -->
+                    <div  class="col-lg-4 col-md-6 software-grid-item" data-category="developer">
+                        <div  class="founder-editorial-card h-100 p-4 d-flex flex-column justify-content-between software-product-card">
+                            <div>
+                                <div  class="d-flex justify-content-between align-items-center mb-3">
+                                    <span  class="software-card-icon">{{software_00090}}</span>
+                                    <span  class="status-badge status-planned software-card-badge">{{software_00091}}</span>
+                                </div>
+                                <h4  class="text-white fw-bold mb-1 software-card-title">{{software_00092}}</h4>
+                                <div  class="text-caption text-white-64 font-latin mb-2 software-card-ver">
+                                    {{software_00093}}
+                                </div>
+                                <p  class="text-white-64 software-card-desc">
+                                    {{software_00094}}
+                                </p>
+                                <ul  class="software-card-specs">
+                                    <li>{{software_00095}}</li>
+                                    <li>{{software_00096}}</li>
+                                    <li>{{software_00097}}</li>
+                                </ul>
+                            </div>
+                            <div  class="pt-3 border-top border-white-10 d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                <div>
+                                    <span  class="text-white font-latin fw-bold software-card-price">{{software_00098}}</span>
+                                    <span  class="text-caption text-white-64 d-block software-card-license-type">{{software_00099}}</span>
+                                </div>
+                                <div  class="software-card-actions">
+                                    <button  type="button" class="software-btn-download" data-sr-call="openSoftwareLiveApp" data-sr-args='["sdk"]' title="{software_00100}">
+                                        <span>{{software_00057}}</span>
+                                    </button>
+                                    <a  href="downloads/SR-Financial-AI-SDK.html" download="SR-Financial-AI-SDK.html" class="btn-live-preview software-btn-sim" title="{software_00101}">
+                                        <span>{{software_00059}}</span>
+                                    </a>
+                                </div>
+                            </div>
+                            <!-- شريط التواصل واستشارة الأنظمة والبرمجيات مع م. سليم عزيزة وإيميل info -->
+                            <div  class="software-card-consult-bar">
+                                <button  type="button" class="btn-consult-advisor btn-advisor-salim" data-sr-call="openExecutiveContactModal" data-sr-args='["systems", "S&R Financial AI SDK"]' title="{software_00102}">
+                                    <span  class="advisor-dot"></span>
+                                    <span>{{software_00103}}</span>
+                                </button>
+                                <button  type="button" class="btn-consult-email" data-sr-call="sendDirectInfoEmail" data-sr-args='["S&R Financial AI SDK"]' title="{software_00062}">
+                                    <span>{{software_00063}}</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5. S&R SecureVault B2B -->
+                    <div  class="col-lg-4 col-md-6 software-grid-item" data-category="developer">
+                        <div  class="founder-editorial-card h-100 p-4 d-flex flex-column justify-content-between software-product-card">
+                            <div>
+                                <div  class="d-flex justify-content-between align-items-center mb-3">
+                                    <span  class="software-card-icon">{{software_00014}}</span>
+                                    <span  class="status-badge status-completed software-card-badge">{{software_00104}}</span>
+                                </div>
+                                <h4  class="text-white fw-bold mb-1 software-card-title">{{software_00105}}</h4>
+                                <div  class="text-caption text-white-64 font-latin mb-2 software-card-ver">
+                                    {{software_00106}}
+                                </div>
+                                <p  class="text-white-64 software-card-desc">
+                                    {{software_00107}}
+                                </p>
+                                <ul  class="software-card-specs">
+                                    <li>{{software_00108}}</li>
+                                    <li>{{software_00109}}</li>
+                                    <li>{{software_00110}}</li>
+                                </ul>
+                            </div>
+                            <div  class="pt-3 border-top border-white-10 d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                <div>
+                                    <span  class="text-white font-latin fw-bold software-card-price">{{software_00111}}</span>
+                                    <span  class="text-caption text-white-64 d-block software-card-license-type">{{software_00112}}</span>
+                                </div>
+                                <div  class="software-card-actions">
+                                    <button  type="button" class="software-btn-download" data-sr-call="openSoftwareLiveApp" data-sr-args='["vault"]' title="{software_00113}">
+                                        <span>{{software_00057}}</span>
+                                    </button>
+                                    <a  href="downloads/SR-SecureVault-App.html" download="SR-SecureVault-App.html" class="btn-live-preview software-btn-sim" title="{software_00114}">
+                                        <span>{{software_00059}}</span>
+                                    </a>
+                                </div>
+                            </div>
+                            <!-- شريط التواصل واستشارة الأنظمة والبرمجيات مع م. سليم عزيزة وإيميل info -->
+                            <div  class="software-card-consult-bar">
+                                <button  type="button" class="btn-consult-advisor btn-advisor-salim" data-sr-call="openExecutiveContactModal" data-sr-args='["systems", "S&R SecureVault B2B"]' title="{software_00115}">
+                                    <span  class="advisor-dot"></span>
+                                    <span>{{software_00116}}</span>
+                                </button>
+                                <button  type="button" class="btn-consult-email" data-sr-call="sendDirectInfoEmail" data-sr-args='["S&R SecureVault B2B"]' title="{software_00062}">
+                                    <span>{{software_00063}}</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 6. S&R Cloud Terminal Agent -->
+                    <div  class="col-lg-4 col-md-6 software-grid-item" data-category="developer">
+                        <div  class="founder-editorial-card h-100 p-4 d-flex flex-column justify-content-between software-product-card">
+                            <div>
+                                <div  class="d-flex justify-content-between align-items-center mb-3">
+                                    <span  class="software-card-icon">{{software_00117}}</span>
+                                    <span  class="status-badge status-in-progress software-card-badge">{{software_00118}}</span>
+                                </div>
+                                <h4  class="text-white fw-bold mb-1 software-card-title">{{software_00119}}</h4>
+                                <div  class="text-caption text-white-64 font-latin mb-2 software-card-ver">
+                                    {{software_00120}}
+                                </div>
+                                <p  class="text-white-64 software-card-desc">
+                                    {{software_00121}}
+                                </p>
+                                <ul  class="software-card-specs">
+                                    <li>{{software_00122}}</li>
+                                    <li>{{software_00123}}</li>
+                                    <li>{{software_00124}}</li>
+                                </ul>
+                            </div>
+                            <div  class="pt-3 border-top border-white-10 d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                <div>
+                                    <span  class="text-white font-latin fw-bold software-card-price">{{software_00125}}</span>
+                                    <span  class="text-caption text-white-64 d-block software-card-license-type">{{software_00126}}</span>
+                                </div>
+                                <div  class="software-card-actions">
+                                    <button  type="button" class="software-btn-download" data-sr-call="openSoftwareLiveApp" data-sr-args='["sdk"]' title="{software_00127}">
+                                        <span>{{software_00057}}</span>
+                                    </button>
+                                    <a  href="downloads/SR-Financial-AI-SDK.html" download="SR-Financial-AI-SDK.html" class="btn-live-preview software-btn-sim" title="{software_00128}">
+                                        <span>{{software_00059}}</span>
+                                    </a>
+                                </div>
+                            </div>
+                            <!-- شريط التواصل واستشارة الأنظمة والبرمجيات مع م. سليم عزيزة وإيميل info -->
+                            <div  class="software-card-consult-bar">
+                                <button  type="button" class="btn-consult-advisor btn-advisor-salim" data-sr-call="openExecutiveContactModal" data-sr-args='["systems", "S&R Cloud Terminal Agent"]' title="{software_00129}">
+                                    <span  class="advisor-dot"></span>
+                                    <span>{{software_00130}}</span>
+                                </button>
+                                <button  type="button" class="btn-consult-email" data-sr-call="sendDirectInfoEmail" data-sr-args='["S&R Cloud Terminal Agent"]' title="{software_00062}">
+                                    <span>{{software_00063}}</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ===== منصات S&R العامة القابلة للترخيص (Universal White-Label Platforms) ===== -->
+                    <div  class="col-12 software-grid-item" data-category="platforms">
+                        <div  class="sr-platforms-heading">
+                            <span  class="sr-platforms-eyebrow">{{software_00131}}</span>
+                            <h3  class="sr-platforms-title">{{software_00132}}</h3>
+                            <p  class="sr-platforms-sub">{{software_00133}}</p>
+                            <div  class="sr-platforms-calc-cta">
+                                <a  href="./whitelabel-calculator.html" class="sr-platforms-calc-btn">
+                                    <span>{{software_00134}}</span>
+                                    <span>{{software_00135}}</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 7. S&R CivicSync -->
+                    <div  class="col-lg-4 col-md-6 software-grid-item" data-category="platforms">
+                        <div  class="founder-editorial-card h-100 p-4 d-flex flex-column justify-content-between software-product-card software-product-card--platform">
+                            <div>
+                                <div  class="sr-platform-cover">
+                                    <img  src="./assets/work-civicsync-hero.webp" alt="{software_00136}" loading="lazy" decoding="async">
+                                    <span  class="sr-platform-flag">{{software_00137}}</span>
+                                </div>
+                                <div  class="d-flex justify-content-between align-items-center mb-3">
+                                    <span  class="software-card-icon">{{software_00138}}</span>
+                                    <span  class="status-badge status-completed software-card-badge">{{software_00139}}</span>
+                                </div>
+                                <h4  class="text-white fw-bold mb-1 software-card-title">{{software_00140}}</h4>
+                                <div  class="text-caption text-white-64 font-latin mb-2 software-card-ver">
+                                    {{software_00141}}
+                                </div>
+                                <p  class="text-white-64 software-card-desc">
+                                    {{software_00142}}
+                                </p>
+                                <ul  class="software-card-specs">
+                                    <li>{{software_00143}}</li>
+                                    <li>{{software_00144}}</li>
+                                    <li>{{software_00145}}</li>
+                                </ul>
+                            </div>
+                            <div  class="pt-3 border-top border-white-10 d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                <div>
+                                    <span  class="text-white fw-bold software-card-price sr-platform-price">{{software_00146}}</span>
+                                    <span  class="text-caption text-white-64 d-block software-card-license-type">{{software_00147}}</span>
+                                </div>
+                                <div  class="software-card-actions">
+                                    <a  href="./whitelabel-calculator.html?platform=civicsync" class="btn-live-preview software-btn-sim software-btn-calc" title="{software_00148}">
+                                        <span>{{software_00149}}</span>
+                                    </a>
+                                    <a  type="button" class="software-btn-download" data-sr-call="openSoftwareLiveApp" data-sr-args='["civicsync"]' title="{software_00150}">
+                                        <span>{{software_00151}}</span>
+                                    </a>
+                                </div>
+                            </div>
+                            <div  class="software-card-consult-bar">
+                                <button  type="button" class="btn-consult-advisor btn-advisor-salim" data-sr-call="openExecutiveContactModal" data-sr-args='["systems", "S&R CivicSync - طلب عرض توضيحي"]' title="{software_00152}">
+                                    <span  class="advisor-dot"></span>
+                                    <span>{{software_00153}}</span>
+                                </button>
+                                <button  type="button" class="btn-consult-email" data-sr-call="sendDirectInfoEmail" data-sr-args='["S&R CivicSync"]' title="{software_00062}">
+                                    <span>{{software_00063}}</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 8. S&R HealthBridge -->
+                    <div  class="col-lg-4 col-md-6 software-grid-item" data-category="platforms">
+                        <div  class="founder-editorial-card h-100 p-4 d-flex flex-column justify-content-between software-product-card software-product-card--platform">
+                            <div>
+                                <div  class="sr-platform-cover">
+                                    <img  src="./assets/work-healthbridge-hero.webp" alt="{software_00154}" loading="lazy" decoding="async">
+                                    <span  class="sr-platform-flag">{{software_00155}}</span>
+                                </div>
+                                <div  class="d-flex justify-content-between align-items-center mb-3">
+                                    <span  class="software-card-icon">{{software_00156}}</span>
+                                    <span  class="status-badge status-completed software-card-badge">{{software_00157}}</span>
+                                </div>
+                                <h4  class="text-white fw-bold mb-1 software-card-title">{{software_00158}}</h4>
+                                <div  class="text-caption text-white-64 font-latin mb-2 software-card-ver">
+                                    {{software_00159}}
+                                </div>
+                                <p  class="text-white-64 software-card-desc">
+                                    {{software_00160}}
+                                </p>
+                                <ul  class="software-card-specs">
+                                    <li>{{software_00161}}</li>
+                                    <li>{{software_00162}}</li>
+                                    <li>{{software_00163}}</li>
+                                </ul>
+                            </div>
+                            <div  class="pt-3 border-top border-white-10 d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                <div>
+                                    <span  class="text-white fw-bold software-card-price sr-platform-price">{{software_00146}}</span>
+                                    <span  class="text-caption text-white-64 d-block software-card-license-type">{{software_00164}}</span>
+                                </div>
+                                <div  class="software-card-actions">
+                                    <a  href="./whitelabel-calculator.html?platform=healthbridge" class="btn-live-preview software-btn-sim software-btn-calc" title="{software_00165}">
+                                        <span>{{software_00149}}</span>
+                                    </a>
+                                    <a  type="button" class="software-btn-download" data-sr-call="openSoftwareLiveApp" data-sr-args='["healthbridge"]' title="{software_00150}">
+                                        <span>{{software_00151}}</span>
+                                    </a>
+                                </div>
+                            </div>
+                            <div  class="software-card-consult-bar">
+                                <button  type="button" class="btn-consult-advisor btn-advisor-salim" data-sr-call="openExecutiveContactModal" data-sr-args='["systems", "S&R HealthBridge - طلب عرض توضيحي"]' title="{software_00152}">
+                                    <span  class="advisor-dot"></span>
+                                    <span>{{software_00153}}</span>
+                                </button>
+                                <button  type="button" class="btn-consult-email" data-sr-call="sendDirectInfoEmail" data-sr-args='["S&R HealthBridge"]' title="{software_00062}">
+                                    <span>{{software_00063}}</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 9. S&R OmniBakery -->
+                    <div  class="col-lg-4 col-md-6 software-grid-item" data-category="platforms">
+                        <div  class="founder-editorial-card h-100 p-4 d-flex flex-column justify-content-between software-product-card software-product-card--platform">
+                            <div>
+                                <div  class="sr-platform-cover">
+                                    <img  src="./assets/work-omnibakery-hero.webp" alt="{software_00166}" loading="lazy" decoding="async">
+                                    <span  class="sr-platform-flag">{{software_00167}}</span>
+                                </div>
+                                <div  class="d-flex justify-content-between align-items-center mb-3">
+                                    <span  class="software-card-icon">{{software_00168}}</span>
+                                    <span  class="status-badge status-completed software-card-badge">{{software_00169}}</span>
+                                </div>
+                                <h4  class="text-white fw-bold mb-1 software-card-title">{{software_00170}}</h4>
+                                <div  class="text-caption text-white-64 font-latin mb-2 software-card-ver">
+                                    {{software_00171}}
+                                </div>
+                                <p  class="text-white-64 software-card-desc">
+                                    {{software_00172}}
+                                </p>
+                                <ul  class="software-card-specs">
+                                    <li>{{software_00173}}</li>
+                                    <li>{{software_00174}}</li>
+                                    <li>{{software_00175}}</li>
+                                </ul>
+                            </div>
+                            <div  class="pt-3 border-top border-white-10 d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                <div>
+                                    <span  class="text-white fw-bold software-card-price sr-platform-price">{{software_00146}}</span>
+                                    <span  class="text-caption text-white-64 d-block software-card-license-type">{{software_00176}}</span>
+                                </div>
+                                <div  class="software-card-actions">
+                                    <a  href="./whitelabel-calculator.html?platform=omnibakery" class="btn-live-preview software-btn-sim software-btn-calc" title="{software_00177}">
+                                        <span>{{software_00149}}</span>
+                                    </a>
+                                    <a  type="button" class="software-btn-download" data-sr-call="openSoftwareLiveApp" data-sr-args='["omnibakery"]' title="{software_00150}">
+                                        <span>{{software_00151}}</span>
+                                    </a>
+                                </div>
+                            </div>
+                            <!-- نقطة التقاء الشريكين: التقنية (م. سليم) + الفوترة الضريبية (أ. رائد) -->
+                            <div  class="software-card-consult-bar">
+                                <button  type="button" class="btn-consult-advisor btn-advisor-salim" data-sr-call="openExecutiveContactModal" data-sr-args='["systems", "S&R OmniBakery - طلب عرض توضيحي"]' title="{software_00178}">
+                                    <span  class="advisor-dot"></span>
+                                    <span>{{software_00179}}</span>
+                                </button>
+                                <button  type="button" class="btn-consult-advisor btn-advisor-raed" data-sr-call="openExecutiveContactModal" data-sr-args='["accounting", "S&R OmniBakery - الفوترة والضرائب"]' title="{software_00180}">
+                                    <span  class="advisor-dot"></span>
+                                    <span>{{software_00181}}</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- مختبر وبوابة برمجيات المؤسس م. سليم عزيزة والشراكات البرمجية -->
+                <div  class="software-architect-lab" id="softwareArchitectLab">
+                    <div  class="row align-items-center g-4">
+                        <div  class="col-lg-7">
+                            <div  class="lab-badge">
+                                <span>{{software_00182}}</span>
+                            </div>
+                            <div  class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+                                <button  type="button" class="btn-open-license-manager" data-sr-call="openSalimLicenseManagerModal" title="{software_00183}">
+                                    <span>{{software_00184}}</span>
+                                </button>
+                            </div>
+                            <h3  class="lab-title">
+                                {{software_00185}}
+                            </h3>
+                            <p  class="lab-desc">
+                                {{software_00186}}
+                            </p>
+                            <div  class="lab-pipeline-grid">
+                                <div  class="pipeline-card">
+                                    <span  class="p-icon">{{software_00187}}</span>
+                                    <div  class="p-title">{{software_00188}}</div>
+                                    <div  class="p-desc">{{software_00189}}</div>
+                                </div>
+                                <div  class="pipeline-card">
+                                    <span  class="p-icon">{{software_00190}}</span>
+                                    <div  class="p-title">{{software_00191}}</div>
+                                    <div  class="p-desc">{{software_00192}}</div>
+                                </div>
+                                <div  class="pipeline-card">
+                                    <span  class="p-icon">{{software_00138}}</span>
+                                    <div  class="p-title">{{software_00193}}</div>
+                                    <div  class="p-desc">{{software_00194}}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div  class="col-lg-5">
+                            <div  class="lab-action-box">
+                                <div  class="lab-action-badge">{{software_00195}}</div>
+                                <h4  class="text-white fw-bold mb-2">{{software_00196}}</h4>
+                                <p  class="text-white-64 mb-4 lab-action-desc">
+                                    {{software_00197}}
+                                </p>
+                                <div  class="d-flex flex-column gap-3">
+                                    <button  type="button" class="tf-btn w-100 justify-content-center" data-sr-call="openExecutiveContactModal" data-sr-args='["systems", "طلب إدراج وترخيص مشروع برمجي تجاري في مختبر م. سليم"]'>
+                                        <span>{{software_00198}}</span>
+                                    </button>
+                                    <a  href="demo.html#software" class="btn-live-preview w-100 justify-content-center btn-live-preview--pad">
+                                        <span>{{software_00199}}</span>
+                                    </a>
+                                </div>
+                                <div  class="text-center mt-3 text-caption text-white-64">
+                                    {{software_00200}}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </div>
+
+    <!-- نافذة تحميل وتثبيت البرمجيات الحقيقية مع التراخيص الرقمية -->
+    <div  id="softwareDownloadModal" class="software-modal-overlay" data-sr-backdrop-call="closeSoftwareDownloadModal">
+        <div  class="software-modal-container" role="dialog" aria-modal="true">
+            <button  type="button" class="sw-modal-close-btn" data-sr-call="closeSoftwareDownloadModal" aria-label="{software_00201}">{{software_00202}}</button>
+            
+            <div  class="sw-dl-header-row">
+                <span  id="swDlIcon" class="sw-dl-header-icon">{{software_00032}}</span>
+                <div>
+                    <span  id="swDlCategoryBadge" class="sw-badge">{{software_00203}}</span>
+                    <h2  id="swDlTitle" class="sw-dl-header-title">{{software_00048}}</h2>
+                </div>
+            </div>
+
+            <div  id="swDlVer" class="sw-dl-version-text">
+                {{software_00204}}
+            </div>
+
+            <p  id="swDlDesc" class="sw-dl-desc-text">
+                {{software_00050}}
+            </p>
+
+            <div  class="sw-dl-specs-box">
+                <div  class="sw-dl-section-label">{{software_00205}}</div>
+                <ul  id="swDlSpecs" class="sw-dl-specs-list">
+                    <li>{{software_00051}}</li>
+                    <li>{{software_00052}}</li>
+                    <li>{{software_00053}}</li>
+                </ul>
+            </div>
+
+            <div  class="sw-dl-key-row">
+                <div  class="sw-dl-key-header">
+                    <span  class="sw-dl-section-label">{{software_00206}}</span>
+                    <span  class="sw-dl-key-status">{{software_00207}}</span>
+                </div>
+                <div  class="sw-key-box">
+                    <span  id="swDlKey" class="sw-key-code">{{software_00208}}</span>
+                    <button  type="button" class="sw-btn-copy-key" data-sr-call="copySoftwareLicenseKey">{{software_00209}}</button>
+                    <button  type="button" class="sw-btn-copy-key sw-btn-gen-dynamic" data-sr-call="generateDynamicKeyForCurrentSoftware" title="{software_00210}">{{software_00211}}</button>
+                    <button  type="button" class="sw-btn-copy-key sw-btn-dl-cert" data-sr-call="downloadLicenseCertificate" title="{software_00212}">{{software_00213}}</button>
+                </div>
+            </div>
+
+            <div>
+                <div  class="sw-dl-steps-title">{{software_00214}}</div>
+                <div  id="swDlSteps">
+                    <div  class="sw-step-item">
+                        <span  class="sw-step-num">{{software_00215}}</span>
+                        <span>{{software_00216}}</span>
+                    </div>
+                    <div  class="sw-step-item">
+                        <span  class="sw-step-num">{{software_00217}}</span>
+                        <span>{{software_00218}}</span>
+                    </div>
+                    <div  class="sw-step-item">
+                        <span  class="sw-step-num">{{software_00219}}</span>
+                        <span>{{software_00220}}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div  class="sw-action-row">
+                <a  id="swDlExeBtn" href="#" class="sw-btn-exe-dl">
+                    <span>{{software_00221}}</span>
+                </a>
+                <a  id="swDlDirectBtn" href="downloads/SR-TaxSync-Web-App.html" download="SR-TaxSync-Web-App.html" class="sw-btn-primary-dl">
+                    <span>{{software_00222}}</span>
+                </a>
+                <button  type="button" id="swDlCheckoutBtn" class="sw-btn-sec-sim sw-dl-checkout-btn" data-sr-chain="closeSoftwareDownloadModal, openSoftwareCheckoutModal:taxsync">
+                    <span>{{software_00223}}</span>
+                </button>
+                <a  id="swDlSandboxBtn" href="demo.html#software" class="sw-btn-sec-sim">
+                    <span>{{software_00224}}</span>
+                </a>
+            </div>
+            <div  class="sw-dl-footer-note">
+                {{software_00225}} </div>
+        </div>
+    </div>
+
+    <!-- Suggestion 1: لوحة تحكم وإدارة وتوليد التراخيص الرقمية للمؤسس م. سليم عزيزة -->
+    <div  id="salimLicenseManagerModal" class="software-modal-overlay" data-sr-backdrop-call="closeSalimLicenseManagerModal">
+        <div  class="software-modal-container salim-lm-modal-container" role="dialog" aria-modal="true">
+            <button  type="button" class="sw-modal-close-btn" data-sr-call="closeSalimLicenseManagerModal" aria-label="{software_00201}">{{software_00202}}</button>
+
+            <div  class="salim-lm-header-bar">
+                <div  class="salim-lm-header-title-wrap">
+                    <span  class="salim-lm-header-icon">{{software_00226}}</span>
+                    <div>
+                        <span  class="sw-badge salim-lm-badge">
+                            {{software_00227}}
+                        </span>
+                        <h2  class="salim-lm-title">
+                            {{software_00228}}
+                        </h2>
+                    </div>
+                </div>
+                <div  class="d-flex align-items-center gap-2">
+                    <span  class="status-badge status-completed">{{software_00229}}</span>
+                </div>
+            </div>
+
+            <div  class="salim-lm-stats-grid">
+                <div  class="salim-lm-stat-card">
+                    <div  class="salim-lm-stat-val" id="salimTotalLicensesCount">{{software_00230}}</div>
+                    <div  class="salim-lm-stat-lbl">{{software_00231}}</div>
+                </div>
+                <div  class="salim-lm-stat-card">
+                    <div  class="salim-lm-stat-val salim-lm-stat-sky">{{software_00232}}</div>
+                    <div  class="salim-lm-stat-lbl">{{software_00233}}</div>
+                </div>
+                <div  class="salim-lm-stat-card">
+                    <div  class="salim-lm-stat-val salim-lm-stat-amber" id="salimTotalRevenueEstimate">{{software_00234}}</div>
+                    <div  class="salim-lm-stat-lbl">{{software_00235}}</div>
+                </div>
+            </div>
+
+            <div  class="salim-lm-form-card">
+                <h4  class="salim-lm-form-title">
+                    <span>{{software_00236}}</span>
+                </h4>
+                <form  data-sr-call="generateSalimLicense" data-sr-event="1" data-sr-on="submit">
+                    <div  class="salim-lm-grid-2 mb-3">
+                        <div>
+                            <label  class="salim-lm-field-label">{{software_00237}}</label>
+                            <select  id="salimGenProduct" class="salim-input" title="{software_00238}" aria-label="{software_00238}">
+                                <option  value="TaxSync Desktop v2.4 Pro">{{software_00239}}</option>
+                                <option  value="CloudPOS Connector v3.1">{{software_00240}}</option>
+                                <option  value="FlowScan AI Mobile v1.8">{{software_00241}}</option>
+                                <option  value="Financial AI SDK v1.2">{{software_00242}}</option>
+                                <option  value="SecureVault B2B v2.0">{{software_00243}}</option>
+                                <option  value="Cloud Terminal Agent v1.0">{{software_00244}}</option>
+                                <option  value="Custom Software (مشروع مخصص)">{{software_00245}}</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label  class="salim-lm-field-label">{{software_00246}}</label>
+                            <input  id="salimGenClient" type="text" class="salim-input" placeholder="{software_00247}" required>
+                        </div>
+                    </div>
+
+                    <div  class="salim-lm-grid-2 mb-3">
+                        <div>
+                            <label  class="salim-lm-field-label">{{software_00248}}</label>
+                            <select  id="salimGenPlan" class="salim-input" title="{software_00249}" aria-label="{software_00249}">
+                                <option  value="سنوي (Annual License)">{{software_00250}}</option>
+                                <option  value="شهري (Monthly SaaS)">{{software_00251}}</option>
+                                <option  value="دائم مدى الحياة (Lifetime Enterprise)">{{software_00252}}</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label  class="salim-lm-field-label">{{software_00253}}</label>
+                            <input  id="salimGenMachine" type="text" class="salim-input" placeholder="{software_00254}">
+                        </div>
+                    </div>
+
+                    <div  class="salim-lm-btn-wrap">
+                        <button  type="submit" class="tf-btn salim-lm-submit-btn">
+                            <span>{{software_00255}}</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div>
+                <h4  class="salim-lm-ledger-title">
+                    <span>{{software_00256}}</span>
+                    <span  class="salim-lm-ledger-note">{{software_00257}}</span>
+                </h4>
+                <div  class="salim-table-wrap">
+                    <table  class="salim-table">
+                        <thead>
+                            <tr>
+                                <th>{{software_00258}}</th>
+                                <th>{{software_00259}}</th>
+                                <th>{{software_00260}}</th>
+                                <th>{{software_00261}}</th>
+                                <th>{{software_00262}}</th>
+                                <th>{{software_00263}}</th>
+                                <th>{{software_00264}}</th>
+                            </tr>
+                        </thead>
+                        <tbody  id="salimLicensesTableBody">
+                            <!-- Injected by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div  class="salim-lm-footer-note">
+                {{software_00265}} </div>
+        </div>
+    </div>
+
+    <!-- Suggestion 3: بوابة الدفع والترخيص الفوري (Mollie & Stripe Checkout) -->
+    <div  id="softwareCheckoutModal" class="software-modal-overlay" data-sr-backdrop-call="closeSoftwareCheckoutModal">
+        <div  class="software-modal-container checkout-modal-container" role="dialog" aria-modal="true">
+            <button  type="button" class="sw-modal-close-btn" data-sr-call="closeSoftwareCheckoutModal" aria-label="{software_00201}">{{software_00202}}</button>
+
+            <div  id="checkoutFormView">
+                <div  class="checkout-header-row">
+                    <span  class="checkout-header-icon">{{software_00190}}</span>
+                    <div>
+                        <span  class="sw-badge checkout-mollie-badge">
+                            {{software_00266}}
+                        </span>
+                        <h2  class="checkout-header-title">
+                            {{software_00267}}
+                        </h2>
+                    </div>
+                </div>
+
+                <div  class="checkout-order-summary">
+                    <div  class="checkout-summary-head">
+                        <strong  id="checkoutItemTitle" class="checkout-item-title">{{software_00239}}</strong>
+                        <span  id="checkoutItemPrice" class="checkout-item-price">{{software_00054}}</span>
+                    </div>
+                    <div  class="checkout-price-row">
+                        <span>{{software_00268}}</span>
+                        <span  id="checkoutNetPrice">{{software_00269}}</span>
+                    </div>
+                    <div  class="checkout-price-row">
+                        <span>{{software_00270}}</span>
+                        <span  id="checkoutVatAmount">{{software_00271}}</span>
+                    </div>
+                    <div  class="checkout-price-row total-row">
+                        <span>{{software_00272}}</span>
+                        <span  id="checkoutTotalPrice" class="checkout-total-price-val">{{software_00273}}</span>
+                    </div>
+                </div>
+
+                <form  data-sr-call="processSoftwareCheckout" data-sr-event="1" data-sr-on="submit">
+                    <div  class="checkout-section-subtitle">{{software_00274}}</div>
+                    <div  class="checkout-tabs">
+                        <button  type="button" class="checkout-tab-btn active" data-sr-call="switchCheckoutMethod" data-sr-args='["ideal"]' data-sr-this="last">
+                            <span>{{software_00275}}</span>
+                        </button>
+                        <button  type="button" class="checkout-tab-btn" data-sr-call="switchCheckoutMethod" data-sr-args='["card"]' data-sr-this="last">
+                            <span>{{software_00276}}</span>
+                        </button>
+                        <button  type="button" class="checkout-tab-btn" data-sr-call="switchCheckoutMethod" data-sr-args='["sepa"]' data-sr-this="last">
+                            <span>{{software_00277}}</span>
+                        </button>
+                    </div>
+
+                    <div  id="checkoutIdealBox" class="checkout-ideal-box">
+                        <label  class="checkout-field-label">{{software_00278}}</label>
+                        <div  class="checkout-bank-grid">
+                            <div  class="checkout-bank-pill active" data-sr-call="selectIdealBank" data-sr-args='["ING"]' data-sr-this="last">{{software_00279}}</div>
+                            <div  class="checkout-bank-pill" data-sr-call="selectIdealBank" data-sr-args='["Rabobank"]' data-sr-this="last">{{software_00280}}</div>
+                            <div  class="checkout-bank-pill" data-sr-call="selectIdealBank" data-sr-args='["ABN AMRO"]' data-sr-this="last">{{software_00281}}</div>
+                            <div  class="checkout-bank-pill" data-sr-call="selectIdealBank" data-sr-args='["bunq"]' data-sr-this="last">{{software_00282}}</div>
+                            <div  class="checkout-bank-pill" data-sr-call="selectIdealBank" data-sr-args='["SNS"]' data-sr-this="last">{{software_00283}}</div>
+                            <div  class="checkout-bank-pill" data-sr-call="selectIdealBank" data-sr-args='["Revolut"]' data-sr-this="last">{{software_00284}}</div>
+                        </div>
+                    </div>
+
+                    <div  id="checkoutCardBox" class="checkout-hidden-box">
+                        <div  class="salim-lm-grid-2 mb-2">
+                            <input  type="text" class="salim-input" placeholder="{software_00285}">
+                            <div  class="checkout-card-row">
+                                <input  type="text" class="salim-input" placeholder="{software_00286}">
+                                <input  type="text" class="salim-input" placeholder="{software_00287}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div  id="checkoutSepaBox" class="checkout-hidden-box">
+                        <input  type="text" class="salim-input" placeholder="{software_00288}">
+                    </div>
+
+                    <div  class="salim-lm-grid-2 mb-3">
+                        <div>
+                            <label  class="checkout-field-label">{{software_00289}}</label>
+                            <input  id="checkoutCustName" type="text" class="salim-input" placeholder="{software_00290}" required>
+                        </div>
+                        <div>
+                            <label  class="checkout-field-label">{{software_00291}}</label>
+                            <input  id="checkoutCustEmail" type="email" class="salim-input" placeholder="{software_00292}" required>
+                        </div>
+                    </div>
+
+                    <button  type="submit" id="checkoutSubmitBtn" class="checkout-btn-pay">
+                        <span  id="checkoutPayBtnText">{{software_00293}}</span>
+                    </button>
+
+                    <div  class="checkout-security-row">
+                        <span>{{software_00294}}</span>
+                        <span>{{software_00295}}</span>
+                        <span>{{software_00296}}</span>
+                    </div>
+                </form>
+            </div>
+
+            <div  id="checkoutSuccessView" class="checkout-success-view">
+                <div  class="checkout-success-icon">{{software_00297}}</div>
+                <h3  class="checkout-success-title">{{software_00298}}</h3>
+                <p  class="checkout-success-desc">
+                    {{software_00299}}
+                </p>
+
+                <div  class="checkout-success-card">
+                    <div  class="checkout-success-row">
+                        <span  class="checkout-success-lbl">{{software_00300}}</span>
+                        <strong  id="checkoutSuccessInvNum" class="checkout-success-inv-num">{{software_00301}}</strong>
+                    </div>
+                    <div  class="checkout-success-status-row">
+                        <span  class="checkout-success-lbl">{{software_00302}}</span>
+                        <span  class="status-badge status-completed salim-table-badge">{{software_00303}}</span>
+                    </div>
+
+                    <div  class="checkout-success-key-box">
+                        <div  class="checkout-success-key-lbl">{{software_00304}}</div>
+                        <div  class="sw-key-box sw-key-box--nomargin">
+                            <span  id="checkoutSuccessKey" class="sw-key-code">{{software_00305}}</span>
+                            <button  type="button" class="sw-btn-copy-key" data-sr-chain="__copyText__:checkoutSuccessKey, __alert__:%F0%9F%93%8B%20%D8%AA%D9%85%20%D9%86%D8%B3%D8%AE%20%D9%85%D9%81%D8%AA%D8%A7%D8%AD%D9%83%20%D8%A8%D9%86%D8%AC%D8%A7%D8%AD%21">{{software_00209}}</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div  class="sw-action-row sw-action-row--nomargin">
+                    <button  type="button" class="sw-btn-exe-dl" data-sr-chain="closeSoftwareCheckoutModal, openSoftwareLiveApp:taxsync">
+                        <span>{{software_00221}}</span>
+                    </button>
+                    <a  id="checkoutSuccessZipBtn" href="downloads/SR-TaxSync-Web-App.html" download="SR-TaxSync-Web-App.html" class="sw-btn-primary-dl">
+                        <span>{{software_00306}}</span>
+                    </a>
+                </div>
+
+                <div  class="checkout-success-action-wrap">
+                    <button  type="button" class="sw-btn-sec-sim sw-btn-sec-sim--full" data-sr-chain="__alert__:%F0%9F%93%84%20%D8%AA%D9%85%20%D8%A5%D8%B1%D8%B3%D8%A7%D9%84%20%D9%86%D8%B3%D8%AE%D8%A9%20%D8%A7%D9%84%D9%81%D8%A7%D8%AA%D9%88%D8%B1%D8%A9%20%D8%A7%D9%84%D8%B6%D8%B1%D9%8A%D8%A8%D9%8A%D8%A9%20PDF%20%D9%88%D9%85%D9%81%D8%AA%D8%A7%D8%AD%20%D8%A7%D9%84%D8%AA%D8%B1%D8%AE%D9%8A%D8%B5%20%D8%A5%D9%84%D9%89%20%D8%A8%D8%B1%D9%8A%D8%AF%D9%83%20%D8%A7%D9%84%D8%A5%D9%84%D9%83%D8%AA%D8%B1%D9%88%D9%86%D9%8A%20%D8%A8%D9%86%D8%AC%D8%A7%D8%AD%21, closeSoftwareCheckoutModal">
+                        <span>{{software_00307}}</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة الاستشارات التنفيذية الذكية (توجيه مباشر: رائد للمحاسبة / سليم للأنظمة / بريد info) -->
+    <div  id="executiveContactModal" class="software-modal-overlay" data-sr-backdrop-call="closeExecutiveContactModal">
+        <div  class="software-modal-container exec-contact-modal-container" role="dialog" aria-modal="true" aria-labelledby="{software_00308}">
+            <button  type="button" class="sw-modal-close-btn" data-sr-call="closeExecutiveContactModal" aria-label="{software_00201}">{{software_00202}}</button>
+
+            <div  class="d-flex align-items-center gap-3 mb-2">
+                <span  class="exec-modal-main-icon" id="execModalMainIcon">{{software_00309}}</span>
+                <div>
+                    <span  class="sw-badge exec-modal-top-badge">
+                        {{software_00310}}
+                    </span>
+                    <h3  id="execContactModalTitle" class="exec-modal-title">
+                        {{software_00311}}
+                    </h3>
+                </div>
+            </div>
+
+            <div  id="execTargetContextBadge" class="exec-target-context-badge">
+                <span>{{software_00312}} <strong  id="execTargetProductLabel" class="exec-target-product-label">{{software_00048}}</strong></span>
+                <span  id="execRoutingNotice" class="exec-routing-notice">{{software_00313}}</span>
+            </div>
+
+            <div  class="exec-advisor-section">
+                <label  class="exec-advisor-section-label">
+                    {{software_00314}}
+                </label>
+                <div  class="exec-advisor-toggle-grid">
+                    <!-- كرت رائد كعكة -->
+                    <div  id="execCardRaed" class="exec-advisor-toggle-card active raed" data-sr-call="setExecutiveContactAdvisor" data-sr-args='["raed"]'>
+                        <div  class="exec-advisor-avatar exec-advisor-avatar-raed">{{software_00029}}</div>
+                        <div  class="exec-advisor-info">
+                            <h4>{{software_00315}}</h4>
+                            <p>{{software_00316}}</p>
+                            <span  class="exec-advisor-phone-raed">{{software_00317}}</span>
+                        </div>
+                    </div>
+
+                    <!-- كرت سليم عزيزة -->
+                    <div  id="execCardSalim" class="exec-advisor-toggle-card salim" data-sr-call="setExecutiveContactAdvisor" data-sr-args='["salim"]'>
+                        <div  class="exec-advisor-avatar exec-advisor-avatar-salim">{{software_00032}}</div>
+                        <div  class="exec-advisor-info">
+                            <h4>{{software_00318}}</h4>
+                            <p>{{software_00319}}</p>
+                            <span  class="exec-advisor-phone-salim">{{software_00317}}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div  class="exec-notes-section">
+                <label  for="execQuickUserNotes" class="exec-notes-label">
+                    {{software_00320}}
+                </label>
+                <textarea  id="execQuickUserNotes" rows="2" class="exec-notes-textarea" placeholder="{software_00321}"></textarea>
+            </div>
+
+            <!-- أزرار الإجراءات الرئيسية المباشرة -->
+            <div  class="exec-contact-actions">
+                <!-- زر الواتساب الديناميكي الموجه تلقائياً -->
+                <button  type="button" id="execDynamicWhatsappBtn" class="exec-btn-action exec-btn-whatsapp-raed" data-sr-call="dispatchExecutiveWhatsapp">
+                    <span  id="execWhatsappBtnIcon">{{software_00322}}</span>
+                    <span  id="execWhatsappBtnText">{{software_00323}}</span>
+                </button>
+
+                <!-- زر الإيميل المباشر إلى info@sr-coresync.com -->
+                <button  type="button" class="exec-btn-action exec-btn-email" data-sr-call="dispatchExecutiveEmail">
+                    <span>{{software_00035}}</span>
+                    <span>{{software_00324}}</span>
+                </button>
+            </div>
+
+            <div  class="exec-modal-footer-note">
+                {{software_00325}}
+            </div>
+        </div>
+    </div>
+
+    <script  src="./js/inline/120c02586168.js"></script>
+
+    <script  src="./js/enterprise-suite.min.js?v=20261102-p0-matrix" defer></script>
+    <script  src="./js/sr-software-apps.js" defer></script>
+    <!-- زر الرجوع العائم للبوابة الرئيسية -->
+    <a  href="./index.html" class="sr-floating-back-btn" title="{software_00002}">
+        <svg  viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path  d="M19 12H5M12 19l-7-7 7-7"/ /></svg>
+        <span>{{software_00326}}</span>
+    </a>
+    <!-- S&R CoreSync Sovereign Floating Quick-Dock (macOS Style) -->
+    <script  src="./js/sr-quick-dock.js?v=20261127b" defer></script>
+    <!-- S&R CoreSync Sovereign Geo-Language Detection Banner -->
+    <script  src="./js/sr-geo-lang.js?v=20261210a" defer></script>
+<script  src="./js/sr-events.js" defer></script>
+<script  src="./js/sr-csp-delegation.js?v=20261214a" defer></script>
+<script  src="./js/sr-agent-widget.js?v=20261102-p0-matrix" defer></script>
+    <!-- Sovereign Master Shell Engine (MSE) -->
+    <script  src="./js/sr-master-shell.js"></script>
+<script  src="js/sr-ar-numerals.js?v=20261120" defer></script>
+</body>
+</html>
+
