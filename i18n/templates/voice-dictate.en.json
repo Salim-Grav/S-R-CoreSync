@@ -1,0 +1,22 @@
+{
+  "page_title": "S&R CoreSync | Smart Arabic Voice Dictation Platform",
+  "og_title": "S&R CoreSync | Smart Arabic Voice Dictation Platform",
+  "og_description": "Advanced voice engine for instant recognition of Syrian dialect, Modern Standard Arabic, and all Arabic dialects with one-click auto-transcription.",
+  "og_image_alt": "S&R CoreSync — Smart Arabic Voice Dictation Platform",
+  "voice_badge": "🎙️ Smart Arabic Voice Dictation Engine • S&R CoreSync",
+  "h1_title": "Speak in Arabic and it gets written instantly",
+  "p_subtitle": "Advanced voice engine powered by Google Web Speech for instant recognition of Syrian dialect, Modern Standard Arabic, and all Arabic dialects with one-click auto-transcription.",
+  "label_dialect": "Preferred dialect",
+  "option_ar_sy": "🇸🇾 Arabic (Syria & Levant)",
+  "option_ar_sa": "🇸🇦 Arabic (Saudi Arabia & MSA)",
+  "option_ar_eg": "🇪🇬 Arabic (Egypt)",
+  "option_ar_gen": "🌍 General Arabic (All Dialects)",
+  "mic_title": "Click to start or stop",
+  "status_initial": "Click the microphone button and start speaking directly",
+  "placeholder_transcript": "Your spoken words will appear here directly while speaking...",
+  "btn_copy": "Copy text now",
+  "btn_clear": "Clear",
+  "popout_title": "Open as a small floating window next to the conversation",
+  "btn_popout": "Mini window",
+  "label_auto_copy": "⚡ Auto-copy to clipboard when done speaking"
+}
