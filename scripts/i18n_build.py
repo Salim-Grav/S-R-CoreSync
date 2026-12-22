@@ -1,18 +1,17 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 """
-i18n_build.py — سكريبت البناء الآلي للترجمات من مصدر الحقيقة الموحد
+i18n_build.py — سكريبت البناء الآلي للترجمات من ملفات JSON المنفصلة لكل لغة
 
-النهج: بدلاً من الاعتماد على XPath المطلق (الذي يختلف بين الصفحات)،
-السكريبت يبحث عن النص العربي (ar) مباشرة في صفحة اللغة المستهدفة
-ويستبدله بالنص المترجم من strings.json.
+النهج: يقرأ كل لغة من ملفها الخاص في i18n/locales/<lang>.json
+ويستبدل النصوص في صفحات HTML المقابلة.
 
 يقرأ:
-  - i18n/strings.json   (مصدر الحقيقة: key=XPath, value={kind, ar, en, tr, ...})
-  - <lang>/index.html   (صفحات اللغات الحالية)
+  - i18n/locales/<lang>.json  (مصدر الحقيقة للغة واحدة: key=nص源, value=النص المترجم)
+  - <lang>/*.html             (صفحات اللغة المستهدفة)
 
 يكتب:
-  - <lang>/index.html   (محدثة بالنصوص المترجمة)
+  - <lang>/*.html             (محدثة بالنصوص المترجمة)
 
 الاستخدام:
   python scripts/i18n_build.py --write   # تحديث جميع صفحات اللغات
@@ -24,13 +23,11 @@ from pathlib import Path
 import json
 import sys
 import argparse
-import re
-from lxml import html
 
 ROOT = Path(__file__).resolve().parent.parent
-STRINGS = ROOT / "i18n" / "strings.json"
+LOCALES_DIR = ROOT / "i18n" / "locales"
 
-# اللغات الـ 29 المدعومة
+# اللغات الـ 29 المدعومة (من site.config.json)
 LOCALES = [
     "ar", "en", "nl", "de", "fr", "tr", "es", "it", "pt",
     "bg", "cs", "da", "el", "fa", "et", "fi", "ga", "hr", "hu",
@@ -38,53 +35,47 @@ LOCALES = [
 ]
 
 
-def load_strings():
-    return json.loads(STRINGS.read_text(encoding="utf-8", errors="replace"))
+def load_locale(lang: str) -> dict:
+    """تحميل ملف ترجمة لغة واحدة من i18n/locales/<lang>.json"""
+    path = LOCALES_DIR / f"{lang}.json"
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8", errors="replace"))
 
 
-def build_replacement_map(strings, target_lang):
+def build_replacement_map(locale: dict, target_lang: str):
     """
-    يبني خريطة استبدال: النص العربي والنص الإنجليزي -> النص المترجم للغة المستهدفة
-    فقط للمسارات التي لها ترجمة في اللغة المستهدفة
+    يبني خريطة استبدال: النص المصدر -> النص المترجم للغة المستهدفة
+    locale = { "النص العربي": "النص المترجم", ... }
     """
     replacements = {}
-    for xpath, entry in strings.items():
-        ar_text = entry.get("ar", "").strip()
-        en_text = entry.get("en", "").strip()
-        target_text = entry.get(target_lang, "").strip()
-        kind = entry.get("kind", "text")
-
+    for source_text, target_text in locale.items():
+        source_text = source_text.strip()
+        target_text = target_text.strip()
         if not target_text:
             continue
-        if ar_text == target_text:
+        if source_text == target_text:
             continue
-
-        # إضافة النص العربي كمفتاح للاستبدال (إذا كان مختلفاً عن الهدف)
-        if ar_text and ar_text != target_text:
-            replacements[ar_text] = target_text
-
-        # إضافة النص الإنجليزي كمفتاح للاستبدال (إذا كان مختلفاً عن الهدف)
-        # هذا مهم لأن الصفحات قد تحتوي على النص الإنجليزي بعد بناء سابق
-        if en_text and en_text != target_text and en_text != ar_text:
-            replacements[en_text] = target_text
+        if source_text:
+            replacements[source_text] = target_text
 
     # ترتيب الأطوال من الأطول للأقصر لتجنب استبدال جزئي لنص طويل بنص قصير
     sorted_repls = sorted(replacements.items(), key=lambda x: -len(x[0]))
     return sorted_repls
 
 
-def apply_replacements(content, replacements, dry_run=True):
+def apply_replacements(content: str, replacements, dry_run=True):
     """
     يطبق الاستبدالات على محتوى HTML
     """
     changes = 0
     new_content = content
 
-    for ar_text, target_text in replacements:
-        if ar_text in new_content:
-            count = new_content.count(ar_text)
+    for source_text, target_text in replacements:
+        if source_text in new_content:
+            count = new_content.count(source_text)
             if not dry_run:
-                new_content = new_content.replace(ar_text, target_text)
+                new_content = new_content.replace(source_text, target_text)
             changes += count
 
     if not dry_run and changes > 0:
@@ -92,7 +83,7 @@ def apply_replacements(content, replacements, dry_run=True):
     return content, changes
 
 
-def process_file(lang, strings, dry_run=True):
+def process_file(lang: str, dry_run=True):
     """معالجة جميع ملفات HTML في مجلد لغة واحد"""
     lang_dir = ROOT / lang
     if not lang_dir.is_dir():
@@ -102,7 +93,11 @@ def process_file(lang, strings, dry_run=True):
     if not html_files:
         return lang, "missing", 0, []
 
-    replacements = build_replacement_map(strings, lang)
+    locale = load_locale(lang)
+    if not locale:
+        return lang, "no-locale", 0, []
+
+    replacements = build_replacement_map(locale, lang)
     total_changes = 0
     updated_files = []
 
@@ -131,7 +126,6 @@ def main():
     a = ap.parse_args()
 
     dry_run = not a.write
-    strings = load_strings()
 
     langs = [a.lang] if a.lang else LOCALES
 
@@ -147,7 +141,7 @@ def main():
         if lang not in LOCALES:
             print(f"⚠️  لغة غير مدعومة: {lang}")
             continue
-        result, state, changes, updated_files = process_file(lang, strings, dry_run=dry_run)
+        result, state, changes, updated_files = process_file(lang, dry_run=dry_run)
         total_changes += changes
         total_processed += 1
         icon = "✅" if state in ("ok", "check") else (("🛠️" if state == "updated" else "❌"))
