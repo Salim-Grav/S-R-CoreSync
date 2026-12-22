@@ -28,7 +28,7 @@ LOCALES_DIR = ROOT / "i18n" / "templates"
 SITE_CONFIG = ROOT / "i18n" / "site.config.json"
 
 # اللغات النشطة (المرئية للزائر)
-ACTIVE_LOCALES = ["ar", "en", "nl", "de", "tr"]
+ACTIVE_LOCALES = ["ar", "en", "nl", "de", "tr", "bg", "sv"]
 
 # اتجاه النص لكل لغة
 LANG_DIRS = {"ar": "rtl", "fa": "rtl", "ku": "rtl", "ckb": "rtl"}
