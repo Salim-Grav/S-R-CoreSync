@@ -186,6 +186,8 @@ def build():
             return tr(t) if t.strip() else t
 
         page = TOKEN.sub(token, template)
+        # inline CSS also refers to files relative to the site root
+        page = re.sub(r'(url\(\s*["\']?)([^"\')\s]+)', lambda m: m[1] + localise_url(m[2]), page)
         direction = 'rtl' if lang in RTL else 'ltr'
         page = re.sub(r'<html\b[^>]*>', lambda m: re.sub(r'\s(lang|dir)="[^"]*"', '', m[0])[:-1] + ' lang="%s" dir="%s">' % (lang, direction), page, count=1)
         if direction == 'ltr':
