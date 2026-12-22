@@ -44,6 +44,9 @@ jobs:
       - name: Build all pages from single templates
         run: python scripts/build_i18n_pages.py --all --langs ar,en,nl,de,tr --write
 
+      - name: Build the publish set (_site/)
+        run: python scripts/prepare_publish_set.py
+
       - name: Verify publish artifact
         run: python scripts/check_publish_set_integrity.py
 
