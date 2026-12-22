@@ -3,18 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>S&R CoreSync | Smart Arabic Voice Dictation Platform</title>
+    <title>page_title</title>
     <link rel="canonical" href="https://sr-coresync.com/tr/voice-dictate.html">
     <meta name="robots" content="index, follow">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="S&amp;R CoreSync">
-    <meta property="og:title" content="S&R CoreSync | Smart Arabic Voice Dictation Platform">
-    <meta property="og:description" content="Advanced voice engine for instant recognition of Syrian dialect, Modern Standard Arabic, and all Arabic dialects with one-click auto-transcription.">
+    <meta property="og:title" content="og_title">
+    <meta property="og:description" content="og_description">
     <meta property="og:url" content="https://sr-coresync.com/voice-dictate.html">
     <meta property="og:image" content="https://sr-coresync.com/assets/og/og-software.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="S&R CoreSync — Smart Arabic Voice Dictation Platform">
+    <meta property="og:image:alt" content="og_image_alt">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:image" content="https://sr-coresync.com/assets/og/og-software.jpg">
     <link rel="icon" type="image/png" href="./assets/favicon-96.png">
@@ -209,45 +209,45 @@
 <body>
 
     <div class="voice-card">
-        <div class="voice-badge">🎙️ Smart Arabic Voice Dictation Engine • S&R CoreSync</div>
-        <h1 data-i18n="voice.title">Speak in Arabic and it gets written instantly</h1>
-        <p class="subtitle" data-i18n="voice.subtitle">Advanced voice engine powered by Google Web Speech for instant recognition of Syrian dialect, Modern Standard Arabic, and all Arabic dialects with one-click auto-transcription.</p>
+        <div class="voice-badge">voice_badge</div>
+        <h1 data-i18n="voice.title">h1_title</h1>
+        <p class="subtitle" data-i18n="voice.subtitle">p_subtitle</p>
 
         <div class="dialect-select-wrap">
-            <label for="dialectSelect" style="font-size:0.85rem; color:var(--text-muted);">Preferred dialect:</label>
+            <label for="dialectSelect" style="font-size:0.85rem; color:var(--text-muted);">label_dialect:</label>
             <select id="dialectSelect" class="dialect-select">
-                <option value="ar-SY" selected>🇸🇾 Arabic (Syria & Levant)</option>
-                <option value="ar-SA">🇸🇦 Arabic (Saudi Arabia & MSA)</option>
-                <option value="ar-EG">🇪🇬 Arabic (Egypt)</option>
-                <option value="ar">🌍 General Arabic (All Dialects)</option>
+                <option value="ar-SY" selected>option_ar_sy</option>
+                <option value="ar-SA">option_ar_sa</option>
+                <option value="ar-EG">option_ar_eg</option>
+                <option value="ar">option_ar_gen</option>
             </select>
         </div>
 
         <div class="mic-button-container">
-            <button type="button" id="startMicBtn" class="mic-btn" title="Click to start or stop">🎙️</button>
+            <button type="button" id="startMicBtn" class="mic-btn" title="mic_title">🎙️</button>
         </div>
 
-        <div id="statusTag" class="status-tag">Click the microphone button and start speaking directly</div>
+        <div id="statusTag" class="status-tag">status_initial</div>
 
         <div id="transcriptBox" class="transcript-box">
-            <div id="placeholderText" class="transcript-placeholder">Your spoken words will appear here directly while speaking...</div>
+            <div id="placeholderText" class="transcript-placeholder">placeholder_transcript</div>
         </div>
 
         <div class="controls-row">
             <button type="button" id="copyBtn" class="btn-action btn-copy">
-                <span>📋 Copy text now</span>
+                <span>📋 btn_copy</span>
             </button>
             <button type="button" id="clearBtn" class="btn-action btn-clear">
-                <span>Clear</span>
+                <span>btn_clear</span>
             </button>
-            <button type="button" id="popoutBtn" class="btn-action btn-clear" title="Open as a small floating window next to the conversation">
-                <span>🗗 Mini window</span>
+            <button type="button" id="popoutBtn" class="btn-action btn-clear" title="popout_title">
+                <span>🗗 btn_popout</span>
             </button>
         </div>
         <div style="margin-top: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.85rem; color: var(--text-muted);">
             <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
                 <input type="checkbox" id="autoCopyCheck" checked style="accent-color: var(--gold); cursor: pointer;">
-                <span>⚡ Auto-copy to clipboard when done speaking</span>
+                <span>label_auto_copy</span>
             </label>
         </div>
     </div>

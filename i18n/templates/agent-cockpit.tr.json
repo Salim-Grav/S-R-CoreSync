@@ -1,13 +1,16 @@
 {
-  "page_title": "S&R CoreSync – Executive Cockpit",
-  "og_title": "S&R CoreSync – Executive Cockpit",
-  "og_description": "Operations monitoring and sub-agent management center for S&R CoreSync",
-  "og_image_alt": "S&R CoreSync – Executive Cockpit",
-  "h1_title": "Executive Cockpit",
-  "h2_rag_stats": "RAG Index Statistics",
-  "rag_stats": "Loading…",
-  "h2_subagent_health": "Sub-agent Health",
-  "subagent_status": "Loading…",
-  "h2_recent_sessions": "Recent Sessions",
-  "sessions_list": "Loading…"
+  "lang": "lang",
+  "dir": "dir",
+  "page_title": "page_title",
+  "siteUrl": "siteUrl",
+  "og_title": "og_title",
+  "og_description": "og_description",
+  "og_image_alt": "og_image_alt",
+  "h1_title": "h1_title",
+  "h2_rag_stats": "h2_rag_stats",
+  "rag_stats": "rag_stats",
+  "h2_subagent_health": "h2_subagent_health",
+  "subagent_status": "subagent_status",
+  "h2_recent_sessions": "h2_recent_sessions",
+  "sessions_list": "sessions_list"
 }

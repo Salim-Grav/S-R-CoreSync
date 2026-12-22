@@ -1,10 +1,13 @@
 {
-  "page_title": "Offline — S&R CoreSync",
-  "og_alt": "Offline",
-  "offline_title": "No internet connection",
-  "offline_description": "You appear to be offline. Pages you previously visited are still available from cache, and you can try again now.",
-  "offline_retry": "🔄 Retry",
-  "offline_home": "Homepage",
-  "offline_whatsapp": "WhatsApp 💬",
-  "offline_footer": "S&R CoreSync — Amsterdam"
+  "lang": "lang",
+  "dir": "dir",
+  "page_title": "page_title",
+  "siteUrl": "siteUrl",
+  "og_alt": "og_alt",
+  "offline_title": "offline_title",
+  "offline_description": "offline_description",
+  "offline_retry": "offline_retry",
+  "offline_home": "offline_home",
+  "offline_whatsapp": "offline_whatsapp",
+  "offline_footer": "offline_footer"
 }

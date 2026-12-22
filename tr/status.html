@@ -3,21 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Platform Status | S&R CoreSync</title>
-<meta name="description" content="Live status of the S&R CoreSync platform: site, API, database, email (SPF · DKIM · DMARC), and institution mailbox — checked from the service itself, not a static page.">
+<title>page_title</title>
+<meta name="description" content="meta_description">
 <link rel="canonical" href="https://sr-coresync.com/tr/status.html">
 <link rel="alternate" hreflang="tr" href="https://sr-coresync.com/status.html">
 <link rel="alternate" hreflang="en" href="https://sr-coresync.com/status.html?lang=en">
 <link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/status.html">
 <link rel="icon" type="image/svg+xml" href="./assets/sr-core-emblem.svg">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Platform Status — S&R CoreSync">
-<meta property="og:description" content="Live check of the site, email, and infrastructure — from within the service itself.">
+<meta property="og:title" content="og_title">
+<meta property="og:description" content="og_description">
 <meta property="og:url" content="https://sr-coresync.com/status.html">
 <meta property="og:image" content="https://sr-coresync.com/assets/og/og-status.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="S&R CoreSync — Platform Status">
+<meta property="og:image:alt" content="og_image_alt">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://sr-coresync.com/assets/og/og-status.jpg">
 <style>
@@ -141,12 +141,12 @@
 </style>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="S&amp;R CoreSync">
-<meta property="og:title" content="Platform Status — S&R CoreSync">
+<meta property="og:title" content="og_title">
 <meta property="og:url" content="https://sr-coresync.com/status.html">
 <meta property="og:image" content="https://sr-coresync.com/assets/og/og-status.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="S&R CoreSync — Platform Status">
+<meta property="og:image:alt" content="og_image_alt">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://sr-coresync.com/assets/og/og-status.jpg">
 <!-- Sovereign Unified Design System (UDS) -->
@@ -156,68 +156,68 @@
 <div class="wrap">
 
   <header class="top">
-    <img class="emblem" src="./assets/sr-core-emblem.svg" alt="S&R CoreSync" width="44" height="44">
+    <img class="emblem" src="./assets/sr-core-emblem.svg" alt="emblem_alt" width="44" height="44">
     <p class="brand">S&amp;R <b>CoreSync</b> Solutions</p>
     <span class="spacer"></span>
-    <div class="langbtns" role="group" aria-label="Language / اللغة">
-      <button type="button" data-lang="ar" aria-pressed="true">Arabic</button>
-      <button type="button" data-lang="en" aria-pressed="false">English</button>
+    <div class="langbtns" role="group" aria-label="lang_aria_label">
+      <button type="button" data-lang="ar" aria-pressed="true">btn_ar</button>
+      <button type="button" data-lang="en" aria-pressed="false">btn_en</button>
     </div>
   </header>
 
-  <h1>Platform Status</h1>
-  <p class="lead">Everything you see here is read directly from the service: the API, database, and real email logs. No manually-written numbers or cosmetic badges.</p>
+  <h1>h1</h1>
+  <p class="lead">lead</p>
 
   <div class="banner" id="banner" data-state="checking" role="status" aria-live="polite">
     <span class="dot" aria-hidden="true"></span>
     <div>
-      <h2 id="bannerTitle">Checking…</h2>
-      <p id="bannerSub">Querying services now.</p>
+      <h2 id="bannerTitle">banner_checking</h2>
+      <p id="bannerSub">banner_checking_sub</p>
     </div>
   </div>
 
   <div class="grid" id="cards">
     <article class="card" data-key="site" data-state="checking">
-      <div class="k"><span class="name">Site</span><span class="led" aria-hidden="true"></span></div>
+      <div class="k"><span class="name">card_site</span><span class="led" aria-hidden="true"></span></div>
       <p class="value skeleton" id="siteValue">—</p>
-      <p class="detail" id="siteDetail">Checking</p>
+      <p class="detail" id="siteDetail">waiting</p>
     </article>
     <article class="card" data-key="api" data-state="checking">
-      <div class="k"><span class="name">API</span><span class="led" aria-hidden="true"></span></div>
+      <div class="k"><span class="name">card_api</span><span class="led" aria-hidden="true"></span></div>
       <p class="value skeleton" id="apiValue">—</p>
-      <p class="detail" id="apiDetail">Checking</p>
+      <p class="detail" id="apiDetail">waiting</p>
     </article>
     <article class="card" data-key="db" data-state="checking">
-      <div class="k"><span class="name">Database</span><span class="led" aria-hidden="true"></span></div>
+      <div class="k"><span class="name">card_db</span><span class="led" aria-hidden="true"></span></div>
       <p class="value skeleton" id="dbValue">—</p>
-      <p class="detail" id="dbDetail">Checking</p>
+      <p class="detail" id="dbDetail">waiting</p>
     </article>
     <article class="card" data-key="alerts" data-state="checking">
-      <div class="k"><span class="name">Alerts</span><span class="led" aria-hidden="true"></span></div>
+      <div class="k"><span class="name">card_alerts</span><span class="led" aria-hidden="true"></span></div>
       <p class="value skeleton" id="alertsValue">—</p>
-      <p class="detail" id="alertsDetail">Checking</p>
+      <p class="detail" id="alertsDetail">waiting</p>
     </article>
     <article class="card" data-key="mail" data-state="checking">
-      <div class="k"><span class="name">Institution Mail</span><span class="led" aria-hidden="true"></span></div>
+      <div class="k"><span class="name">card_mail</span><span class="led" aria-hidden="true"></span></div>
       <p class="value skeleton" id="mailValue">—</p>
-      <p class="detail" id="mailDetail">Checking</p>
+      <p class="detail" id="mailDetail">waiting</p>
     </article>
     <article class="card" data-key="mailbox" data-state="checking">
-      <div class="k"><span class="name">Send Mailbox</span><span class="led" aria-hidden="true"></span></div>
+      <div class="k"><span class="name">card_mailbox</span><span class="led" aria-hidden="true"></span></div>
       <p class="value skeleton" id="mailboxValue">—</p>
-      <p class="detail" id="mailboxDetail">Checking</p>
+      <p class="detail" id="mailboxDetail">waiting</p>
     </article>
   </div>
 
   <section class="panel">
-    <h3>Public Email Records</h3>
-    <p class="sub">Read via DNS-over-HTTPS from our server, not your browser — so don't rely on local cache.</p>
+    <h3>dns_title</h3>
+    <p class="sub">dns_sub</p>
     <table>
       <thead>
         <tr>
-          <th>Record</th>
-          <th>Published Value</th>
-          <th>Status</th>
+          <th>th_record</th>
+          <th>th_value</th>
+          <th>th_state</th>
         </tr>
       </thead>
       <tbody>
@@ -248,22 +248,22 @@
 
   <section class="panel">
     <div class="foot">
-      <button class="btn" type="button" id="refresh">↻ <span>Re-check</span></button>
-      <span id="stamp">Not checked yet</span>
+      <button class="btn" type="button" id="refresh">↻ <span>refresh</span></button>
+      <span id="stamp">never_checked</span>
       <span class="spacer"></span>
-      <span>Auto-update every 60 seconds</span>
+      <span>auto_update</span>
     </div>
     <p class="sub" id="localNote" style="margin:14px 0 0"></p>
   </section>
 
   <div class="links">
-    <a class="btn" href="./">Homepage</a>
-    <a class="btn" href="./index.html#contact">Contact Us</a>
+    <a class="btn" href="./">home</a>
+    <a class="btn" href="./index.html#contact">contact</a>
     <a class="btn" href="mailto:info@sr-coresync.com">info@sr-coresync.com</a>
   </div>
 
   <noscript>
-    <p class="hint">This page reads status directly from the service, so JavaScript is required. Without it: email us at info@sr-coresync.com and we'll reply with service status.</p>
+    <p class="hint">noscript_msg</p>
   </noscript>
 </div>
 
