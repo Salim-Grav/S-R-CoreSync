@@ -1,0 +1,22 @@
+{
+  "page_title": "Page Not Found (404) | S&R CoreSync",
+  "meta_description": "The requested page is not available. Return to the homepage or choose your language from the international portal.",
+  "og_title": "Page Not Found (404) — S&R CoreSync",
+  "og_image_alt": "S&R CoreSync — Page Not Found (404)",
+  "emblem_alt": "S&R CoreSync Logo",
+  "h1_title": "This page does not exist",
+  "p_description": "The link may be outdated or the path may have changed. You can return to the homepage, or explore cloud systems and enterprise solutions from there.",
+  "en_text": "PAGE NOT FOUND · THE REQUESTED RESOURCE IS UNAVAILABLE",
+  "btn_home": "← Back to Homepage",
+  "btn_en_portal": "English portal",
+  "btn_demo": "Experience the Platform",
+  "langs_label": "International version",
+  "lang_en": "English",
+  "lang_nl": "Nederlands",
+  "lang_de": "Deutsch",
+  "lang_fr": "Français",
+  "lang_es": "Español",
+  "lang_tr": "Türkçe",
+  "lang_ckb": "کوردی",
+  "footer_copyright": "© 2026 S&R CoreSync — All rights reserved"
+}
