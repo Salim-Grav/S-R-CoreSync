@@ -166,24 +166,13 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install "lxml>=5.0"
-      - name: Build the pages from their parts
+      - name: Build all pages from single templates
         run: |
-          python scripts/build_site.py --build
-          python scripts/build_lang.py --build en
-          python scripts/build_lang.py --build tr
-          python scripts/build_lang.py --build nl
-          python scripts/build_lang.py --build de
+          python scripts/build_i18n_pages.py --all --langs ar,en,nl,de,tr --write
 
-      - name: Verify every page matches its parts
+      - name: Verify every page matches its template
         run: |
-          python scripts/build_site.py --check
-          python scripts/build_lang.py --check en
-          python scripts/build_lang.py --check tr
-          python scripts/build_lang.py --check nl
-          python scripts/build_lang.py --check de
-          python scripts/verify_hero_build.py en de fr
-          python scripts/verify_footer_build.py en de
-          python scripts/verify_nav_build.py en de fr
+          python scripts/build_i18n_pages.py --all --langs ar,en,nl,de,tr
           python scripts/check_hreflang.py
           python scripts/check_sr_args.py
 
