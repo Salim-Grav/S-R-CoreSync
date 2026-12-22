@@ -8,6 +8,7 @@ Template = the Arabic root index.html. A missing translation falls back to Engli
 Text files are edited by hand; --harvest only fills keys that are empty.
 """
 import difflib, glob, hashlib, html, json, os, re, sys
+from urllib.parse import quote, unquote
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TEXTS = os.path.join(ROOT, 'i18n', 'pages', 'index')
@@ -15,8 +16,12 @@ OUT = os.path.join(ROOT, '_pilot')
 LANGS = ('en de nl tr fr es it pt pl sv no da fi el bg cs sk sl hr hu ro et lv lt mt ga ku ckb fa').split()
 RTL = {'ar', 'ckb', 'fa'}
 AR = re.compile('[\u0600-\u06ff]')
-TOKEN = re.compile(r'<!--.*?-->|<(script|style)\b[^>]*>.*?</\1\s*>|<(?:"[^"]*"|\'[^\']*\'|[^\'">])+>|[^<]+|<', re.S | re.I)
-ATTR = re.compile(r'((?<![-\w])(?:content|alt|title|placeholder|aria-label|data-title|data-tooltip|value)\s*=\s*)(["\'])(.*?)\2', re.S)
+TOKEN = re.compile(r'<!--.*?-->|<(script|style)\b[^>]*>.*?</\1\s*>|<[A-Za-z/!](?:=\s*(?:"[^"]*"|\'[^\']*\')|[^>])*>|[^<]+|<', re.S | re.I)
+ATTR = re.compile(r'((?<![-\w])(?:content|alt|title|placeholder|aria-label|data-title|data-tooltip|data-text|data-short|data-days|data-success-msg|data-error-msg|data-name|value)\s*=\s*)(["\'])(.*?)\2', re.S)
+ARGS = re.compile(r"((?<![-\w])data-sr-args\s*=\s*)\'([^\']*)\'")
+JSTRING = re.compile(r'"((?:[^"\\]|\\.)*)"')
+QUERY = re.compile(r'([?&](?:text|subject|body)=)([^&#]*)')
+SRCSET = re.compile(r'((?<![-\w])(?:srcset|imagesrcset|data-srcset)\s*=\s*)(["\'])(.*?)\2', re.S)
 URL = re.compile(r'((?<![-\w])(?:src|href|poster|data-src)\s*=\s*)(["\'])(.*?)\2', re.S)
 
 
@@ -50,6 +55,13 @@ def pieces(text):
             for a in ATTR.finditer(t):
                 if a[3].strip():
                     yield 'attr', a[3]
+            for a in ARGS.finditer(t):
+                for v in JSTRING.findall(html.unescape(a[2])):
+                    if AR.search(v):
+                        yield 'args', v
+            for u in URL.finditer(t):
+                for q in QUERY.finditer(html.unescape(u[3])):
+                    yield 'query', unquote(q[2])
         elif t.strip():
             yield 'text', t
 
@@ -102,6 +114,40 @@ def localise_url(u):
     return u
 
 
+def localise_srcset(value):
+    out = []
+    for item in value.split(','):
+        parts = item.split()
+        if parts:
+            out.append(' '.join([localise_url(parts[0])] + parts[1:]))
+    return ', '.join(out)
+
+
+def translate_query(url, tr):
+    """Translate the pre-filled message of WhatsApp and mail links."""
+    plain = html.unescape(url)
+    if not any(AR.search(unquote(q[2])) for q in QUERY.finditer(plain)):
+        return url
+    new = QUERY.sub(lambda q: q[1] + quote(tr(unquote(q[2]), True), safe='') if AR.search(unquote(q[2])) else q[0], plain)
+    return html.escape(new, quote=True)
+
+
+def translate_args(t, tr):
+    """Translate the text arguments that buttons pass to scripts."""
+    def attr(a):
+        if not AR.search(a[2]):
+            return a[0]
+        value = JSTRING.sub(lambda j: json.dumps(tr(j[1], True), ensure_ascii=False) if AR.search(j[1]) else j[0], html.unescape(a[2]))
+        return a[1] + "'" + value.replace('&', '&amp;').replace("'", '&#x27;').replace('<', '&lt;') + "'"
+    return ARGS.sub(attr, t)
+
+
+def arabic_left(page):
+    """Lines of the finished page (scripts excluded) that still show Arabic, including inside links."""
+    markup = re.sub(r'<!--.*?-->|<(script|style)\b.*?</\1\s*>', '', page, flags=re.S | re.I)
+    return sum(bool(AR.search(unquote(html.unescape(line)))) for line in markup.split('\n'))
+
+
 def build():
     template = read('index.html')
     load = lambda l: json.load(open(os.path.join(TEXTS, l + '.json'), encoding='utf-8'))
@@ -133,7 +179,9 @@ def build():
                     return re.sub(r'"((?:[^"\\]|\\.)*)"', lambda s: json.dumps(tr(s[1], True), ensure_ascii=False) if AR.search(s[1]) else s[0], t)
                 return URL.sub(lambda a: a[1] + a[2] + localise_url(a[3]) + a[2], t, count=1) if m[1].lower() == 'script' and ' src=' in t[:200] else t
             if t.startswith('<') and len(t) > 1:
-                t = URL.sub(lambda a: a[1] + a[2] + localise_url(a[3]) + a[2], t)
+                t = URL.sub(lambda a: a[1] + a[2] + translate_query(localise_url(a[3]), tr) + a[2], t)
+                t = SRCSET.sub(lambda a: a[1] + a[2] + localise_srcset(a[3]) + a[2], t)
+                t = translate_args(t, tr)
                 return ATTR.sub(lambda a: a[1] + a[2] + tr(a[3]) + a[2], t)
             return tr(t) if t.strip() else t
 
@@ -146,10 +194,10 @@ def build():
         os.makedirs(os.path.join(OUT, lang), exist_ok=True)
         with open(os.path.join(OUT, lang, 'index.html'), 'w', encoding='utf-8', newline='\n') as f:
             f.write(page)
-        report.append((lang, len(stat['own']), len(stat['english']), len(stat['missing'])))
-    print('lang | own | english fallback | still arabic')
+        report.append((lang, len(stat['own']), len(stat['english']), '-' if lang in RTL else arabic_left(page)))
+    print('lang | own | english fallback | lines still showing Arabic (not measured for ckb, fa)')
     for r in report:
-        print('%-4s | %4d | %4d | %d' % r)
+        print('%-4s | %4d | %4d | %s' % r)
 
 
 if __name__ == '__main__':
