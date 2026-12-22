@@ -1,0 +1,13 @@
+{
+  "lang": "lang",
+  "dir": "dir",
+  "page_title": "page_title",
+  "siteUrl": "siteUrl",
+  "og_alt": "og_alt",
+  "offline_title": "offline_title",
+  "offline_description": "offline_description",
+  "offline_retry": "offline_retry",
+  "offline_home": "offline_home",
+  "offline_whatsapp": "offline_whatsapp",
+  "offline_footer": "offline_footer"
+}

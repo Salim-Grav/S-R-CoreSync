@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>page_title</title>
+    <meta name="description" content="meta_description">
+    <link rel="stylesheet" href="./css/sr-unified-design-system.css">
+    <link rel="stylesheet" href="./css/sr-store.css">
+    <link rel="stylesheet" href="./css/sr-agent-widget.css">
+
+    <link rel="canonical" href="https://sr-coresync.com/fa/store.html">
+</head>
+<body>
+    <header class="sr-store-header">
+        <nav class="sr-store-nav" aria-label="nav_aria_label">
+            <a href="./index.html" class="sr-store-brand">
+                <img src="/assets/logo-official.jpg" alt="brand_alt" role="img">
+                <div>
+                    <strong>brand_name</strong>
+                    <small>brand_tagline</small>
+                </div>
+            </a>
+            <div class="sr-store-actions">
+                <a href="./index.html" class="sr-store-btn-outline" data-i18n="store.nav.home">nav_home</a>
+                <a href="./client-portal.html" class="sr-store-btn-outline" data-i18n="store.nav.client_portal">nav_client_portal</a>
+                <button type="button" id="srCartOpenBtn" class="sr-cart-trigger">
+                    <span>🛒</span>
+                    <span data-i18n="store.cart.label">cart_label</span>
+                    <span class="sr-cart-count" id="srCartCount">cart_count</span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="sr-store-hero">
+            <span class="sr-store-pill">hero_pill</span>
+            <h1 data-i18n="store.hero.title">hero_title</h1>
+            <p data-i18n="store.hero.description">hero_description</p>
+        </section>
+
+        <section class="sr-store-toolbar" aria-label="toolbar_aria_label">
+            <div class="sr-store-filters">
+                <button type="button" class="sr-filter-btn is-active" data-cat="all" data-i18n="store.filter.all">filter_all</button>
+                <button type="button" class="sr-filter-btn" data-cat="erp" data-i18n="store.filter.erp">filter_erp</button>
+                <button type="button" class="sr-filter-btn" data-cat="ai" data-i18n="store.filter.ai">filter_ai</button>
+                <button type="button" class="sr-filter-btn" data-cat="tax" data-i18n="store.filter.tax">filter_tax</button>
+                <button type="button" class="sr-filter-btn" data-cat="security" data-i18n="store.filter.security">filter_security</button>
+            </div>
+            <input type="search" id="srStoreSearch" class="sr-store-search" placeholder="search_placeholder" aria-label="search_aria_label">
+        </section>
+
+        <section class="sr-store-grid" id="srStoreGrid" aria-live="polite"></section>
+    </main>
+
+    <aside class="sr-cart-drawer" id="srCartDrawer" aria-label="cart_drawer_aria_label">
+        <div class="sr-cart-head">
+            <strong style="color:var(--sr-gold-light);">🛒 cart_drawer_title</strong>
+            <button type="button" id="srCartCloseBtn" class="sr-btn-ask" aria-label="cart_close_aria_label">✕</button>
+        </div>
+        <div class="sr-cart-items" id="srCartItems"></div>
+        <div class="sr-cart-foot">
+            <div class="sr-cart-row"><span>cart_subtotal</span><span id="srCartSubtotal">€٠٫٠٠</span></div>
+            <div class="sr-cart-row"><span>cart_btw</span><span id="srCartBtw">€٠٫٠٠</span></div>
+            <div class="sr-cart-row is-total"><span>cart_total</span><span id="srCartTotal">€٠٫٠٠</span></div>
+            <button type="button" id="srCartCheckoutWa" class="sr-btn-gold" data-i18n="store.cart.checkout">cart_checkout</button>
+        </div>
+    </aside>
+
+    <script src="./js/sr-locale-format.js?v=20261201" defer></script>
+    <script src="./js/sr-store.js?v=20261201" defer></script>
+    <script src="./js/sr-agent-widget.js?v=20261102-p0-matrix" defer></script>
+</body>
+</html>

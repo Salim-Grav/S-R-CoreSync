@@ -3,23 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>توثيق API السيادي | S&R CoreSync Developer Docs 2026</title>
-    <meta name="description" content="توثيق API التفاعلي لمنظومة S&R CoreSync — OpenAPI 3.1، Webhooks، OAuth2، SDK متعدد اللغات بـ 29 لغة عالمية.">
-    <link rel="canonical" href="https://sr-coresync.com/api-docs.html">
+    <title>page_title</title>
+    <meta name="description" content="meta_description">
+    <link rel="canonical" href="https://sr-coresync.com/pt/api-docs.html">
     <meta name="robots" content="index, follow">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="S&amp;R CoreSync">
-    <meta property="og:title" content="توثيق API السيادي | S&amp;R CoreSync Developer Docs 2026">
-    <meta property="og:description" content="توثيق API التفاعلي لمنظومة S&amp;R CoreSync — OpenAPI 3.1، Webhooks، OAuth2، SDK متعدد اللغات بـ 29 لغة عالمية.">
+    <meta property="og:title" content="og_title">
+    <meta property="og:description" content="og_description">
     <meta property="og:url" content="https://sr-coresync.com/api-docs.html">
     <meta property="og:image" content="https://sr-coresync.com/assets/og/og-software.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="S&amp;R CoreSync - توثيق API السيادي | S&amp;R CoreSync Developer Docs 2026">
+    <meta property="og:image:alt" content="og_image_alt">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:image" content="https://sr-coresync.com/assets/og/og-software.jpg">
-    <link rel="icon" type="image/png" href="../assets/branding/coresync-emblem-8k.png">
-    <link rel="stylesheet" href="../assets/fonts/gf/fonts.css?v=20261122">
+    <link rel="icon" type="image/png" href="assets/branding/coresync-emblem-8k.png">
+    <link rel="stylesheet" href="./assets/fonts/gf/fonts.css?v=20261122">
     <style>
         :root {
             --bg: #07110f;
@@ -139,25 +139,25 @@
         footer { border-top: 1px solid var(--line); padding: 28px 0; text-align: center; color: var(--muted); font-size: .78rem; }
     </style>
     <!-- Sovereign Unified Design System (UDS) -->
-    <link rel="stylesheet" href="../css/sr-unified-design-system.css">
+    <link rel="stylesheet" href="./css/sr-unified-design-system.css">
 </head>
 <body>
 
 <!-- TOPBAR -->
 <header class="topbar">
     <div class="topbar-inner">
-        <a class="brand" href="index.html">
-            <img src="../assets/branding/coresync-emblem-8k.png" alt="S&R CoreSync">
+        <a class="brand" href="./index.html">
+            <img src="assets/branding/coresync-emblem-8k.png" alt="brand_alt">
             <div>
-                <strong>S&R CoreSync</strong>
-                <small>Sovereign Business Platform — API Docs v3.1</small>
+                <strong>S&amp;R CoreSync</strong>
+                <small>brand_subtitle</small>
             </div>
         </a>
-        <nav class="nav" aria-label="روابط رئيسية">
-            <a class="btn" href="developer-portal.html">🔧 بوابة المطورين</a>
-            <a class="btn" href="smart-business-advisor.html">🧠 المستشار الذكي</a>
-            <a class="btn" href="autonomous-tax-audit.html">🔍 التدقيق الضريبي</a>
-            <a class="btn gold" href="https://github.com/Salim-Grav/SR-CoreSync-For-Intelgent-Solutions" target="_blank" rel="noopener">⭐ GitHub</a>
+        <nav class="nav" aria-label="nav_aria_label">
+            <a class="btn" href="./developer-portal.html">btn_dev_portal</a>
+            <a class="btn" href="./smart-business-advisor.html">btn_smart_advisor</a>
+            <a class="btn" href="./autonomous-tax-audit.html">btn_tax_audit</a>
+            <a class="btn gold" href="https://github.com/Salim-Grav/SR-CoreSync-For-Intelgent-Solutions" target="_blank" rel="noopener">btn_github</a>
         </nav>
     </div>
 </header>
@@ -165,61 +165,61 @@
 <!-- LANG BAR -->
 <div class="lang-bar">
     <div class="lang-bar-inner">
-        <label for="lang-select">🌍 لغة بوابة API:</label>
-        <select class="lang-select" id="lang-select" aria-label="اختر اللغة">
-            <option value="ar">🇸🇦 العربية</option>
-            <option value="nl">🇳🇱 Nederlands</option>
-            <option value="en">🇬🇧 English</option>
-            <option value="fr">🇫🇷 Français</option>
-            <option value="de">🇩🇪 Deutsch</option>
-            <option value="es">🇪🇸 Español</option>
-            <option value="pt">🇧🇷 Português</option>
-            <option value="it">🇮🇹 Italiano</option>
-            <option value="ru">🇷🇺 Русский</option>
-            <option value="zh">🇨🇳 中文</option>
-            <option value="ja">🇯🇵 日本語</option>
-            <option value="ko">🇰🇷 한국어</option>
-            <option value="tr">🇹🇷 Türkçe</option>
-            <option value="fa">🇮🇷 فارسی</option>
-            <option value="ur">🇵🇰 اردو</option>
-            <option value="hi">🇮🇳 हिन्दी</option>
-            <option value="bn">🇧🇩 বাংলা</option>
-            <option value="id">🇮🇩 Bahasa Indonesia</option>
-            <option value="ms">🇲🇾 Bahasa Melayu</option>
-            <option value="th">🇹🇭 ภาษาไทย</option>
-            <option value="vi">🇻🇳 Tiếng Việt</option>
-            <option value="pl">🇵🇱 Polski</option>
-            <option value="sv">🇸🇪 Svenska</option>
-            <option value="da">🇩🇰 Dansk</option>
-            <option value="fi">🇫🇮 Suomi</option>
-            <option value="no">🇳🇴 Norsk</option>
-            <option value="cs">🇨🇿 Čeština</option>
-            <option value="ro">🇷🇴 Română</option>
-            <option value="hu">🇭🇺 Magyar</option>
+        <label for="lang-select">label_api_lang:</label>
+        <select class="lang-select" id="lang-select" aria-label="aria_lang_select">
+            <option value="ar">opt_ar</option>
+            <option value="nl">opt_nl</option>
+            <option value="en">opt_en</option>
+            <option value="fr">opt_fr</option>
+            <option value="de">opt_de</option>
+            <option value="es">opt_es</option>
+            <option value="pt">opt_pt</option>
+            <option value="it">opt_it</option>
+            <option value="ru">opt_ru</option>
+            <option value="zh">opt_zh</option>
+            <option value="ja">opt_ja</option>
+            <option value="ko">opt_ko</option>
+            <option value="tr">opt_tr</option>
+            <option value="fa">opt_fa</option>
+            <option value="ur">opt_ur</option>
+            <option value="hi">opt_hi</option>
+            <option value="bn">opt_bn</option>
+            <option value="id">opt_id</option>
+            <option value="ms">opt_ms</option>
+            <option value="th">opt_th</option>
+            <option value="vi">opt_vi</option>
+            <option value="pl">opt_pl</option>
+            <option value="sv">opt_sv</option>
+            <option value="da">opt_da</option>
+            <option value="fi">opt_fi</option>
+            <option value="no">opt_no</option>
+            <option value="cs">opt_cs</option>
+            <option value="ro">opt_ro</option>
+            <option value="hu">opt_hu</option>
         </select>
         <div class="lang-pills" id="quick-langs">
-            <button class="lang-pill active" data-lang="ar">AR</button>
-            <button class="lang-pill" data-lang="nl">NL</button>
-            <button class="lang-pill" data-lang="en">EN</button>
-            <button class="lang-pill" data-lang="fr">FR</button>
-            <button class="lang-pill" data-lang="de">DE</button>
-            <button class="lang-pill" data-lang="es">ES</button>
-            <button class="lang-pill" data-lang="zh">ZH</button>
-            <button class="lang-pill" data-lang="ru">RU</button>
+            <button class="lang-pill active" data-lang="ar">pill_ar</button>
+            <button class="lang-pill" data-lang="nl">pill_nl</button>
+            <button class="lang-pill" data-lang="en">pill_en</button>
+            <button class="lang-pill" data-lang="fr">pill_fr</button>
+            <button class="lang-pill" data-lang="de">pill_de</button>
+            <button class="lang-pill" data-lang="es">pill_es</button>
+            <button class="lang-pill" data-lang="zh">pill_zh</button>
+            <button class="lang-pill" data-lang="ru">pill_ru</button>
         </div>
     </div>
 </div>
 
 <!-- HERO -->
 <section class="hero">
-    <div class="hero-badge">OpenAPI 3.1 · OAuth2 · REST + Webhooks</div>
-    <h1 id="hero-title">📡 توثيق API السيادي الموحّد</h1>
-    <p id="hero-desc">الوصول الكامل لجميع نقاط نهاية منظومة S&R CoreSync — المحاسبة، الضرائب، التدقيق، المستشار الذكي — بـ 29 لغة عالمية مع SDK جاهز للتكامل الفوري.</p>
+    <div class="hero-badge">hero_badge</div>
+    <h1 id="hero-title">hero_title</h1>
+    <p id="hero-desc">hero_description</p>
     <div class="hero-stats">
-        <div class="hero-stat"><strong>47+</strong><span>Endpoints</span></div>
-        <div class="hero-stat"><strong>29</strong><span id="stat-lang">لغة عالمية</span></div>
-        <div class="hero-stat"><strong>OAuth2</strong><span>Authentication</span></div>
-        <div class="hero-stat"><strong>99.9%</strong><span>Uptime SLA</span></div>
+        <div class="hero-stat"><strong>47+</strong><span>stat_endpoints</span></div>
+        <div class="hero-stat"><strong>29</strong><span id="stat-lang">stat_lang</span></div>
+        <div class="hero-stat"><strong>OAuth2</strong><span>stat_auth</span></div>
+        <div class="hero-stat"><strong>99.9%</strong><span>stat_uptime</span></div>
     </div>
 </section>
 
@@ -228,22 +228,22 @@
     <div class="layout">
 
         <!-- SIDEBAR -->
-        <aside class="sidebar" aria-label="قائمة API">
-            <div class="sidebar-title">📋 فهرس الـ API</div>
+        <aside class="sidebar" aria-label="sidebar_aria_label">
+            <div class="sidebar-title">sidebar_title</div>
             <nav class="sidebar-nav">
-                <div class="cat">🔐 المصادقة</div>
-                <a href="#auth" class="active">OAuth2 / JWT</a>
-                <a href="#webhooks">Webhooks</a>
-                <div class="cat">💼 الأعمال</div>
-                <a href="#advisor">المستشار الذكي</a>
-                <a href="#tax">التدقيق الضريبي</a>
-                <a href="#invoices">الفواتير</a>
-                <div class="cat">🌍 اللغات</div>
-                <a href="#multilang">بوابات الـ 29 لغة</a>
-                <a href="#sdk">SDK المتعدد</a>
-                <div class="cat">🔗 التكاملات</div>
-                <a href="#erp">ERP / CRM</a>
-                <a href="#banking">Open Banking</a>
+                <div class="cat">cat_auth</div>
+                <a href="#auth" class="active">link_oauth2_jwt</a>
+                <a href="#webhooks">link_webhooks</a>
+                <div class="cat">cat_business</div>
+                <a href="#advisor">link_advisor</a>
+                <a href="#tax">link_tax</a>
+                <a href="#invoices">link_invoices</a>
+                <div class="cat">cat_languages</div>
+                <a href="#multilang">link_multilang</a>
+                <a href="#sdk">link_sdk</a>
+                <div class="cat">cat_integrations</div>
+                <a href="#erp">link_erp</a>
+                <a href="#banking">link_banking</a>
             </nav>
         </aside>
 
@@ -254,19 +254,18 @@
             <div class="card" id="auth">
                 <div class="card-head">
                     <div>
-                        <h2>🔐 المصادقة — OAuth2 & JWT</h2>
-                        <p>الحصول على رمز الوصول للوصول لجميع نقاط النهاية</p>
+                        <h2>auth_title</h2>
+                        <p>auth_desc</p>
                     </div>
                 </div>
                 <div class="card-body">
                     <div class="endpoint">
                         <div class="endpoint-header" id="ep-auth-toggle">
                             <span class="badge post">POST</span>
-                            <span class="endpoint-path">/v3/auth/token</span>
-                            <span class="endpoint-desc">الحصول على JWT Token</span>
+                            <span class="endpoint-path">ep_auth_path</span>
+                            <span class="endpoint-desc">ep_auth_desc</span>
                         </div>
                         <div class="endpoint-body" id="ep-auth-body">
-                            <p style="color:var(--muted);font-size:.82rem;margin-bottom:12px">أرسل بيانات اعتمادك للحصول على رمز وصول صالح لمدة 24 ساعة.</p>
                             <div class="code-block">POST https://api.sr-coresync.com/v3/auth/token
 Content-Type: application/json
 
@@ -279,7 +278,7 @@ Content-Type: application/json
 
 // Response
 {
-  "access_token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "access_token": "eyJhbG...VCJ9...",
   "token_type": "Bearer",
   "expires_in": 86400,
   "scope": "advisor:read tax:write audit:full"
@@ -290,8 +289,8 @@ Content-Type: application/json
                     <div class="endpoint">
                         <div class="endpoint-header" id="ep-refresh-toggle">
                             <span class="badge post">POST</span>
-                            <span class="endpoint-path">/v3/auth/refresh</span>
-                            <span class="endpoint-desc">تجديد رمز الوصول</span>
+                            <span class="endpoint-path">ep_refresh_path</span>
+                            <span class="endpoint-desc">ep_refresh_desc</span>
                         </div>
                         <div class="endpoint-body" id="ep-refresh-body">
                             <div class="code-block">POST https://api.sr-coresync.com/v3/auth/refresh
@@ -307,16 +306,16 @@ Authorization: Bearer {refresh_token}
             <div class="card" id="advisor">
                 <div class="card-head">
                     <div>
-                        <h2>🧠 API المستشار الذكي</h2>
-                        <p>تحليل ضريبي، توصيات استراتيجية، حساب KIA وZelfstandigenaftrek</p>
+                        <h2>advisor_title</h2>
+                        <p>advisor_desc</p>
                     </div>
                 </div>
                 <div class="card-body">
                     <div class="endpoint">
                         <div class="endpoint-header" id="ep-adv1-toggle">
                             <span class="badge post">POST</span>
-                            <span class="endpoint-path">/v3/advisor/analyze</span>
-                            <span class="endpoint-desc">تحليل ضريبي واستراتيجي شامل</span>
+                            <span class="endpoint-path">ep_adv1_path</span>
+                            <span class="endpoint-desc">ep_adv1_desc</span>
                         </div>
                         <div class="endpoint-body" id="ep-adv1-body">
                             <div class="code-block">POST https://api.sr-coresync.com/v3/advisor/analyze
@@ -354,8 +353,8 @@ Content-Type: application/json
                     <div class="endpoint">
                         <div class="endpoint-header" id="ep-adv2-toggle">
                             <span class="badge get">GET</span>
-                            <span class="endpoint-path">/v3/advisor/report/{session_id}</span>
-                            <span class="endpoint-desc">استرجاع تقرير محفوظ</span>
+                            <span class="endpoint-path">ep_adv2_path</span>
+                            <span class="endpoint-desc">ep_adv2_desc</span>
                         </div>
                         <div class="endpoint-body" id="ep-adv2-body">
                             <div class="code-block">GET https://api.sr-coresync.com/v3/advisor/report/sess_abc123
@@ -371,16 +370,16 @@ Authorization: Bearer {token}
             <div class="card" id="tax">
                 <div class="card-head">
                     <div>
-                        <h2>🔍 API التدقيق الضريبي</h2>
-                        <p>مطابقة الفواتير، IFRS، AAOIFI، تصدير حزمة Big-4</p>
+                        <h2>tax_title</h2>
+                        <p>tax_desc</p>
                     </div>
                 </div>
                 <div class="card-body">
                     <div class="endpoint">
                         <div class="endpoint-header" id="ep-tax1-toggle">
                             <span class="badge post">POST</span>
-                            <span class="endpoint-path">/v3/audit/run</span>
-                            <span class="endpoint-desc">تشغيل مطابقة ضريبية كاملة</span>
+                            <span class="endpoint-path">ep_tax1_path</span>
+                            <span class="endpoint-desc">ep_tax1_desc</span>
                         </div>
                         <div class="endpoint-body" id="ep-tax1-body">
                             <div class="code-block">POST https://api.sr-coresync.com/v3/audit/run
@@ -406,8 +405,8 @@ Authorization: Bearer {token}
                     <div class="endpoint">
                         <div class="endpoint-header" id="ep-tax2-toggle">
                             <span class="badge get">GET</span>
-                            <span class="endpoint-path">/v3/audit/export/{audit_id}</span>
-                            <span class="endpoint-desc">تصدير حزمة تدقيق Big-4</span>
+                            <span class="endpoint-path">ep_tax2_path</span>
+                            <span class="endpoint-desc">ep_tax2_desc</span>
                         </div>
                         <div class="endpoint-body" id="ep-tax2-body">
                             <div class="code-block">GET https://api.sr-coresync.com/v3/audit/export/AUD-2026-001?format=pdf
@@ -423,8 +422,8 @@ Authorization: Bearer {token}
             <div class="card" id="multilang">
                 <div class="card-head">
                     <div>
-                        <h2>🌍 بوابات API الـ 29 لغة</h2>
-                        <p>كل بوابة تدعم لغتها الكاملة مع Base URL منفصل</p>
+                        <h2>multilang_title</h2>
+                        <p>multilang_desc</p>
                     </div>
                 </div>
                 <div class="card-body">
@@ -438,15 +437,15 @@ Authorization: Bearer {token}
             <div class="card" id="sdk">
                 <div class="card-head">
                     <div>
-                        <h2>📦 SDK متعدد اللغات البرمجية</h2>
-                        <p>مكتبات جاهزة للتكامل الفوري مع منظومتك</p>
+                        <h2>sdk_title</h2>
+                        <p>sdk_desc</p>
                     </div>
                 </div>
                 <div class="tab-bar" role="tablist">
-                    <button class="tab active" data-tab="js" role="tab">JavaScript</button>
-                    <button class="tab" data-tab="py" role="tab">Python</button>
-                    <button class="tab" data-tab="php" role="tab">PHP</button>
-                    <button class="tab" data-tab="curl" role="tab">cURL</button>
+                    <button class="tab active" data-tab="js" role="tab">tab_js</button>
+                    <button class="tab" data-tab="py" role="tab">tab_python</button>
+                    <button class="tab" data-tab="php" role="tab">tab_php</button>
+                    <button class="tab" data-tab="curl" role="tab">tab_curl</button>
                 </div>
                 <div class="tab-content active" id="tab-js">
 <div class="code-block">// npm install @sr-coresync/sdk
@@ -511,8 +510,7 @@ $result = $client->advisor->analyze([
 $audit = $client->audit->run([
     'records' => $myInvoices,
     'link_advisor_session' => $result['session_id']
-]);
-?></div>
+]);</div>
                 </div>
                 <div class="tab-content" id="tab-curl">
 <div class="code-block"># الحصول على Token
@@ -532,12 +530,12 @@ curl -X POST https://api.sr-coresync.com/v3/advisor/analyze \
             <div class="advisor-panel" id="advisor-link-section">
                 <div class="icon">🔗</div>
                 <div style="flex:1">
-                    <h3>ربط المستشار الذكي بمحرك التدقيق الضريبي</h3>
-                    <p>يمكنك إرسال نتائج تحليل المستشار الذكي مباشرةً إلى محرك التدقيق الضريبي، وسيُضمّن التقرير بياناتك الضريبية المحسوبة تلقائياً مع سجل الفواتير في حزمة واحدة جاهزة لـ Big-4.</p>
+                    <h3>advisor_panel_title</h3>
+                    <p>advisor_panel_desc</p>
                     <div class="actions">
-                        <a class="btn gold" href="smart-business-advisor.html">🧠 فتح المستشار الذكي</a>
-                        <a class="btn" href="autonomous-tax-audit.html">🔍 فتح محرك التدقيق</a>
-                        <a class="btn" href="developer-portal.html">🔧 بوابة المطورين الكاملة</a>
+                        <a class="btn gold" href="./smart-business-advisor.html">btn_open_advisor</a>
+                        <a class="btn" href="./autonomous-tax-audit.html">btn_open_audit</a>
+                        <a class="btn" href="./developer-portal.html">btn_dev_portal_full</a>
                     </div>
                 </div>
             </div>
@@ -546,16 +544,16 @@ curl -X POST https://api.sr-coresync.com/v3/advisor/analyze \
             <div class="card" id="webhooks">
                 <div class="card-head">
                     <div>
-                        <h2>⚡ Webhooks — الإشعارات الفورية</h2>
-                        <p>استقبل إشعارات فورية عند اكتمال التدقيق أو التحليل</p>
+                        <h2>webhooks_title</h2>
+                        <p>webhooks_desc</p>
                     </div>
                 </div>
                 <div class="card-body">
                     <div class="endpoint">
                         <div class="endpoint-header" id="ep-wh-toggle">
                             <span class="badge post">POST</span>
-                            <span class="endpoint-path">/v3/webhooks/register</span>
-                            <span class="endpoint-desc">تسجيل Webhook جديد</span>
+                            <span class="endpoint-path">ep_wh_path</span>
+                            <span class="endpoint-desc">ep_wh_desc</span>
                         </div>
                         <div class="endpoint-body" id="ep-wh-body">
                             <div class="code-block">{
@@ -582,13 +580,12 @@ curl -X POST https://api.sr-coresync.com/v3/advisor/analyze \
 </main>
 
 <footer>
-    <p>© 2026 S&R CoreSync · API v3.1 · <a href="https://sr-coresync.com" style="color:var(--gold)">sr-coresync.com</a></p>
+    <p>footer_copyright · <a href="https://sr-coresync.com" style="color:var(--gold)">footer_domain</a></p>
 </footer>
 
-<script src="../js/api-docs.js"></script>
+<script src="js/api-docs.js"></script>
     <!-- Sovereign Master Shell Engine (MSE) -->
-    <script src="../js/sr-master-shell.js"></script>
-<script src="../js/sr-ar-numerals.js?v=20261120" defer></script>
+    <script src="./js/sr-master-shell.js"></script>
+<script src="js/sr-ar-numerals.js?v=20261120" defer></script>
 </body>
 </html>
-

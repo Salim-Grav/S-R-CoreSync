@@ -1,0 +1,16 @@
+{
+  "lang": "lang",
+  "dir": "dir",
+  "page_title": "page_title",
+  "siteUrl": "siteUrl",
+  "og_title": "og_title",
+  "og_description": "og_description",
+  "og_image_alt": "og_image_alt",
+  "h1_title": "h1_title",
+  "h2_rag_stats": "h2_rag_stats",
+  "rag_stats": "rag_stats",
+  "h2_subagent_health": "h2_subagent_health",
+  "subagent_status": "subagent_status",
+  "h2_recent_sessions": "h2_recent_sessions",
+  "sessions_list": "sessions_list"
+}

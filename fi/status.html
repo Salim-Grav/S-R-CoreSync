@@ -3,17 +3,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>حالة المنصة | S&amp;R CoreSync</title>
-<meta name="description" content="حالة مباشرة لمنصة S&amp;R CoreSync: الموقع، واجهة الاستفسارات، قاعدة Tiedot، البريد (SPF · DKIM · DMARC) وصندوق المؤسسة — تُفحص من المصدر نفسه لا من صفحة ثابتة.">
-<link rel="canonical" href="https://sr-coresync.com/status.html">
-<link rel="alternate" hreflang="ar" href="https://sr-coresync.com/status.html">
+<title>page_title</title>
+<meta name="description" content="meta_description">
+<link rel="canonical" href="https://sr-coresync.com/fi/status.html">
+<link rel="alternate" hreflang="fi" href="https://sr-coresync.com/status.html">
 <link rel="alternate" hreflang="en" href="https://sr-coresync.com/status.html?lang=en">
 <link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/status.html">
-<link rel="icon" type="image/svg+xml" href="../assets/sr-core-emblem.svg">
+<link rel="icon" type="image/svg+xml" href="./assets/sr-core-emblem.svg">
 <meta property="og:type" content="website">
-<meta property="og:title" content="حالة المنصة — S&amp;R CoreSync">
-<meta property="og:description" content="فحص مباشر للموقع والبريد والبنية التحتية، من داخل Palvelu نفسها.">
+<meta property="og:title" content="og_title">
+<meta property="og:description" content="og_description">
 <meta property="og:url" content="https://sr-coresync.com/status.html">
+<meta property="og:image" content="https://sr-coresync.com/assets/og/og-status.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="og_image_alt">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sr-coresync.com/assets/og/og-status.jpg">
 <style>
   :root{
     --obsidian:#07080a;
@@ -133,85 +139,85 @@
     th:nth-child(3),td:nth-child(3){display:none}
   }
 </style>
-    <meta property="og:type" content="website">
-    <meta property="og:site_name" content="S&amp;R CoreSync">
-    <meta property="og:title" content="حالة المنصة">
-    <meta property="og:url" content="https://sr-coresync.com/status.html">
-    <meta property="og:image" content="https://sr-coresync.com/assets/og/og-status.jpg">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="S&R CoreSync — حالة المنصة">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:image" content="https://sr-coresync.com/assets/og/og-status.jpg">
-    <!-- Sovereign Unified Design System (UDS) -->
-    <link rel="stylesheet" href="../css/sr-unified-design-system.css">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="S&amp;R CoreSync">
+<meta property="og:title" content="og_title">
+<meta property="og:url" content="https://sr-coresync.com/status.html">
+<meta property="og:image" content="https://sr-coresync.com/assets/og/og-status.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="og_image_alt">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sr-coresync.com/assets/og/og-status.jpg">
+<!-- Sovereign Unified Design System (UDS) -->
+<link rel="stylesheet" href="./css/sr-unified-design-system.css">
 </head>
 <body>
 <div class="wrap">
 
   <header class="top">
-    <img class="emblem" src="../assets/sr-core-emblem.svg" alt="" width="44" height="44">
+    <img class="emblem" src="./assets/sr-core-emblem.svg" alt="emblem_alt" width="44" height="44">
     <p class="brand">S&amp;R <b>CoreSync</b> Solutions</p>
     <span class="spacer"></span>
-    <div class="langbtns" role="group" aria-label="Language / اللغة">
-      <button type="button" data-lang="ar" aria-pressed="true">العربية</button>
-      <button type="button" data-lang="en" aria-pressed="false">English</button>
+    <div class="langbtns" role="group" aria-label="lang_aria_label">
+      <button type="button" data-lang="ar" aria-pressed="true">btn_ar</button>
+      <button type="button" data-lang="en" aria-pressed="false">btn_en</button>
     </div>
   </header>
 
-  <h1 data-i18n="h1">حالة المنصة</h1>
-  <p class="lead" data-i18n="lead">كل ما تراه هنا مقروء الآن من Palvelu نفسها: الواجهة البرمجية، وقاعدة Tiedot، وسجلات البريد الحقيقية. لا أرقام مكتوبة يدويًا ولا شارات تجميلية.</p>
+  <h1>h1</h1>
+  <p class="lead">lead</p>
 
   <div class="banner" id="banner" data-state="checking" role="status" aria-live="polite">
     <span class="dot" aria-hidden="true"></span>
     <div>
-      <h2 id="bannerTitle" data-i18n="checking">جارٍ الفحص…</h2>
-      <p id="bannerSub" data-i18n="checkingSub">يتم سؤال الخدمات الآن.</p>
+      <h2 id="bannerTitle">banner_checking</h2>
+      <p id="bannerSub">banner_checking_sub</p>
     </div>
   </div>
 
   <div class="grid" id="cards">
     <article class="card" data-key="site" data-state="checking">
-      <div class="k"><span class="name" data-i18n="card.site">الموقع</span><span class="led" aria-hidden="true"></span></div>
+      <div class="k"><span class="name">card_site</span><span class="led" aria-hidden="true"></span></div>
       <p class="value skeleton" id="siteValue">—</p>
-      <p class="detail" id="siteDetail" data-i18n="waiting">جارٍ الفحص</p>
+      <p class="detail" id="siteDetail">waiting</p>
     </article>
     <article class="card" data-key="api" data-state="checking">
-      <div class="k"><span class="name" data-i18n="card.api">واجهة الاستفسارات</span><span class="led" aria-hidden="true"></span></div>
+      <div class="k"><span class="name">card_api</span><span class="led" aria-hidden="true"></span></div>
       <p class="value skeleton" id="apiValue">—</p>
-      <p class="detail" id="apiDetail" data-i18n="waiting">جارٍ الفحص</p>
+      <p class="detail" id="apiDetail">waiting</p>
     </article>
     <article class="card" data-key="db" data-state="checking">
-      <div class="k"><span class="name" data-i18n="card.db">قاعدة Tiedot</span><span class="led" aria-hidden="true"></span></div>
+      <div class="k"><span class="name">card_db</span><span class="led" aria-hidden="true"></span></div>
       <p class="value skeleton" id="dbValue">—</p>
-      <p class="detail" id="dbDetail" data-i18n="waiting">جارٍ الفحص</p>
+      <p class="detail" id="dbDetail">waiting</p>
     </article>
     <article class="card" data-key="alerts" data-state="checking">
-      <div class="k"><span class="name" data-i18n="card.alerts">الإشعارات</span><span class="led" aria-hidden="true"></span></div>
+      <div class="k"><span class="name">card_alerts</span><span class="led" aria-hidden="true"></span></div>
       <p class="value skeleton" id="alertsValue">—</p>
-      <p class="detail" id="alertsDetail" data-i18n="waiting">جارٍ الفحص</p>
+      <p class="detail" id="alertsDetail">waiting</p>
     </article>
     <article class="card" data-key="mail" data-state="checking">
-      <div class="k"><span class="name" data-i18n="card.mail">بريد المؤسسة</span><span class="led" aria-hidden="true"></span></div>
+      <div class="k"><span class="name">card_mail</span><span class="led" aria-hidden="true"></span></div>
       <p class="value skeleton" id="mailValue">—</p>
-      <p class="detail" id="mailDetail" data-i18n="waiting">جارٍ الفحص</p>
+      <p class="detail" id="mailDetail">waiting</p>
     </article>
     <article class="card" data-key="mailbox" data-state="checking">
-      <div class="k"><span class="name" data-i18n="card.mailbox">صندوق الإرسال</span><span class="led" aria-hidden="true"></span></div>
+      <div class="k"><span class="name">card_mailbox</span><span class="led" aria-hidden="true"></span></div>
       <p class="value skeleton" id="mailboxValue">—</p>
-      <p class="detail" id="mailboxDetail" data-i18n="waiting">جارٍ الفحص</p>
+      <p class="detail" id="mailboxDetail">waiting</p>
     </article>
   </div>
 
   <section class="panel">
-    <h3 data-i18n="dnsTitle">سجلات البريد العامة</h3>
-    <p class="sub" data-i18n="dnsSub">مقروءة عبر DNS-over-HTTPS من خادمنا، لا من متصفحك — فلا تعتمد على ذاكرة مؤقتة محلية.</p>
+    <h3>dns_title</h3>
+    <p class="sub">dns_sub</p>
     <table>
       <thead>
         <tr>
-          <th data-i18n="th.record">السجل</th>
-          <th data-i18n="th.value">القيمة المنشورة</th>
-          <th data-i18n="th.state">الحالة</th>
+          <th>th_record</th>
+          <th>th_value</th>
+          <th>th_state</th>
         </tr>
       </thead>
       <tbody>
@@ -242,28 +248,28 @@
 
   <section class="panel">
     <div class="foot">
-      <button class="btn" type="button" id="refresh">↻ <span data-i18n="refresh">إعادة الفحص</span></button>
-      <span id="stamp" data-i18n="never">لم يُفحص بعد</span>
+      <button class="btn" type="button" id="refresh">↻ <span>refresh</span></button>
+      <span id="stamp">never_checked</span>
       <span class="spacer"></span>
-      <span data-i18n="auto">تحديث تلقائي كل 60 ثانية</span>
+      <span>auto_update</span>
     </div>
     <p class="sub" id="localNote" style="margin:14px 0 0"></p>
   </section>
 
   <div class="links">
-    <a class="btn" href="./" data-i18n="home">الصفحة الرئيسية</a>
-    <a class="btn" href="./index.html#contact" data-i18n="contact">تواصل معنا</a>
+    <a class="btn" href="./">home</a>
+    <a class="btn" href="./index.html#contact">contact</a>
     <a class="btn" href="mailto:info@sr-coresync.com">info@sr-coresync.com</a>
   </div>
 
   <noscript>
-    <p class="hint">هذه الصفحة تقرأ الحالة مباشرة من Palvelu، لذلك تحتاج JavaScript. بدونه: راسلنا على info@sr-coresync.com وسنجيبك بحالة الخدمات.</p>
+    <p class="hint">noscript_msg</p>
   </noscript>
 </div>
 
-<script src="../js/inline/4c8401a01c9c.js"></script>
-    <!-- Sovereign Master Shell Engine (MSE) -->
-    <script src="../js/sr-master-shell.js"></script>
-<script src="../js/sr-ar-numerals.js?v=20261120" defer></script>
+<script src="./js/inline/4c8401a01c9c.js"></script>
+<!-- Sovereign Master Shell Engine (MSE) -->
+<script src="./js/sr-master-shell.js"></script>
+<script src="js/sr-ar-numerals.js?v=20261120" defer></script>
 </body>
 </html>

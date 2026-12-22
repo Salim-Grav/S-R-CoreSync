@@ -3,21 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>S&R CoreSync | منصة الإملاء الصوتي العربي الذكي</title>
-    <link rel="canonical" href="https://sr-coresync.com/voice-dictate.html">
+    <title>page_title</title>
+    <link rel="canonical" href="https://sr-coresync.com/pt/voice-dictate.html">
     <meta name="robots" content="index, follow">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="S&amp;R CoreSync">
-    <meta property="og:title" content="S&amp;R CoreSync | منصة الإملاء الصوتي العربي الذكي">
-    <meta property="og:description" content="S&amp;R CoreSync | منصة الإملاء الصوتي العربي الذكي">
+    <meta property="og:title" content="og_title">
+    <meta property="og:description" content="og_description">
     <meta property="og:url" content="https://sr-coresync.com/voice-dictate.html">
     <meta property="og:image" content="https://sr-coresync.com/assets/og/og-software.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="S&amp;R CoreSync | منصة الإملاء الصوتي العربي الذكي">
+    <meta property="og:image:alt" content="og_image_alt">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:image" content="https://sr-coresync.com/assets/og/og-software.jpg">
-    <link rel="icon" type="image/png" href="../assets/favicon-96.png">
+    <link rel="icon" type="image/png" href="./assets/favicon-96.png">
     <style>
         :root {
             --bg-base: #010907;
@@ -204,57 +204,57 @@
         }
     </style>
     <!-- Sovereign Unified Design System (UDS) -->
-    <link rel="stylesheet" href="../css/sr-unified-design-system.css">
+    <link rel="stylesheet" href="./css/sr-unified-design-system.css">
 </head>
 <body>
 
     <div class="voice-card">
-        <div class="voice-badge">🎙️ محرك الإملاء الصوتي العربي الذكي • S&R CoreSync</div>
-        <h1>تحدث بصوتك بالعربية ليتم كتابته فوراً</h1>
-        <p class="subtitle">محرك صوتي متطور يعتمد على تقنية Google Web Speech للتعرف الفوري على اللهجة السورية والفصحى وجميع اللهجات العربية مع ميزة النسخ التلقائي بنقرة واحدة.</p>
+        <div class="voice-badge">voice_badge</div>
+        <h1 data-i18n="voice.title">h1_title</h1>
+        <p class="subtitle" data-i18n="voice.subtitle">p_subtitle</p>
 
         <div class="dialect-select-wrap">
-            <label for="dialectSelect" style="font-size:0.85rem; color:var(--text-muted);">اللهجة المفضلة:</label>
+            <label for="dialectSelect" style="font-size:0.85rem; color:var(--text-muted);">label_dialect:</label>
             <select id="dialectSelect" class="dialect-select">
-                <option value="ar-SY" selected>🇸🇾 العربية (سوريا وبلاد الشام)</option>
-                <option value="ar-SA">🇸🇦 العربية (المملكة العربية السعودية والفصحى)</option>
-                <option value="ar-EG">🇪🇬 العربية (مصر)</option>
-                <option value="ar">🌍 العربية العامة (All Dialects)</option>
+                <option value="ar-SY" selected>option_ar_sy</option>
+                <option value="ar-SA">option_ar_sa</option>
+                <option value="ar-EG">option_ar_eg</option>
+                <option value="ar">option_ar_gen</option>
             </select>
         </div>
 
         <div class="mic-button-container">
-            <button type="button" id="startMicBtn" class="mic-btn" title="انقر للبدء أو الإيقاف">🎙️</button>
+            <button type="button" id="startMicBtn" class="mic-btn" title="mic_title">🎙️</button>
         </div>
 
-        <div id="statusTag" class="status-tag">اضغط على زر الميكروفون وابدأ بالتحدث مباشرة</div>
+        <div id="statusTag" class="status-tag">status_initial</div>
 
         <div id="transcriptBox" class="transcript-box">
-            <div id="placeholderText" class="transcript-placeholder">سيظهر كلامك المنطوق هنا مباشرة أثناء التحدث...</div>
+            <div id="placeholderText" class="transcript-placeholder">placeholder_transcript</div>
         </div>
 
         <div class="controls-row">
             <button type="button" id="copyBtn" class="btn-action btn-copy">
-                <span>📋 نسخ النص فوراً</span>
+                <span>📋 btn_copy</span>
             </button>
             <button type="button" id="clearBtn" class="btn-action btn-clear">
-                <span>مسح</span>
+                <span>btn_clear</span>
             </button>
-            <button type="button" id="popoutBtn" class="btn-action btn-clear" title="فتح كنافذة عائمة صغيرة بجانب المحادثة">
-                <span>🗗 نافذة مصغرة</span>
+            <button type="button" id="popoutBtn" class="btn-action btn-clear" title="popout_title">
+                <span>🗗 btn_popout</span>
             </button>
         </div>
         <div style="margin-top: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.85rem; color: var(--text-muted);">
             <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
                 <input type="checkbox" id="autoCopyCheck" checked style="accent-color: var(--gold); cursor: pointer;">
-                <span>⚡ نسخ تلقائي إلى الحافظة فور الانتهاء من التحدث</span>
+                <span>label_auto_copy</span>
             </label>
         </div>
     </div>
 
-    <script src="../js/inline/899931f43889.js"></script>
+    <script src="./js/inline/899931f43889.js"></script>
     <!-- Sovereign Master Shell Engine (MSE) -->
-    <script src="../js/sr-master-shell.js"></script>
-<script src="../js/sr-ar-numerals.js?v=20261120" defer></script>
+    <script src="./js/sr-master-shell.js"></script>
+<script src="js/sr-ar-numerals.js?v=20261120" defer></script>
 </body>
 </html>

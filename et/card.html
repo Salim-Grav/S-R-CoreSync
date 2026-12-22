@@ -3,29 +3,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>S&R CoreSync — بطاقة الهوية الرقمية الذكية NFC</title>
-    <meta name="description" content="بطاقة الاتصال الرقمية الذكية وتقنية NFC المعتمدة - S&R CoreSync • أمستردام، هولندا">
-    
+    <title>page_title</title>
+    <meta name="description" content="meta_description">
+
     <!-- Open Graph & Social Preview -->
     <meta property="og:type" content="profile">
-    <meta property="og:title" content="S&R CoreSync — بطاقة الهوية الرقمية الذكية NFC">
-    <meta property="og:description" content="بطاقة الاتصال الرقمية الذكية وتقنية NFC المعتمدة - م. محمد سليم عزيزة و أ. محمد رائد كعكة • أمستردام، هولندا">
+    <meta property="og:title" content="og_title">
+    <meta property="og:description" content="og_description">
     <meta property="og:image" content="https://sr-coresync.com/assets/nfc-card-salim-spec.png">
     <meta property="og:url" content="https://sr-coresync.com/card.html">
     <meta property="og:site_name" content="S&R CoreSync">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="S&R CoreSync — Smart NFC Digital Card">
-    <meta name="twitter:description" content="Digital Contact & NFC Profile Hub - S&R CoreSync • Amsterdam, Netherlands">
+    <meta name="twitter:title" content="twitter_title">
+    <meta name="twitter:description" content="twitter_description">
     <meta name="twitter:image" content="https://sr-coresync.com/assets/nfc-card-salim-spec.png">
-    
+
     <!-- Favicon & PWA Icons -->
-    <link rel="icon" type="image/svg+xml" href="../assets/sr-core-emblem.svg">
-    <link rel="apple-touch-icon" href="../assets/sr-core-emblem-hd.png">
-    <link rel="manifest" href="../manifest.json">
-    <link rel="stylesheet" href="../assets/fonts/gf/fonts.css?v=20261122">
-    
-    <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="../assets/sr-core-emblem.svg">
+    <link rel="icon" type="image/svg+xml" href="./assets/sr-core-emblem.svg">
+    <link rel="apple-touch-icon" href="./assets/sr-core-emblem-hd.png">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="stylesheet" href="./assets/fonts/gf/fonts.css?v=20261122">
+
+    <link rel="icon" type="image/svg+xml" href="./assets/sr-core-emblem.svg">
 
     <style>
         :root {
@@ -63,7 +62,7 @@
             align-items: center;
             justify-content: center;
             padding: 20px 10px 35px 10px;
-            background-image: 
+            background-image:
                 radial-gradient(circle at 50% 0%, rgba(var(--sr-gold-rgb, 212, 175, 55), 0.16) 0%, transparent 60%),
                 radial-gradient(circle at 10% 90%, rgba(var(--sr-gold-rgb, 212, 175, 55), 0.08) 0%, transparent 50%);
             background-attachment: fixed;
@@ -139,7 +138,7 @@
             border: 1px solid var(--border-gold);
             border-radius: 28px;
             overflow: hidden;
-            box-shadow: 
+            box-shadow:
                 0 30px 80px rgba(0, 0, 0, 0.9),
                 0 0 45px rgba(var(--sr-gold-rgb, 212, 175, 55), 0.18);
             -webkit-backdrop-filter: blur(20px);
@@ -363,6 +362,7 @@
             border-color: rgba(37, 211, 102, 0.3);
             background: rgba(37, 211, 102, 0.08);
         }
+
         .nfc-action-tile.tile-wa:hover {
             background: rgba(37, 211, 102, 0.2);
             border-color: #25d366;
@@ -549,7 +549,7 @@
             width: 100%;
         }
 
-                .nfc-qr-lightbox-box .nfc-save-btn {
+        .nfc-qr-lightbox-box .nfc-save-btn {
             padding: 10px 18px;
             font-size: 0.88rem;
         }
@@ -818,11 +818,11 @@
         }
     </style>
     <!-- Sovereign Unified Design System (UDS) -->
-    <link rel="stylesheet" href="../css/sr-unified-design-system.css">
-    <link rel="stylesheet" href="../css/concierge.css?v=20261029">
-    <link rel="stylesheet" href="../css/sr-analytics.css?v=20261029">
+    <link rel="stylesheet" href="./css/sr-unified-design-system.css">
+    <link rel="stylesheet" href="./css/concierge.css?v=20261029">
+    <link rel="stylesheet" href="./css/sr-analytics.css?v=20261029">
 
-    <link rel="canonical" href="https://sr-coresync.com/card.html">
+    <link rel="canonical" href="https://sr-coresync.com/et/card.html">
 </head>
 <body>
 
@@ -830,14 +830,14 @@
         <!-- شريط التبديل العلوي -->
         <div class="nfc-top-bar">
             <a href="./index.html" class="nfc-site-link">
-                <img src="../assets/sr-core-emblem.svg" alt="S&R Emblem" class="nfc-site-emblem">
-                <span>S&amp;R CoreSync</span>
+                <img src="./assets/sr-core-emblem.svg" alt="emblem_alt" class="nfc-site-emblem">
+                <span>site_name</span>
             </a>
-            
+
             <div class="lang-switch">
-                <button type="button" class="lang-btn active" id="btnAr" data-sr-call="setLang" data-sr-args='["ar"]'>عربي</button>
-                <button type="button" class="lang-btn" id="btnEn" data-sr-call="setLang" data-sr-args='["en"]'>EN</button>
-                <button type="button" class="lang-btn" id="btnNl" data-sr-call="setLang" data-sr-args='["nl"]'>NL</button>
+                <button type="button" class="lang-btn active" id="btnAr" data-sr-call="setLang" data-sr-args='["ar"]'>lang_ar</button>
+                <button type="button" class="lang-btn" id="btnEn" data-sr-call="setLang" data-sr-args='["en"]'>lang_en</button>
+                <button type="button" class="lang-btn" id="btnNl" data-sr-call="setLang" data-sr-args='["nl"]'>lang_nl</button>
             </div>
         </div>
 
@@ -845,83 +845,83 @@
         <div class="nfc-card">
             <!-- البانر المرجعي الفاخر -->
             <div class="nfc-banner-wrap">
-                <img id="cardBannerImg" src="../assets/founder-banner-salim.jpg" alt="Executive Banner" class="nfc-banner-img">
+                <img id="cardBannerImg" src="./assets/founder-banner-salim.jpg" alt="banner_alt" class="nfc-banner-img">
                 <div class="nfc-nfc-tag">
                     <span class="nfc-pulse-dot"></span>
-                    <span id="txtNfcActive">NFC متصل • مفعّل</span>
+                    <span id="txtNfcActive">nfc_active</span>
                 </div>
             </div>
 
-            <!-- جسم الكرت وAndmed -->
+            <!-- جسم الكرت والبيانات -->
             <div class="nfc-body">
                 <div class="nfc-avatar-holder">
-                    <img id="cardAvatarImg" src="../assets/founder-salim.webp" alt="Executive Portrait" class="nfc-avatar">
-                    <span class="nfc-verified-badge" title="موثق رسمياً">✓</span>
+                    <img id="cardAvatarImg" src="./assets/founder-salim.webp" alt="avatar_alt" class="nfc-avatar">
+                    <span class="nfc-verified-badge" title="verified_title">✓</span>
                 </div>
 
-                <h1 class="nfc-name" id="cardName">م. محمد سليم عزيزة</h1>
-                <p class="nfc-title" id="cardTitle">المسؤول التقني وكبير مهندسي السحابة والذكاء الاصطناعي</p>
+                <h1 class="nfc-name" id="cardName">card_name</h1>
+                <p class="nfc-title" id="cardTitle">card_title</p>
                 <p class="nfc-org">
-                    <span>🏢 S&amp;R CoreSync</span>
+                    <span>org_name</span>
                     <span>•</span>
-                    <span>🇳🇱 أمستردام، هولندا</span>
+                    <span>org_location</span>
                 </p>
 
                 <!-- أوسمة التميز والشهادات -->
                 <div class="nfc-badges-wrap" id="cardBadges">
-                    <span class="nfc-badge-pill">Cloud Architect ☁️</span>
-                    <span class="nfc-badge-pill">Enterprise AI 🤖</span>
-                    <span class="nfc-badge-pill">Cyber Systems 🛡️</span>
-                    <span class="nfc-badge-pill">+12 عاماً خبرة 🌟</span>
+                    <span class="nfc-badge-pill">badge_cloud</span>
+                    <span class="nfc-badge-pill">badge_ai</span>
+                    <span class="nfc-badge-pill">badge_cyber</span>
+                    <span class="nfc-badge-pill">badge_experience</span>
                 </div>
 
                 <!-- زر حفظ جهة الاتصال الأساسي (يدعم التوليد المحلي أوفلاين 100%) -->
-                <a id="cardSaveVcfBtn" href="../assets/salim-aziza.vcf" download="Mohammad-Salim-Aziza-CoreSync.vcf" class="nfc-save-btn" data-sr-call="downloadOfflineVCard" data-sr-event="1">
+                <a id="cardSaveVcfBtn" href="./assets/salim-aziza.vcf" download="vcard_download" class="nfc-save-btn" data-sr-call="downloadOfflineVCard" data-sr-event="1">
                     <span>📇</span>
-                    <span id="txtSaveContact">حفظ جهة الاتصال في الهاتف (vCard)</span>
+                    <span id="txtSaveContact">btn_save_contact</span>
                 </a>
 
                 <!-- أزرار الدعم المتقدمة: برمجة NFC ووضع عدم الاتصال -->
                 <div class="nfc-secondary-actions">
                     <button type="button" class="nfc-sub-btn" data-sr-call="openNfcProgramModal">
                         <span>⚡</span>
-                        <span id="btnNfcProgramTxt">برمجة NFC في 3 ثوانٍ</span>
+                        <span id="btnNfcProgramTxt">btn_nfc_program</span>
                     </button>
                     <button type="button" class="nfc-sub-btn" data-sr-call="openOfflineModal">
                         <span>💾</span>
-                        <span id="btnOfflineStatusTxt">وضع عدم الاتصال (Offline)</span>
+                        <span id="btnOfflineStatusTxt">btn_offline_status</span>
                     </button>
                 </div>
 
                 <!-- شبكة الإجراءات السريعة -->
                 <div class="nfc-actions-grid">
-                    <a href="https://wa.me/31618111116" target="_blank" rel="noopener noreferrer" class="nfc-action-tile tile-wa" title="WhatsApp">
+                    <a href="https://wa.me/31618111116" target="_blank" rel="noopener noreferrer" class="nfc-action-tile tile-wa" title="wa_title">
                         <span class="nfc-tile-icon">💬</span>
-                        <span class="nfc-tile-label" id="lblWa">واتساب</span>
+                        <span class="nfc-tile-label" id="lblWa">label_wa</span>
                     </a>
-                    <a href="tel:+31618111116" class="nfc-action-tile" title="Call Phone">
+                    <a href="tel:+316****1116" class="nfc-action-tile" title="call_title">
                         <span class="nfc-tile-icon">📞</span>
-                        <span class="nfc-tile-label" id="lblCall">اتصال</span>
+                        <span class="nfc-tile-label" id="lblCall">label_call</span>
                     </a>
-                    <a href="mailto:info@sr-coresync.com" class="nfc-action-tile" title="Email">
+                    <a href="mailto:info@sr-coresync.com" class="nfc-action-tile" title="email_title">
                         <span class="nfc-tile-icon">✉️</span>
-                        <span class="nfc-tile-label" id="lblMail">البريد</span>
+                        <span class="nfc-tile-label" id="lblMail">label_mail</span>
                     </a>
-                    <a href="./index.html" class="nfc-action-tile" title="Website">
+                    <a href="./index.html" class="nfc-action-tile" title="site_title">
                         <span class="nfc-tile-icon">🌐</span>
-                        <span class="nfc-tile-label" id="lblSite">الموقع</span>
+                        <span class="nfc-tile-label" id="lblSite">label_site</span>
                     </a>
                 </div>
 
                 <!-- صندوق الـ QR للمسح السريع المتبادل -->
                 <div class="nfc-qr-box">
-                    <img id="cardQrThumb" src="../assets/qr-founder-salim.png" alt="QR Code" class="nfc-qr-thumb" data-sr-call="openQrLightbox">
+                    <img id="cardQrThumb" src="./assets/qr-founder-salim.png" alt="qr_alt" class="nfc-qr-thumb" data-sr-call="openQrLightbox">
                     <div>
-                        <div class="nfc-qr-info-title" id="txtQrTitle">رمز الـ QR الذكي للاتصال</div>
-                        <div class="nfc-qr-info-sub" id="txtQrSub">انقر للتكبير أو حمّل الرمز للمطبوعات</div>
-                        <a id="cardQrDownloadLink" href="../assets/qr-founder-salim.png" download="SR-CoreSync-Salim-Aziza-QR.png" class="nfc-qr-dl-link">
+                        <div class="nfc-qr-info-title" id="txtQrTitle">qr_title</div>
+                        <div class="nfc-qr-info-sub" id="txtQrSub">qr_sub</div>
+                        <a id="cardQrDownloadLink" href="./assets/qr-founder-salim.png" download="qr_download" class="nfc-qr-dl-link">
                             <span>📥</span>
-                            <span id="txtQrDl">تحميل صورة الـ QR بدقة عالية</span>
+                            <span id="txtQrDl">btn_qr_download</span>
                         </a>
                     </div>
                 </div>
@@ -930,8 +930,8 @@
 
         <!-- الفوتر والتأكيد -->
         <div class="nfc-footer">
-            <div>S&amp;R CoreSync • Keizersgracht 482, 1016 GD Amsterdam</div>
-            <div><a href="./index.html">sr-coresync.com</a> • بطاقة NFC الذكية المعتمدة © 2026</div>
+            <div>footer_address</div>
+            <div><a href="./index.html">site_domain</a> • footer_nfc_copyright</div>
         </div>
     </div>
 
@@ -939,9 +939,9 @@
     <div id="qrLightbox" class="nfc-qr-lightbox" data-sr-call="closeQrLightbox">
         <div class="nfc-qr-lightbox-box" data-sr-stop="1">
             <button type="button" class="nfc-qr-lightbox-close" data-sr-call="closeQrLightbox">&times;</button>
-            <img id="qrLightboxImg" src="../assets/qr-founder-salim.png" alt="QR Code" class="nfc-qr-lightbox-img">
-            <a id="qrLightboxDl" href="../assets/qr-founder-salim.png" download="QR-Code.png" class="nfc-save-btn">
-                <span>📥 حفظ الرمز بالهاتف</span>
+            <img id="qrLightboxImg" src="./assets/qr-founder-salim.png" alt="qr_lightbox_alt" class="nfc-qr-lightbox-img">
+            <a id="qrLightboxDl" href="./assets/qr-founder-salim.png" download="qr_lightbox_download" class="nfc-save-btn">
+                <span>📥 btn_qr_save_phone</span>
             </a>
         </div>
     </div>
@@ -952,23 +952,21 @@
             <div class="nfc-modal-header">
                 <div class="nfc-modal-title">
                     <span>⚡</span>
-                    <span id="txtNfcModalTitle">برمجة بطاقات NFC عبر الهاتف (3 ثوانٍ)</span>
+                    <span id="txtNfcModalTitle">modal_nfc_title</span>
                 </div>
                 <button type="button" class="nfc-modal-close-btn" data-sr-call="closeNfcProgramModal">&times;</button>
             </div>
-            <p class="nfc-modal-sub" id="txtNfcModalSub">
-                يمكنك كتابة رابط الهوية الرقمية على أي بطاقة NFC خام (NTAG213 / 215 / 216) باستخدام هاتفك الذكي وتطبيق <strong>NFC Tools</strong> خلال 3 ثوانٍ فقط:
-            </p>
+            <p class="nfc-modal-sub" id="txtNfcModalSub">modal_nfc_sub</p>
 
             <!-- صندوق رابط البطاقة المباشر والنسخ السريع -->
             <div class="nfc-step-head">
                 <span class="nfc-step-num">1</span>
-                <span id="txtStep1Head">انسخ الرابط المباشر للبطاقة:</span>
+                <span id="txtStep1Head">modal_step1_head</span>
             </div>
             <div class="nfc-url-copy-box">
                 <input type="text" id="nfcProgramUrlInput" class="nfc-url-input" readonly value="https://sr-coresync.com/card.html?id=salim">
                 <button type="button" class="nfc-url-copy-btn" data-sr-call="copyNfcUrl">
-                    <span id="btnCopyUrlTxt">📋 نسخ الرابط</span>
+                    <span id="btnCopyUrlTxt">btn_copy_url</span>
                 </button>
             </div>
 
@@ -976,27 +974,23 @@
             <div class="nfc-step-card">
                 <div class="nfc-step-head">
                     <span class="nfc-step-num">2</span>
-                    <span id="txtStep2Head">في تطبيق NFC Tools (iOS أو Android):</span>
+                    <span id="txtStep2Head">modal_step2_head</span>
                 </div>
-                <div class="nfc-step-desc" id="txtStep2Desc">
-                    اختر <strong>Write (كتابة)</strong> &larr; ثم <strong>Add a record (إضافة سجل)</strong> &larr; اختر <strong>Custom URL / URI</strong> والصق الرابط المنسوخ أعلاه.
-                </div>
+                <div class="nfc-step-desc" id="txtStep2Desc">modal_step2_desc</div>
             </div>
 
             <div class="nfc-step-card">
                 <div class="nfc-step-head">
                     <span class="nfc-step-num">3</span>
-                    <span id="txtStep3Head">الملامسة والكتابة الفورية:</span>
+                    <span id="txtStep3Head">modal_step3_head</span>
                 </div>
-                <div class="nfc-step-desc" id="txtStep3Desc">
-                    اضغط زر <strong>Write</strong> في التطبيق وقرّب البطاقة الخام من ظهر الهاتف لمدة ثانية واحدة حتى تسمع نغمة التأكيد 🔔 وتظهر علامة <strong>✓ Write Complete</strong>.
-                </div>
+                <div class="nfc-step-desc" id="txtStep3Desc">modal_step3_desc</div>
             </div>
 
             <!-- زر الكتابة المباشرة من المتصفح Web NFC للأجهزة المدعومة -->
             <button type="button" class="nfc-webnfc-btn" data-sr-call="writeWebNFC">
                 <span>📲</span>
-                <span id="btnWebNfcTxt">كتابة مباشرة على البطاقة عبر المتصفح (Web NFC)</span>
+                <span id="btnWebNfcTxt">btn_web_nfc</span>
             </button>
         </div>
     </div>
@@ -1007,52 +1001,45 @@
             <div class="nfc-modal-header">
                 <div class="nfc-modal-title">
                     <span>💾</span>
-                    <span id="txtOfflineModalTitle">جاهزية العمل دون إنترنت <bdi dir="ltr">(Offline Mode)</bdi></span>
+                    <span id="txtOfflineModalTitle">modal_offline_title</span>
                 </div>
                 <button type="button" class="nfc-modal-close-btn" data-sr-call="closeOfflineModal">&times;</button>
             </div>
-            <p class="nfc-modal-sub" id="txtOfflineModalSub">
-                تم تزويد بطاقة الهوية الرقمية ببروتوكول PWA متقدم مع Teenus Worker نشط وتوليد لحظي للبيانات، مما يضمن:
-            </p>
+            <p class="nfc-modal-sub" id="txtOfflineModalSub">modal_offline_sub</p>
 
             <div class="nfc-step-card">
                 <div class="nfc-step-head">
                     <span class="nfc-step-num">✓</span>
-                    <span>توليد محلي فوري لملف <bdi dir="ltr">vCard (Zero-Network):</bdi></span>
+                    <span>modal_offline_item1_title</span>
                 </div>
-                <div class="nfc-step-desc">
-                    يتم إنشاء بيانات جهة الاتصال داخلياً بصيغة Blob UTF-8 مباشرة في ذاكرة المتصفح دون الحاجة لأي اتصال بالخادم.
-                </div>
+                <div class="nfc-step-desc">modal_offline_item1_desc</div>
             </div>
 
             <div class="nfc-step-card">
                 <div class="nfc-step-head">
                     <span class="nfc-step-num">✓</span>
-                    <span>تخزين تلقائي للصور والخطوط <bdi dir="ltr">(Cache Storage):</bdi></span>
+                    <span>modal_offline_item2_title</span>
                 </div>
-                <div class="nfc-step-desc">
-                    تعمل الصفحة ورموز الـ QR وشعارات المؤسسة فورياً حتى في وضع الطيران (Airplane Mode).
-                </div>
+                <div class="nfc-step-desc">modal_offline_item2_desc</div>
             </div>
 
             <button type="button" class="nfc-webnfc-btn nfc-webnfc-btn--gold" data-sr-call="downloadOfflineVCard" data-sr-event="1">
                 <span>📥</span>
-                <span>اختبار حفظ ملف جهة الاتصال <bdi dir="ltr">(Offline vCard Test)</bdi></span>
+                <span>btn_offline_vcard_test</span>
             </button>
         </div>
     </div>
 
     <!-- إشعار التنبيه اللحظي (Toast Notification) -->
-    <div id="nfcToast" class="nfc-toast">تم النسخ بنجاح!</div>
+    <div id="nfcToast" class="nfc-toast">toast_copied</div>
 
-    <script src="../js/inline/0b3e88985a32.js"></script>
-<script src="../js/sr-analytics.js?v=20261029" defer></script>
-<script src="../js/nfc-card.js?v=20261029" defer></script>
-<script src="../js/concierge.js?v=20261029" defer></script>
-<script src="../js/sr-events.js" defer></script>
+    <script src="./js/inline/0b3e88985a32.js"></script>
+<script src="./js/sr-analytics.js?v=20261029" defer></script>
+<script src="./js/nfc-card.js?v=20261029" defer></script>
+<script src="./js/concierge.js?v=20261029" defer></script>
+<script src="./js/sr-events.js" defer></script>
     <!-- Sovereign Master Shell Engine (MSE) -->
-    <script src="../js/sr-master-shell.js"></script>
-<script src="../js/sr-ar-numerals.js?v=20261120" defer></script>
+    <script src="./js/sr-master-shell.js"></script>
+<script src="js/sr-ar-numerals.js?v=20261120" defer></script>
 </body>
 </html>
-

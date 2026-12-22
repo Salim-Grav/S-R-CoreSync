@@ -405,10 +405,12 @@
                 <span>demo_00025</span>
             </div>
 
-            <div  class="nav-item" id="tourNav-tracker" data-sr-call="switchPortalTab" data-sr-args='["tracker"]' data-sr-this="last">
-                <svg  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline  points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
-                <span>demo_00026</span>
-            </div>
+            <!-- localized-demo-tracker-nav:start -->
+<div class="nav-item" id="tourNav-tracker" data-sr-call="switchPortalTab" data-sr-args='["tracker"]' data-sr-this="last">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+    <span>Projektfaser</span>
+</div>
+<!-- localized-demo-tracker-nav:end -->
 
             <a  href="verify.html?doc=OF-2026-1021" target="_blank" rel="noopener noreferrer" class="nav-item nav-link-verify">
                 <svg  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path  d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
@@ -1608,230 +1610,122 @@
         </section>
 
         <!-- 8. شاشة تتبع مراحل المشروع والسبرنتات (Project Milestone & Sprint Tracker) -->
-        <section  class="tab-section" id="tab-tracker">
-            <div  class="section-header">
-                <div  class="section-title-wrap">
-                    <h2>demo_00449</h2>
-                    <p>demo_00450</p>
-                </div>
+        <!-- localized-demo-tracker:start -->
+<section class="tab-section" id="tab-tracker" aria-labelledby="trackerTitle">
+    <div class="section-header">
+        <div class="section-title-wrap">
+            <h2 id="trackerTitle">Projektöversikt</h2>
+            <p>En tydlig bild av projektets faser och framsteg.</p>
+        </div>
+    </div>
+    <div class="tracker-header-box">
+        <div class="tracker-project-title">Exempel på en digital plattform</div>
+        <div class="tracker-project-sub">Illustrativ översikt för ett fiktivt projekt.</div>
+        <div class="d-flex justify-content-between align-items-center mt-3 text-caption text-white-64">
+            <span>Övergripande status</span>
+            <strong class="text-gold font-num tracker-readiness-highlight">78% Slutförd</strong>
+        </div>
+        <div class="tracker-progress-bar-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="78">
+            <div class="tracker-progress-bar-fill" style="width:78%"></div>
+        </div>
+        <div class="tracker-top-stats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:12px;">
+            <div class="tracker-stat-box">
+                <div class="tracker-stat-lbl">Planerade faser</div>
+                <div class="tracker-stat-val">Fem faser</div>
             </div>
-
-            <div  class="tracker-header-box">
-                <div  class="d-flex justify-content-between align-items-start flex-wrap gap-2">
-                    <div>
-                        <div  class="tracker-project-title">demo_00451</div>
-                        <div  class="tracker-project-sub">
-                            demo_00452 <strong  class="text-gold font-num">demo_00453</strong> demo_00454 <strong>demo_00455</strong> demo_00456
-                        </div>
-                    </div>
-                    <div  class="d-flex gap-2 flex-wrap">
-                        <button  type="button" class="btn-cert-print" data-sr-call="openContractOf2026Modal">
-                            demo_00457
-                        </button>
-                        <button  type="button" class="btn-cert-print" data-sr-call="openContractOf2026FinModal">
-                            demo_00458
-                        </button>
-                        <a  href="verify.html?doc=OF-2026-1021" target="_blank" rel="noopener noreferrer" class="table-action-btn table-action-verify-flex">
-                            demo_00459
-                        </a>
-                    </div>
-                </div>
-
-                <div  class="d-flex justify-content-between align-items-center mt-3 text-caption text-white-64">
-                    <span>demo_00460</span>
-                    <strong  class="text-gold font-num tracker-readiness-highlight">demo_00461</strong>
-                </div>
-                <div  class="tracker-progress-bar-wrap">
-                    <div  class="tracker-progress-bar-fill"></div>
-                </div>
-
-                <div  class="tracker-top-stats">
-                    <div  class="tracker-stat-box">
-                        <div  class="tracker-stat-lbl">demo_00462</div>
-                        <div  class="tracker-stat-val">demo_00463</div>
-                    </div>
-                    <div  class="tracker-stat-box">
-                        <div  class="tracker-stat-lbl">demo_00464</div>
-                        <div  class="tracker-stat-val tracker-val-sprint">demo_00465</div>
-                    </div>
-                    <div  class="tracker-stat-box">
-                        <div  class="tracker-stat-lbl">demo_00466</div>
-                        <div  class="tracker-stat-val tracker-val-deposit">demo_00467</div>
-                    </div>
-                    <div  class="tracker-stat-box">
-                        <div  class="tracker-stat-lbl">demo_00468</div>
-                        <div  class="tracker-stat-val tracker-val-compliance">demo_00469</div>
-                    </div>
-                </div>
+            <div class="tracker-stat-box">
+                <div class="tracker-stat-lbl">Aktuellt fokus</div>
+                <div class="tracker-stat-val">Planering och grund</div>
             </div>
-
-            <!-- شبكة بطاقات المراحل الـ 5 -->
-            <div  class="tracker-stages-grid">
-                
-                <!-- المرحلة 1 -->
-                <div  class="tracker-stage-card in-progress">
-                    <div>
-                        <div  class="tracker-stage-header">
-                            <span  class="tracker-stage-badge active">demo_00470</span>
-                            <span  class="font-num text-caption text-white-64">demo_00471</span>
-                        </div>
-                        <div  class="tracker-stage-name">demo_00472</div>
-                        <div  class="tracker-stage-desc">
-                            demo_00473
-                        </div>
-                        <ul  class="tracker-items-list">
-                            <li  class="done-item">demo_00474</li>
-                            <li  class="done-item">demo_00475</li>
-                            <li  class="done-item">demo_00476</li>
-                            <li  class="pending-item">demo_00477</li>
-                        </ul>
-                    </div>
-                    <div  class="tracker-stage-footer">
-                        <span>demo_00478</span>
-                        <span  class="tracker-stage-fee">demo_00479</span>
-                    </div>
-                </div>
-
-                <!-- المرحلة 2 -->
-                <div  class="tracker-stage-card in-progress">
-                    <div>
-                        <div  class="tracker-stage-header">
-                            <span  class="tracker-stage-badge active">demo_00480</span>
-                            <span  class="font-num text-caption text-white-64">demo_00481</span>
-                        </div>
-                        <div  class="tracker-stage-name">demo_00482</div>
-                        <div  class="tracker-stage-desc">
-                            demo_00483
-                        </div>
-                        <ul  class="tracker-items-list">
-                            <li  class="done-item">demo_00484</li>
-                            <li  class="done-item">demo_00485</li>
-                            <li  class="pending-item">demo_00486</li>
-                            <li  class="pending-item">demo_00487</li>
-                        </ul>
-                    </div>
-                    <div  class="tracker-stage-footer">
-                        <span>demo_00478</span>
-                        <span  class="tracker-stage-fee">demo_00488</span>
-                    </div>
-                </div>
-
-                <!-- المرحلة 3 -->
-                <div  class="tracker-stage-card">
-                    <div>
-                        <div  class="tracker-stage-header">
-                            <span  class="tracker-stage-badge upcoming">demo_00489</span>
-                            <span  class="font-num text-caption text-white-64">demo_00490</span>
-                        </div>
-                        <div  class="tracker-stage-name">demo_00491</div>
-                        <div  class="tracker-stage-desc">
-                            demo_00492
-                        </div>
-                        <ul  class="tracker-items-list">
-                            <li  class="done-item">demo_00493</li>
-                            <li  class="pending-item">demo_00494</li>
-                            <li  class="pending-item">demo_00495</li>
-                        </ul>
-                    </div>
-                    <div  class="tracker-stage-footer">
-                        <span>demo_00478</span>
-                        <span  class="tracker-stage-fee">demo_00496</span>
-                    </div>
-                </div>
-
-                <!-- المرحلة 4 -->
-                <div  class="tracker-stage-card">
-                    <div>
-                        <div  class="tracker-stage-header">
-                            <span  class="tracker-stage-badge upcoming">demo_00497</span>
-                            <span  class="font-num text-caption text-white-64">demo_00498</span>
-                        </div>
-                        <div  class="tracker-stage-name">demo_00499</div>
-                        <div  class="tracker-stage-desc">
-                            demo_00500
-                        </div>
-                        <ul  class="tracker-items-list">
-                            <li  class="done-item">demo_00501</li>
-                            <li  class="pending-item">demo_00502</li>
-                            <li  class="pending-item">demo_00503</li>
-                        </ul>
-                    </div>
-                    <div  class="tracker-stage-footer">
-                        <span>demo_00478</span>
-                        <span  class="tracker-stage-fee">demo_00504</span>
-                    </div>
-                </div>
-
-                <!-- المرحلة 5 -->
-                <div  class="tracker-stage-card">
-                    <div>
-                        <div  class="tracker-stage-header">
-                            <span  class="tracker-stage-badge upcoming">demo_00505</span>
-                            <span  class="font-num text-caption text-white-64">demo_00506</span>
-                        </div>
-                        <div  class="tracker-stage-name">demo_00507</div>
-                        <div  class="tracker-stage-desc">
-                            demo_00508
-                        </div>
-                        <ul  class="tracker-items-list">
-                            <li  class="done-item">demo_00509</li>
-                            <li  class="pending-item">demo_00510</li>
-                            <li  class="pending-item">demo_00511</li>
-                        </ul>
-                    </div>
-                    <div  class="tracker-stage-footer">
-                        <span>demo_00478</span>
-                        <span  class="tracker-stage-fee">demo_00512</span>
-                    </div>
-                </div>
-
+            <div class="tracker-stat-box">
+                <div class="tracker-stat-lbl">Leveransplanering</div>
+                <div class="tracker-stat-val">Exempelomfattning</div>
             </div>
-
-            <!-- أداة حاسبة سعة السيرفرات والبث المباشر (Cloud Infrastructure Sizing Calculator) -->
-            <div  class="tracker-sizing-card">
-                <div  class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <div>
-                        <h4  class="text-white fw-bold mb-1">demo_00513</h4>
-                        <p  class="text-caption text-white-64 mb-0">demo_00514</p>
-                    </div>
-                    <span  class="badge-status-sepa font-num">demo_00515</span>
-                </div>
-
-                <div  class="tracker-sizing-grid">
-                    <div  class="roi-slider-box">
-                        <div  class="roi-slider-header">
-                            <span>demo_00516</span>
-                            <span  class="roi-val-display font-num" id="dispSubscribersCount">demo_00517</span>
-                        </div>
-                        <input  type="range" min="500" max="50000" step="500" value="5000" class="roi-range-input" id="slideSubscribersCount" title="{demo_00518}" aria-label="{demo_00518}" data-sr-call="calcCloudSizing" data-sr-on="input" / />
-                    </div>
-
-                    <div  class="roi-slider-box">
-                        <div  class="roi-slider-header">
-                            <span>demo_00519</span>
-                            <span  class="roi-val-display font-num" id="dispStreamHours">demo_00520</span>
-                        </div>
-                        <input  type="range" min="2" max="50" step="2" value="10" class="roi-range-input" id="slideStreamHours" title="{demo_00521}" aria-label="{demo_00521}" data-sr-call="calcCloudSizing" data-sr-on="input" / />
-                    </div>
-                </div>
-
-                <div  class="roi-results-row mt-3">
-                    <div  class="roi-metric-result">
-                        <div  class="roi-metric-num text-cyan font-num" id="resCloudServerSpec">demo_00522</div>
-                        <div  class="roi-metric-lbl">demo_00523</div>
-                    </div>
-                    <div  class="roi-metric-result">
-                        <div  class="roi-metric-num text-white font-num" id="resCloudBandwidth">demo_00524</div>
-                        <div  class="roi-metric-lbl">demo_00525</div>
-                    </div>
-                    <div  class="roi-metric-result">
-                        <div  class="roi-metric-num text-gold font-num" id="resCloudCost">demo_00526</div>
-                        <div  class="roi-metric-lbl">demo_00527</div>
-                    </div>
-                </div>
+            <div class="tracker-stat-box">
+                <div class="tracker-stat-lbl">Säkerhetsgranskning</div>
+                <div class="tracker-stat-val">Fastställs senare</div>
             </div>
-
-        </section>
+        </div>
+    </div>
+    <div class="tracker-stages-grid">
+        <article class="tracker-stage-card">
+            <div>
+                <div class="tracker-stage-header">
+                    <span class="tracker-stage-badge">Slutförd</span>
+                    <span class="font-num text-caption text-white-64">1/5</span>
+                </div>
+                <h3 class="tracker-stage-name">Planering och grund</h3>
+                <p class="tracker-stage-desc">Fastställ mål, omfattning och viktiga användarflöden.</p>
+                <ul class="tracker-items-list">
+                    <li class="done-item">Enas om krav</li>
+                    <li class="done-item">Skissa användarflöden</li>
+                    <li class="pending-item">Anteckna öppna frågor</li>
+                </ul>
+            </div>
+        </article>
+        <article class="tracker-stage-card in-progress">
+            <div>
+                <div class="tracker-stage-header">
+                    <span class="tracker-stage-badge active">Pågår</span>
+                    <span class="font-num text-caption text-white-64">2/5</span>
+                </div>
+                <h3 class="tracker-stage-name">Gränssnitt och upplevelse</h3>
+                <p class="tracker-stage-desc">Utforma tydliga och tillgängliga vyer.</p>
+                <ul class="tracker-items-list">
+                    <li class="done-item">Ta fram sidlayouter</li>
+                    <li class="done-item">Granska tillgänglighet</li>
+                    <li class="pending-item">Granska innehållsstrukturen</li>
+                </ul>
+            </div>
+        </article>
+        <article class="tracker-stage-card">
+            <div>
+                <div class="tracker-stage-header">
+                    <span class="tracker-stage-badge">Planerad</span>
+                    <span class="font-num text-caption text-white-64">3/5</span>
+                </div>
+                <h3 class="tracker-stage-name">Kärnfunktioner och integrationer</h3>
+                <p class="tracker-stage-desc">Bygg viktiga arbetsflöden och anslut godkända API:er.</p>
+                <ul class="tracker-items-list">
+                    <li class="done-item">Utveckla kärnfunktioner</li>
+                    <li class="done-item">Kontrollera API-anslutningar</li>
+                    <li class="pending-item">Dokumentera dataflöden</li>
+                </ul>
+            </div>
+        </article>
+        <article class="tracker-stage-card">
+            <div>
+                <div class="tracker-stage-header">
+                    <span class="tracker-stage-badge">Planerad</span>
+                    <span class="font-num text-caption text-white-64">4/5</span>
+                </div>
+                <h3 class="tracker-stage-name">Testning och förbättring</h3>
+                <p class="tracker-stage-desc">Testa viktiga flöden och åtgärda upptäckta problem.</p>
+                <ul class="tracker-items-list">
+                    <li class="done-item">Testa användarflöden</li>
+                    <li class="done-item">Ta hand om återkoppling</li>
+                    <li class="pending-item">Anteckna testresultat</li>
+                </ul>
+            </div>
+        </article>
+        <article class="tracker-stage-card">
+            <div>
+                <div class="tracker-stage-header">
+                    <span class="tracker-stage-badge">Planerad</span>
+                    <span class="font-num text-caption text-white-64">5/5</span>
+                </div>
+                <h3 class="tracker-stage-name">Lansering och överlämning</h3>
+                <p class="tracker-stage-desc">Förbered lanseringen och dokumentera driften.</p>
+                <ul class="tracker-items-list">
+                    <li class="done-item">Skapa en lanseringslista</li>
+                    <li class="done-item">Lämna en driftguide</li>
+                    <li class="pending-item">Notera överlämningssteg</li>
+                </ul>
+            </div>
+        </article>
+    </div>
+</section>
+<!-- localized-demo-tracker:end -->
 
         </main>
     </div>
