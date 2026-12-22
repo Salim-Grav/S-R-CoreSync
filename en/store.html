@@ -3,30 +3,31 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>S&amp;R CoreSync | متجر الحلول المؤسسية الفاخر</title>
-    <meta name="description" content="متجر S&amp;R CoreSync للحلول الذكية: أنظمة Cloud ERP، محرك RAG، تطبيقات الضرائب الهولندية، والأمن السيبراني.">
-    <link rel="stylesheet" href="../css/sr-unified-design-system.css">
-    <link rel="stylesheet" href="../css/sr-store.css">
-    <link rel="stylesheet" href="../css/sr-agent-widget.css">
+    <title>S&R CoreSync | Premium Enterprise Solutions Store</title>
+    <meta name="description" content="S&R CoreSync smart solutions store: Cloud ERP systems, RAG engine, Dutch tax applications, and cybersecurity.">
+    <link rel="stylesheet" href="./css/sr-unified-design-system.css">
+    <link rel="stylesheet" href="./css/sr-store.css">
+    <link rel="stylesheet" href="./css/sr-agent-widget.css">
 
     <link rel="canonical" href="https://sr-coresync.com/store.html">
 </head>
 <body>
     <header class="sr-store-header">
-        <nav class="sr-store-nav" aria-label="التنقل الرئيسي للمتجر">
+        <nav class="sr-store-nav" aria-label="Main store navigation">
             <a href="./index.html" class="sr-store-brand">
-                <img src="/assets/logo-official.jpg" alt="S&amp;R CoreSync Official Logo" role="img">
+                <img src="/assets/logo-official.jpg" alt="S&R CoreSync Official Logo" role="img">
                 <div>
-                    <strong>S&amp;R CoreSync</strong>
+                    <strong>S&R CoreSync</strong>
                     <small>Intelligent Solutions - Connected Systems</small>
                 </div>
             </a>
             <div class="sr-store-actions">
-                <a href="./index.html" class="sr-store-btn-outline">الرئيسية</a>
-                <a href="./client-portal.html" class="sr-store-btn-outline">بوابة العملاء</a>
+                <a href="./index.html" class="sr-store-btn-outline" data-i18n="store.nav.home">Homepage</a>
+                <a href="./client-portal.html" class="sr-store-btn-outline" data-i18n="store.nav.client_portal">Client Portal</a>
                 <button type="button" id="srCartOpenBtn" class="sr-cart-trigger">
-                    <span>🛒 السلة</span>
-                    <span class="sr-cart-count" id="srCartCount">٠</span>
+                    <span>🛒</span>
+                    <span data-i18n="store.cart.label">Cart</span>
+                    <span class="sr-cart-count" id="srCartCount">0</span>
                 </button>
             </div>
         </nav>
@@ -34,41 +35,41 @@
 
     <main>
         <section class="sr-store-hero">
-            <span class="sr-store-pill">✨ منظومة تجارية فاخرة متوافقة مع EU &amp; BTW 21%</span>
-            <h1>متجر S&amp;R CoreSync للحلول المؤسسية الفاخرة</h1>
-            <p>اختر الباقة أو النظام المناسب لمنشأتك مع تنسيق أسعار لحظي، ضريبة BTW تلقائية، واستشارة فورية عبر المستشار الذكي.</p>
+            <span class="sr-store-pill">✨ Premium commercial ecosystem compliant with EU & BTW 21%</span>
+            <h1 data-i18n="store.hero.title">S&R CoreSync Premium Enterprise Solutions Store</h1>
+            <p data-i18n="store.hero.description">Choose the package or system suitable for your organization with real-time pricing, automatic BTW tax, and instant consultation via the smart advisor.</p>
         </section>
 
-        <section class="sr-store-toolbar" aria-label="تصفية وبحث المنتجات">
+        <section class="sr-store-toolbar" aria-label="Product filtering and search">
             <div class="sr-store-filters">
-                <button type="button" class="sr-filter-btn is-active" data-cat="all">الكل</button>
-                <button type="button" class="sr-filter-btn" data-cat="erp">أنظمة ERP</button>
-                <button type="button" class="sr-filter-btn" data-cat="ai">الذكاء الاصطناعي والمتاجر</button>
-                <button type="button" class="sr-filter-btn" data-cat="tax">الضرائب والمالية</button>
-                <button type="button" class="sr-filter-btn" data-cat="security">الأمن السيبراني</button>
+                <button type="button" class="sr-filter-btn is-active" data-cat="all" data-i18n="store.filter.all">All</button>
+                <button type="button" class="sr-filter-btn" data-cat="erp" data-i18n="store.filter.erp">ERP Systems</button>
+                <button type="button" class="sr-filter-btn" data-cat="ai" data-i18n="store.filter.ai">AI & Marketplaces</button>
+                <button type="button" class="sr-filter-btn" data-cat="tax" data-i18n="store.filter.tax">Tax & Finance</button>
+                <button type="button" class="sr-filter-btn" data-cat="security" data-i18n="store.filter.security">Cybersecurity</button>
             </div>
-            <input type="search" id="srStoreSearch" class="sr-store-search" placeholder="ابحث عن نظام أو باقة..." aria-label="البحث في المنتجات">
+            <input type="search" id="srStoreSearch" class="sr-store-search" placeholder="Search for a system or package..." aria-label="Search products">
         </section>
 
         <section class="sr-store-grid" id="srStoreGrid" aria-live="polite"></section>
     </main>
 
-    <aside class="sr-cart-drawer" id="srCartDrawer" aria-label="سلة المشتريات">
+    <aside class="sr-cart-drawer" id="srCartDrawer" aria-label="Shopping cart">
         <div class="sr-cart-head">
-            <strong style="color:var(--sr-gold-light);">🛒 سلة الطلبات الفاخرة</strong>
-            <button type="button" id="srCartCloseBtn" class="sr-btn-ask" aria-label="إغلاق السلة">✕</button>
+            <strong style="color:var(--sr-gold-light);">🛒 Premium order cart</strong>
+            <button type="button" id="srCartCloseBtn" class="sr-btn-ask" aria-label="Close cart">✕</button>
         </div>
         <div class="sr-cart-items" id="srCartItems"></div>
         <div class="sr-cart-foot">
-            <div class="sr-cart-row"><span>المجموع الفرعي</span><span id="srCartSubtotal">€٠٫٠٠</span></div>
-            <div class="sr-cart-row"><span>ضريبة القيمة المضافة (BTW 21%)</span><span id="srCartBtw">€٠٫٠٠</span></div>
-            <div class="sr-cart-row is-total"><span>الإجمالي النهائي</span><span id="srCartTotal">€٠٫٠٠</span></div>
-            <button type="button" id="srCartCheckoutWa" class="sr-btn-gold">💬 إتمام الطلب عبر WhatsApp VIP</button>
+            <div class="sr-cart-row"><span>Subtotal</span><span id="srCartSubtotal">€٠٫٠٠</span></div>
+            <div class="sr-cart-row"><span>VAT (BTW 21%)</span><span id="srCartBtw">€٠٫٠٠</span></div>
+            <div class="sr-cart-row is-total"><span>Final total</span><span id="srCartTotal">€٠٫٠٠</span></div>
+            <button type="button" id="srCartCheckoutWa" class="sr-btn-gold" data-i18n="store.cart.checkout">💬 Complete order via WhatsApp VIP</button>
         </div>
     </aside>
 
-    <script src="../js/sr-locale-format.js?v=20261201" defer></script>
-    <script src="../js/sr-store.js?v=20261201" defer></script>
-    <script src="../js/sr-agent-widget.js?v=20261102-p0-matrix" defer></script>
+    <script src="./js/sr-locale-format.js?v=20261201" defer></script>
+    <script src="./js/sr-store.js?v=20261201" defer></script>
+    <script src="./js/sr-agent-widget.js?v=20261102-p0-matrix" defer></script>
 </body>
 </html>
