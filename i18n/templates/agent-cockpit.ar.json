@@ -1,0 +1,13 @@
+{
+  "page_title": "S&R CoreSync – cockpit التنفيذي",
+  "og_title": "S&R CoreSync – cockpit التنفيذي",
+  "og_description": "مركز مراقبة العمليات وإدارة الوكلاء الفرعيين لنظام S&R CoreSync",
+  "og_image_alt": "S&R CoreSync – cockpit التنفيذي",
+  "h1_title": "cockpit التنفيذي",
+  "h2_rag_stats": "إحصائيات فهرس RAG",
+  "rag_stats": "جارٍ التحميل…",
+  "h2_subagent_health": "حالة الوكلاء الفرعيين",
+  "subagent_status": "جارٍ التحميل…",
+  "h2_recent_sessions": "الجلسات الأخيرة",
+  "sessions_list": "جارٍ التحميل…"
+}
