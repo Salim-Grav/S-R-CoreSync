@@ -1,98 +1,94 @@
-# `scripts/` — فهرس الأدوات
+# `scripts/` — فهرس الأدوات النشطة
 
-هذا المجلد يحتوي **أدوات نشطة** تُشغَّل في CI أو تُستخدم دوريًا.
-كل ما كان سكربتًا لمرة واحدة (لقطات شاشة، إصلاحات سابقة، اختبارات تجريبية)
-نُقل إلى [`archive/`](./archive) ولا يُشغَّل تلقائيًا.
+هذا المجلد يحتوي **الأدوات النشطة فقط** التي يعتمدها CI أو تُشغَّل دوريًا.
+كل سكربت لمرة واحدة (لقطات، إصلاحات، مولّدات قديمة، تجارب) نُقل إلى
+[`archive/`](./archive) ولا يستورده أي سكربت نشط.
 
-## 🚦 بوابات الجودة (يعتمدها CI)
+## 🌍 المسار الرسمي الوحيد للغات والصفحات
+
+| الملف | الدور |
+|---|---|
+| `i18n/site.config.json` | اللغات النشطة (`ar,en,nl,de,tr`) و25 لغة مخفية، الاتجاه، الموقع |
+| `i18n/published-pages.json` | قائمة الصفحات المنشورة: **30 صفحة عربية** (قائمة صريحة) + الصفحات المعتمدة لكل لغة + بدائل noindex المولّدة |
+| `scripts/i18n_policy.py` | المصدر الوحيد لقراءة السياسة (اللغات، الصفحات المعتمدة، كشف العربي والتسريبات) |
+| `scripts/build_i18n_pages.py` | المولّد الحتمي الوحيد لصفحات اللغات (قوالب + بدائل «غير متاحة») |
+| `scripts/check_i18n.py` | بوابة CI: كل صفحة منشورة نظيفة ومفهرسة صحيحًا ولا مواد داخلية |
+| `scripts/generate_i18n_sitemap.py` | يولّد `sitemap.xml` من الخريطة نفسها (`--check` في CI) |
+| `scripts/check_hreflang.py` · `scripts/sentinel_i18n.py` | حوارس canonical/hreflang والسنتينل الموحد لكل طبقات اللغات |
+
+> لا تُولَّد صفحات اللغات بأي أداة أخرى. أي صفحة غير مدرجة في
+> `published-pages.json` تبقى في المستودع لكنها **لا تُنشر**. صفحات `insights/`
+> لا تولَّد لها بدائل في `nl/de/tr` (غير مترجمة ولا روابط لها).
+
+## 🚦 بوابات الجودة (CI)
 
 | الأداة | الدور |
 |---|---|
 | `validate.js` | توازن وسوم HTML/CSS/JS في كل الصفحات |
 | `check_inline_scripts.mjs` | صحة كل كتلة `<script>` مضمّنة وكل JSON-LD |
-| `check_site_links.py` | كل `href`/`src` محلي في مجموعة النشر يشير إلى ملف موجود |
-| `audit_language_paths.py` | صحة بادئات `../` في كل الصفحات المترجمة |
-| `audit_js_identifiers.py` | لا معرّفات JavaScript مترجمة/تالفة |
-| `audit_language_api_parity.py` | تكافؤ واجهات JS بين اللغات |
-| `localize_portal_core_metadata.py --check` | اكتمال العناوين والأوصاف الأساسية المترجمة وعناوين صفحات العرض |
-| `localize_multilingual_shared_sections.py --check` | اكتمال توطين الأقسام المشتركة للصفحة الرئيسية ولوحة تتبع العرض المنقحة |
-| `build_csp.py --check` | تطابق بصمات CSP مع مجموعة النشر المبنية |
-| `check_multilingual_page_parity.py` | ترتيب الأقسام المشتركة واتجاه `lang`/`dir` في صفحتي الرئيسية والعرض لكل لغة |
-| `audit_dead_gateway.py` | لا إشارة إلى بوابة PHP الميتة |
-| `validate_publish_set.py` | لا مواد خادم داخل ما سيُنشر |
-| `prepare_publish_set.py` | يبني `_site/` (نفس القواعد التي يتحقق منها CI) |
-| `publish_set.py` | المصدر الوحيد لقواعد «ما يُنشر» |
-| `browser_console_audit.mjs` | 30 صفحة في Chromium: أخطاء JS، طلبات فاشلة، معالجات ميتة |
-| `test_lead_worker.mjs` | اختبار Cloudflare Worker لالتقاط العملاء |
-| `sentinel_i18n.py` | السنتينل الموحد: كل حوارس اللغات والخرائط في أمر واحد بجدول متابعة واحد (مربوط في `locale-drift.yml` مع جرد شهري مجدول) |
+| `check_script_tags.py` | إصدار واحد لكل سكربت عبر الصفحات |
+| `check_dock_handler.py` · `check_command_handlers.py` | كل معالج مُستدعى من الوسوم معرّف في الصفحة |
+| `validate_publish_set.py` | لا مواد خادم أو مصادر/قوالب داخل ما سيُنشر |
+| `prepare_publish_set.py` | يبني `_site/` وفق قواعد `publish_set.py` |
+| `publish_set.py` | المصدر الوحيد لقواعد «ما يُنشر» (منها قائمة الـ30 صفحة) |
+| `check_publish_set_integrity.py` | كل ملف منشور متعقّب في `HEAD` (يمنع نشر ملفات جديدة غير ملتزمة) |
+| `build_csp.py --check` | تطابق بصمات CSP مع مجموعة النشر |
+| `check_site_links.py` | كل مرجع محلي في `_site` موجود (0 مكسور) |
+| `check_perf_budget.py` | ميزانية الأداء (نقل/طلبات/LCP) عبر Chromium |
+| `browser_console_audit.mjs` · `lang_switch_e2e.mjs` | أخطاء المتصفح والطلبات الفاشلة والمعالجات الميتة وتبديل اللغة الفعلي |
+| `check_header_runtime.mjs` · `check_form_runtime.mjs` · `check_responsive_runtime.mjs` | فحوص المتصفح للهيدر والنماذج والتجاوب |
+| `check_locale_skeleton_parity.py` | تطابق معرّفات البنية بين الجذر واللغات (`--sync-manifest` عند تغيير بنية الجذر) |
+| `check_locale_behavior_parity.py` · `check_content_depth_parity.py` · `check_language_parity.mjs` | تكافؤ السلوك والعمق واللغة |
+| `audit_arabic_containment.py` · `audit_translation_leakage.py` · `audit_language_paths.py` | منع تسرّب العربية والترجمات والمسارات الخاطئة |
+| `audit_js_identifiers.py` · `audit_language_api_parity.py` · `audit_secrets.py` | سلامة المعرّفات وتكافؤ الواجهات وسرية المستودع |
+| `audit_dead_gateway.py` · `check_seo_assets.py` · `fix_og_locale.py --check` | البوابة الميتة وأصول SEO ووسم `og:locale` |
+| `check_sr_args.py` · `i18n_project_audit.py` · `check_links.py` | وسائط `sr-args` وتقرير تدقيق المشروع وفحص الروابط |
+| `test_lead_worker.mjs` · `test_projects_staging.mjs` | اختبارات Cloudflare Worker ومنصة المشاريع |
+| `sync_consent_policy_version.py --check` · `build_email_templates.py` | توافق إصدار الموافقة وبناء رسائل المعاملات |
 
-## 🛠️ أدوات صيانة (تُشغَّل يدويًا)
+## 🎨 حزمة CSS لصفحات `index` (P2)
+
+بدل 12–20 ورقة أنماط و13 كتلة `<style>` مضمّنة، لكل نسخة رئيسية حزمة
+واحدة مُصغَّرة بـ `lightningcss`:
+
+| المصدر (خارج النشر) | الحزمة (متعقّبة) | الصفحات |
+|---|---|---|
+| `src/index-css/root.css` | `css/inline-core.css` | `index.html` · `templates/index.html` |
+| `src/index-css/en.css` | `css/inline-en.css` | `en/index.html` |
+| `src/index-css/nl.css` | `css/inline-nl.css` | `nl/index.html` · `de/index.html` |
+| `src/index-css/tr.css` | `css/inline-ltr.css` | `tr/index.html` |
+
+- `node scripts/bundle_index_css.mjs` يكتب الحزم؛ `--check` يتحقق أن الحزم
+  محدّثة وأن صفحات `index` تحمل رابط أنماط واحدًا بلا `<style>`.
+- يتطلب `lightningcss` (مثبّت في `node_modules` محليًا، غير مصرّح به في
+  `package.json` بعد). عند تعديل أنماط الصفحة الرئيسية: عدّل المصدر في
+  `src/index-css/` ثم أعد التوليد؛ لا تُرجع كتلاً مضمّنة إلى HTML.
+
+## ♿ الإتاحة والمراقبة الخارجية
 
 | الأداة | الدور |
 |---|---|
-| `verify_dns_records.js` | فحص حقيقي لسجلات SPF/DKIM/DMARC/BIMI من DNS المباشر (`--strict` للفشل عند نقص) |
-| `build_email_templates.py` | يبني رسائل المعاملات: CSS مضمّن + preheader + نسخة نصية + فحص حد Gmail |
-| `optimize_images_webp.py` | يولّد نسخة WebP لكل صورة بطاقة/هيرو ويحوّل `<img src>` إليها |
-| `extract_inline_css.py` | يستخرج CSS المضمّن إلى `css/inline-<lang>.css` |
-| `apply_quick_package_fixes.py` | حزمة أداء/نظافة 2026-10 (مطبَّقة بالكامل — idempotent) |
-| `rename_product_pages.py` | نقل `preview-*.html` إلى مسارات منتج نظيفة + كعب تحويل |
-| `build_all_multilingual_portals.py` | توليد بوابات اللغات |
-| `generate_international_sitemap.py` | توليد `sitemap.xml` (28 لغة + demos + صفحات المنتج) |
-| `build_production.js` · `package_deployment.js` | تجهيز حزمة الإنتاج |
+| `audit_a11y_axe.mjs` | فحص axe-core شامل لكل صفحات `_site` عبر Chromium؛ يلخّص المخالفات حسب القاعدة والأثر ويفشل عند `serious`/`critical` (`--limit`، `--json`، `--allow`). يعتمد `scripts/vendor/axe.min.js` |
+| `crawl_live_site.py` | زاحف خارجي للموقع الحي: `sitemap.xml`، حالة كل صفحة، `lang/dir/canonical`، تسرّب العربية، اللغات المخفية، والصفحات المحذوفة. يقبل `--base-url` لفحص نسخة `_site` محليًا |
+
+- الزاحف يعمل ضمن `.github/workflows/live-site-monitor.yml` أسبوعيًا (اثنين
+  03:00 UTC) وعند الطلب، ويرفع تقرير JSON كأصل.
+- `audit_a11y_axe.mjs` يُشغَّل يدويًا أو ضمن مسح مجدول؛ راجعه قبل أي إلزام.
+
+## 🛠️ أدوات صيانة (يدوية)
+
+| الأداة | الدور |
+|---|---|
+| `verify_dns_records.js` | فحص SPF/DKIM/DMARC/BIMI من DNS (`--strict`) |
+| `optimize_images_webp.py` | توليد WebP للبطاقات والصور وتحويل `<img>` |
+| `cleanup_test_leads.py` | تنظيف عملاء الاختبار من Worker |
+| `indexnow_submit.py` | إبلاغ IndexNow بالروابط |
+| `build_production.js` · `package_deployment.js` · `build.mjs` · `serve.mjs` | تجهيز/خدمة حزمة الإنتاج |
+| `deploy_sovereign_multilingual.py` · `generate_international_sitemap.py` · `sync_locales.py` | أدوات توافق قديمة (الأخيرة shim لـ `generate_i18n_sitemap.py`) |
 
 ## 📦 `archive/`
 
-118 سكربتًا لمرة واحدة (لقطات `capture_*`، إصلاحات `fix_*`/`clean_*`،
-اختبارات `test_*`/`verify_*`، تحديثات `update_*`). محفوظة للمرجعية فقط:
-لا يعتمد عليها CI ولا يستوردها أي سكربت نشط. لا تُضِف إليها؛ إن احتجت أداة
-جديدة اجعلها في `scripts/` مع صف في هذا الفهرس.
-
-يفحص `check_multilingual_page_parity.py` جميع اللغات المعرفة في
-`deploy_sovereign_multilingual.py` (29 رمزاً حالياً، رغم وصف المصنع بأنه 28)
-من دون إعادة توليد صفحات الإنتاج. يتحقق من ترتيب الأقسام الستة عشر المشتركة
-في الرئيسية، والتبويبات التسعة في العرض، ووجود عنصر التنقل المؤدي إلى متتبع
-المراحل، إضافة إلى سمات اللغة والاتجاه.
-لا تشغّل مولّد البوابات على ملفات الإنتاج لمجرد إجراء هذا الفحص؛ فهو يعيد
-كتابة صفحات متعددة انطلاقاً من قالب إنجليزي أقدم.
-
-يحتوي `portal_shared_sections_locales.json` الترجمات النصية للأقسام الأربعة
-التي كانت غائبة عن البوابات المترجمة، ويضيف
-`localize_multilingual_shared_sections.py --apply` هذه الأقسام وحدها إلى
-28 صفحة رئيسية غير عربية. ويتحقق `--check` من تغطية مفاتيح النص الظاهر ومطابقة
-المحتوى المولد دون كتابة ملفات؛ كما يفرض تطابق مجموعة المفاتيح كاملة مع النص
-المصدر، وعدم وجود قيم ترجمة فارغة أو بقاء العناوين التقنية المحددة بالإنجليزية.
-
-تُحفظ ترجمة لوحة تتبع العرض المنقحة في `portal_demo_tracker_locales.json`.
-يضيف `--apply` تبويباً وعنصر تنقل مطابقين في 28 عرضاً غير عربي، مع نموذج
-توضيحي عام لا يتضمن اسم عميل أو مشروع فعلي أو رقم عقد أو مبالغ أو روابط
-تعاقدية. يفحص `--check` اكتمال الترجمات وبنية المراحل الخمس واستمرار التنقيح.
-
-تُحفظ الترجمات المعتمدة للعناوين والأوصاف الأساسية وعناوين العرض في
-`portal_core_locales.json` وترجمات عناصر الواجهة المشتركة للعروض في
-`portal_demo_ui_locales.json`. يشغّل `localize_portal_core_metadata.py`
-تحديثاً محدوداً لهذه الحقول وعناصر التنقل ولوحة العرض ومحاكي العملة
-والضريبة وعدّاد اللغات في Launchpad، ولا يعيد توليد بقية الصفحة. ويتحقق خيار
-`--check` من التغطية وعدم بقاء هذه العبارات
-بالإنجليزية في صفحات اللغات الأخرى.
-
-## 📜 عقد المصدر الواحد (One-Source Contract) — 2026-11-17
-
-لكل طبقة **ملف مسؤول وحيد**؛ وما عدا ذلك إما مُولَّد آلياً أو أرشيف ميت في `archive/`:
-
-| الطبقة | المصدر الوحيد | الحارس الذي يمنع الانجراف |
-|---|---|---|
-| الهيرو + طبقات الأنماط الثلاث | `index.html` (منطقة `SR:BEGIN/END hero` أو `#hv2-hero`) + `i18n/locales/<lang>.json` | `sync_locales.py --check` (سير عمل `locale-drift.yml`) |
-| ماتريكس أزرار الهيرو 2×2 على البوابات | `sync_2x2_all_languages.py` (`PORTAL_LOCALIZATIONS`، يدعم `--lang` لاستهداف جزئي) | `audit_all_languages_health.py` (فحص الثلاثية) |
-| محتوى الصفحات المترجم | `js/sr-content-<lang>.json` | `check_content_depth_parity.py --strict` |
-| قطع المنفذ المشتركة (المقدّر، البطاقة السيادية، الأقسام المشتركة، واجهة العرض) | `scripts/portal_*_locales.json` | فحوص `--check` لكل أداة توطين |
-| محرك خريطة اللغة والأسواق | `sr-geo-lang.js` | `lang_switch_e2e.mjs` (بنك النقر في CI) |
-| canonical + hreflang | `audit_and_apply_seo_hreflang.py` (المولّد الوحيد الـ idempotent) | `check_hreflang.py` (أزواج `<link>` صارمة فقط) |
-| وسوم `<script>` وإصداراتها | ترقية يدوية موثقة برسالة الالتزام | بوابة «إصدار واحد لكل سكربت» |
-
-**عدّاد اللغات الرسمي: 29 رمزاً** (الجذر العربي `ar` + 28 بوابة). كل عدّاد يشتق `N` من قائمة الرموز نفسها ولا يكتب رقماً صلباً؛ والوصف التسويقي «28 بوابة» يبقى في نصوص الموقع دون أن يلوّث الفحوص.
-
-**دورة حياة البيانات:** مخلفات كل موجة (خرائط نصية مطبقة، CSV مسح، مقاييس مولَّدة قديمة) تُؤرشف فوراً إلى `archive/data/` ولا تبقى في جذر المستودع. مولّد `i18n_pipeline.py coverage` من جيل سابق (مفاتيح XPath) — مخرجه `coverage.json` ليس مؤشر جودة؛ المؤشرات المعتمدة هي حوارس الجدول أعلاه فقط.
-
-### 🗄️ `archive/data/`
-
-أرشيف موجات الترجمة المنتهية (نُقل في 2026-11-17): خرائط نصية من جيل سابق كانت في الجذر (`*.map.json` و`map_*.json`)، و`scratch_arabic_missing.json`، و`coverage.json` المولَّد القديم، و28 ملف CSV لمسح 2026-11-16 المطبَّق بالكامل. مرجعية تاريخية فقط: لا يقرأها CI ولا أي أداة نشطة.
+~745 ملفًا (626 منها نُقلت في جولة P2) لسكربتات وبيانات قديمة: مولّدات
+بوابات سابقة، `extract_inline_css.py`، `verify_live_domain.py`، إصلاحات
+`fix_*`/`clean_*`، اختبارات `test_*`، لقطات `capture_*`، خرائط ترجمات.
+مرجعية تاريخية فقط: لا يعتمد عليها CI ولا يستوردها أي سكربت نشط.

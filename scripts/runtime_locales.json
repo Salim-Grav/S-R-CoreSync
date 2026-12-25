@@ -2,105 +2,29 @@
   "header": [
     "tr",
     "de",
-    "fr",
-    "es",
     "en",
-    "nl",
-    "ckb"
+    "nl"
   ],
   "form": [
     "tr",
     "en",
     "de",
-    "nl",
-    "ckb",
-    "fr",
-    "es",
-    "it",
-    "pt",
-    "pl",
-    "bg",
-    "cs",
-    "da",
-    "el",
-    "et",
-    "fi",
-    "no",
-    "sv",
-    "ro",
-    "hu",
-    "ga",
-    "hr",
-    "ku",
-    "lt",
-    "lv",
-    "mt",
-    "sk",
-    "sl"
+    "nl"
   ],
   "responsive": [
     "tr",
     "en",
     "de",
-    "nl",
-    "ckb",
-    "fr",
-    "es",
-    "it",
-    "pt",
-    "pl",
-    "bg",
-    "cs",
-    "da",
-    "el",
-    "et",
-    "fi",
-    "no",
-    "sv",
-    "ro",
-    "hu",
-    "ga",
-    "hr",
-    "ku",
-    "lt",
-    "lv",
-    "mt",
-    "sk",
-    "sl"
+    "nl"
   ],
   "batches": {
     "1": [
-      "fr",
-      "es",
-      "it",
-      "pt",
-      "pl"
+      "en",
+      "nl"
     ],
     "2": [
-      "bg",
-      "cs",
-      "da",
-      "el",
-      "et"
-    ],
-    "3": [
-      "fi",
-      "no",
-      "sv",
-      "ro",
-      "hu"
-    ],
-    "4": [
-      "ga",
-      "hr",
-      "ku",
-      "lt",
-      "lv"
-    ],
-    "5": [
-      "mt",
-      "sk",
-      "sl"
+      "de",
+      "tr"
     ]
   }
 }

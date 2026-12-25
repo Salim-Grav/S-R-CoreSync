@@ -39,6 +39,7 @@ if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gitutil import git
 
 CALL_RE = re.compile(r'on\s*=\s*["\'][^"\']*toggleAppleDockLaunchpad\s*\(', re.I)

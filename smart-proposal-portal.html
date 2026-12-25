@@ -134,6 +134,8 @@
         .success-msg { background:rgba(16,185,129,.12); border:1px solid rgba(16,185,129,.35); border-radius:14px; padding:20px; text-align:center; display:none; }
         .success-msg.show { display:block; }
     </style>
+    <link rel="alternate" hreflang="ar" href="https://sr-coresync.com/smart-proposal-portal.html">
+    <link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/smart-proposal-portal.html">
 </head>
 <body>
     <canvas class="sr-ambient-mesh-canvas"></canvas>
@@ -148,11 +150,11 @@
             </div>
         </a>
         <nav class="nav-links">
-            <a href="brand-identity-studio.html" class="nav-a">استوديو الهوية 8K</a>
-            <a href="device-simulator-studio.html" class="nav-a">محاكي الأجهزة 3D</a>
-            <a href="invoice-engine.html" class="nav-a">محرك الفوترة</a>
+            استوديو الهوية 8K
+            محاكي الأجهزة 3D
+            محرك الفوترة
             <a href="crm-dashboard.html" class="nav-a">لوحة CRM</a>
-            <a href="payment-gateway.html" class="nav-a">بوابة الدفع</a>
+            بوابة الدفع
         </nav>
     </header>
 
@@ -208,7 +210,7 @@
                     </div>
                     <div>
                         <label class="form-label">العملة</label>
-                        <select class="form-input" id="pCurrency">
+                        <select class="form-input" id="pCurrency" aria-label="العملة">
                             <option value="EUR">EUR — اليورو €</option>
                             <option value="SAR">SAR — ريال ﷼</option>
                             <option value="AED">AED — درهم د.إ</option>
@@ -221,24 +223,24 @@
                 <input class="form-input" id="pSubject" placeholder="مثال: تطوير منصة ذكاء اصطناعي سيادية متكاملة">
 
                 <label class="form-label">مدة صلاحية العرض (أيام)</label>
-                <input class="form-input" id="pValidity" type="number" value="14" min="1" max="90">
+                <input class="form-input" id="pValidity" type="number" value="14" min="1" max="90" aria-label="مدة صلاحية العرض (أيام)">
 
                 <!-- بنود العرض -->
                 <label class="form-label">🧾 بنود الخدمات والأسعار</label>
                 <table class="proposal-items">
-                    <thead><tr><th>الخدمة</th><th style="width:70px">الكمية</th><th style="width:110px">السعر</th><th style="width:36px"></th></tr></thead>
+                    <thead><tr><th>الخدمة</th><th style="width:70px">الكمية</th><th style="width:110px">السعر</th><th scope="col" style="width:36px"><span class="sr-only">حذف</span></th></tr></thead>
                     <tbody id="propItemsBody">
                         <tr>
-                            <td><input class="p-desc" placeholder="تصميم هوية بصرية سيادية كاملة"></td>
-                            <td><input class="p-qty" type="number" value="1" min="1"></td>
-                            <td><input class="p-price" type="number" value="4500" min="0"></td>
-                            <td><button class="btn-del" data-sr-call="delPropRow" data-sr-this="first">🗑</button></td>
+                            <td><input class="p-desc" aria-label="الخدمة" placeholder="تصميم هوية بصرية سيادية كاملة"></td>
+                            <td><input class="p-qty" type="number" value="1" min="1" aria-label="الكمية"></td>
+                            <td><input class="p-price" type="number" value="4500" min="0" aria-label="السعر"></td>
+                            <td><button class="btn-del" data-sr-call="delPropRow" data-sr-this="first" aria-label="حذف البند">🗑</button></td>
                         </tr>
                         <tr>
-                            <td><input class="p-desc" placeholder="بناء موقع إلكتروني مؤسسي فاخر + SEO"></td>
-                            <td><input class="p-qty" type="number" value="1" min="1"></td>
-                            <td><input class="p-price" type="number" value="8800" min="0"></td>
-                            <td><button class="btn-del" data-sr-call="delPropRow" data-sr-this="first">🗑</button></td>
+                            <td><input class="p-desc" aria-label="الخدمة" placeholder="بناء موقع إلكتروني مؤسسي فاخر + SEO"></td>
+                            <td><input class="p-qty" type="number" value="1" min="1" aria-label="الكمية"></td>
+                            <td><input class="p-price" type="number" value="8800" min="0" aria-label="السعر"></td>
+                            <td><button class="btn-del" data-sr-call="delPropRow" data-sr-this="first" aria-label="حذف البند">🗑</button></td>
                         </tr>
                     </tbody>
                 </table>
@@ -248,7 +250,7 @@
                 <textarea class="form-input" id="pNotes" rows="3" placeholder="مثال: يشمل العرض ضمان صيانة 12 شهراً وثلاث جلسات مراجعة..."></textarea>
 
                 <label class="form-label">نسبة ضريبة القيمة المضافة (%)</label>
-                <input class="form-input" id="pVAT" type="number" value="15" min="0" max="30">
+                <input class="form-input" id="pVAT" type="number" value="15" min="0" max="30" aria-label="نسبة ضريبة القيمة المضافة (%)">
 
                 <button class="btn-gen sr-magnetic-btn" data-sr-call="generateProposal">
                     👁️ معاينة العرض والانتقال للتوقيع

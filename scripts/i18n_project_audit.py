@@ -25,6 +25,7 @@ from lxml import html as LH
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 from publish_set import publish_set  # noqa: E402
+import i18n_policy as policy  # noqa: E402
 
 CFG = json.loads((ROOT / "i18n/site.config.json").read_text(encoding="utf-8"))
 LOCALES = CFG["locales"]
@@ -72,14 +73,22 @@ def hreflang_map(doc):
 
 
 def variants_for(rel):
-    """Return (code, source-relative path) for every existing version."""
+    """Return (code, source-relative path) for every genuine translation."""
+    active = policy.active_locales()
     first = rel.split("/")[0]
     if first in LOCALES:
         base = rel.split("/", 1)[1]
-        candidates = [(DEFAULT, base)] + [(code, f"{code}/{base}") for code in LOCALES if code != DEFAULT]
+        candidates = [(DEFAULT, base)] + [(code, f"{code}/{base}") for code in active if code != DEFAULT]
     else:
-        candidates = [(DEFAULT, rel)] + [(code, f"{code}/{rel}") for code in LOCALES if code != DEFAULT]
-    return [(code, path) for code, path in candidates if (ROOT / path).exists()]
+        candidates = [(DEFAULT, rel)] + [(code, f"{code}/{rel}") for code in active if code != DEFAULT]
+    out = []
+    for code, path in candidates:
+        if not (ROOT / path).exists():
+            continue
+        if code != DEFAULT and path not in policy.approved_pages(code):
+            continue  # stubs (noindex fallback pages) are not language variants
+        out.append((code, path))
+    return out
 
 
 def main():
@@ -104,7 +113,7 @@ def main():
         ):
             errors["lang"].append((rel, lang, expected))
 
-        expected_dir = "rtl" if expected in {"ar", "ckb"} else "ltr"
+        expected_dir = policy.locale_dir_attr(expected)
         if direction and direction != expected_dir:
             errors["dir"].append((rel, direction, expected_dir))
 

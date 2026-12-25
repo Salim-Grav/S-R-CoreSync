@@ -69,9 +69,17 @@ def landing_pages():
     root_index = os.path.join(ROOT, 'index.html')
     if os.path.isfile(root_index):
         pages.append('index.html')
+    sys.path.insert(0, os.path.join(ROOT, 'scripts'))
+    try:
+        import i18n_policy
+        active = set(i18n_policy.active_locales())
+    except Exception:
+        active = None
     for name in sorted(os.listdir(ROOT)):
         sub = os.path.join(ROOT, name)
         if os.path.isdir(sub) and name not in SKIP_DIRS:
+            if active is not None and name not in active:
+                continue  # hidden/unpublished locales are not site pages
             idx = os.path.join(sub, 'index.html')
             if os.path.isfile(idx):
                 pages.append(name + '/index.html')

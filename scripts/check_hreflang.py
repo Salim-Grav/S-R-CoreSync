@@ -1,11 +1,10 @@
 #!/usr/bin/env python
-"""Every page must agree with the other twenty-eight about where each language lives.
+"""Every active locale index must agree about where each language lives.
 
-Twenty-six pages shipped with a canonical pointing at /en/, which tells Google
-that the German, Dutch, French… pages are copies of the English one. This guard
-exists so that cannot happen silently again: it checks, for each of the 29
-pages, the canonical, the html lang/dir, and the full hreflang set including
-x-default.
+The active locale set comes from i18n/site.config.json (locales that are not
+marked hidden). Each active index page is checked for: html lang/dir, one
+self-referencing canonical, and a complete reciprocal hreflang set including
+x-default. Hidden locales are not published, so they must not appear.
 
     python scripts/check_hreflang.py           # report, exit 1 on any fault
     python scripts/check_hreflang.py --quiet   # only failures
@@ -14,37 +13,36 @@ import os
 import re
 import sys
 
-# resolved from this file, so the same guard runs on the runner and on Windows
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BASE = 'https://sr-coresync.com'
-# Kurmanji (ku) is written in Latin letters, so it is LTR; Sorani (ckb) is not.
+SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, SCRIPTS_DIR)
 
+import i18n_policy as policy  # noqa: E402
+
+ROOT = os.path.dirname(SCRIPTS_DIR)
+
+# Locales that are written right-to-left. Kurdish (ku) is Kurmanji in Latin
+# script in this project, so it is LTR; Sorani (ckb) is RTL.
 RTL = {'ar', 'ckb', 'fa'}
 
-PAGES = ['ar']
-SKIP = {'_site', 'build', 'node_modules', 'scripts', 'docs', 'partials', 'assets', 'i18n', 'js', 'css', 'workers', '.git', '.githooks', '.zwork', 'SR-CoreSync-For-Intelgent-Solutions'}
-for name in sorted(os.listdir(ROOT)):
-    if name in SKIP or name.startswith(('.', '_')):
-        continue
-    if len(name) > 4 or not name.isalpha():
-        continue
-    if os.path.isdir(os.path.join(ROOT, name)) and os.path.exists(os.path.join(ROOT, name, 'index.html')):
-        PAGES.append(name)
-
+PAGES = policy.active_locales()
 EXPECTED_CODES = set(PAGES)
 
 
 def path_of(lang):
-    return os.path.join(ROOT, 'index.html') if lang == 'ar' else os.path.join(ROOT, lang, 'index.html')
+    if lang == 'ar':
+        return os.path.join(ROOT, 'index.html')
+    return os.path.join(ROOT, lang, 'index.html')
 
 
 def url_of(lang):
-    base = BASE + '/'
-    return base if lang == 'ar' else '%s%s/' % (base, lang)
+    return policy.page_url(lang, 'index.html')
 
 
 def check_page(lang):
-    html = open(path_of(lang), encoding='utf-8', newline='').read()
+    path = path_of(lang)
+    if not os.path.exists(path):
+        return ['missing index page: %s' % path]
+    html = open(path, encoding='utf-8', newline='').read()
     faults = []
 
     m = re.search(r'<html[^>]*\blang="([^"]*)"', html, re.I)
@@ -54,11 +52,12 @@ def check_page(lang):
         faults.append('html lang="%s" but the page is %s' % (m.group(1), lang))
 
     m = re.search(r'<html[^>]*\bdir="([^"]*)"', html, re.I)
-    want_dir = 'rtl' if lang in RTL else 'ltr'
-    if not m:
+    want_dir = policy.locale_dir_attr(lang)
+    if m:
+        if m.group(1).lower() != want_dir:
+            faults.append('dir="%s" but %s should be %s' % (m.group(1), lang, want_dir))
+    else:
         faults.append('no dir on <html>')
-    elif m.group(1).lower() != want_dir:
-        faults.append('dir="%s" but %s should be %s' % (m.group(1), lang, want_dir))
 
     canons = re.findall(r'<link[^>]+rel="canonical"[^>]*href="([^"]+)"', html, re.I)
     if len(canons) != 1:
@@ -68,7 +67,8 @@ def check_page(lang):
 
     pairs = re.findall(r'<link[^>]+hreflang="([^"]+)"[^>]*href="([^"]+)"', html, re.I)
     if not pairs:
-        pairs = [(c, u) for u, c in re.findall(r'<link[^>]+href="([^"]+)"[^>]*hreflang="([^"]+)"', html, re.I)]
+        pairs = [(c, u) for u, c in re.findall(
+            r'<link[^>]+href="([^"]+)"[^>]*hreflang="([^"]+)"', html, re.I)]
     codes = [c for c, _ in pairs]
     if len(codes) != len(set(codes)):
         faults.append('duplicate hreflang: %s' % sorted({c for c in codes if codes.count(c) > 1}))

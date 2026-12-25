@@ -42,6 +42,8 @@ from audit_translation_leakage import (  # noqa: E402
 )
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import i18n_policy as policy
 
 PROTECT = re.compile(r'<(script|style)\b[^>]*>.*?</\1>', re.S | re.I)
 AR_RUN = re.compile(r'[\u0600-\u06FF][\u0600-\u06FF\u0640\u064B-\u0652\u060C\u061B\u061F\s]*')
@@ -53,6 +55,8 @@ ALLOWED_TEXT = {
     'کوردی',            # native name of Kurdish (Kurmanji card, launchpad)
     'سۆرانی',           # native name of Kurdish Sorani (ckb card, launchpad)
     'باج ٥٪',           # native VAT badge on the ckb language card
+    'فارسی',
+    'اردو',
 }
 
 
@@ -87,16 +91,18 @@ def script_arabic(raw):
 def collect():
     findings = []
     scanned = 0
-    for lang in sorted(LANGUAGES):
+    for lang in policy.active_locales():
         if lang in ARABIC_SCRIPT_LANGS:
             continue
         folder = os.path.join(ROOT, lang)
         if not os.path.isdir(folder):
             continue
-        for name in sorted(os.listdir(folder)):
-            if not name.lower().endswith('.html'):
+        for name in policy.root_publishable_pages():
+            if "/" in name and name not in policy.approved_pages(lang):
                 continue
             path = os.path.join(folder, name)
+            if not os.path.isfile(path):
+                continue
             rel = os.path.relpath(path, ROOT).replace('\\', '/')
             scanned += 1
             with io.open(path, encoding='utf-8', errors='ignore') as fh:
@@ -116,8 +122,8 @@ def collect():
 def main():
     scanned, findings = collect()
     print('=' * 78)
-    print('Arabic containment audit - %d HTML files across %d non-Arabic languages'
-          % (scanned, len([l for l in LANGUAGES if l not in ARABIC_SCRIPT_LANGS])))
+    print('Arabic containment audit - %d HTML files across %d published non-Arabic locales'
+          % (scanned, len([l for l in policy.active_locales() if l not in ARABIC_SCRIPT_LANGS])))
     print('=' * 78)
 
     if not findings:

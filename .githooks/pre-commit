@@ -34,26 +34,19 @@ fi
 echo "✅ [S&R CoreSync] Pre-commit audit passed: Zero secrets detected."
 
 # ------------------------------------------------------------------------------
-# Second gate: Automated regeneration & synchronization of all layers.
-# Instead of rejecting the commit, preflight runs automatically to sync
-# all language layers and parts, staging any regenerated files seamlessly.
+# Second gate: verify generated i18n pages are in sync with the templates.
+# The deterministic builder replaces the legacy preflight pipeline (archived in
+# scripts/archive/). It runs in check mode so it never stages surprises; on a
+# mismatch it tells the author the exact command that regenerates the pages.
 # ------------------------------------------------------------------------------
-echo "🔄 [S&R CoreSync] Auto-synchronizing language layers & site parts..."
-"$PY_BIN" scripts/preflight.py
-
+echo "🔄 [S&R CoreSync] Verifying generated i18n pages..."
+"$PY_BIN" scripts/build_i18n_pages.py --all --langs ar,en,nl,de,tr
 if [ $? -ne 0 ]; then
-    echo "🔄 [S&R CoreSync] Rebuilding publish set & CSP hash manifest..."
-    "$PY_BIN" scripts/prepare_publish_set.py && "$PY_BIN" scripts/build_csp.py && git add csp-hashes.txt
-    "$PY_BIN" scripts/preflight.py
-    if [ $? -ne 0 ]; then
-        echo ""
-        echo "❌ [S&R CoreSync] Preflight build failed: please check script syntax."
-        exit 1
-    fi
+    echo ""
+    echo "❌ [S&R CoreSync] Generated pages are out of date."
+    echo "    Run: python scripts/build_i18n_pages.py --all --langs ar,en,nl,de,tr --write"
+    exit 1
 fi
 
-# Automatically add any regenerated files to the current commit
-git add -u index.html en/ de/ partials/ i18n/ 2>/dev/null || true
-
-echo "✅ [S&R CoreSync] Auto-synchronization complete: Commit approved."
+echo "✅ [S&R CoreSync] Generated pages in sync: Commit approved."
 exit 0

@@ -1,9 +1,8 @@
-name: Runtime Expanded 28
+name: Runtime Browser Audits (published locales)
 
-# Full 28-locale browser coverage. Runs on every push/PR (so a push that
-# breaks a 28-only locale is caught immediately) plus manual or weekly as a
-# safety net. This is heavier than the default ci.yml smoke; it is the full
-# browser matrix the gate no longer runs locally.
+# Browser coverage for every published locale (runtime_locales.json).
+# Runs on every push/PR plus manual or weekly as a safety net. This is the
+# full browser matrix; ci.yml runs the same gates with a smaller smoke list.
 on:
   push:
   pull_request:
@@ -50,11 +49,11 @@ jobs:
       - name: Verify publish artifact
         run: python scripts/check_publish_set_integrity.py
 
-      - name: Runtime Header Order Audit (7)
+      - name: Runtime Header Order Audit
         run: node scripts/check_header_runtime.mjs
 
-      - name: Runtime Form Audit (28)
+      - name: Runtime Form Audit (published locales)
         run: node scripts/check_form_runtime.mjs
 
-      - name: Runtime Responsive Audit (28)
+      - name: Runtime Responsive Audit (published locales)
         run: node scripts/check_responsive_runtime.mjs

@@ -4,35 +4,181 @@
   "rootPath": "/",
   "siteUrl": "https://sr-coresync.com",
   "locales": {
-    "ar":  { "path": "/",      "dir": "rtl", "default": true },
-    "en":  { "path": "/en/",   "dir": "ltr" },
-    "nl":  { "path": "/nl/",   "dir": "ltr" },
-    "de":  { "path": "/de/",   "dir": "ltr" },
-    "tr":  { "path": "/tr/",   "dir": "ltr" },
-    "fr":  { "path": "/fr/",   "dir": "ltr", "hidden": true },
-    "es":  { "path": "/es/",   "dir": "ltr", "hidden": true },
-    "it":  { "path": "/it/",   "dir": "ltr", "hidden": true },
-    "pt":  { "path": "/pt/",  "dir": "ltr", "hidden": true },
-    "bg":  { "path": "/bg/",  "dir": "ltr", "hidden": true },
-    "cs":  { "path": "/cs/",   "dir": "ltr", "hidden": true },
-    "da":  { "path": "/da/",   "dir": "ltr", "hidden": true },
-    "el":  { "path": "/el/",   "dir": "ltr", "hidden": true },
-    "fa":  { "path": "/fa/",   "dir": "rtl", "hidden": true },
-    "et":  { "path": "/et/",   "dir": "ltr", "hidden": true },
-    "fi":  { "path": "/fi/",   "dir": "ltr", "hidden": true },
-    "ga":  { "path": "/ga/",   "dir": "ltr", "hidden": true },
-    "hr":  { "path": "/hr/",   "dir": "ltr", "hidden": true },
-    "hu":  { "path": "/hu/",   "dir": "ltr", "hidden": true },
-    "ku":  { "path": "/ku/",  "dir": "rtl", "hidden": true },
-    "lt":  { "path": "/lt/",   "dir": "ltr", "hidden": true },
-    "lv":  { "path": "/lv/",   "dir": "ltr", "hidden": true },
-    "mt":  { "path": "/mt/",   "dir": "ltr", "hidden": true },
-    "no":  { "path": "/no/",   "dir": "ltr", "hidden": true },
-    "pl":  { "path": "/pl/",   "dir": "ltr", "hidden": true },
-    "ro":  { "path": "/ro/",   "dir": "ltr", "hidden": true },
-    "sk":  { "path": "/sk/",   "dir": "ltr", "hidden": true },
-    "sl":  { "path": "/sl/",   "dir": "ltr", "hidden": true },
-    "sv":  { "path": "/sv/",   "dir": "ltr", "hidden": true },
-    "ckb": { "path": "/ckb/",  "dir": "rtl", "hidden": true }
+    "ar": {
+      "path": "/",
+      "dir": "rtl",
+      "default": true,
+      "published": true
+    },
+    "en": {
+      "path": "/en/",
+      "dir": "ltr",
+      "published": true
+    },
+    "nl": {
+      "path": "/nl/",
+      "dir": "ltr",
+      "published": true
+    },
+    "de": {
+      "path": "/de/",
+      "dir": "ltr",
+      "published": true
+    },
+    "tr": {
+      "path": "/tr/",
+      "dir": "ltr",
+      "published": true
+    },
+    "fr": {
+      "path": "/fr/",
+      "dir": "ltr",
+      "hidden": true,
+      "published": false
+    },
+    "es": {
+      "path": "/es/",
+      "dir": "ltr",
+      "hidden": true,
+      "published": false
+    },
+    "it": {
+      "path": "/it/",
+      "dir": "ltr",
+      "hidden": true,
+      "published": false
+    },
+    "pt": {
+      "path": "/pt/",
+      "dir": "ltr",
+      "hidden": true,
+      "published": false
+    },
+    "bg": {
+      "path": "/bg/",
+      "dir": "ltr",
+      "hidden": true,
+      "published": false
+    },
+    "cs": {
+      "path": "/cs/",
+      "dir": "ltr",
+      "hidden": true,
+      "published": false
+    },
+    "da": {
+      "path": "/da/",
+      "dir": "ltr",
+      "hidden": true,
+      "published": false
+    },
+    "el": {
+      "path": "/el/",
+      "dir": "ltr",
+      "hidden": true,
+      "published": false
+    },
+    "fa": {
+      "path": "/fa/",
+      "dir": "rtl",
+      "hidden": true,
+      "published": false
+    },
+    "et": {
+      "path": "/et/",
+      "dir": "ltr",
+      "hidden": true,
+      "published": false
+    },
+    "fi": {
+      "path": "/fi/",
+      "dir": "ltr",
+      "hidden": true,
+      "published": false
+    },
+    "ga": {
+      "path": "/ga/",
+      "dir": "ltr",
+      "hidden": true,
+      "published": false
+    },
+    "hr": {
+      "path": "/hr/",
+      "dir": "ltr",
+      "hidden": true,
+      "published": false
+    },
+    "hu": {
+      "path": "/hu/",
+      "dir": "ltr",
+      "hidden": true,
+      "published": false
+    },
+    "ku": {
+      "path": "/ku/",
+      "dir": "ltr",
+      "hidden": true,
+      "published": false
+    },
+    "lt": {
+      "path": "/lt/",
+      "dir": "ltr",
+      "hidden": true,
+      "published": false
+    },
+    "lv": {
+      "path": "/lv/",
+      "dir": "ltr",
+      "hidden": true,
+      "published": false
+    },
+    "mt": {
+      "path": "/mt/",
+      "dir": "ltr",
+      "hidden": true,
+      "published": false
+    },
+    "no": {
+      "path": "/no/",
+      "dir": "ltr",
+      "hidden": true,
+      "published": false
+    },
+    "pl": {
+      "path": "/pl/",
+      "dir": "ltr",
+      "hidden": true,
+      "published": false
+    },
+    "ro": {
+      "path": "/ro/",
+      "dir": "ltr",
+      "hidden": true,
+      "published": false
+    },
+    "sk": {
+      "path": "/sk/",
+      "dir": "ltr",
+      "hidden": true,
+      "published": false
+    },
+    "sl": {
+      "path": "/sl/",
+      "dir": "ltr",
+      "hidden": true,
+      "published": false
+    },
+    "sv": {
+      "path": "/sv/",
+      "dir": "ltr",
+      "hidden": true,
+      "published": false
+    },
+    "ckb": {
+      "path": "/ckb/",
+      "dir": "rtl",
+      "hidden": true,
+      "published": false
+    }
   }
 }

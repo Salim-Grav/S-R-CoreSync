@@ -173,8 +173,10 @@ jobs:
       - name: Verify every page matches its template
         run: |
           python scripts/build_i18n_pages.py --all --langs ar,en,nl,de,tr
+          python scripts/check_i18n.py
           python scripts/check_hreflang.py
           python scripts/check_sr_args.py
+          python scripts/generate_i18n_sitemap.py --check
 
       - name: Build publish set
         run: python scripts/prepare_publish_set.py

@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "comment": "Approved publishing manifest. Only pages listed here are published. Root (ar) uses an explicit curated allowlist; active locales publish approved translations plus localized noindex stubs for listed root pages. Hidden locales are never published.",
+  "locales": {
+    "ar": {
+      "pages": [
+        "404.html",
+        "agent-cockpit.html",
+        "api-docs.html",
+        "blog.html",
+        "crm-dashboard.html",
+        "demo.html",
+        "developer-portal.html",
+        "digital-timestamping.html",
+        "estimator.html",
+        "fido2-webauthn-passkey.html",
+        "index.html",
+        "insights/ai-concierge-rag.html",
+        "insights/brand-identity-roi.html",
+        "insights/chart-of-accounts-erp.html",
+        "insights/cloud-cost-30.html",
+        "insights/ecommerce-conversion.html",
+        "insights/erp-selection-2026.html",
+        "insights/zero-trust.html",
+        "offline.html",
+        "partner-portal.html",
+        "privacy.html",
+        "security-trust-center.html",
+        "smart-proposal-portal.html",
+        "software.html",
+        "status.html",
+        "terms.html",
+        "verify.html",
+        "voice-dictate.html",
+        "whitelabel-calculator.html",
+        "work.html"
+      ]
+    },
+    "en": {
+      "static": [
+        "index.html"
+      ],
+      "template": [
+        "404.html",
+        "agent-cockpit.html",
+        "digital-timestamping.html",
+        "fido2-webauthn-passkey.html",
+        "offline.html",
+        "privacy.html",
+        "status.html",
+        "terms.html",
+        "voice-dictate.html"
+      ],
+      "extra": [
+        "insights/ai-concierge-rag.html",
+        "insights/brand-identity-roi.html",
+        "insights/chart-of-accounts-erp.html",
+        "insights/cloud-cost-30.html",
+        "insights/ecommerce-conversion.html",
+        "insights/erp-selection-2026.html",
+        "insights/zero-trust.html"
+      ]
+    },
+    "nl": {
+      "static": [
+        "index.html"
+      ]
+    },
+    "de": {
+      "static": [
+        "index.html"
+      ]
+    },
+    "tr": {
+      "static": [
+        "index.html"
+      ]
+    }
+  }
+}

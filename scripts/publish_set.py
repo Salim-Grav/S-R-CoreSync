@@ -187,6 +187,13 @@ def is_excluded(rel_path):
     parts = rel.split('/')
     name = parts[-1]
 
+    # Root-level i18n build sources and the duplicate /ar/ copy of the Arabic
+    # root are never published: the 2.6 MB i18n/strings.json was being served
+    # and /ar/ duplicated the root with a second canonical URL. Scoped to the
+    # repository root so assets/i18n/** stays publishable.
+    if len(parts) >= 2 and parts[0] in ('templates', 'i18n', 'ar'):
+        return True
+
     if name in EXCLUDED_DIRS:
         return True
     # Any underscore-prefixed directory is a local archive / staging folder.
@@ -207,6 +214,39 @@ def is_excluded(rel_path):
             return True
         if name.lower().endswith(EXCLUDED_ROOT_SUFFIXES):
             return True
+    # Locale policy: hidden locales are never published, and inside an active
+    # locale only the pages approved in i18n/published-pages.json ship.
+    if len(parts) >= 2 and re.fullmatch(r'[a-z]{2,3}', parts[0]):
+        try:
+            import sys
+            _scripts = os.path.dirname(os.path.abspath(__file__))
+            if _scripts not in sys.path:
+                sys.path.insert(0, _scripts)
+            import i18n_policy
+            top = parts[0]
+            if top in i18n_policy.locales():
+                if top not in i18n_policy.active_locales():
+                    return True
+                page = '/'.join(parts[1:])
+                if (page not in i18n_policy.approved_pages(top)
+                        and page not in i18n_policy.root_publishable_pages()):
+                    return True
+        except Exception:
+            pass
+    # Root pages and root content sub-pages (e.g. insights/) follow the same
+    # explicit allowlist as the Arabic manifest; anything else stays in the
+    # repository but is not part of the published site.
+    if rel.endswith('.html') and (len(parts) == 1 or parts[0] == 'insights'):
+        try:
+            import sys
+            _scripts = os.path.dirname(os.path.abspath(__file__))
+            if _scripts not in sys.path:
+                sys.path.insert(0, _scripts)
+            import i18n_policy
+            if rel not in i18n_policy.approved_pages('ar'):
+                return True
+        except Exception:
+            pass
     return False
 
 

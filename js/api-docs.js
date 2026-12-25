@@ -7,7 +7,7 @@
 
 // ═══════════════════════════════════════════
 // ═══════════════════════════════════════════
-const LANG_PORTALS = [
+let LANG_PORTALS = [
     { code: 'ar', flag: '🇸🇦', name: 'العربية',          portal: './index.html',     dir: 'rtl' },
     { code: 'en', flag: '🇬🇧', name: 'English',           portal: 'en/index.html',    dir: 'ltr' },
     { code: 'nl', flag: '🇳🇱', name: 'Nederlands',        portal: 'nl/index.html',    dir: 'ltr' },
@@ -38,6 +38,8 @@ const LANG_PORTALS = [
     { code: 'ku', flag: '☀️', name: 'Kurdî (Kurmancî)', portal: 'ku/index.html',    dir: 'ltr' },
     { code: 'ckb', flag: '☀️', name: 'کوردی (سۆرانی)',  portal: 'ckb/index.html',   dir: 'rtl' }
 ];
+LANG_PORTALS = LANG_PORTALS.filter(function (p) { return ['ar','en','nl','de','tr'].indexOf(p.code) !== -1; });
+
 
 // ═══════════════════════════════════════════
 // ═══════════════════════════════════════════

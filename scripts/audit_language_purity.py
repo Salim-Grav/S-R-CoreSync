@@ -26,13 +26,11 @@ if hasattr(sys.stdout, 'reconfigure'):
 
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 
-LTR_LANGS = [
-    'bg', 'cs', 'da', 'de', 'el', 'en', 'es', 'et', 'fi', 'fr', 'ga',
-    'hr', 'hu', 'it', 'ku', 'lt', 'lv', 'mt', 'nl', 'no', 'pl',
-    'pt', 'ro', 'sk', 'sl', 'sv', 'tr'
-]
-
-ALL_LANGS = LTR_LANGS + ['ckb']
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import i18n_policy as policy
+ACTIVE = policy.active_locales()
+LTR_LANGS = [l for l in ACTIVE if policy.locale_dir_attr(l) == 'ltr']
+ALL_LANGS = [l for l in ACTIVE if l != 'ar']
 
 AR_RE = re.compile(r'[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]')
 
@@ -57,7 +55,7 @@ def audit_purity():
     total_ltr_pages = 0
     clean_ltr_pages = 0
     for lang in LTR_LANGS:
-        for page in ['index.html', 'demo.html']:
+        for page in sorted(policy.approved_pages(lang)):
             page_path = os.path.join(BASE_DIR, lang, page)
             if not os.path.exists(page_path):
                 failures.append(f"Missing page: {lang}/{page}")
@@ -76,6 +74,8 @@ def audit_purity():
                         in_header = False
                     continue
                 if AR_RE.search(clean_line):
+                    if any(label in clean_line for label in policy.ALLOWED_NATIVE_LABELS):
+                        continue
                     if any(hint in clean_line for hint in SWITCHER_HINTS):
                         global switcher_lines
                         switcher_lines += 1

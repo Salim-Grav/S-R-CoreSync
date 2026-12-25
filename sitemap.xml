@@ -1,2268 +1,207 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
-
-  <!-- ========================================================
-       1. International Landing Pages (29 Languages)
-       ======================================================== -->
   <url>
-    <loc>https://sr-coresync.com/de/</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/fr/</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/nl/</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/en/</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/es/</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/it/</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/sv/</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/no/</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/da/</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/fi/</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/pl/</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/pt/</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/el/</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/cs/</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/ro/</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/hu/</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/bg/</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/sk/</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/hr/</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/lt/</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/sl/</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/lv/</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/et/</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/ga/</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/mt/</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/tr/</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/ku/</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/ckb/</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/autonomous-tax-audit.html</loc>
-    <lastmod>2026-10-28</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <!-- ========================================================
-       2. Interactive Cloud ERP Demo Portals (29 Languages)
-       ======================================================== -->
-  <url>
-    <loc>https://sr-coresync.com/de/demo.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/demo.html"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/fr/demo.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/demo.html"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/nl/demo.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/demo.html"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/en/demo.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/demo.html"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/es/demo.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/demo.html"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/it/demo.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/demo.html"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/sv/demo.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/demo.html"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/no/demo.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/demo.html"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/da/demo.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/demo.html"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/fi/demo.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/demo.html"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/pl/demo.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/demo.html"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/pt/demo.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/demo.html"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/el/demo.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/demo.html"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/cs/demo.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/demo.html"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/ro/demo.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/demo.html"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/hu/demo.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/demo.html"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/bg/demo.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/demo.html"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/sk/demo.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/demo.html"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/hr/demo.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/demo.html"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/lt/demo.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/demo.html"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/sl/demo.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/demo.html"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/lv/demo.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/demo.html"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/et/demo.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/demo.html"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/ga/demo.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/demo.html"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/mt/demo.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/demo.html"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/demo.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/demo.html"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/tr/demo.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/demo.html"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/ku/demo.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/demo.html"/>
-  </url>
-
-  <url>
-    <loc>https://sr-coresync.com/ckb/demo.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sr-coresync.com/fr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sr-coresync.com/es/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://sr-coresync.com/it/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://sr-coresync.com/sv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="no" href="https://sr-coresync.com/no/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="da" href="https://sr-coresync.com/da/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="fi" href="https://sr-coresync.com/fi/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://sr-coresync.com/pl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://sr-coresync.com/pt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="el" href="https://sr-coresync.com/el/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="cs" href="https://sr-coresync.com/cs/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ro" href="https://sr-coresync.com/ro/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hu" href="https://sr-coresync.com/hu/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="bg" href="https://sr-coresync.com/bg/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sk" href="https://sr-coresync.com/sk/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="hr" href="https://sr-coresync.com/hr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lt" href="https://sr-coresync.com/lt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="sl" href="https://sr-coresync.com/sl/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="lv" href="https://sr-coresync.com/lv/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="et" href="https://sr-coresync.com/et/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ga" href="https://sr-coresync.com/ga/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="mt" href="https://sr-coresync.com/mt/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ku" href="https://sr-coresync.com/ku/demo.html"/>
-    <xhtml:link rel="alternate" hreflang="ckb" href="https://sr-coresync.com/ckb/demo.html"/>
-  </url>
-
-  <!-- ========================================================
-       3. Executive Suites, Marketing Hubs & AI Simulator
-       ======================================================== -->
-  <url>
-    <loc>https://sr-coresync.com/software.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.90</priority>
-  </url>
-  <url>
-    <loc>https://sr-coresync.com/work.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://sr-coresync.com/social-campaign-hub.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://sr-coresync.com/ai-concierge-simulator.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://sr-coresync.com/social-8k-studio.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.80</priority>
-  </url>
-  <url>
-    <loc>https://sr-coresync.com/estimator.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.80</priority>
-  </url>
-  <url>
-    <loc>https://sr-coresync.com/whitelabel-calculator.html</loc>
-    <lastmod>2026-10-26</lastmod>
+    <loc>https://sr-coresync.com/agent-cockpit.html</loc>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/agent-cockpit.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/agent-cockpit.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/agent-cockpit.html"/>
   </url>
   <url>
-    <loc>https://sr-coresync.com/3d-mockup.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.70</priority>
-  </url>
-  <url>
-    <loc>https://sr-coresync.com/3d-product-configurator.html</loc>
-    <lastmod>2026-11-07</lastmod>
+    <loc>https://sr-coresync.com/en/agent-cockpit.html</loc>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/agent-cockpit.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/agent-cockpit.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/agent-cockpit.html"/>
   </url>
   <url>
-    <loc>https://sr-coresync.com/logo-studio.html</loc>
-    <lastmod>2026-10-26</lastmod>
+    <loc>https://sr-coresync.com/api-docs.html</loc>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
-  </url>
-  <url>
-    <loc>https://sr-coresync.com/status.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.60</priority>
-  </url>
-  <url>
-    <loc>https://sr-coresync.com/sovereign-arbitration-hub.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.80</priority>
-  </url>
-  <url>
-    <loc>https://sr-coresync.com/digital-forensics-litigation-hub.html</loc>
-    <lastmod>2026-10-31</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.80</priority>
-  </url>
-  <url>
-    <loc>https://sr-coresync.com/smart-escrow-milestone.html</loc>
-    <lastmod>2026-10-31</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.80</priority>
-  </url>
-  <url>
-    <loc>https://sr-coresync.com/corporate-counsel-portal.html</loc>
-    <lastmod>2026-10-31</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://sr-coresync.com/multi-cbdc-bridge.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.80</priority>
-  </url>
-  <url>
-    <loc>https://sr-coresync.com/zkp-confidential-enclave.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.80</priority>
-  </url>
-  <url>
-    <loc>https://sr-coresync.com/sovereign-mission-suite-dashboard.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.80</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/api-docs.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/api-docs.html"/>
   </url>
   <url>
     <loc>https://sr-coresync.com/blog.html</loc>
-    <lastmod>2026-10-26</lastmod>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/blog.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/blog.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/crm-dashboard.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/crm-dashboard.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/crm-dashboard.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/demo.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/demo.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/demo.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/developer-portal.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/developer-portal.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/developer-portal.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/digital-timestamping.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/digital-timestamping.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/digital-timestamping.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/digital-timestamping.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/en/digital-timestamping.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/digital-timestamping.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/digital-timestamping.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/digital-timestamping.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/estimator.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/estimator.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/estimator.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/fido2-webauthn-passkey.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/fido2-webauthn-passkey.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/fido2-webauthn-passkey.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/fido2-webauthn-passkey.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/en/fido2-webauthn-passkey.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/fido2-webauthn-passkey.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/fido2-webauthn-passkey.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/fido2-webauthn-passkey.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/</loc>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/"/>
   </url>
   <url>
-    <loc>https://sr-coresync.com/privacy.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.50</priority>
+    <loc>https://sr-coresync.com/en/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/"/>
   </url>
   <url>
-    <loc>https://sr-coresync.com/terms.html</loc>
-    <lastmod>2026-11-09</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.50</priority>
+    <loc>https://sr-coresync.com/nl/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/de/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/tr/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://sr-coresync.com/nl/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://sr-coresync.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://sr-coresync.com/tr/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/insights/ai-concierge-rag.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/insights/ai-concierge-rag.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/insights/ai-concierge-rag.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/insights/ai-concierge-rag.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/en/insights/ai-concierge-rag.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/insights/ai-concierge-rag.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/insights/ai-concierge-rag.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/insights/ai-concierge-rag.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/insights/brand-identity-roi.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/insights/brand-identity-roi.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/insights/brand-identity-roi.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/insights/brand-identity-roi.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/en/insights/brand-identity-roi.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/insights/brand-identity-roi.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/insights/brand-identity-roi.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/insights/brand-identity-roi.html"/>
   </url>
   <url>
     <loc>https://sr-coresync.com/insights/chart-of-accounts-erp.html</loc>
-    <lastmod>2026-10-29</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/insights/chart-of-accounts-erp.html"/>
@@ -2271,65 +210,203 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/en/insights/chart-of-accounts-erp.html</loc>
-    <lastmod>2026-10-29</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/insights/chart-of-accounts-erp.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/insights/chart-of-accounts-erp.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/insights/chart-of-accounts-erp.html"/>
   </url>
   <url>
-    <loc>https://sr-coresync.com/insights/erp-selection-2026.html</loc>
-    <lastmod>2026-10-26</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
-  </url>
-  <url>
     <loc>https://sr-coresync.com/insights/cloud-cost-30.html</loc>
-    <lastmod>2026-10-26</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/insights/cloud-cost-30.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/insights/cloud-cost-30.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/insights/cloud-cost-30.html"/>
   </url>
   <url>
-    <loc>https://sr-coresync.com/insights/ai-concierge-rag.html</loc>
-    <lastmod>2026-10-26</lastmod>
+    <loc>https://sr-coresync.com/en/insights/cloud-cost-30.html</loc>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/insights/cloud-cost-30.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/insights/cloud-cost-30.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/insights/cloud-cost-30.html"/>
   </url>
   <url>
     <loc>https://sr-coresync.com/insights/ecommerce-conversion.html</loc>
-    <lastmod>2026-10-26</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/insights/ecommerce-conversion.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/insights/ecommerce-conversion.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/insights/ecommerce-conversion.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/en/insights/ecommerce-conversion.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/insights/ecommerce-conversion.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/insights/ecommerce-conversion.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/insights/ecommerce-conversion.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/insights/erp-selection-2026.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/insights/erp-selection-2026.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/insights/erp-selection-2026.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/insights/erp-selection-2026.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/en/insights/erp-selection-2026.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/insights/erp-selection-2026.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/insights/erp-selection-2026.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/insights/erp-selection-2026.html"/>
   </url>
   <url>
     <loc>https://sr-coresync.com/insights/zero-trust.html</loc>
-    <lastmod>2026-10-26</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/insights/zero-trust.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/insights/zero-trust.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/insights/zero-trust.html"/>
   </url>
   <url>
-    <loc>https://sr-coresync.com/insights/brand-identity-roi.html</loc>
-    <lastmod>2026-10-26</lastmod>
+    <loc>https://sr-coresync.com/en/insights/zero-trust.html</loc>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/insights/zero-trust.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/insights/zero-trust.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/insights/zero-trust.html"/>
   </url>
   <url>
-    <loc>https://sr-coresync.com/feed.xml</loc>
-    <lastmod>2026-10-30</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://sr-coresync.com/sovereign-gold-rwa-treasury.html</loc>
-    <lastmod>2026-11-12</lastmod>
-    <changefreq>weekly</changefreq>
+    <loc>https://sr-coresync.com/partner-portal.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/partner-portal.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/partner-portal.html"/>
   </url>
   <url>
-    <loc>https://sr-coresync.com/autonomous-cyber-range.html</loc>
-    <lastmod>2026-11-12</lastmod>
-    <changefreq>weekly</changefreq>
+    <loc>https://sr-coresync.com/privacy.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/privacy.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/en/privacy.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/privacy.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/security-trust-center.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/security-trust-center.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/security-trust-center.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/smart-proposal-portal.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/smart-proposal-portal.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/smart-proposal-portal.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/software.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/software.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/software.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/status.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/status.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/status.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/status.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/en/status.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/status.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/status.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/status.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/terms.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/terms.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/en/terms.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/terms.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/voice-dictate.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/voice-dictate.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/voice-dictate.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/voice-dictate.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/en/voice-dictate.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/voice-dictate.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/voice-dictate.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/voice-dictate.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/whitelabel-calculator.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/whitelabel-calculator.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/whitelabel-calculator.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/work.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/work.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/work.html"/>
   </url>
 </urlset>

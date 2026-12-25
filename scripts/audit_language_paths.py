@@ -39,32 +39,22 @@ LIST_ATTRS = ('srcset',)
 
 
 def main():
+    import sys as _sys
+    _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import i18n_policy as policy
     problems = []
     checked = 0
-
-    for dirpath, dirnames, filenames in os.walk(ROOT):
-        dirnames[:] = [d for d in dirnames
-                       if d not in ('.git', 'workers', 'scripts', 'dist',
-                                    'node_modules', '__pycache__', '_site',
-                                    '.github', '.agents', '.vscode', 'api',
-                                    'config')
-                       and not d.startswith('_')]
-        for name in filenames:
-            if not name.endswith('.html'):
+    pages = policy.root_publishable_pages()
+    for lang in policy.active_locales():
+        if lang == 'ar':
+            continue
+        for name in pages:
+            full = os.path.join(ROOT, lang, name)
+            if not os.path.isfile(full):
                 continue
-            full = os.path.join(dirpath, name)
-            rel = os.path.relpath(full, ROOT).replace('\\', '/')
-            if '/' not in rel:
-                continue  # root level pages are fine
-            base = rel.split('/')[0]
-            if base in ('api', 'config'):
-                continue
-            if not os.path.isfile(os.path.join(ROOT, base, 'index.html')):
-                continue  # not a language folder (e.g. a preview/build directory)
-
+            rel = f'{lang}/{name}'
             with io.open(full, encoding='utf-8', errors='ignore') as fh:
                 html = fh.read()
-
             for m in REF_RE.finditer(html):
                 ref = m.group(1)
                 if 'srcset' in m.group(0)[:12].lower():
@@ -73,22 +63,16 @@ def main():
                         if not candidate:
                             continue
                         checked += 1
-                        bad = None
                         if candidate.startswith(SHARED_PREFIXES) or candidate in SHARED_FILES:
-                            bad = candidate
-                        if bad:
-                            line = html[:m.start()].count('\n') + 1
-                            problems.append((rel, line, bad))
+                            line = html[:m.start()].count(chr(10)) + 1
+                            problems.append((rel, line, candidate))
                     continue
                 checked += 1
-                bad = None
                 if ref.startswith(SHARED_PREFIXES) or ref in SHARED_FILES:
-                    bad = ref
-                if bad:
-                    line = html[:m.start()].count('\n') + 1
-                    problems.append((rel, line, bad))
+                    line = html[:m.start()].count(chr(10)) + 1
+                    problems.append((rel, line, ref))
 
-    print('Audited %d references across the localized pages.' % checked)
+    print('Audited %d references across the published localized pages.' % checked)
     if not problems:
         print('PASSED - every shared asset reference uses the correct "../" prefix.')
         return 0

@@ -155,8 +155,8 @@
         </a>
         <nav class="nav" aria-label="{{nav_aria_label}}">
             <a class="btn" href="./developer-portal.html">{{btn_dev_portal}}</a>
-            <a class="btn" href="./smart-business-advisor.html">{{btn_smart_advisor}}</a>
-            <a class="btn" href="./autonomous-tax-audit.html">{{btn_tax_audit}}</a>
+            {{btn_smart_advisor}}
+            {{btn_tax_audit}}
             <a class="btn gold" href="https://github.com/Salim-Grav/SR-CoreSync-For-Intelgent-Solutions" target="_blank" rel="noopener">{{btn_github}}</a>
         </nav>
     </div>
@@ -533,8 +533,8 @@ curl -X POST https://api.sr-coresync.com/v3/advisor/analyze \
                     <h3>{{advisor_panel_title}}</h3>
                     <p>{{advisor_panel_desc}}</p>
                     <div class="actions">
-                        <a class="btn gold" href="./smart-business-advisor.html">{{btn_open_advisor}}</a>
-                        <a class="btn" href="./autonomous-tax-audit.html">{{btn_open_audit}}</a>
+                        {{btn_open_advisor}}
+                        {{btn_open_audit}}
                         <a class="btn" href="./developer-portal.html">{{btn_dev_portal_full}}</a>
                     </div>
                 </div>

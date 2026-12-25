@@ -9,7 +9,10 @@ SCRIPTS_DIR = Path(__file__).resolve().parent
 BASE_DIR = SCRIPTS_DIR.parent
 sys.path.insert(0, str(SCRIPTS_DIR))
 
-from deploy_sovereign_multilingual import LANGUAGES  # noqa: E402
+from deploy_sovereign_multilingual import LANGUAGES as _ALL_LANGS  # noqa: E402
+import i18n_policy as _policy  # noqa: E402
+_ACTIVE = set(_policy.active_locales())
+LANGUAGES = [l for l in _ALL_LANGS if l['code'] in _ACTIVE]
 from fix_multilingual_hero import validate_index_content  # noqa: E402
 
 

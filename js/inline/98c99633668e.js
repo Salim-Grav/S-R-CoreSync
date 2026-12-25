@@ -10,7 +10,7 @@
         function addPropRow() {
             const tbody = document.getElementById('propItemsBody');
             const tr = document.createElement('tr');
-            tr.innerHTML = `<td><input class="p-desc" placeholder="وصف الخدمة"></td><td><input class="p-qty" type="number" value="1" min="1"></td><td><input class="p-price" type="number" value="0" min="0"></td><td><button class="btn-del" onclick="delPropRow(this)">🗑</button></td>`;
+            tr.innerHTML = `<td><input class="p-desc" aria-label="الخدمة" placeholder="وصف الخدمة"></td><td><input class="p-qty" type="number" value="1" min="1" aria-label="الكمية"></td><td><input class="p-price" type="number" value="0" min="0" aria-label="السعر"></td><td><button class="btn-del" aria-label="حذف البند" onclick="delPropRow(this)">🗑</button></td>`;
             tbody.appendChild(tr);
         }
         function delPropRow(btn) {

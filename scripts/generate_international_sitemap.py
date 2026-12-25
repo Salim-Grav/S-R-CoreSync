@@ -8,125 +8,30 @@ Copyright (c) 2026 S&R CoreSync. All Rights Reserved.
 Unauthorized copying, decompilation, redistribution, or external model training
 of this file, via any medium, is strictly prohibited.
 ==============================================================================
+
+DEPRECATED SHIM.
+
+The old 29-language sitemap generator emitted every locale folder on disk,
+including hidden locales that are no longer published or linked. The single
+source of truth is now scripts/generate_i18n_sitemap.py, driven by
+i18n/site.config.json + i18n/published-pages.json (active locales only).
+
+Running this file simply delegates to that generator so an old habit or a
+stale automation can never overwrite sitemap.xml with unpublished languages.
 """
 
-"""
-S&R CoreSync Intelligent Solutions - Connected Systems - International XML Sitemap Generator
-Generates an exhaustive, search-engine-ready sitemap with all 28 multilingual portals
-and hreflang alternate links conforming to Google & Bing international SEO standards.
-"""
-
-import os
+import subprocess
 import sys
+from pathlib import Path
 
-if hasattr(sys.stdout, 'reconfigure'):
-    sys.stdout.reconfigure(encoding='utf-8')
+SCRIPTS_DIR = Path(__file__).resolve().parent
 
-BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-SITEMAP_PATH = os.path.join(BASE_DIR, 'sitemap.xml')
 
-from deploy_sovereign_multilingual import LANGUAGES
+def main() -> int:
+    target = SCRIPTS_DIR / "generate_i18n_sitemap.py"
+    print("generate_international_sitemap.py is deprecated; delegating to generate_i18n_sitemap.py")
+    return subprocess.call([sys.executable, str(target), *sys.argv[1:]])
 
-BASE_URL = "https://sr-coresync.com"
-RELEASE_DATE = "2026-10-26"
 
-xml = []
-xml.append('<?xml version="1.0" encoding="UTF-8"?>')
-xml.append('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"')
-xml.append('        xmlns:xhtml="http://www.w3.org/1999/xhtml">')
-xml.append('')
-xml.append('  <!-- ========================================================')
-xml.append('       1. International Landing Pages (29 Languages)')
-xml.append('       ======================================================== -->')
-
-for lang in LANGUAGES:
-    code = lang["code"]
-    loc = f"{BASE_URL}/" if code == "ar" else f"{BASE_URL}/{code}/"
-    priority = "1.0" if code in ["ar", "en", "nl", "de", "fr"] else "0.90"
-    
-    xml.append('  <url>')
-    xml.append(f'    <loc>{loc}</loc>')
-    xml.append(f'    <lastmod>{RELEASE_DATE}</lastmod>')
-    xml.append('    <changefreq>weekly</changefreq>')
-    xml.append(f'    <priority>{priority}</priority>')
-    
-    # Hreflang alternates
-    for alt in LANGUAGES:
-        alt_code = alt["code"]
-        alt_href = f"{BASE_URL}/" if alt_code == "ar" else f"{BASE_URL}/{alt_code}/"
-        xml.append(f'    <xhtml:link rel="alternate" hreflang="{alt_code}" href="{alt_href}"/>')
-    xml.append(f'    <xhtml:link rel="alternate" hreflang="x-default" href="{BASE_URL}/"/>')
-    xml.append('  </url>')
-    xml.append('')
-
-xml.append('  <url>')
-xml.append(f'    <loc>{BASE_URL}/autonomous-tax-audit.html</loc>')
-xml.append('    <lastmod>2026-10-28</lastmod>')
-xml.append('    <changefreq>weekly</changefreq>')
-xml.append('    <priority>0.85</priority>')
-xml.append('  </url>')
-
-xml.append('  <!-- ========================================================')
-xml.append('       2. Interactive Cloud ERP Demo Portals (29 Languages)')
-xml.append('       ======================================================== -->')
-
-for lang in LANGUAGES:
-    code = lang["code"]
-    loc = f"{BASE_URL}/demo.html" if code == "ar" else f"{BASE_URL}/{code}/demo.html"
-    
-    xml.append('  <url>')
-    xml.append(f'    <loc>{loc}</loc>')
-    xml.append(f'    <lastmod>{RELEASE_DATE}</lastmod>')
-    xml.append('    <changefreq>weekly</changefreq>')
-    xml.append('    <priority>0.85</priority>')
-    
-    # Hreflang alternates for demo
-    for alt in LANGUAGES:
-        alt_code = alt["code"]
-        alt_href = f"{BASE_URL}/demo.html" if alt_code == "ar" else f"{BASE_URL}/{alt_code}/demo.html"
-        xml.append(f'    <xhtml:link rel="alternate" hreflang="{alt_code}" href="{alt_href}"/>')
-    xml.append('  </url>')
-    xml.append('')
-
-xml.append('  <!-- ========================================================')
-xml.append('       3. Executive Suites, Marketing Hubs & AI Simulator')
-xml.append('       ======================================================== -->')
-features = [
-    ("software.html", "0.90", "weekly"),
-    ("work.html", "0.85", "weekly"),
-    ("social-campaign-hub.html", "0.85", "weekly"),
-    ("ai-concierge-simulator.html", "0.85", "weekly"),
-    ("social-8k-studio.html", "0.80", "monthly"),
-    ("estimator.html", "0.80", "monthly"),
-    ("whitelabel-calculator.html", "0.75", "monthly"),
-    ("3d-mockup.html", "0.70", "monthly"),
-    ("logo-studio.html", "0.75", "monthly"),
-    ("status.html", "0.60", "daily"),
-    ("sovereign-arbitration-hub.html", "0.80", "weekly"),
-    ("multi-cbdc-bridge.html", "0.80", "weekly"),
-    ("zkp-confidential-enclave.html", "0.80", "weekly"),
-    ("sovereign-mission-suite-dashboard.html", "0.80", "weekly"),
-    ("blog.html", "0.85", "weekly"),
-    ("privacy.html", "0.50", "yearly"),
-    ("insights/erp-selection-2026.html", "0.75", "monthly"),
-    ("insights/cloud-cost-30.html", "0.75", "monthly"),
-    ("insights/ai-concierge-rag.html", "0.75", "monthly"),
-    ("insights/ecommerce-conversion.html", "0.75", "monthly"),
-    ("insights/zero-trust.html", "0.75", "monthly"),
-    ("insights/brand-identity-roi.html", "0.75", "monthly"),
-]
-
-for feat, prio, freq in features:
-    xml.append('  <url>')
-    xml.append(f'    <loc>{BASE_URL}/{feat}</loc>')
-    xml.append(f'    <lastmod>{RELEASE_DATE}</lastmod>')
-    xml.append(f'    <changefreq>{freq}</changefreq>')
-    xml.append(f'    <priority>{prio}</priority>')
-    xml.append('  </url>')
-
-xml.append('</urlset>')
-
-with open(SITEMAP_PATH, 'w', encoding='utf-8') as f:
-    f.write("\n".join(xml))
-
-print(f"International sitemap generated with {len(LANGUAGES) * 2 + len(features) + 1} indexed URLs at: {SITEMAP_PATH}")
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -18,10 +18,10 @@
  * DevTools Protocol (same plumbing as browser_console_audit.mjs, no npm deps)
  * and asserts the click-through the user actually performs:
  *
- *   1. from /          open the map, click Sweden, follow the CTA  -> /sv/
- *   2. from /sv/       click Germany, the CTA must point at the site root
- *                      (never /sv/de/)                             -> href check
- *   3. from /sv/       click Germany twice, the second click navigates -> /de/
+ *   1. from /          open the map, click Netherlands, follow the CTA -> /nl/
+ *   2. from /nl/       Germany's CTA must point at the site root
+ *                      (never /nl/de/)                             -> href check
+ *   3. from /nl/       a click on Germany navigates                   -> /de/
  *
  * Usage: node scripts/lang_switch_e2e.mjs
  */
@@ -271,48 +271,48 @@ async function main() {
 
     const base = `http://127.0.0.1:${HTTP_PORT}`;
 
-    /* Scenario 1 - from / the map switches to Swedish */
+    /* Scenario 1 - from / the map switches to Dutch */
     try {
         const page = await openPage(base + '/index.html');
         await navigate(page.send, base + '/index.html');
         await openLangMap(page.send);
-        const href = await readCtaHref(page.send, 'sv');
-        if (!href || !href.endsWith('/sv/index.html')) {
-            throw new Error('CTA href is ' + href + ' - expected .../sv/index.html');
+        const href = await readCtaHref(page.send, 'nl');
+        if (!href || !href.endsWith('/nl/index.html')) {
+            throw new Error('CTA href is ' + href + ' - expected .../nl/index.html');
         }
         if (!href.startsWith(base)) throw new Error('CTA href is not on the site root: ' + href);
-        if (!await clickMarket(page.send, 'السويد')) throw new Error('Sweden not found in the market list');
+        if (!await clickMarket(page.send, 'هولندا')) throw new Error('Netherlands not found in the market list');
         let landed = false;
         for (let i = 0; i < 20; i++) {
             await sleep(400);
-            landed = await evalJs(page.send, `location.pathname === '/sv/index.html'`);
+            landed = await evalJs(page.send, `location.pathname === '/nl/index.html'`);
             if (landed) break;
         }
-        if (!landed) throw new Error('clicking Sweden did not navigate to /sv/index.html');
-        console.log('PASS  from / the map switches to /sv/ (real click-through)');
+        if (!landed) throw new Error('clicking Netherlands did not navigate to /nl/index.html');
+        console.log('PASS  from / the map switches to /nl/ (real click-through)');
         page.ws.close();
         await fetch(`http://127.0.0.1:${PORT}/json/close/${page.target.id}`);
-    } catch (e) { fail('from / the map switches to /sv/', String(e.message || e).split('\n')[0]); }
+    } catch (e) { fail('from / the map switches to /nl/', String(e.message || e).split('\n')[0]); }
 
-    /* Scenario 2 - from /sv/ Germany's CTA points at the site root */
+    /* Scenario 2 - from /nl/ Germany's CTA points at the site root */
     try {
-        const page = await openPage(base + '/sv/index.html');
-        await navigate(page.send, base + '/sv/index.html');
+        const page = await openPage(base + '/nl/index.html');
+        await navigate(page.send, base + '/nl/index.html');
         await openLangMap(page.send);
         const href = await readCtaHref(page.send, 'de');
         if (!href || !href.endsWith('/de/index.html')) {
             throw new Error('CTA href is ' + href + ' - expected .../de/index.html');
         }
-        if (href.includes('/sv/de/')) throw new Error('CTA resolved under the current language folder: ' + href);
-        console.log('PASS  from /sv/ Germany CTA resolves at the site root');
+        if (href.includes('/nl/de/')) throw new Error('CTA resolved under the current language folder: ' + href);
+        console.log('PASS  from /nl/ Germany CTA resolves at the site root');
         page.ws.close();
         await fetch(`http://127.0.0.1:${PORT}/json/close/${page.target.id}`);
-    } catch (e) { fail('from /sv/ Germany CTA resolves at the site root', String(e.message || e).split('\n')[0]); }
+    } catch (e) { fail('from /nl/ Germany CTA resolves at the site root', String(e.message || e).split('\n')[0]); }
 
     /* Scenario 3 - a second click on the displayed market navigates */
     try {
-        const page = await openPage(base + '/sv/index.html');
-        await navigate(page.send, base + '/sv/index.html');
+        const page = await openPage(base + '/nl/index.html');
+        await navigate(page.send, base + '/nl/index.html');
         await openLangMap(page.send);
         if (!await clickMarket(page.send, 'ألمانيا')) throw new Error('click on Germany failed');
         let landed = false;

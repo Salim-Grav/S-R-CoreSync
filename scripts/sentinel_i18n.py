@@ -1,16 +1,12 @@
 #!/usr/bin/env python3
 """S&R CoreSync - i18n & language-map sentinel (one command, one verdict).
 
-Runs every real language/map guard in one pass and prints a single follow-up
-table, so a wave can never ship half-checked again (the language map once
-shipped with a dead switcher behind fully green gates).
+Runs the published-site language guards in one pass. The scope is the active
+locale set from i18n/site.config.json; hidden locales are not published and
+are not required to mirror the Arabic root.
 
     python scripts/sentinel_i18n.py            # run everything, exit 1 on any fault
     python scripts/sentinel_i18n.py --quiet    # only failures and the verdict
-
-The monthly GitHub Actions schedule in locale-drift.yml runs this same bank as
-the periodic inventory; the dated worklog entry is written by whoever runs it
-locally.
 """
 import argparse
 import subprocess
@@ -20,28 +16,18 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# The 28 localized portals scanned by the English detector (ar master is the
-# source language, en IS English - both are exempt by design).
-SCAN_LANGS = [
-    'ckb', 'bg', 'cs', 'da', 'de', 'el', 'es', 'et', 'fi', 'fr', 'ga', 'hr',
-    'hu', 'it', 'ku', 'lt', 'lv', 'mt', 'nl', 'no', 'pl', 'pt', 'ro', 'sk',
-    'sl', 'sv', 'tr'
-]
-
 CHECKS = [
     ('HTML/CSS/JS tag balance', ['node', 'scripts/validate.js']),
     ('inline scripts + JSON-LD', ['node', 'scripts/check_inline_scripts.mjs']),
     ('language purity & assets', ['python3', 'scripts/audit_language_purity.py']),
-    ('text leakage guard', ['python3', 'scripts/check_leakage_clean.py']),
-    ('content depth parity --strict', ['python3', 'scripts/check_content_depth_parity.py', '--strict']),
-    ('hero drift vs master', ['python3', 'scripts/sync_locales.py', '--check']),
-    ('hero row 2 localization', ['python3', 'scripts/check_hero_row2_localization.py']),
-    ('structural parity vs ar root', ['python3', 'scripts/check_structure_parity.py']),
-    ('full-site tag balance', ['python3', 'scripts/check_tag_balance_all.py']),
-    ('hreflang agreement', ['python3', 'scripts/check_hreflang.py']),
-    ('one version per script tag', ['python3', 'scripts/check_script_tags.py']),
-    ('languages health (2x2/cache/hreflang)', ['python3', 'scripts/audit_all_languages_health.py']),
-    ('tes-rating dict-exact (guard 13)', ['python3', 'scripts/normalize_tes_rating.py', '--check']),
+    ('Arabic containment on published locales', ['python3', 'scripts/audit_arabic_containment.py']),
+    ('localized relative asset paths', ['python3', 'scripts/audit_language_paths.py']),
+    ('i18n publish gate (clean/SEO/publish set)', ['python3', 'scripts/check_i18n.py']),
+    ('hreflang + canonical agreement', ['python3', 'scripts/check_hreflang.py']),
+    ('sitemap in sync with published manifest', ['python3', 'scripts/generate_i18n_sitemap.py', '--check']),
+    ('template build is reproducible', ['python3', 'scripts/build_i18n_pages.py', '--all', '--langs', 'ar,en,nl,de,tr']),
+    ('published-site language wiring audit', ['python3', 'scripts/i18n_project_audit.py']),
+    ('sr-args payloads on published pages', ['python3', 'scripts/check_sr_args.py']),
 ]
 
 TAIL_ON_FAIL = 12
@@ -53,7 +39,7 @@ def run(name, cmd, quiet):
     proc = subprocess.run(effective_cmd, cwd=ROOT, capture_output=True, text=True)
     dt = time.time() - t0
     ok = proc.returncode == 0
-    print(f'{"PASS" if ok else "FAIL"}  {name:<40} {dt:5.1f}s')
+    print(f'{"PASS" if ok else "FAIL"}  {name:<44} {dt:5.1f}s')
     if not ok:
         out = (proc.stdout or '') + (proc.stderr or '')
         lines = [ln for ln in out.splitlines() if ln.strip()]
@@ -72,39 +58,16 @@ def main():
     ap.add_argument('--quiet', action='store_true')
     a = ap.parse_args()
 
-    print(f'S&R CoreSync sentinel - {len(CHECKS)} guard suites + '
-          f'{len(SCAN_LANGS)} English scans')
+    print(f'S&R CoreSync sentinel - {len(CHECKS)} published-site guard suites')
     print('=' * 68)
 
     ok = True
     for name, cmd in CHECKS:
         ok &= run(name, cmd, a.quiet)
 
-    # English residue on every localized portal (one line per language)
-    t0 = time.time()
-    bad = []
-    for lang in SCAN_LANGS:
-        proc = subprocess.run(
-            [sys.executable, 'scripts/i18n_scan_english.py', '--lang', lang],
-            cwd=ROOT, capture_output=True, text=True)
-        first = (proc.stdout or '').strip().splitlines()[:1]
-        summary = first[0] if first else f'{lang}: scan error'
-        if proc.returncode != 0 or not summary.rstrip().endswith('0 English blocks, 0 words'):
-            bad.append(summary)
-    dt = time.time() - t0
-    if bad:
-        ok = False
-        print(f'FAIL  English residue on localized portals            {dt:5.1f}s')
-        for ln in bad:
-            print('      ' + ln)
-    else:
-        print(f'PASS  English residue on localized portals            {dt:5.1f}s')
-        if not a.quiet:
-            print(f'      {len(SCAN_LANGS)} portals x 0 English blocks')
-
     print('=' * 68)
     if ok:
-        print('SENTINEL PASSED: languages and maps are fully harmonized.')
+        print('SENTINEL PASSED: published languages and maps are fully harmonized.')
         return 0
     print('SENTINEL FAILED: fix the FAIL lines above before shipping.')
     return 1

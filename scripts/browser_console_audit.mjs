@@ -165,9 +165,9 @@ const EXTERNAL_ORIGINS = [
 const BLOCKED_URLS = EXTERNAL_ORIGINS.map(host => '*://' + host + '/*');
 let auditRoute = '(starting)';
 
-const LANGUAGES = ['/', '/en/', '/ckb/', '/de/', '/tr/', '/ku/', '/nl/', '/fr/', '/es/',
-    '/it/', '/no/', '/sv/', '/pl/', '/ro/', '/bg/', '/cs/', '/da/', '/el/', '/et/',
-    '/fi/', '/ga/', '/hr/', '/hu/', '/lt/', '/lv/', '/mt/', '/pt/', '/sk/', '/sl/', '/hr/'];
+// Published portals only (i18n/site.config.json). Hidden locales are not part
+// of the publish set and requesting them would assert on a 404.
+const LANGUAGES = ['/', '/en/', '/nl/', '/de/', '/tr/'];
 
 async function getJson(path) {
     const res = await fetch(`http://127.0.0.1:${PORT}${path}`);

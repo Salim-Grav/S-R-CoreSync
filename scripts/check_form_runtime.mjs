@@ -225,6 +225,7 @@ async function check(url) {
             closed: !document.getElementById('executiveBookingModal')?.classList.contains('active'),
         }))()`);
 
+        const paymentsOff = await evalJs(ctx.send, `!!document.querySelector('script[src*="sr-payments-off"]') || !document.getElementById('srCheckoutModal')`);
         await evalJs(ctx.send, CHECKOUT);
         await sleep(2200);
         const checkoutState = await evalJs(ctx.send, `(() => ({
@@ -262,8 +263,12 @@ async function check(url) {
             if (!bookingState.alert) problems.push('booking did not show confirmation alert');
             if (!bookingState.closed) problems.push('booking modal did not close');
         }
-        if (!checkoutState.invoice) problems.push(`checkout did not confirm payment: ${checkoutState.status.slice(0, 120)}`);
-        if (!checkoutClosed) problems.push('checkout modal did not close after settlement');
+        // Online payment is intentionally disabled (js/sr-payments-off.js); when the
+        // page ships without the checkout modal that guard is what must hold.
+        if (!paymentsOff) {
+            if (!checkoutState.invoice) problems.push(`checkout did not confirm payment: ${checkoutState.status.slice(0, 120)}`);
+            if (!checkoutClosed) problems.push('checkout modal did not close after settlement');
+        }
         if (!cinemaState.ok) problems.push(`cinema setup: ${JSON.stringify(cinemaState)}`);
         else {
             if (!/Raed|رائد|Раед/i.test(cinemaState.name || '')) problems.push(`cinema did not switch to Raed: ${cinemaState.name}`);
@@ -271,7 +276,7 @@ async function check(url) {
             if (typeof cinemaState.videoPaused !== 'boolean') problems.push('cinema video state unavailable');
         }
         if (ctx.errors.length) problems.push(`console: ${ctx.errors.slice(0, 3).join(' | ')}`);
-        return { url, problems, booking: !!bookingState.lead, checkout: checkoutState.invoice, cinema: cinemaState.ok };
+        return { url, problems, booking: !!bookingState.lead, checkout: paymentsOff ? 'disabled' : checkoutState.invoice, cinema: cinemaState.ok };
     } finally { ctx.ws.close(); }
 }
 

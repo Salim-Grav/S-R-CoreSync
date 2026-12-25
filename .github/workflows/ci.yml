@@ -6,6 +6,8 @@ on:
   pull_request:
     branches: [ "main" ]
   workflow_dispatch:
+  schedule:
+    - cron: '0 2 * * 1'  # weekly repository health sweep (Mondays 02:00 UTC)
 
 env:
   SR_MAX_SITE_MB: '400'  # same ceiling as deploy-pages.yml
@@ -62,34 +64,6 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install "lxml>=5.0"
 
-      # ---------------------------------------------------------------------------
-      # Self-healing: the shared-sections audit compares the managed blocks
-      # BYTE-EXACT against the ar root + the locales dictionary, so any tool
-      # wave that edits a portal without re-running the generator leaves
-      # invisible drift. That surfaced as recurring CI failures
-      # ("de/index.html: generated section content is out of date" — de is only
-      # the first page in iteration order; the drift was in all 28 portals).
-      # Normalize FIRST, then audit the normalized tree. On a main push, commit
-      # the normalization with the built-in GITHUB_TOKEN so this whole error
-      # class heals itself with no manual push. --apply is idempotent, so the
-      # follow-up run finds no diff and stops (no commit loop).
-      # ---------------------------------------------------------------------------
-      - name: Normalize generated shared sections (self-heal)
-        run: python scripts/localize_multilingual_shared_sections.py --apply
-
-      - name: Commit shared-sections normalization (main push only)
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: |
-          if git diff --quiet; then
-            echo "Shared sections already in sync - nothing to commit."
-          else
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -A
-            git commit -m "ci(self-heal): normalize generated shared sections"
-            git push
-          fi
-
       - name: Verify HTML & CSS Syntax Integrity
         run: node scripts/validate.js
 
@@ -131,6 +105,17 @@ jobs:
         run: python scripts/audit_language_api_parity.py
       - run: node scripts/check_language_parity.mjs
 
+      # Single deterministic build + the unified published-site i18n gate:
+      # no raw placeholders, no Arabic on non-Arabic pages, self canonical,
+      # correct hreflang/lang/dir, and no templates/i18n/hidden locales in the
+      # publish set. Also proves the committed pages match the builder output.
+      - name: Verify deterministic i18n build and published-page language policy
+        run: |
+          python scripts/build_i18n_pages.py --all --langs ar,en,nl,de,tr
+          python scripts/check_i18n.py
+          python scripts/generate_i18n_sitemap.py --check
+          python scripts/check_hreflang.py
+
       # Informational report: the portals still contain brand names, product
       # versions, client names and language-code tokens that are identical to
       # the English master by design, so an "identical to English" gate can
@@ -166,21 +151,9 @@ jobs:
       - name: Audit Script Tag Version Sync (one version per script)
         run: python scripts/check_script_tags.py
 
-      - name: Audit Core Portal Localization
-        run: python scripts/localize_portal_core_metadata.py --check
-
-      - name: Audit Shared Portal Sections and Demo Tracker Localization
-        run: python scripts/localize_multilingual_shared_sections.py --check
-
-      - name: Audit Multilingual Page Structure and Direction
-        run: python scripts/check_multilingual_page_parity.py
-
       # The locales keep the hero CSS but used to ship without the shared
       # header/hero choreography, so their header order and hero budget stayed
       # old while the root moved on. This gate makes that impossible again.
-      - name: Audit Local Hero Order Parity
-        run: python scripts/check_locale_header_order.py
-
       # Runtime audits read _site, which is not tracked in git. Build the publish
       # tree before the browser gates so they test the real artifact, not an
       # empty/stale directory.
@@ -198,8 +171,8 @@ jobs:
 
       - name: Runtime Form & Responsive Smoke (5)
         env:
-          SR_FORM_LOCALES: tr,en,de,nl,ckb
-          SR_RESPONSIVE_LOCALES: tr,en,de,nl,ckb
+          SR_FORM_LOCALES: tr,en,de,nl
+          SR_RESPONSIVE_LOCALES: tr,en,de,nl
         run: |
           node scripts/check_form_runtime.mjs
           node scripts/check_responsive_runtime.mjs

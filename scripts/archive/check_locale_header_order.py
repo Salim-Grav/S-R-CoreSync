@@ -24,9 +24,14 @@ ARABIC = re.compile(r"[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]")
 
 
 def pages():
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import i18n_policy
+    active = set(i18n_policy.active_locales())
     out = []
     for path in sorted(ROOT.glob("*/index.html")):
         lang = path.parent.name
+        if lang not in active:
+            continue  # hidden/unpublished locales are not site pages
         if lang in {"_site", "_site.next", "assets", "css", "docs", "i18n", "js", "modules", "templates", "web"}:
             continue
         if (LOCALES / (lang + ".json")).is_file():

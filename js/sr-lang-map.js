@@ -623,6 +623,9 @@
   }
 ];
 
+  // Only languages that actually ship a published portal belong on the map.
+  var PUBLISHED_MARKET_CODES = ['ar', 'en', 'nl', 'de', 'tr'];
+  MARKETS = MARKETS.filter(function (m) { return PUBLISHED_MARKET_CODES.indexOf(m.code) !== -1; });
 
   var VB_W = 1000, VB_H = 560, LAT_TOP = 78, LAT_BOTTOM = -58;
   var VIEWS = { emea: '416.7 65.9 263.9 247', world: '0 0 1000 560' };

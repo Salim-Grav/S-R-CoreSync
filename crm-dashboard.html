@@ -101,6 +101,8 @@
         /* الشريط الجانبي */
         .sidebar { display:flex; flex-direction:column; gap:20px; }
     </style>
+    <link rel="alternate" hreflang="ar" href="https://sr-coresync.com/crm-dashboard.html">
+    <link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/crm-dashboard.html">
 </head>
 <body>
     <canvas class="sr-ambient-mesh-canvas"></canvas>
@@ -116,8 +118,8 @@
         <nav class="nav-links">
             <div class="live-pill"><span class="live-dot"></span>بيانات حية</div>
             <a href="smart-proposal-portal.html" class="nav-a">عروض الأسعار</a>
-            <a href="invoice-engine.html" class="nav-a">الفوترة</a>
-            <a href="payment-gateway.html" class="nav-a">المدفوعات</a>
+            الفوترة
+            المدفوعات
         </nav>
     </header>
 
@@ -129,7 +131,7 @@
         </div>
         <div style="display:flex; gap:10px;">
             <a href="smart-proposal-portal.html" class="btn-primary sr-magnetic-btn">+ عرض سعر جديد</a>
-            <a href="invoice-engine.html" class="btn-primary sr-magnetic-btn" style="background:rgba(var(--sr-gold-rgb, 212, 175, 55),.15); color:var(--gold-l); border:1px solid var(--border);">+ فاتورة جديدة</a>
+            + فاتورة جديدة
         </div>
     </div>
 
@@ -271,7 +273,7 @@
                     <span style="font-size:.85rem; color:#94a3b8;">إجمالي المستحقات:</span>
                     <span style="font-size:1rem; font-weight:800; color:var(--gold-l);" id="totalDue">—</span>
                 </div>
-                <a href="invoice-engine.html" class="btn-primary sr-magnetic-btn" style="margin-top:14px; width:100%; justify-content:center;">+ فاتورة جديدة</a>
+                + فاتورة جديدة
             </div>
 
             <!-- قنوات الوصول السريع -->
@@ -279,9 +281,9 @@
                 <div class="section-title">⚡ وصول سريع</div>
                 <div style="display:flex; flex-direction:column; gap:10px;">
                     <a href="smart-proposal-portal.html" class="btn-primary sr-magnetic-btn" style="justify-content:center;">🤝 بوابة عروض الأسعار</a>
-                    <a href="invoice-engine.html" class="btn-primary sr-magnetic-btn" style="background:rgba(var(--sr-gold-rgb, 212, 175, 55),.15); color:var(--gold-l); border:1px solid var(--border); justify-content:center;">📄 محرك الفواتير ZATCA</a>
-                    <a href="payment-gateway.html" class="btn-primary sr-magnetic-btn" style="background:rgba(56,189,248,.12); color:var(--cyan); border:1px solid rgba(56,189,248,.3); justify-content:center;">💳 بوابة الدفع الدولي</a>
-                    <a href="device-simulator-studio.html" class="btn-primary sr-magnetic-btn" style="background:rgba(var(--sr-gold-rgb, 212, 175, 55),.1); color:var(--gold-l); border:1px solid var(--border); justify-content:center;">📱 محاكي الأجهزة 3D</a>
+                    📄 محرك الفواتير ZATCA
+                    💳 بوابة الدفع الدولي
+                    📱 محاكي الأجهزة 3D
                 </div>
             </div>
 

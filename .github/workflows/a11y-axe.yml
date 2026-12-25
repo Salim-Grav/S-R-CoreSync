@@ -1,0 +1,48 @@
+name: S&R CoreSync - Accessibility Audit (axe-core)
+
+# Broad axe-core sweep over every published page in _site (all active locales,
+# including generated noindex stubs). It is deliberately scheduled/manual rather
+# than a per-PR gate because the current baseline carries known color-contrast
+# findings that need a design pass; the job uploads the JSON report and turns
+# red on serious/critical findings so the debt stays visible.
+on:
+  schedule:
+    - cron: '0 4 * * 3'  # weekly, Wednesdays 04:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  axe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build the publish set (_site/)
+        run: python scripts/prepare_publish_set.py
+
+      - name: Run axe-core accessibility audit
+        id: axe
+        run: node scripts/audit_a11y_axe.mjs --json=axe-report.json
+
+      - name: Upload axe report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: axe-report
+          path: axe-report.json
+          if-no-files-found: ignore
+          retention-days: 30
