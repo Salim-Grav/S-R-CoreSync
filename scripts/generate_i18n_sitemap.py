@@ -15,9 +15,7 @@ hreflang إلا للغات التي تملك ترجمة حقيقية معتمد�
 from __future__ import annotations
 
 import re
-import subprocess
 import sys
-from datetime import date
 from pathlib import Path
 
 SCRIPTS_DIR = Path(__file__).resolve().parent
@@ -30,17 +28,21 @@ SITEMAP_PATH = ROOT / "sitemap.xml"
 NOINDEX_RE = re.compile(r'<meta[^>]+name=["\']robots["\'][^>]+noindex', re.I)
 
 
+DEFAULT_LASTMOD = "2026-12-25"
+
+
 def _lastmod() -> str:
-    try:
-        out = subprocess.run(
-            ["git", "-C", str(ROOT), "log", "-1", "--format=%cs"],
-            capture_output=True, text=True, check=False,
-        ).stdout.strip()
-        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", out):
-            return out
-    except Exception:
-        pass
-    return date.today().isoformat()
+    """Deterministic lastmod from the site config.
+
+    It must NOT depend on git commit dates (they change on every commit, so
+    --check would fail right after a commit) nor on today's date (it would
+    fail the next day). The value lives in i18n/site.config.json and is bumped
+    when published content changes.
+    """
+    configured = str(policy.load_config().get("lastmod", "")).strip()
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", configured):
+        return configured
+    return DEFAULT_LASTMOD
 
 
 def _is_indexable(path: Path) -> bool:
