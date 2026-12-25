@@ -3,7 +3,7 @@
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://sr-coresync.com/agent-cockpit.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/agent-cockpit.html"/>
@@ -12,7 +12,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/en/agent-cockpit.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/agent-cockpit.html"/>
@@ -21,7 +21,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/api-docs.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/api-docs.html"/>
@@ -29,7 +29,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/blog.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/blog.html"/>
@@ -37,7 +37,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/crm-dashboard.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/crm-dashboard.html"/>
@@ -45,7 +45,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/demo.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/demo.html"/>
@@ -53,7 +53,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/developer-portal.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/developer-portal.html"/>
@@ -61,7 +61,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/digital-timestamping.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/digital-timestamping.html"/>
@@ -70,7 +70,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/en/digital-timestamping.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/digital-timestamping.html"/>
@@ -79,7 +79,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/estimator.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/estimator.html"/>
@@ -87,7 +87,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/fido2-webauthn-passkey.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/fido2-webauthn-passkey.html"/>
@@ -96,7 +96,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/en/fido2-webauthn-passkey.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/fido2-webauthn-passkey.html"/>
@@ -105,7 +105,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/"/>
@@ -117,7 +117,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/en/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/"/>
@@ -129,7 +129,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/nl/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/"/>
@@ -141,7 +141,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/de/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/"/>
@@ -153,7 +153,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/tr/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/"/>
@@ -165,7 +165,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/insights/ai-concierge-rag.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/insights/ai-concierge-rag.html"/>
@@ -174,7 +174,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/en/insights/ai-concierge-rag.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/insights/ai-concierge-rag.html"/>
@@ -183,7 +183,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/insights/brand-identity-roi.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/insights/brand-identity-roi.html"/>
@@ -192,7 +192,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/en/insights/brand-identity-roi.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/insights/brand-identity-roi.html"/>
@@ -201,7 +201,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/insights/chart-of-accounts-erp.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/insights/chart-of-accounts-erp.html"/>
@@ -210,7 +210,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/en/insights/chart-of-accounts-erp.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/insights/chart-of-accounts-erp.html"/>
@@ -219,7 +219,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/insights/cloud-cost-30.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/insights/cloud-cost-30.html"/>
@@ -228,7 +228,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/en/insights/cloud-cost-30.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/insights/cloud-cost-30.html"/>
@@ -237,7 +237,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/insights/ecommerce-conversion.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/insights/ecommerce-conversion.html"/>
@@ -246,7 +246,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/en/insights/ecommerce-conversion.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/insights/ecommerce-conversion.html"/>
@@ -255,7 +255,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/insights/erp-selection-2026.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/insights/erp-selection-2026.html"/>
@@ -264,7 +264,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/en/insights/erp-selection-2026.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/insights/erp-selection-2026.html"/>
@@ -273,7 +273,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/insights/zero-trust.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/insights/zero-trust.html"/>
@@ -282,7 +282,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/en/insights/zero-trust.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/insights/zero-trust.html"/>
@@ -291,7 +291,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/partner-portal.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/partner-portal.html"/>
@@ -299,7 +299,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/privacy.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/privacy.html"/>
@@ -308,7 +308,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/en/privacy.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/privacy.html"/>
@@ -317,7 +317,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/security-trust-center.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/security-trust-center.html"/>
@@ -325,7 +325,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/smart-proposal-portal.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/smart-proposal-portal.html"/>
@@ -333,7 +333,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/software.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/software.html"/>
@@ -341,7 +341,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/status.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/status.html"/>
@@ -350,7 +350,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/en/status.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/status.html"/>
@@ -359,7 +359,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/terms.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/terms.html"/>
@@ -368,7 +368,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/en/terms.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/terms.html"/>
@@ -377,7 +377,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/voice-dictate.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/voice-dictate.html"/>
@@ -386,7 +386,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/en/voice-dictate.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/voice-dictate.html"/>
@@ -395,7 +395,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/whitelabel-calculator.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/whitelabel-calculator.html"/>
@@ -403,7 +403,7 @@
   </url>
   <url>
     <loc>https://sr-coresync.com/work.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/work.html"/>
