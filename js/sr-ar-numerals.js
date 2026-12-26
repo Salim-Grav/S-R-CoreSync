@@ -18,7 +18,7 @@
 
   var D = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
   var SKIP_TAGS = /^(script|style|code|pre|kbd|samp|input|textarea|select|option|svg|math)$/i;
-  var SKIP_CLASS = /(^|\s)(phone|tel|whatsapp|kvk|btw|vat|iban|version|sku|isbn|latency|id)(\s|$)/i;
+  var SKIP_CLASS = /(^|\s)(phone|tel|whatsapp|kvk|btw|vat|iban|version|sku|isbn|latency|id|lang-switch|lang-btn|sr-dock-lang|data-sr-call)(\s|$)/i;
   var SKIP_TEXT = /(@|https?:\/\/|www\.|\bKVK\b|\bBTW\b|IBAN|\bNL\d{9}B\d{2}\b|\+\d[\d\s()\-]{6,})/;
   var ACRONYM = /^[A-Z][A-Z0-9&.\-]{1,9}$/;
   var done = new WeakSet();
