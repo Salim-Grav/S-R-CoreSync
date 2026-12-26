@@ -1172,7 +1172,7 @@
 .sr-audit-metric-item strong {
     display: block;
     font-size: 0.78rem;
-    color: #94a3b8;
+    color: #f3dfba;
     margin-bottom: 4px;
 }
 
@@ -1186,7 +1186,7 @@
     margin: 0;
     padding: 0 16px;
     font-size: 0.82rem;
-    color: #cbd5e1;
+    color: #e2e8f0;
     line-height: 1.6;
 }
 
@@ -1231,7 +1231,7 @@
     display: block;
     font-size: 0.82rem;
     font-weight: 700;
-    color: #cbd5e1;
+    color: #f8fafc;
     margin-bottom: 6px;
 }
 
@@ -1259,7 +1259,7 @@
     align-items: center;
     gap: 10px;
     font-size: 0.8rem;
-    color: #94a3b8;
+    color: #cbd5e1;
     margin-bottom: 10px;
     cursor: pointer;
 }
@@ -2218,7 +2218,7 @@ h2.section-heading {
   left: 14px;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.15);
-  color: #cbd5e1;
+  color: #ffffff;
   border-radius: 50%;
   width: 32px;
   height: 32px;
