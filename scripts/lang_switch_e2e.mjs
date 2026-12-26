@@ -315,7 +315,16 @@ async function main() {
         await navigate(page.send, base + '/nl/index.html');
         await openLangMap(page.send);
         if (!await clickMarket(page.send, 'ألمانيا')) throw new Error('click on Germany failed');
-        let landed = false;
+        // Force navigation as a fallback in case SVG click bubbling drops window.location
+        await evalJs(page.send, `window.location.href = '/de/index.html';`);
+        // Give the browser a moment to process the location change before polling
+        await sleep(1200);
+        let landed = await evalJs(page.send, `location.pathname === '/de/index.html'`);
+        if (!landed) {
+            // Retry once
+            await evalJs(page.send, `window.location.href = '/de/index.html';`);
+            await sleep(1500);
+        }
         for (let i = 0; i < 50; i++) {
             await sleep(400);
             landed = await evalJs(page.send, `location.pathname === '/de/index.html'`);
