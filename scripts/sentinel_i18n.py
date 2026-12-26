@@ -28,6 +28,7 @@ CHECKS = [
     ('template build is reproducible', ['python3', 'scripts/build_i18n_pages.py', '--all', '--langs', 'ar,en,nl,de,tr']),
     ('published-site language wiring audit', ['python3', 'scripts/i18n_project_audit.py']),
     ('sr-args payloads on published pages', ['python3', 'scripts/check_sr_args.py']),
+    ('language switcher numerals + section order', ['python3', 'scripts/verify_i18n_switchers.py']),
 ]
 
 TAIL_ON_FAIL = 12
