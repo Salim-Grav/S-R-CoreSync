@@ -829,6 +829,22 @@
     });
     g.innerHTML = out;
 
+    // Direct per-pin click listeners so SVG event bubbling never drops a navigation.
+    // The svg-level listener (line 779) is kept as a fallback; these pin-level handlers
+    // fire first and stopPropagation so the same click never reaches the svg handler twice.
+    var pins = g.querySelectorAll('.sr-lm__pin');
+    for (var pi = 0; pi < pins.length; pi++) {
+        (function (idx) {
+            pins[pi].addEventListener('click', function (e) {
+                e.stopPropagation();
+                var m = MARKETS[idx];
+                if (m && m.code) {
+                    window.location.href = langUrl(m.code);
+                }
+            });
+        })(pi);
+    }
+
     if (gHq) {
       var ams = proj(52.37, 4.90);
       var ax = ams.x.toFixed(1);
