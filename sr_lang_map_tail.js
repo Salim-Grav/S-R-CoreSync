@@ -25,7 +25,7 @@ function build() {
       '<div class="sr-lm__panel">' +
         '<div class="sr-lm__bar">' +
           '<div><h2>أين تعمل؟ نُحدّث اللغة والضريبة والعملة معاً</h2>' +
-          '<p>اضغط أي دولة لترى اللغة والضريبة (VAT/BTW) والعملة — 29 لغة · 34 سوقاً.</p></div>' +
+          '<p>اضغط أي دولة لترى اللغة والضريبة (VAT/BTW) والعملة — 5 لغات · 5 أسواق.</p></div>' +
           '<div class="sr-lm__views">' +
             '<button type="button" data-view="emea" class="is-on">أوروبا والشرق الأوسط</button>' +
             '<button type="button" data-view="world">العالم</button>' +
