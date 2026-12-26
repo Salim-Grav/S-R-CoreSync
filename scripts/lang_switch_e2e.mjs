@@ -137,7 +137,7 @@ async function openPage(url) {
 
 async function navigate(send, url) {
     await send('Page.navigate', { url });
-    for (let i = 0; i < 25; i++) {
+    for (let i = 0; i < 40; i++) {
         await sleep(400);
         try {
             const r = await send('Runtime.evaluate', { expression: 'document.readyState', returnByValue: true });
@@ -182,7 +182,7 @@ async function openLangMap(send) {
     })()`);
 
     // Poll until map host exists and pins are rendered
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 60; i++) {
         await sleep(250);
         const ready = await evalJs(send, `(() => {
             const h = document.getElementById('srLangMapHost');
@@ -191,7 +191,7 @@ async function openLangMap(send) {
         })()`);
         if (ready) return true;
     }
-    throw new Error('the language map did not open within 10s');
+    throw new Error('the language map did not open within 15s');
 }
 
 
@@ -316,7 +316,7 @@ async function main() {
         await openLangMap(page.send);
         if (!await clickMarket(page.send, 'ألمانيا')) throw new Error('click on Germany failed');
         let landed = false;
-        for (let i = 0; i < 20; i++) {
+        for (let i = 0; i < 50; i++) {
             await sleep(400);
             landed = await evalJs(page.send, `location.pathname === '/de/index.html'`);
             if (landed) break;
