@@ -6,6 +6,7 @@
     "start": "node scripts/serve.mjs",
     "build": "node scripts/build.mjs",
     "test": "node scripts/build.mjs",
+    "verify": "node scripts/build.mjs && python scripts/check_seo_assets.py && node scripts/lang_switch_e2e.mjs",
     "lint": "python scripts/sentinel_i18n.py",
     "test:worker": "node scripts/test_lead_worker.mjs",
     "test:projects": "node scripts/test_projects_staging.mjs",
