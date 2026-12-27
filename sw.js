@@ -1,6 +1,6 @@
 // S&R CoreSync Intelligent Solutions - Connected Systems - Enterprise Pre-render & Ultra-Low TTFB Service Worker
-// Version: coresync-prerender-v21-live-content
-const CACHE_NAME = 'coresync-prerender-v26-rail';
+// Version: coresync-prerender-v27-live-content
+const CACHE_NAME = 'coresync-prerender-v27-live-content';
 
 // 1. Critical assets: everything the first screen needs to paint.
 // Anything that is only reachable after a scroll (founder banners, portraits,
@@ -187,7 +187,9 @@ self.addEventListener('fetch', (event) => {
   // change with every deployment, so they go network-first with a cache fallback.
   const isLiveContent = request.mode === 'navigate'
     || url.pathname.endsWith('.html')
-    || url.pathname.endsWith('.json');
+    || url.pathname.endsWith('.json')
+    || url.pathname.endsWith('.css')
+    || url.pathname.endsWith('.js');
 
   if (isLiveContent) {
     event.respondWith(
