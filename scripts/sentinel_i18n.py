@@ -25,7 +25,7 @@ CHECKS = [
     ('i18n publish gate (clean/SEO/publish set)', ['python3', 'scripts/check_i18n.py']),
     ('hreflang + canonical agreement', ['python3', 'scripts/check_hreflang.py']),
     ('sitemap in sync with published manifest', ['python3', 'scripts/generate_i18n_sitemap.py', '--check']),
-    ('template build is reproducible', ['python3', 'scripts/build_i18n_pages.py', '--all', '--langs', 'ar,en,nl,de,tr']),
+    ('template build is reproducible', ['python3', 'scripts/build_i18n_pages.py', '--all', '--langs', 'ar,en,nl']),
     ('published-site language wiring audit', ['python3', 'scripts/i18n_project_audit.py']),
     ('sr-args payloads on published pages', ['python3', 'scripts/check_sr_args.py']),
 ]

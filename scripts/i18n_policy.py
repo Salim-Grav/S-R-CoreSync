@@ -29,6 +29,7 @@ ARABIC_RE = re.compile(r"[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]"
 # untranslated UI copy.
 ALLOWED_NATIVE_LABELS = (
     "العربية",
+    "جميع اللغات الـ 3 (Launchpad)",
     "کوردی",
     "سۆرانی",
     "فارسی",

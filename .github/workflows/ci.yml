@@ -111,7 +111,7 @@ jobs:
       # publish set. Also proves the committed pages match the builder output.
       - name: Verify deterministic i18n build and published-page language policy
         run: |
-          python scripts/build_i18n_pages.py --all --langs ar,en,nl,de,tr
+          python scripts/build_i18n_pages.py --all --langs ar,en,nl
           python scripts/check_i18n.py
           python scripts/generate_i18n_sitemap.py --check
           python scripts/check_hreflang.py
@@ -171,8 +171,8 @@ jobs:
 
       - name: Runtime Form & Responsive Smoke (5)
         env:
-          SR_FORM_LOCALES: tr,en,de,nl
-          SR_RESPONSIVE_LOCALES: tr,en,de,nl
+          SR_FORM_LOCALES: ar,en,nl
+          SR_RESPONSIVE_LOCALES: ar,en,nl
         run: |
           node scripts/check_form_runtime.mjs
           node scripts/check_responsive_runtime.mjs
