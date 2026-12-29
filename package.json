@@ -10,7 +10,7 @@
     "lint": "python scripts/sentinel_i18n.py",
     "test:worker": "node scripts/test_lead_worker.mjs",
     "test:projects": "node scripts/test_projects_staging.mjs",
-    "resp:fast": "node scripts/check_responsive_runtime.mjs --locales tr,en,de,nl,ckb,fr,es,it,pt,pl --widths 1366,390",
+    "resp:fast": "node scripts/check_responsive_runtime.mjs --locales ar,en,nl --widths 1366,390",
     "resp:full": "node scripts/check_responsive_runtime.mjs --full"
   },
   "keywords": [
