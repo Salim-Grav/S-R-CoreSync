@@ -9,7 +9,7 @@ function confirmClientElectronicSignature() {
     const modal = document.getElementById('srContractSignModal');
     const modalDate = document.getElementById('srModalSignDate');
     const now = new Date();
-    const dateStr = now.toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const dateStr = now.toLocaleDateString('ar-EG', { numberingSystem: 'latn', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
     
     if (placeholder) {
         placeholder.style.background = 'rgba(5, 150, 105, 0.05)';
@@ -17,7 +17,7 @@ function confirmClientElectronicSignature() {
         placeholder.innerHTML = `
             <div style="font-family:'Cairo', sans-serif; font-size:1.05rem; color:#0a1e36; font-weight:800; display:flex; flex-direction:column; align-items:center;">
                 <span>محمود الناصر</span>
-                <span style="font-size:0.65rem; color:#059669; font-weight:700;">موقّع إلكترونياً • ${now.toLocaleDateString('ar-EG')}</span>
+                <span style="font-size:0.65rem; color:#059669; font-weight:700;">موقّع إلكترونياً • ${now.toLocaleDateString('ar-EG', { numberingSystem: 'latn' })}</span>
             </div>
             <div style="position:absolute; right:14px; top:16px; font-size:1.4rem;">
                 ✍️
