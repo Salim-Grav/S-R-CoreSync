@@ -2096,9 +2096,9 @@
     flex-shrink: 0 !important;
 }
 .apple-macos-dock .apple-dock-item:hover {
-    transform: translateY(-6px) scale(1.22) !important;
+    transform: translateY(-8px) scale(1.18) !important;
     z-index: 1000 !important;
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.6), 0 0 12px rgba(212, 175, 55, 0.45) !important;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6), 0 0 20px rgba(212, 175, 55, 0.45) !important;
 }
 
 /* Added smooth scrolling for better anchor navigation */
@@ -2146,4 +2146,72 @@ html { scroll-behavior: smooth; }
     .concept-3-cockpit .c3-center-stage {
         min-height: 512px;
     }
+}
+
+/* ═══ Hero Dock Active Flag Glow & Tooltip ═══ */
+.apple-dock-item.active {
+  position: relative;
+}
+.apple-dock-item.active::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border: 2px solid rgba(16,185,129,0.45);
+  border-radius: 10px;
+  z-index: -1;
+  animation: srDockActivePulse 2s ease-in-out infinite;
+}
+.apple-dock-item.active .apple-dock-dot {
+  background: #10b981 !important;
+  box-shadow: 0 0 8px rgba(16,185,129,0.7);
+}
+@keyframes srDockActivePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0.4); }
+  50% { box-shadow: 0 0 0 6px rgba(16,185,129,0.2); }
+}
+.apple-dock-item:hover .apple-dock-flag {
+  transform: scale(1.1);
+  transition: transform 0.2s ease;
+}
+.apple-dock-item .apple-dock-flag {
+  transition: transform 0.2s ease;
+}
+
+
+/* ═══ Hero Dock Instant CSS Tooltip + Pulsing Active Glow ═══ */
+.apple-dock-item[data-label]:hover::after {
+  content: attr(data-label);
+  position: absolute;
+  bottom: 120%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(2,7,5,0.92);
+  color: #f7df94;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  white-space: nowrap;
+  z-index: 10000;
+  border: 1px solid rgba(212,175,55,0.4);
+  pointer-events: none;
+  opacity: 1;
+}
+.apple-dock-item.active {
+  position: relative;
+}
+.apple-dock-item.active .apple-dock-flag {
+  box-shadow: 0 0 12px rgba(16,185,129,0.6);
+}
+@keyframes activeFlagPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0.4); }
+  50% { box-shadow: 0 0 0 8px rgba(16,185,129,0.2); }
+}
+.apple-dock-item.active::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border: 2px solid rgba(16,185,129,0.45);
+  border-radius: 10px;
+  z-index: -1;
+  animation: activeFlagPulse 2s ease-in-out infinite;
 }

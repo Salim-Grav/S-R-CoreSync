@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="900" height="600">
+  <!-- United Kingdom Union Jack: accurate with full St George's cross + diagonal crosses -->
+  <rect width="900" height="600" fill="#012169"/>
+  <!-- St Andrew's Saltire: white diagonal (fimbriation for Patrick's cross) -->
+  <path d="M0 0L900 600M900 0L0 600" stroke="#FFFFFF" stroke-width="60" stroke-linecap="round"/>
+  <!-- St Patrick's Saltire: red diagonal offset -->
+  <path d="M135 0l765 600M765 0l135 600M0 0l135 600M135 600l765-600" stroke="#C8102E" stroke-width="30" stroke-linecap="round" fill="none"/>
+  <!-- St George's Cross: thick red vertical+horizontal with white fimbriation -->
+  <path d="M450 0v600M0 300h900" stroke="#FFFFFF" stroke-width="60" stroke-linecap="round"/>
+  <path d="M450 0v600M0 300h900" stroke="#C8102E" stroke-width="30" stroke-linecap="round"/>
+</svg>
