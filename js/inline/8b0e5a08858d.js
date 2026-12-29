@@ -1,5 +1,5 @@
 
-        // Sovereign Markets Data with Geopolitical & Corporate Entities Precision
+        // Sovereign Markets Data — 3 active hubs only (nl, ar/syria, en/uk)
         const MARKETS = [
             {
                 id: 'nl',
@@ -16,144 +16,18 @@
                 types: ['B.V. (ذ.م.م هولندية)', 'N.V. (مساهمة عامة)', 'V.O.F (شراكة تجارية)', 'Eenmanszaak (مؤسسة فردية)']
             },
             {
-                id: 'iq',
-                name: 'جمهورية العراق',
-                city: 'بغداد',
-                flag: '🇮🇶',
+                id: 'sy',
+                name: 'الجمهورية العربية السورية',
+                city: 'دمشق',
+                flag: '🇸🇾',
                 code: 'ar',
-                lang: 'العربية (اللغة الأم والرسمية الأولى)',
-                cur: 'IQD (دينار عراقي)',
-                vat: 'لا VAT شامل (ضرائب مبيعات وجمركية)',
-                lat: 33.31,
-                lon: 44.36,
-                billing: 'Non-EU Direct Sovereign Invoice',
-                types: ['ش.م.م (شركة ذات مسؤولية محدودة)', 'ش.م.خ (شركة مساهمة خاصة)', 'مشروع فردي (SPC)', 'فرع شركة أجنبية مسجل']
-            },
-            {
-                id: 'ckb',
-                name: 'إقليم كردستان العراق',
-                city: 'أربيل (Hewlêr)',
-                flag: '☀️',
-                code: 'ckb',
-                lang: 'کوردیی ناوەندی (السورانية - ckb)',
-                cur: 'IQD (دينار عراقي)',
-                vat: '0% معفاة إقليمياً',
-                lat: 36.19,
-                lon: 44.01,
-                billing: 'KRG Registered Sovereign Invoicing',
-                types: ['KRG LLC (کۆمپانیای سنووردار)', 'KRG JSC (کۆمپانیای پشکدار)', 'فرع إقليم كردستان (KRG Branch)']
-            },
-            {
-                id: 'ku',
-                name: 'اللغة الكردية (الكرمانجية)',
-                city: 'القامشلي / دياربكر',
-                flag: '🌐',
-                code: 'ku',
-                lang: 'Kurmancî (بالحرف اللاتيني - ku)',
-                cur: 'SYP / TRY',
-                vat: '0% معفاة',
-                lat: 37.05,
-                lon: 41.22,
-                billing: 'Regional Cross-Border Sovereign Support',
-                types: ['SARL (شمال شرق سوريا)', 'Ltd. Şti. (جنوب شرق تركيا)', 'LLC (دهوك)']
-            },
-            {
-                id: 'de',
-                name: 'ألمانيا',
-                city: 'برلين',
-                flag: '🇩🇪',
-                code: 'de',
-                lang: 'Deutsch',
-                cur: 'EUR',
-                vat: '19% MwSt',
-                lat: 52.52,
-                lon: 13.40,
-                billing: 'EU B2B Reverse Charge',
-                types: ['GmbH (ذ.م.م ألمانية)', 'AG (مساهمة كبرى)', 'UG (ريادة أعمال)']
-            },
-            {
-                id: 'fr',
-                name: 'فرنسا',
-                city: 'باريس',
-                flag: '🇫🇷',
-                code: 'fr',
-                lang: 'Français',
-                cur: 'EUR',
-                vat: '20% TVA',
-                lat: 48.85,
-                lon: 2.35,
-                billing: 'EU B2B Reverse Charge',
-                types: ['SAS (مساهمة مبسطة)', 'SARL (ذ.م.م فرنسية)', 'SA (مساهمة عامة)']
-            },
-            {
-                id: 'sa',
-                name: 'المملكة العربية السعودية',
-                city: 'الرياض',
-                flag: '🇸🇦',
-                code: 'ar',
-                lang: 'العربية (السعودية)',
-                cur: 'SAR',
-                vat: '15% VAT',
-                lat: 24.71,
-                lon: 46.67,
-                billing: 'Non-EU Direct Sovereign Invoice',
-                types: ['شركة ذات مسؤولية محدودة (LLC)', 'شركة مساهمة مقفلة (JSC)', 'شركة الشخص الواحد']
-            },
-            {
-                id: 'ae',
-                name: 'الإمارات العربية المتحدة',
-                city: 'دبي',
-                flag: '🇦🇪',
-                code: 'ar',
-                lang: 'العربية (الإمارات)',
-                cur: 'AED',
-                vat: '5% VAT',
-                lat: 25.20,
-                lon: 55.27,
-                billing: 'Non-EU Direct Sovereign Invoice',
-                types: ['LLC (ذ.م.م)', 'FZCO (منطقة حرة)', 'Holding (قابضة)']
-            },
-            {
-                id: 'tr',
-                name: 'تركيا',
-                city: 'إسطنبول',
-                flag: '🇹🇷',
-                code: 'tr',
-                lang: 'Türkçe',
-                cur: 'TRY',
-                vat: '20% KDV',
-                lat: 41.01,
-                lon: 28.98,
-                billing: 'Non-EU Export Invoicing',
-                types: ['Ltd. Şti. (شركة محدودة)', 'A.Ş. (شركة مساهمة)']
-            },
-            {
-                id: 'es',
-                name: 'إسبانيا',
-                city: 'مدريد',
-                flag: '🇪🇸',
-                code: 'es',
-                lang: 'Español',
-                cur: 'EUR',
-                vat: '21% IVA',
-                lat: 40.41,
-                lon: -3.70,
-                billing: 'EU B2B Reverse Charge',
-                types: ['S.L. (ذ.م.م إسبانية)', 'S.A. (شركة مساهمة)']
-            },
-            {
-                id: 'it',
-                name: 'إيطاليا',
-                city: 'روما',
-                flag: '🇮🇹',
-                code: 'it',
-                lang: 'Italiano',
-                cur: 'EUR',
-                vat: '22% IVA',
-                lat: 41.90,
-                lon: 12.49,
-                billing: 'EU B2B Reverse Charge',
-                types: ['S.r.l. (ذ.م.م إيطالية)', 'S.p.A. (مساهمة)']
+                lang: 'العربية (اللغة الرسمية)',
+                cur: 'SYP (الليرة السورية)',
+                vat: 'لا VAT مطبق (ضريبة المبيعات العامة)',
+                lat: 33.51,
+                lon: 36.3,
+                billing: 'Direct Commercial Invoice',
+                types: ['شركة ذات مسؤولية محدودة (LLC)', 'شركة مساهمة عامة (PJSC)', 'مؤسسة فردية (Sole Proprietorship)', 'فرع شركة أجنبية']
             },
             {
                 id: 'gb',
@@ -172,7 +46,7 @@
         ];
 
         let activeOption = 1;
-        let selectedMarket = MARKETS[1]; // Default to Iraq
+        let selectedMarket = MARKETS[0]; // Default to Netherlands (HQ)
         const AMS_COORDS = { lat: 52.37, lon: 4.90 };
         const VB_W = 1000, VB_H = 560, LAT_TOP = 78, LAT_BOTTOM = -58;
 
@@ -355,6 +229,6 @@
             initMap();
             setStudioOption(1);
             // Default select Iraq
-            handlePinClick('iq');
+            handlePinClick('nl');
         });
     

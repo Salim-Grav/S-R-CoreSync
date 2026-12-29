@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="900" height="600">
+  <!-- Syria flag: Green / White / Black horizontal stripes, 3 large bold red five-pointed stars -->
+  <rect x="0" y="0" width="900" height="200" fill="#007A3D"/>
+  <rect x="0" y="200" width="900" height="200" fill="#FFFFFF"/>
+  <rect x="0" y="400" width="900" height="200" fill="#000000"/>
+  <!-- 3 large bold red five-pointed stars centered horizontally on white stripe -->
+  <g fill="#CE1126">
+    <polygon points="450,250 465,300 490,300 470,320 480,350 450,330 420,350 430,320 410,300 435,300"/>
+    <polygon points="337,250 352,300 377,300 357,320 367,350 337,330 307,350 317,320 297,300 322,300"/>
+    <polygon points="562,250 577,300 602,300 582,320 592,350 562,330 532,350 542,320 522,300 547,300"/>
+  </g>
+</svg>

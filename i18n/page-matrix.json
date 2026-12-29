@@ -1,11 +1,8 @@
 {
   "default": "ar",
   "tiers": {
-    "portal": ["ar", "en", "nl", "de", "fr"],
-    "core": [
-      "bg", "ckb", "cs", "da", "el", "es", "et", "fi", "ga", "hr", "hu",
-      "it", "ku", "lt", "lv", "mt", "no", "pl", "pt", "ro", "sk", "sl", "sv", "tr"
-    ]
+    "portal": ["ar", "en", "nl"],
+    "core": []
   },
   "pages": [
     {

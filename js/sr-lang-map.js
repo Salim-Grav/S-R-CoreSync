@@ -17,614 +17,69 @@
   var MARKETS = [
   {
     "code": "nl",
-    "country": "هولندا (المقر الرئيسي)",
-    "city": "أمستردام",
-    "flag": "🇳🇱",
-    "lang": "Nederlands",
-    "cur": "EUR",
-    "vat": "21% BTW",
-    "billing": "المقر السيادي (KvK / BTW-nummer)",
+    "country": { "ar": "هولندا (المقر الرئيسي)", "en": "Netherlands (Headquarters)", "nl": "Nederland (Hoofdkantoor)" },
+    "city": { "ar": "أمستردام", "en": "Amsterdam", "nl": "Amsterdam" },
+    "flag": "\uD83C\uDDF3\uD83C\uDDF1",
+    "lang": { "ar": "الهولندية", "en": "Dutch", "nl": "Nederlands" },
+    "cur": { "ar": "اليورو (EUR)", "en": "Euro (EUR)", "nl": "Euro (EUR)" },
+    "vat": { "ar": "BTW: 21% \u00b7 9% \u00b7 0% (EU/Export)", "en": "VAT: 21% \u00b7 9% \u00b7 0% (EU/Export)", "nl": "BTW: 21% \u00b7 9% \u00b7 0% (EU/Export)" },
+    "billing": { "ar": "المقر السيادي (KvK / BTW-nummer)", "en": "Sovereign HQ (KvK / VAT number)", "nl": "Souverien hoofdkantoor (KvK / BTW-nummer)" },
     "types": [
-      "B.V. (ذ.م.م هولندية)",
-      "N.V. (مساهمة عامة)",
-      "V.O.F (شراكة تجارية)",
-      "Eenmanszaak (مؤسسة فردية)"
+      { "ar": "B.V. (ضريبة الأرباح 19%\u201325.8%)", "en": "B.V. (Corp Tax 19%\u201325.8%)", "nl": "B.V. (VPB 19%\u201325.8%)" },
+      { "ar": "N.V. (ضريبة الأرباح 19%\u201325.8%)", "en": "N.V. (Corp Tax 19%\u201325.8%)", "nl": "N.V. (VPB 19%\u201325.8%)" },
+      { "ar": " Eenmanszaak (ضريبة الدخل Box 1)", "en": "Eenmanszaak (Box 1 Income Tax)", "nl": "Eenmanszaak (Box 1 Inkomstenbelasting)" },
+      { "ar": "V.O.F. (ضريبة الدخل Box 1)", "en": "V.O.F. (Box 1 Income Tax)", "nl": "V.O.F. (Box 1 Inkomstenbelasting)" }
     ],
+    "tooltip": { "ar": "التمرير فوق هولندا للكشف عن بطاقة الكيانات والضرائب والتوقيت الحي.", "en": "Hover over Netherlands to reveal entity, tax and live clock card.", "nl": "Hover over Nederland om entiteit-, belasting- en live-klokkaart te tonen." },
+    "disclaimer": { "ar": "بيانات إرشادية \u2014 تخضع للتحديثات الضريبية الرسمية.", "en": "Indicative reference \u2014 subject to official tax regulations.", "nl": "Indicatieve referentie \u2014 onder voorbehoud van officiële belastingregels." },
     "lat": 52.37,
     "lon": 4.9
   },
   {
     "code": "ar",
-    "country": "جمهورية العراق (دولة سيادية مستقلة)",
-    "city": "العاصمة بغداد",
-    "flag": "🇮🇶",
-    "lang": "العربية (اللغة الأم والرسمية الأولى)",
-    "cur": "IQD (الدينار العراقي)",
-    "vat": "معفاة من ضريبة القيمة المضافة (ضرائب نوعية مباشرة)",
-    "billing": "Direct Sovereign Commercial Invoice",
+    "country": { "ar": "الجمهورية العربية السورية", "en": "Syrian Arab Republic", "nl": "Syrische Arabische Republiek" },
+    "city": { "ar": "دمشق", "en": "Damascus", "nl": "Damascus" },
+    "flag": "\uD83C\uDDF8\uD83C\uDDFE",
+    "lang": { "ar": "العربية", "en": "Arabic", "nl": "Arabisch" },
+    "cur": { "ar": "الليرة السورية (SYP)", "en": "Syrian Pound (SYP)", "nl": "Syrische pond (SYP)" },
+    "vat": { "ar": "لا يوجد VAT موحد \u00b7 رسم إنفاق استهلاكي", "en": "No unified VAT \u00b7 Sector Consumption Tax", "nl": "Geen uniforme btw \u00b7 Verbruiksbelasting" },
+    "billing": { "ar": "Direct Commercial Invoice", "en": "Direct Commercial Invoice", "nl": "Directe Commerciële Factuur" },
     "types": [
-      "ش.م.م (شركة ذات مسؤولية محدودة - LLC)",
-      "ش.م.خ (شركة مساهمة خاصة - JSC)",
-      "مشروع فردي (Sole Proprietorship - SPC)",
-      "فرع شركة أجنبية مسجل رسمياً"
+      { "ar": "LLC / ذ.م.م (ضريبة أرباح تصاعدية)", "en": "LLC / Limited (Progressive Profit Tax)", "nl": "LLC / Besloten Vennootschap (Progressieve Winstbelasting)" },
+      { "ar": "PJSC / مساهمة (ضريبة شركات)", "en": "PJSC / Public Joint Stock Company (Corporate Tax)", "nl": "NV / Naamloze Vennootschap (Vennootschapsbelasting)" },
+      { "ar": "مؤسسة فردية (دخل مقطوع / تصاعدي)", "en": "Sole Proprietorship (Flat / Progressive Income Tax)", "nl": "Eenmanszaak (Vlakke / Progressieve Inkomstenbelasting)" },
+      { "ar": "فرع أجنبي (أرباح / اقتطاع)", "en": "Foreign Branch (Profits / Withholding)", "nl": "Buitenlandse Vestiging (Winsten / Inhouding)" }
     ],
-    "lat": 33.31,
-    "lon": 44.36
-  },
-  {
-    "code": "ckb",
-    "country": "إقليم كردستان العراق (إقليم دستوري فيدرالي)",
-    "city": "أربيل (Hewlêr)",
-    "flag": "☀️",
-    "lang": "کوردیی ناوەندی (السورانية - ckb)",
-    "cur": "IQD (الدينار العراقي)",
-    "vat": "0% معفاة إقليمياً (ضرائب محلية)",
-    "billing": "KRG Sovereign Regional Invoice",
-    "types": [
-      "KRG LLC (کۆمپانیای سنووردار)",
-      "KRG JSC (کۆمپانیای پشکدار)",
-      "فرع إقليم كردستان (KRG Branch)",
-      "نووسینگەی نوێنەرایەتی (مكتب تمثيل تجاري)"
-    ],
-    "lat": 36.19,
-    "lon": 44.01
-  },
-  {
-    "code": "ku",
-    "country": "النطاق الكردي الكرمانجي (شمال شرق سوريا + جنوب شرق تركيا + دهوك)",
-    "city": "القامشلي — دهوك — ديار بكر — ماردين",
-    "flag": "🌐",
-    "lang": "Kurmancî (بالحرف اللاتيني - ku)",
-    "cur": "USD / TRY / SYP",
-    "vat": "0% إقليمية / 20% KDV",
-    "billing": "Cross-Border Sovereign Invoice",
-    "types": [
-      "SARL (شمال وشرق سوريا)",
-      "SAL (مؤسسات وشركات مساهمة)",
-      "Ltd. Şti. (جنوب شرق تركيا المحاذي لسوريا والعراق)",
-      "LLC (دهوك - إقليم كردستان)"
-    ],
-    "lat": 37.05,
-    "lon": 41.22
-  },
-  {
-    "code": "ar",
-    "country": "المملكة العربية السعودية",
-    "city": "الرياض",
-    "flag": "🇸🇦",
-    "lang": "العربية (المملكة العربية السعودية)",
-    "cur": "SAR (ريال سعودي)",
-    "vat": "15% ضريبة القيمة المضافة",
-    "billing": "ZATCA / فاتورة ضريبية إلكترونية",
-    "types": [
-      "شركة ذات مسؤولية محدودة (LLC)",
-      "شركة مساهمة مقفلة (CJSC)",
-      "فرع شركة خليجية / أجنبية",
-      "مؤسسة فردية"
-    ],
-    "lat": 24.71,
-    "lon": 46.67
-  },
-  {
-    "code": "ar",
-    "country": "الإمارات العربية المتحدة",
-    "city": "دبي — أبوظبي",
-    "flag": "🇦🇪",
-    "lang": "العربية (الإمارات)",
-    "cur": "AED (درهم إماراتي)",
-    "vat": "5% VAT + 9% ضريبة شركات",
-    "billing": "Federal Tax Authority (FTA e-Invoice)",
-    "types": [
-      "Free Zone Entity (FZ-LLC)",
-      "Mainland LLC (بر رئيسي)",
-      "Offshore Company (أوفشور)",
-      "Branch of Foreign Co."
-    ],
-    "lat": 25.2,
-    "lon": 55.27
-  },
-  {
-    "code": "de",
-    "country": "ألمانيا",
-    "city": "برلين — فرانكفورت",
-    "flag": "🇩🇪",
-    "lang": "Deutsch",
-    "cur": "EUR",
-    "vat": "19% MwSt.",
-    "billing": "EU Reverse Charge B2B (USt-IdNr.)",
-    "types": [
-      "GmbH (مسؤولية محدودة)",
-      "UG (haftungsbeschränkt)",
-      "AG (مساهمة)",
-      "GmbH & Co. KG (توصية بسيطة)"
-    ],
-    "lat": 52.52,
-    "lon": 13.4
-  },
-  {
-    "code": "fr",
-    "country": "فرنسا",
-    "city": "باريس",
-    "flag": "🇫🇷",
-    "lang": "Français",
-    "cur": "EUR",
-    "vat": "20% TVA",
-    "billing": "EU Reverse Charge B2B (Numéro TVA)",
-    "types": [
-      "SAS (مساهمة مبسطة)",
-      "SARL (مسؤولية محدودة)",
-      "SA (مساهمة كلاسيكية)",
-      "Micro-entreprise (مؤسسة ذاتية)"
-    ],
-    "lat": 48.85,
-    "lon": 2.35
-  },
-  {
-    "code": "tr",
-    "country": "الجمهورية التركية",
-    "city": "إسطنبول — أنقرة",
-    "flag": "🇹🇷",
-    "lang": "Türkçe",
-    "cur": "TRY (ليرة تركية)",
-    "vat": "20% KDV",
-    "billing": "GIB E-Fatura / Non-EU Standard",
-    "types": [
-      "Limited Şirket (Ltd. Şti.)",
-      "Anonim Şirket (A.Ş.)",
-      "Serbest Bölge (منطقة حرة)",
-      "İrtibat Bürosu (مكتب تمثيل)"
-    ],
-    "lat": 41.0,
-    "lon": 28.97
-  },
-  {
-    "code": "es",
-    "country": "إسبانيا",
-    "city": "مدريد — برشلونة",
-    "flag": "🇪🇸",
-    "lang": "Español",
-    "cur": "EUR",
-    "vat": "21% IVA",
-    "billing": "EU Reverse Charge B2B (NIF-IVA)",
-    "types": [
-      "S.L. (Sociedad Limitada)",
-      "S.A. (Sociedad Anónima)",
-      "Autónomo (عمل حر)",
-      "Sucursal (فرع أجنبي)"
-    ],
-    "lat": 40.41,
-    "lon": -3.7
-  },
-  {
-    "code": "it",
-    "country": "إيطاليا",
-    "city": "روما — ميلانو",
-    "flag": "🇮🇹",
-    "lang": "Italiano",
-    "cur": "EUR",
-    "vat": "22% IVA",
-    "billing": "EU Reverse Charge B2B (Partita IVA / SDI)",
-    "types": [
-      "S.r.l. (مسؤولية محدودة)",
-      "S.p.A. (مساهمة عامة)",
-      "S.r.l.s. (مبسطة)",
-      "Ditta Individuale (فردية)"
-    ],
-    "lat": 41.9,
-    "lon": 12.49
+    "tooltip": { "ar": "التمرير فوق سوريا للكشف عن بطاقة الكيانات والضرائب والتوقيت الحي.", "en": "Hover over Syria to reveal entity, tax and live clock card.", "nl": "Hover over Syrië om entiteit-, belasting- en live-klokkaart te tonen." },
+    "disclaimer": { "ar": "بيانات إرشادية \u2014 تخضع للتحديثات الضريبية الرسمية.", "en": "Indicative reference \u2014 subject to official tax regulations.", "nl": "Indicatieve referentie \u2014 onder voorbehoud van officiële belastingregels." },
+    "lat": 33.51,
+    "lon": 36.3
   },
   {
     "code": "en",
-    "country": "المملكة المتحدة",
-    "city": "لندن",
-    "flag": "🇬🇧",
-    "lang": "English (UK)",
-    "cur": "GBP (جنيه إسترليني)",
-    "vat": "20% VAT",
-    "billing": "HMRC / UK-VAT Digital Tax System",
+    "country": { "ar": "المملكة المتحدة", "en": "United Kingdom", "nl": "Verenigd Koninkrijk" },
+    "city": { "ar": "لندن", "en": "London", "nl": "Londen" },
+    "flag": "\uD83C\uDDEC\uD83C\uDDE7",
+    "lang": { "ar": "الإنجليزية", "en": "English", "nl": "Engels" },
+    "cur": { "ar": "الجنيه الإسترليني (GBP)", "en": "Pound Sterling (GBP)", "nl": "Britse pond (GBP)" },
+    "vat": { "ar": "VAT: 20% \u00b7 5% \u00b7 0%", "en": "VAT: 20% \u00b7 5% \u00b7 0%", "nl": "BTW: 20% \u00b7 5% \u00b7 0%" },
+    "billing": { "ar": "HMRC / UK-VAT Digital Tax System", "en": "HMRC / UK-VAT Digital Tax System", "nl": "HMRC / UK-VAT Digitaal Belastingsysteem" },
     "types": [
-      "Private Limited Company (Ltd)",
-      "Public Limited Company (PLC)",
-      "Limited Liability Partnership (LLP)",
-      "Sole Trader"
+      { "ar": "Private Ltd (ضريبة الشركات 19%\u201325%)", "en": "Private Ltd (Corp Tax 19%\u201325%)", "nl": "Privé BV (Vennootschapsbelasting 19%\u201325%)" },
+      { "ar": "Public PLC (ضريبة الشركات 19%\u201325%)", "en": "Public PLC (Corp Tax 19%\u201325%)", "nl": "Publieke NV (Vennootschapsbelasting 19%\u201325%)" },
+      { "ar": "LLP (ضريبة الدخل 20%\u201345%)", "en": "LLP (Income Tax 20%\u201345%)", "nl": "VOF / LLP (Inkomstenbelasting 20%\u201345%)" },
+      { "ar": "Sole Trader (ضريبة الدخل 20%\u201345%)", "en": "Sole Trader (Income Tax 20%\u201345%)", "nl": "Eenmanszaak (Inkomstenbelasting 20%\u201345%)" }
     ],
+    "tooltip": { "ar": "التمرير فوق المملكة المتحدة للكشف عن بطاقة الكيانات والضرائب والتوقيت الحي.", "en": "Hover over United Kingdom to reveal entity, tax and live clock card.", "nl": "Hover over Verenigd Koninkrijk om entiteit-, belasting- en live-klokkaart te tonen." },
+    "disclaimer": { "ar": "بيانات إرشادية \u2014 تخضع للتحديثات الضريبية الرسمية.", "en": "Indicative reference \u2014 subject to official tax regulations.", "nl": "Indicatieve referentie \u2014 onder voorbehoud van officiële belastingregels." },
     "lat": 51.5,
     "lon": -0.12
-  },
-  {
-    "code": "en",
-    "country": "الولايات المتحدة",
-    "city": "نيويورك — ديلاوير",
-    "flag": "🇺🇸",
-    "lang": "English (US)",
-    "cur": "USD ($)",
-    "vat": "0% State Sales Tax (Export)",
-    "billing": "W-8BEN-E / Sovereign US Entity",
-    "types": [
-      "Delaware LLC",
-      "C-Corporation",
-      "S-Corporation",
-      "LLP"
-    ],
-    "lat": 40.71,
-    "lon": -74.01
-  },
-  {
-    "code": "en",
-    "country": "كندا",
-    "city": "تورونتو",
-    "flag": "🇨🇦",
-    "lang": "English (CA)",
-    "cur": "CAD",
-    "vat": "13% HST",
-    "billing": "CRA Direct Invoicing",
-    "types": [
-      "Federal Corporation",
-      "Provincial LLC / Corp",
-      "General Partnership"
-    ],
-    "lat": 43.65,
-    "lon": -79.38
-  },
-  {
-    "code": "en",
-    "country": "أستراليا",
-    "city": "سيدني",
-    "flag": "🇦🇺",
-    "lang": "English (AU)",
-    "cur": "AUD",
-    "vat": "10% GST",
-    "billing": "ATO Invoicing System",
-    "types": [
-      "Pty Ltd (Proprietary Limited)",
-      "Public Co Limited by Shares",
-      "Sole Trader"
-    ],
-    "lat": -33.87,
-    "lon": 151.21
-  },
-  {
-    "code": "en",
-    "country": "سنغافورة",
-    "city": "سنغافورة",
-    "flag": "🇸🇬",
-    "lang": "English (SG)",
-    "cur": "SGD",
-    "vat": "9% GST",
-    "billing": "IRAS Digital E-Invoicing",
-    "types": [
-      "Private Limited Company (Pte. Ltd.)",
-      "Exempt Private Company",
-      "Branch Office"
-    ],
-    "lat": 1.35,
-    "lon": 103.82
-  },
-  {
-    "code": "pt",
-    "country": "البرتغال",
-    "city": "لشبونة",
-    "flag": "🇵🇹",
-    "lang": "Português",
-    "cur": "EUR",
-    "vat": "23% IVA",
-    "billing": "EU Reverse Charge B2B (NIF)",
-    "types": [
-      "Lda (Sociedade por Quotas)",
-      "S.A. (Sociedade Anónima)",
-      "Unipessoal Lda"
-    ],
-    "lat": 38.72,
-    "lon": -9.13
-  },
-  {
-    "code": "ga",
-    "country": "أيرلندا",
-    "city": "دبلن",
-    "flag": "🇮🇪",
-    "lang": "Gaeilge",
-    "cur": "EUR",
-    "vat": "23% VAT",
-    "billing": "EU Reverse Charge B2B (IE-VAT)",
-    "types": [
-      "LTD (Private Company Limited by Shares)",
-      "DAC",
-      "PLC"
-    ],
-    "lat": 53.33,
-    "lon": -6.25
-  },
-  {
-    "code": "da",
-    "country": "الدنمارك",
-    "city": "كوبنهاغن",
-    "flag": "🇩🇰",
-    "lang": "Dansk",
-    "cur": "DKK",
-    "vat": "25% Moms",
-    "billing": "EU Reverse Charge B2B (CVR)",
-    "types": [
-      "ApS (Anpartsselskab)",
-      "A/S (Aktieselskab)",
-      "Enkeltmandsvirksomhed"
-    ],
-    "lat": 55.67,
-    "lon": 12.56
-  },
-  {
-    "code": "no",
-    "country": "النرويج",
-    "city": "أوسلو",
-    "flag": "🇳🇴",
-    "lang": "Norsk",
-    "cur": "NOK",
-    "vat": "25% MVA",
-    "billing": "Non-EU Direct Sovereign Invoice",
-    "types": [
-      "AS (Aksjeselskap)",
-      "ASA (Allmennaksjeselskap)",
-      "ENK (Enkeltpersonforetak)"
-    ],
-    "lat": 59.91,
-    "lon": 10.75
-  },
-  {
-    "code": "sv",
-    "country": "السويد",
-    "city": "ستوكهولم",
-    "flag": "🇸🇪",
-    "lang": "Svenska",
-    "cur": "SEK",
-    "vat": "25% Moms",
-    "billing": "EU Reverse Charge B2B (Org.nr)",
-    "types": [
-      "AB (Aktiebolag)",
-      "Publikt Aktiebolag",
-      "Enskild Firma"
-    ],
-    "lat": 59.33,
-    "lon": 18.06
-  },
-  {
-    "code": "fi",
-    "country": "فنلندا",
-    "city": "هلسنكي",
-    "flag": "🇫🇮",
-    "lang": "Suomi",
-    "cur": "EUR",
-    "vat": "25.5% ALV",
-    "billing": "EU Reverse Charge B2B (Y-tunnus)",
-    "types": [
-      "Oy (Osakeyhtiö)",
-      "Oyj (Julkinen osakeyhtiö)",
-      "Toiminimi"
-    ],
-    "lat": 60.17,
-    "lon": 24.94
-  },
-  {
-    "code": "et",
-    "country": "إستونيا",
-    "city": "تالين",
-    "flag": "🇪🇪",
-    "lang": "Eesti",
-    "cur": "EUR",
-    "vat": "22% KM",
-    "billing": "EU Reverse Charge (e-Residency Ready)",
-    "types": [
-      "OÜ (Osaühing - e-Residency)",
-      "AS (Aktsiaselts)",
-      "FIE"
-    ],
-    "lat": 59.43,
-    "lon": 24.75
-  },
-  {
-    "code": "lv",
-    "country": "لاتفيا",
-    "city": "ريغا",
-    "flag": "🇱🇻",
-    "lang": "Latviešu",
-    "cur": "EUR",
-    "vat": "21% PVN",
-    "billing": "EU Reverse Charge B2B",
-    "types": [
-      "SIA (Sabiedrība ar ierobežotu atbildību)",
-      "AS (Akciju sabiedrība)"
-    ],
-    "lat": 56.95,
-    "lon": 24.1
-  },
-  {
-    "code": "lt",
-    "country": "ليتوانيا",
-    "city": "فيلنيوس",
-    "flag": "🇱🇹",
-    "lang": "Lietuvių",
-    "cur": "EUR",
-    "vat": "21% PVM",
-    "billing": "EU Reverse Charge B2B",
-    "types": [
-      "UAB (Uždaroji akcinė bendrovė)",
-      "AB (Akcinė bendrovė)",
-      "MB (Mažoji bendrija)"
-    ],
-    "lat": 54.68,
-    "lon": 25.28
-  },
-  {
-    "code": "pl",
-    "country": "بولندا",
-    "city": "وارسو",
-    "flag": "🇵🇱",
-    "lang": "Polski",
-    "cur": "PLN",
-    "vat": "23% VAT",
-    "billing": "EU Reverse Charge B2B (NIP)",
-    "types": [
-      "Sp. z o.o. (Spółka z o.o.)",
-      "S.A. (Spółka Akcyjna)",
-      "Prosta Spółka Akcyjna (P.S.A.)"
-    ],
-    "lat": 52.23,
-    "lon": 21.01
-  },
-  {
-    "code": "cs",
-    "country": "التشيك",
-    "city": "براغ",
-    "flag": "🇨🇿",
-    "lang": "Čeština",
-    "cur": "CZK",
-    "vat": "21% DPH",
-    "billing": "EU Reverse Charge B2B (DIČ)",
-    "types": [
-      "s.r.o. (Společnost s r.o.)",
-      "a.s. (Akciová společnost)",
-      "OSVČ"
-    ],
-    "lat": 50.08,
-    "lon": 14.43
-  },
-  {
-    "code": "sk",
-    "country": "سلوفاكيا",
-    "city": "براتيسلافا",
-    "flag": "🇸🇰",
-    "lang": "Slovenčina",
-    "cur": "EUR",
-    "vat": "23% DPH",
-    "billing": "EU Reverse Charge B2B (IČ DPH)",
-    "types": [
-      "s.r.o. (Spoločnosť s r.o.)",
-      "a.s. (Akciová spoločnosť)",
-      "Živnosť"
-    ],
-    "lat": 48.14,
-    "lon": 17.1
-  },
-  {
-    "code": "hu",
-    "country": "المجر",
-    "city": "بودابست",
-    "flag": "🇭🇺",
-    "lang": "Magyar",
-    "cur": "HUF",
-    "vat": "27% ÁFA",
-    "billing": "EU Reverse Charge B2B (Adószám)",
-    "types": [
-      "Kft. (Korlátolt felelősségű társaság)",
-      "Zrt. (Részvénytársaság)",
-      "Bt."
-    ],
-    "lat": 47.49,
-    "lon": 19.04
-  },
-  {
-    "code": "ro",
-    "country": "رومانيا",
-    "city": "بوخارست",
-    "flag": "🇷🇴",
-    "lang": "Română",
-    "cur": "RON",
-    "vat": "21% TVA",
-    "billing": "EU Reverse Charge B2B (CIF/CUI)",
-    "types": [
-      "S.R.L. (Societate cu Răspundere Limitată)",
-      "S.A. (Societate pe Acțiuni)",
-      "PFA"
-    ],
-    "lat": 44.43,
-    "lon": 26.1
-  },
-  {
-    "code": "bg",
-    "country": "بلغاريا",
-    "city": "صوفيا",
-    "flag": "🇧🇬",
-    "lang": "Български",
-    "cur": "BGN",
-    "vat": "20% ДДС",
-    "billing": "EU Reverse Charge B2B (EIK)",
-    "types": [
-      "OOD / EOOD (ООД / ЕООД)",
-      "AD (АД - Акционерно дружество)"
-    ],
-    "lat": 42.69,
-    "lon": 23.32
-  },
-  {
-    "code": "hr",
-    "country": "كرواتيا",
-    "city": "زغرب",
-    "flag": "🇭🇷",
-    "lang": "Hrvatski",
-    "cur": "EUR",
-    "vat": "25% PDV",
-    "billing": "EU Reverse Charge B2B (OIB)",
-    "types": [
-      "d.o.o. (Društvo s o.o.)",
-      "j.d.o.o. (Jednostavno d.o.o.)",
-      "d.d."
-    ],
-    "lat": 45.81,
-    "lon": 15.98
-  },
-  {
-    "code": "sl",
-    "country": "سلوفينيا",
-    "city": "ليوبليانا",
-    "flag": "🇸🇮",
-    "lang": "Slovenščina",
-    "cur": "EUR",
-    "vat": "22% DDV",
-    "billing": "EU Reverse Charge B2B (ID za DDV)",
-    "types": [
-      "d.o.o. (Družba z o.o.)",
-      "d.d. (Delniška družba)",
-      "s.p."
-    ],
-    "lat": 46.05,
-    "lon": 14.5
-  },
-  {
-    "code": "el",
-    "country": "اليونان",
-    "city": "أثينا",
-    "flag": "🇬🇷",
-    "lang": "Ελληνικά",
-    "cur": "EUR",
-    "vat": "24% ΦΠΑ",
-    "billing": "EU Reverse Charge B2B (ΑΦΜ)",
-    "types": [
-      "I.K.E. (Ι.Κ.Ε. - Private Company)",
-      "E.P.E. (Ε.Π.Ε. - LLC)",
-      "A.E. (Α.Ε. - S.A.)"
-    ],
-    "lat": 37.98,
-    "lon": 23.72
-  },
-  {
-    "code": "mt",
-    "country": "مالطا",
-    "city": "فاليتا",
-    "flag": "🇲🇹",
-    "lang": "Malti",
-    "cur": "EUR",
-    "vat": "18% VAT",
-    "billing": "EU Reverse Charge B2B (MT-VAT)",
-    "types": [
-      "Private Limited Liability Company (Ltd)",
-      "Public Limited Company (Plc)",
-      "Holding Co."
-    ],
-    "lat": 35.89,
-    "lon": 14.51
   }
 ];
+;
 
   // Only languages that actually ship a published portal belong on the map.
-  var PUBLISHED_MARKET_CODES = ['ar', 'en', 'nl', 'de', 'tr'];
+  var PUBLISHED_MARKET_CODES = ['ar', 'nl', 'en'];
   MARKETS = MARKETS.filter(function (m) { return PUBLISHED_MARKET_CODES.indexOf(m.code) !== -1; });
   // Keep exactly one entry per locale code (dedupe ar×3, en×5, etc.) so the map shows exactly 5 languages.
   var _seenCodes = {};
@@ -653,6 +108,73 @@
   var BASE = (document.currentScript && document.currentScript.src)
     ? document.currentScript.src.replace(/js\/sr-lang-map\.js.*$/, '') : '';
   var CUR = (document.documentElement.getAttribute('lang') || 'ar').toLowerCase().split('-')[0];
+var T = {
+  ar: {
+    mapTitle: 'خريطة اللغات والأسواق السيادية والكيانات القانونية',
+    mapSubtitle: 'حرك مؤشر الفأرة (Hover) فوق أي دولة لرسم الخط الذهبي فوراً من أمستردام وانبثاق بطاقة الكيانات والضرائب والتوقيت الحي — أو انقر للتحويل المباشر.',
+    viewEMEA: 'أوروبا والشرق الأوسط',
+    viewWorld: 'العالم',
+    hotkeyLabel: 'اختصارات لوحة المفاتيح السيادية',
+    hotkeyHint: 'اختصار الخريطة: <kbd>M</kbd> أو <kbd>L</kbd> · إغلاق: <kbd>Esc</kbd>',
+    searchPlaceholder: 'ابحث عن دولة أو لغة…',
+    closeAria: 'إغلاق',
+    clockHeader: 'التوقيت المحلي الحي المباشر (Live Capital Clock)',
+    amsLabel: 'أمستردام HQ:',
+    langLabel: 'اللغة الرسمية',
+    vatLabel: 'الضريبة / VAT',
+    curLabel: 'العملة المعتمدة',
+    billingLabel: 'نظام الفوترة',
+    entityLabel: 'الكيانات القانونية المعتمدة (Corporate Types):',
+    footerHint: 'التبديل إلى ←',
+    hqBadge: 'المقر الرئيسي',
+    ampmAM: 'ص',
+    ampmPM: 'م'
+  },
+  en: {
+    mapTitle: 'Language & Sovereign Markets Map',
+    mapSubtitle: 'Hover over any country to draw the golden line from Amsterdam and reveal entity, tax and live clock cards — or click to switch locale directly.',
+    viewEMEA: 'Europe & Middle East',
+    viewWorld: 'World',
+    hotkeyLabel: 'Sovereign Keyboard Shortcuts',
+    hotkeyHint: 'Map shortcut: <kbd>M</kbd> or <kbd>L</kbd> · Close: <kbd>Esc</kbd>',
+    searchPlaceholder: 'Search country or language…',
+    closeAria: 'Close',
+    clockHeader: 'Live Capital Clock',
+    amsLabel: 'Amsterdam HQ:',
+    langLabel: 'Official Language',
+    vatLabel: 'VAT / Tax',
+    curLabel: 'Currency',
+    billingLabel: 'Invoicing System',
+    entityLabel: 'Corporate Types:',
+    footerHint: 'Switch to →',
+    hqBadge: 'Headquarters',
+    ampmAM: 'AM',
+    ampmPM: 'PM'
+  },
+  nl: {
+    mapTitle: 'Taal- en soevereine marktenkaart',
+    mapSubtitle: 'Hover over een land om de gouden lijn vanuit Amsterdam te tekenen en entiteit-, belasting- en live-klokkaarten te tonen — of klik om direct te schakelen.',
+    viewEMEA: 'Europa & Midden-Oosten',
+    viewWorld: 'Wereld',
+    hotkeyLabel: 'Souveriene toetsenbordverkortingen',
+    hotkeyHint: 'Kaart sneltoets: <kbd>M</kbd> of <kbd>L</kbd> · Sluiten: <kbd>Esc</kbd>',
+    searchPlaceholder: 'Zoek land of taal…',
+    closeAria: 'Sluiten',
+    clockHeader: 'Live Hoofdstad Klok',
+    amsLabel: 'Amsterdam HQ:',
+    langLabel: 'Officiële taal',
+    vatLabel: 'BTW / Belasting',
+    curLabel: 'Valuta',
+    billingLabel: 'Facturatiesysteem',
+    entityLabel: 'Ondernemingstypen:',
+    footerHint: 'Ga naar →',
+    hqBadge: 'Hoofdkantoor',
+    ampmAM: 'AM',
+    ampmPM: 'PM'
+  }
+};
+
+
   var lastPicked = -1;
 
   function langUrl(code) {
@@ -686,22 +208,22 @@
     wrap.className = 'sr-lm is-on';
     wrap.setAttribute('role', 'dialog');
     wrap.setAttribute('aria-modal', 'true');
-    wrap.setAttribute('aria-label', 'خريطة اللغات والأسواق السيادية والكيانات القانونية');
+    wrap.setAttribute('aria-label', T[CUR].mapTitle);
     wrap.innerHTML =
       '<div class="sr-lm__panel">' +
         '<div class="sr-lm__bar">' +
-          '<div><h2>خريطة اللغات والأسواق السيادية والكيانات القانونية — المعاينة الذكية (Hover HUD Mode)</h2>' +
-          '<p>حرك مؤشر الفأرة (Hover) فوق أي دولة لرسم الخط الذهبي فوراً من أمستردام وانبثاق بطاقة الكيانات والضرائب والتوقيت الحي — أو انقر للتحويل المباشر.</p></div>' +
+          '<div><h2>' + T[CUR].mapTitle + '</h2>' +
+          '<p>' + T[CUR].mapSubtitle + '</p></div>' +
           '<div class="sr-lm__views">' +
-            '<button type="button" data-view="emea" class="is-on">أوروبا والشرق الأوسط</button>' +
-            '<button type="button" data-view="world">العالم</button>' +
+            '<button type="button" data-view="emea" class="is-on">' + T[CUR].viewEMEA + '</button>' +
+            '<button type="button" data-view="world">' + T[CUR].viewWorld + '</button>' +
           '</div>' +
-          '<div class="sr-lm__hotkey-badge" title="اختصارات لوحة المفاتيح السيادية">' +
+          '<div class="sr-lm__hotkey-badge" title="' + T[CUR].hotkeyLabel + '">' +
             '<span class="hotkey-dot">●</span>' +
-            '<span>اختصار الخريطة: <kbd>M</kbd> أو <kbd>L</kbd> · إغلاق: <kbd>Esc</kbd></span>' +
+            '<span>' + T[CUR].hotkeyHint + '</span>' +
           '</div>' +
-          '<label class="sr-lm__search"><input type="search" placeholder="ابحث عن دولة أو لغة…" autocomplete="off"></label>' +
-          '<button type="button" class="sr-lm__close" aria-label="إغلاق">✕</button>' +
+          '<label class="sr-lm__search"><input type="search" placeholder="' + T[CUR].searchPlaceholder + '" autocomplete="off"></label>' +
+          '<button type="button" class="sr-lm__close" aria-label="' + T[CUR].closeAria + '">✕</button>' +
         '</div>' +
         '<div class="sr-lm__body">' +
           '<div class="sr-lm__hud floating-hud-card is-hidden" id="srHoverHud"></div>' +
@@ -710,10 +232,10 @@
               '<path class="sr-lm__land" d="' + WORLD_PATH + '"></path>' +
               '<g class="sr-lm__arcs"></g>' +
               '<g class="sr-lm__gold-arc">' +
-                '<path class="sr-gold-glow" d=""></path>' +
-                '<path class="sr-gold-arc" d=""></path>' +
-                '<circle class="sr-gold-ring" cx="-100" cy="-100" r="8" fill="none" stroke="#f7df94" stroke-width="1.4" opacity="0.9"></circle>' +
-                '<circle class="sr-gold-dot" cx="-100" cy="-100" r="3.6" fill="#fff3c4"></circle>' +
+                '<path class="sr-gold-glow" fill="none" d=""></path>' +
+                '<path class="sr-gold-arc" fill="none" d=""></path>' +
+                '<circle class="sr-gold-ring" cx="0" cy="0" r="8" fill="none" stroke="#f7df94" stroke-width="1.4" opacity="0.9"></circle>' +
+                                '<circle class="sr-gold-dot" cx="0" cy="0" r="3.6" fill="#fff3c4"></circle>' +
               '</g>' +
               '<g class="sr-lm__pins"></g>' +
               '<g class="sr-lm__hq"></g>' +
@@ -780,16 +302,13 @@
       var t = e.target;
       if (t && t.classList && t.classList.contains('sr-lm__pin')) {
         var idx = Number(t.getAttribute('data-i'));
-        var m = MARKETS[idx];
-        if (m && m.code) {
-          window.location.href = langUrl(m.code);
-        }
+        select(idx); // select & lock only — navigation happens ONLY on the bottom CTA button
       }
     });
 
-    cardEl.addEventListener('click', function () {
+    cardEl.addEventListener('click', function (e) {
       var m = MARKETS[current];
-      if (m && m.code) {
+      if (m && m.code && e.target && e.target.classList && e.target.classList.contains('hud-click-hint')) {
         window.location.href = langUrl(m.code);
       }
     });
@@ -825,22 +344,17 @@
     MARKETS.forEach(function (m, i) {
       var pt = proj(m.lat, m.lon);
       out += '<circle class="sr-lm__pin" data-i="' + i + '" cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) + '" r="' + (5.6 * k).toFixed(2) + '"><title>' +
-        esc(m.country) + ' — ' + esc(m.lang) + ' — VAT ' + esc(m.vat) + ' — ' + esc(m.cur) + '</title></circle>';
+        esc(m.country[CUR] || m.country) + ' — ' + esc(m.lang[CUR] || m.lang) + ' — VAT ' + esc(m.vat[CUR] || m.vat) + ' — ' + esc(m.cur[CUR] || m.cur) + '</title></circle>';
     });
     g.innerHTML = out;
 
-    // Direct per-pin click listeners so SVG event bubbling never drops a navigation.
-    // The svg-level listener (line 779) is kept as a fallback; these pin-level handlers
-    // fire first and stopPropagation so the same click never reaches the svg handler twice.
+    // Pin click = SELECT & LOCK ONLY — navigation happens EXCLUSIVELY on the bottom CTA button.
     var pins = g.querySelectorAll('.sr-lm__pin');
     for (var pi = 0; pi < pins.length; pi++) {
         (function (idx) {
             pins[pi].addEventListener('click', function (e) {
                 e.stopPropagation();
-                var m = MARKETS[idx];
-                if (m && m.code) {
-                    window.location.href = langUrl(m.code);
-                }
+                select(idx); // lock card — never navigate from pin click
             });
         })(pi);
     }
@@ -854,6 +368,11 @@
         '<circle class="sr-hq-status-dot" cx="' + ax + '" cy="' + ay + '" r="2.2"></circle>' +
         '<text class="sr-hq-label" x="' + (ams.x + 9).toFixed(1) + '" y="' + (ams.y - 7).toFixed(1) + '">AMS HQ · 99.99% Live Radar</text>';
     }
+
+    // Move pins group LAST in SVG DOM so .sr-lm__pin circles render on top of
+    // HQ star/dot/label/arcs — always 100% hoverable/clickable (NL pin unblocked).
+    var svgEl2 = overlay.querySelector('svg');
+    svgEl2.appendChild(g);
   }
 
   function setView(name) {
@@ -911,7 +430,7 @@
     var h = targetDate.getHours();
     var m = targetDate.getMinutes();
     var s = targetDate.getSeconds();
-    var ampm = h >= 12 ? 'م' : 'ص';
+    var ampm = h >= 12 ? (T[CUR] && T[CUR].ampmPM || 'PM') : (T[CUR] && T[CUR].ampmAM || 'AM');
     var h12 = h % 12;
     h12 = h12 ? h12 : 12;
     var pad = function (n) { return (n < 10 ? '0' : '') + n; };
@@ -928,7 +447,7 @@
     var h = amsDate.getHours();
     var m = amsDate.getMinutes();
     var s = amsDate.getSeconds();
-    var ampm = h >= 12 ? 'م' : 'ص';
+    var ampm = h >= 12 ? (T[CUR] && T[CUR].ampmPM || 'PM') : (T[CUR] && T[CUR].ampmAM || 'AM');
     var h12 = h % 12;
     h12 = h12 ? h12 : 12;
     var pad = function (n) { return (n < 10 ? '0' : '') + n; };
@@ -942,10 +461,10 @@
 
     var typesHtml = '';
     if (m.types && m.types.length) {
-      typesHtml = '<div class="entity-chips-box">' +
-        '<label>الكيانات القانونية المعتمدة (Corporate Types):</label>' +
+      typesHtml = '<div class="entity-chips-box" style="border:1px dashed rgba(16,185,129,0.45);border-radius:10px;padding:10px;margin-top:8px;display:flex;flex-direction:column;gap:6px;box-sizing:border-box;width:100%;">' +
+        '<label>' + T[CUR].entityLabel + '</label>' +
         '<div class="entity-chips-list">' +
-        m.types.map(function (t) { return '<span class="entity-chip">' + esc(t) + '</span>'; }).join('') +
+        m.types.map(function (t) { var tt = (t && t[CUR]) || t; return '<div class="entity-chip" style="border:1px solid rgba(234,179,8,0.55);background:rgba(234,179,8,0.10);color:#facc15;border-radius:7px;padding:6px 10px;font-size:11.5px;width:100%;box-sizing:border-box;text-align:center;">' + esc(tt) + '</div>'; }).join('') +
         '</div></div>';
     }
 
@@ -956,42 +475,44 @@
       '<div class="hud-live-clock-card">' +
         '<div class="hud-clock-header">' +
           '<span class="hud-clock-pulse"></span>' +
-          '<span>التوقيت المحلي الحي المباشر (Live Capital Clock)</span>' +
+          '<span>' + T[CUR].clockHeader + '</span>' +
         '</div>' +
         '<div class="hud-clock-row">' +
           '<div class="hud-clock-main">' +
-            '<span class="hud-clock-city">' + esc(m.city) + ':</span>' +
+            '<span class="hud-clock-city">' + esc(m.city[CUR] || m.city) + ':</span>' +
             '<strong class="hud-clock-digits" id="srHudLiveClock">' + timeInfo.timeStr + '</strong>' +
             '<span class="hud-clock-tz">' + timeInfo.tzStr + '</span>' +
           '</div>' +
           '<div class="hud-clock-ams">' +
-            '<span>أمستردام HQ:</span>' +
+            '<span>' + T[CUR].amsLabel + '</span>' +
             '<strong id="srHudAmsClock">' + amsClock + '</strong>' +
           '</div>' +
         '</div>' +
       '</div>';
 
+    var disclaimerText = m.disclaimer && m.disclaimer[CUR] ? m.disclaimer[CUR] : (m.disclaimer || '');
     cardEl.innerHTML =
       '<div class="hud-card-header">' +
         '<div class="hud-card-title">' +
           '<span class="hud-flag">' + esc(m.flag || flagOf(m)) + '</span>' +
           '<div class="hud-titles">' +
-            '<h4>' + esc(m.country) + '</h4>' +
-            '<span>' + esc(m.city) + ' · ' + timeInfo.tzStr + '</span>' +
+            '<h4>' + esc(m.country[CUR] || m.country) + '</h4>' +
+            '<span>' + esc(m.city[CUR] || m.city) + ' · ' + timeInfo.tzStr + '</span>' +
           '</div>' +
         '</div>' +
-        (m.code === 'nl' ? '<span class="hud-hq-badge">المقر الرئيسي</span>' : '') +
+        (m.code === 'nl' ? '<span class="hud-hq-badge">' + T[CUR].hqBadge + '</span>' : '') +
       '</div>' +
       clockHtml +
       '<div class="hud-info-grid">' +
-        '<div class="hud-info-row"><span>اللغة الرسمية</span><strong>' + esc(m.lang) + ' (' + esc(m.code) + ')</strong></div>' +
-        '<div class="hud-info-row"><span>الضريبة / VAT</span><strong>' + esc(m.vat) + '</strong></div>' +
-        '<div class="hud-info-row"><span>العملة المعتمدة</span><strong>' + esc(m.cur) + '</strong></div>' +
-        '<div class="hud-info-row"><span>نظام الفوترة</span><strong>' + esc(m.billing || 'Standard Sovereign Invoice') + '</strong></div>' +
+        '<div class="hud-info-row"><span>' + T[CUR].langLabel + '</span><strong>' + esc(m.lang[CUR] || m.lang) + ' (' + esc(m.code) + ')</strong></div>' +
+        '<div class="hud-info-row"><span>' + T[CUR].vatLabel + '</span><strong>' + esc(m.vat[CUR] || m.vat) + '</strong></div>' +
+        '<div class="hud-info-row"><span>' + T[CUR].curLabel + '</span><strong>' + esc(m.cur[CUR] || m.cur) + '</strong></div>' +
+        '<div class="hud-info-row"><span>' + T[CUR].billingLabel + '</span><strong>' + esc((m.billing && m.billing[CUR]) || 'Standard Sovereign Invoice') + '</strong></div>' +
       '</div>' +
       typesHtml +
-      '<div class="hud-card-footer">' +
-        '<span class="hud-click-hint">⚡ انقر هنا أو على الدولة للتحويل الفوري المباشر</span>' +
+      '<div class="hud-card-footer">'+
+        '<div style="display:flex;justify-content:center;width:100%;margin-top:12px;"><span class="hud-click-hint">' + T[CUR].footerHint.replace('←', esc(m.country[CUR] || m.country) + ' ←').replace('→', esc(m.country[CUR] || m.country) + ' →') + '</span></div>' +
+        '<div class="hud-legal-disclaimer" style="font-size:10px;font-weight:400;color:rgba(255,255,255,0.45);text-align:center;margin-top:4px;">'+esc(disclaimerText)+'</div>'+
       '</div>';
 
     cardEl.classList.remove('is-hidden');
@@ -1071,7 +592,7 @@
     });
   }
 
-  var STYLES = '.sr-lm{position:fixed;inset:0;z-index:100070;direction:rtl;text-align:start;background:rgba(2,7,5,.96);font-family:Alexandria,system-ui,sans-serif}.sr-lm__panel{position:absolute;inset:14px;border:1px solid rgba(212,175,55,.28);border-radius:20px;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,rgba(212,175,55,.09),transparent 60%),#04100c;display:grid;grid-template-rows:auto 1fr}.sr-lm__bar{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.07);flex-wrap:wrap}.sr-lm__bar h2{font-size:1rem;color:#f3dfba;margin:0}.sr-lm__bar p{font-size:.74rem;color:#8fa0b5;margin:4px 0 0}.sr-lm__views{display:flex;gap:3px;padding:3px;border:1px solid rgba(255,255,255,.1);border-radius:999px}.sr-lm__views button{border:0;background:none;color:#9fb0c4;font:inherit;font-size:.72rem;font-weight:700;padding:6px 11px;border-radius:999px;cursor:pointer}.sr-lm__views button.is-on{background:rgba(212,175,55,.2);color:#f3dfba}.sr-lm__hotkey-badge{display:flex;align-items:center;gap:6px;font-size:.7rem;color:#94a3b8;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);padding:4px 10px;border-radius:999px}.sr-lm__hotkey-badge .hotkey-dot{color:#10b981;font-size:.7rem;animation:hudLiveDot 1.4s ease-in-out infinite}.sr-lm__hotkey-badge kbd{background:rgba(212,175,55,.15);border:1px solid rgba(212,175,55,.4);color:#f7df94;padding:1px 5px;border-radius:4px;font-family:"JetBrains Mono",monospace;font-size:.65rem;font-weight:700}.sr-lm__search{margin-inline-start:auto}.sr-lm__search input{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);border-radius:999px;padding:8px 14px;color:#e8eef6;font:inherit;font-size:.8rem;min-width:200px}.sr-lm__close{width:38px;height:38px;border-radius:11px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#cbd7e5;cursor:pointer;font-size:15px}.sr-lm__body{position:relative;display:flex;flex:1;min-height:0;overflow:hidden}.sr-lm__map{position:relative;flex:1;width:100%;height:100%;margin:6px}.sr-lm__map svg{width:100%;height:100%;display:block;position:relative;z-index:1}.sr-lm__land{fill:rgba(212,175,55,.06);stroke:rgba(212,175,55,.3);stroke-width:.42;stroke-linejoin:round;vector-effect:non-scaling-stroke}.sr-lm__pin{fill:#d4af37;cursor:pointer;transition:fill .15s ease, r .15s ease, transform .15s ease;will-change:fill,transform}.sr-lm__pin:hover,.sr-lm__pin.is-on{fill:#f7df94;r:7.5px;transform:scale(1.35);filter:drop-shadow(0 0 7px rgba(212,175,55,.75))}.floating-hud-card{position:absolute;top:20px;left:24px;right:auto;width:370px;max-width:calc(100% - 48px);background:linear-gradient(145deg,rgba(6,20,15,.96),rgba(2,10,7,.98));border:1px solid rgba(212,175,55,.45);border-radius:18px;padding:18px;box-shadow:0 16px 45px rgba(0,0,0,.75),0 0 20px rgba(212,175,55,.2);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:100;transition:opacity .18s cubic-bezier(.16,1,.3,1),transform .18s cubic-bezier(.16,1,.3,1);color:#dfe9f4;cursor:pointer;will-change:opacity,transform;transform:translateZ(0)}.floating-hud-card.is-hidden{opacity:0;transform:translateY(-10px) scale(.96);pointer-events:none}.hud-card-header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(212,175,55,.2);padding-bottom:12px;margin-bottom:10px}.hud-card-title{display:flex;align-items:center;gap:10px}.hud-flag{font-size:1.6rem}.hud-titles h4{font-size:.98rem;color:#f3dfba;font-weight:800;margin:0}.hud-titles span{font-size:.72rem;color:#94a3b8;margin-top:2px;display:block}.hud-hq-badge{background:rgba(212,175,55,.12);border:1px solid #d4af37;color:#f7df94;font-size:.65rem;font-weight:700;padding:3px 8px;border-radius:999px;font-family:"JetBrains Mono",monospace}.hud-live-clock-card{background:linear-gradient(135deg,rgba(16,185,129,.08),rgba(6,20,15,.95));border:1px solid rgba(16,185,129,.35);border-radius:12px;padding:9px 12px;margin-bottom:12px}.hud-clock-header{display:flex;align-items:center;gap:6px;font-size:.67rem;color:#6ee7b7;font-weight:700;margin-bottom:6px}.hud-clock-pulse{width:6px;height:6px;border-radius:50%;background:#10b981;box-shadow:0 0 8px #10b981;animation:hudLiveDot 1.4s ease-in-out infinite}.@keyframes hudLiveDot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.75)}}.hud-clock-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.hud-clock-main{display:flex;align-items:center;gap:6px}.hud-clock-city{font-size:.72rem;color:#cbd5e1;font-weight:600}.hud-clock-digits{font-family:"JetBrains Mono",monospace;font-size:.85rem;color:#f7df94;font-weight:800;direction:ltr}.hud-clock-tz{font-size:.62rem;background:rgba(212,175,55,.15);border:1px solid rgba(212,175,55,.3);color:#f7df94;padding:1px 5px;border-radius:4px;font-family:"JetBrains Mono",monospace}.hud-clock-ams{display:flex;align-items:center;gap:4px;font-size:.68rem;color:#94a3b8}.hud-clock-ams strong{color:#e2e8f0;font-family:"JetBrains Mono",monospace;font-weight:700;direction:ltr}.hud-info-grid{display:grid;gap:8px;font-size:.77rem;margin-bottom:14px}.hud-info-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.hud-info-row span{color:#94a3b8}.hud-info-row strong{color:#e2e8f0;font-weight:700;text-align:left;direction:ltr}.entity-chips-box{background:rgba(16,185,129,.06);border:1px dashed rgba(16,185,129,.35);border-radius:12px;padding:10px;margin-bottom:12px}.entity-chips-box label{display:block;font-size:.7rem;font-weight:700;color:#6ee7b7;margin-bottom:6px}.entity-chips-list{display:flex;flex-wrap:wrap;gap:5px}.entity-chip{background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.4);color:#f7df94;font-size:.68rem;font-weight:700;padding:3px 8px;border-radius:6px;font-family:"JetBrains Mono",monospace}.hud-card-footer{text-align:center;padding-top:4px;border-top:1px solid rgba(255,255,255,.07)}.hud-click-hint{font-size:.72rem;color:#10b981;font-weight:700;display:inline-block}.sr-gold-glow{fill:none;stroke:rgba(247,223,148,.38);stroke-width:6;stroke-linecap:round;filter:blur(4px);pointer-events:none}.sr-gold-arc{fill:none;stroke:#f7df94;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:8 6;animation:srGoldDash 1.2s linear infinite;filter:drop-shadow(0 0 8px rgba(247,223,148,.95)) drop-shadow(0 0 16px rgba(212,175,55,.8));pointer-events:none;will-change:stroke-dashoffset}@keyframes srGoldDash{to{stroke-dashoffset:-28}}@keyframes srRadarPulse{0%{r:5px;opacity:.95;stroke:#10b981;stroke-width:1.8}50%{stroke:#d4af37;opacity:.6}100%{r:26px;opacity:0;stroke:#38bdf8;stroke-width:.4}}.sr-hq-star{fill:#f7df94;stroke:#8a6a12;stroke-width:.8;filter:drop-shadow(0 0 8px rgba(247,223,148,1));cursor:pointer}.sr-hq-status-dot{fill:#10b981;filter:drop-shadow(0 0 6px #10b981);pointer-events:none}.sr-hq-label{font-family:"JetBrains Mono",monospace;font-size:8px;font-weight:700;fill:#f3dfba;paint-order:stroke;stroke:rgba(2,10,7,.95);stroke-width:2.5;pointer-events:none}@media (max-width:760px){.floating-hud-card{width:calc(100% - 24px);top:auto;bottom:12px;left:12px;right:12px;padding:14px}}';
+  var STYLES = '.sr-lm{position:fixed;inset:0;z-index:100070;direction:rtl;text-align:start;background:rgba(2,7,5,.96);font-family:Alexandria,system-ui,sans-serif}.sr-lm__panel{position:absolute;inset:14px;border:1px solid rgba(212,175,55,.28);border-radius:20px;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,rgba(212,175,55,.09),transparent 60%),#04100c;display:grid;grid-template-rows:auto 1fr}.sr-lm__bar{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.07);flex-wrap:wrap}.sr-lm__bar h2{font-size:1rem;color:#f3dfba;margin:0}.sr-lm__bar p{font-size:.74rem;color:#8fa0b5;margin:4px 0 0}.sr-lm__views{display:flex;gap:3px;padding:3px;border:1px solid rgba(255,255,255,.1);border-radius:999px}.sr-lm__views button{border:0;background:none;color:#9fb0c4;font:inherit;font-size:.72rem;font-weight:700;padding:6px 11px;border-radius:999px;cursor:pointer}.sr-lm__views button.is-on{background:rgba(212,175,55,.2);color:#f3dfba}.sr-lm__hotkey-badge{display:flex;align-items:center;gap:6px;font-size:.7rem;color:#94a3b8;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);padding:4px 10px;border-radius:999px}.sr-lm__hotkey-badge .hotkey-dot{color:#10b981;font-size:.7rem;animation:hudLiveDot 1.4s ease-in-out infinite}.sr-lm__hotkey-badge kbd{background:rgba(212,175,55,.15);border:1px solid rgba(212,175,55,.4);color:#f7df94;padding:1px 5px;border-radius:4px;font-family:"JetBrains Mono",monospace;font-size:.65rem;font-weight:700}.sr-lm__search{margin-inline-start:auto}.sr-lm__search input{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);border-radius:999px;padding:8px 14px;color:#e8eef6;font:inherit;font-size:.8rem;min-width:200px}.sr-lm__close{width:38px;height:38px;border-radius:11px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#cbd7e5;cursor:pointer;font-size:15px}.sr-lm__body{position:relative;display:flex;flex:1;min-height:0;overflow:hidden}.sr-lm__map{position:relative;flex:1;width:100%;height:100%;margin:6px}.sr-lm__map svg{width:100%;height:100%;display:block;position:relative;z-index:1}.sr-lm__land{fill:rgba(212,175,55,.06);stroke:rgba(212,175,55,.3);stroke-width:.42;stroke-linejoin:round;vector-effect:non-scaling-stroke}.sr-gold-ring,.sr-gold-dot{transform-box:fill-box;transform-origin:center;transition:cx .15s ease,cy .15s ease,r .15s ease,fill .15s ease,opacity .15s ease}.sr-lm__pin{fill:#eab308;cursor:pointer;transition:fill .15s ease, r .15s ease, transform .15s ease;will-change:fill,transform}.sr-lm__pin:hover,.sr-lm__pin.is-on{fill:#facc15;r:7.5px;filter:drop-shadow(0 0 7px rgba(212,175,55,.75))}.floating-hud-card{position:absolute;top:20px;left:24px;right:auto;width:370px;max-width:calc(100% - 48px);background:linear-gradient(145deg,rgba(6,20,15,.96),rgba(2,10,7,.98));border:1px solid rgba(212,175,55,.45);border-radius:18px;padding:24px;box-shadow:0 16px 45px rgba(0,0,0,.75),0 0 20px rgba(212,175,55,.2);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:100;transition:opacity .18s cubic-bezier(.16,1,.3,1),transform .18s cubic-bezier(.16,1,.3,1);color:#dfe9f4;cursor:pointer;will-change:opacity,transform;transform:translateZ(0)}.floating-hud-card.is-hidden{opacity:0;transform:translateY(-10px) scale(.96);pointer-events:none}.hud-card-header{display:flex;flex-direction:column;align-items:center;text-align:center;border-bottom:1px solid rgba(212,175,55,.2);padding-bottom:12px;margin-bottom:10px}.hud-card-title{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}.hud-flag{font-size:1.6rem}.hud-titles h4{font-size:.98rem;color:#f3dfba;font-weight:800;margin:0}.hud-titles span{font-size:.72rem;color:#94a3b8;margin-top:2px;display:block}.hud-hq-badge{background:rgba(212,175,55,.12);border:1px solid #d4af37;color:#f7df94;font-size:.65rem;font-weight:700;padding:3px 8px;border-radius:999px;font-family:"JetBrains Mono",monospace;pointer-events:none}.hud-live-clock-card{background:linear-gradient(135deg,rgba(16,185,129,.08),rgba(6,20,15,.95));border:1px solid rgba(16,185,129,.35);border-radius:12px;padding:9px 12px;margin-bottom:12px}.hud-clock-header{display:flex;align-items:center;gap:6px;font-size:.67rem;color:#6ee7b7;font-weight:700;margin-bottom:6px}.hud-clock-pulse{width:6px;height:6px;border-radius:50%;background:#10b981;box-shadow:0 0 8px #10b981;animation:hudLiveDot 1.4s ease-in-out infinite;pointer-events:none}.@keyframes hudLiveDot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.75)}}.hud-clock-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.hud-clock-main{display:flex;align-items:center;gap:6px}.hud-clock-city{font-size:.72rem;color:#cbd5e1;font-weight:600}.hud-clock-digits{font-family:"JetBrains Mono",monospace;font-size:.85rem;color:#f7df94;font-weight:800;direction:ltr}.hud-clock-tz{font-size:.62rem;background:rgba(212,175,55,.15);border:1px solid rgba(212,175,55,.3);color:#f7df94;padding:1px 5px;border-radius:4px;font-family:"JetBrains Mono",monospace}.hud-clock-ams{display:flex;align-items:center;gap:4px;font-size:.68rem;color:#94a3b8}.hud-clock-ams strong{color:#e2e8f0;font-family:"JetBrains Mono",monospace;font-weight:700;direction:ltr}.hud-info-grid{display:grid;gap:8px;font-size:.77rem;margin-bottom:14px}.hud-info-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.hud-info-row span{color:#94a3b8}.hud-info-row strong{color:#e2e8f0;font-weight:700;text-align:left;direction:ltr}.entity-chips-box{background:rgba(16,185,129,.06);border:1px dashed rgba(16,185,129,0.4) !important;border-radius:7px !important;padding:6px !important;margin-bottom:12px;overflow:hidden;box-sizing:border-box}}}}.entity-chips-box label{display:block;font-size:.7rem;font-weight:700;color:#6ee7b7;margin-bottom:6px}.entity-chips-list{display:flex !important;flex-direction:column !important;gap:6px !important;width:100%;max-width:100%;box-sizing:border-box}}}.entity-chip{background:rgba(234,179,8,0.08) !important;border:1px solid rgba(234,179,8,0.5) !important;color:#facc15 !important;font-size:11.5px !important;font-weight:700;padding:6px 10px !important;width:100% !important;max-width:100% !important;text-align:left;border-radius:7px !important;font-family:"JetBrains Mono",monospace;box-sizing:border-box}}}.hud-card-footer{text-align:center;padding-top:4px;border-top:1px solid rgba(255,255,255,.07)}.hud-click-hint{display:inline-flex;align-items:center;justify-content:center;margin:12px auto 6px;padding:8px 20px;width:auto;min-width:190px;font-size:12.5px;border-radius:8px;background:linear-gradient(135deg,#eab308,#ca8a04);color:#050a08;font-weight:700;cursor:pointer;text-align:center;transition:transform .15s ease,box-shadow .15s ease}.hud-click-hint:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(234,179,8,0.35)}}.sr-gold-glow{fill:none;stroke:rgba(247,223,148,.38);stroke-width:6;stroke-linecap:round;filter:blur(4px);pointer-events:none}svg path[class*="arc"],svg path[class*="line"],svg path[class*="route"]{fill:none !important;}.sr-gold-arc{fill:none !important;stroke:#f7df94;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:8 6;animation:srGoldDash 1.2s linear infinite;filter:drop-shadow(0 0 8px rgba(247,223,148,.95)) drop-shadow(0 0 16px rgba(212,175,55,.8));pointer-events:none;will-change:stroke-dashoffset}@keyframes srGoldDash{to{stroke-dashoffset:-28}}@keyframes srRadarPulse{0%{r:5px;opacity:.95;stroke:#10b981;stroke-width:1.8}50%{stroke:#d4af37;opacity:.6}100%{r:26px;opacity:0;stroke:#38bdf8;stroke-width:.4}}.sr-hq-star{fill:#f7df94;stroke:#8a6a12;stroke-width:.8;filter:drop-shadow(0 0 8px rgba(247,223,148,1));pointer-events:none}.sr-hq-status-dot{fill:#10b981;filter:drop-shadow(0 0 6px #10b981);pointer-events:none}.sr-hq-label{font-family:"JetBrains Mono",monospace;font-size:8px;font-weight:700;fill:#f3dfba;paint-order:stroke;stroke:rgba(2,10,7,.95);stroke-width:2.5;pointer-events:none}@media (max-width:760px){.floating-hud-card{width:calc(100% - 24px);top:auto;bottom:12px;left:12px;right:12px;padding:14px}}';
 
   global.SRLangMap = { open: open, close: close, isOpen: isOpen, langUrl: langUrl };
 
