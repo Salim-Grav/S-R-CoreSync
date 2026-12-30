@@ -12,8 +12,8 @@
             const savings = team * 1500;
             const hours = team * 168;
 
-            document.getElementById('savingsAmount').textContent = '€ ' + savings.toLocaleString('ar-SA');
-            document.getElementById('hoursAmount').textContent = hours.toLocaleString('ar-SA') + ' ساعة';
+            document.getElementById('savingsAmount').textContent = '€ ' + savings.toLocaleString('ar-SA', {numberingSystem:'latn'});
+            document.getElementById('hoursAmount').textContent = hours.toLocaleString('ar-SA', {numberingSystem:'latn'}) + ' ساعة';
         }
 
         function selectPlan(plan) {

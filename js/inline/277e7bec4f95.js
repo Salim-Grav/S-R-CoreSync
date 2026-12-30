@@ -109,8 +109,8 @@
                     <td>${i + 1}</td>
                     <td>${d.value || 'خدمة'}</td>
                     <td>${qty}</td>
-                    <td>${sym} ${price.toLocaleString('ar-SA', {minimumFractionDigits:2})}</td>
-                    <td><strong>${sym} ${line.toLocaleString('ar-SA', {minimumFractionDigits:2})}</strong></td>
+                    <td>${sym} ${price.toLocaleString('ar-SA', {numberingSystem:'latn', minimumFractionDigits:2})}</td>
+                    <td><strong>${sym} ${line.toLocaleString('ar-SA', {numberingSystem:'latn', minimumFractionDigits:2})}</strong></td>
                 `;
                 previewTbody.appendChild(tr);
             });
@@ -118,7 +118,7 @@
             const vatAmt = subtotal * (vatRate / 100);
             const total  = subtotal + vatAmt;
 
-            const fmt = n => `${sym} ${n.toLocaleString('ar-SA', {minimumFractionDigits:2})}`;
+            const fmt = n => `${sym} ${n.toLocaleString('ar-SA', {numberingSystem:'latn', minimumFractionDigits:2})}`;
             document.getElementById('previewSubtotal').textContent = fmt(subtotal);
             document.getElementById('previewVATAmt').textContent   = fmt(vatAmt);
             document.getElementById('previewTotal').textContent    = fmt(total);

@@ -44,7 +44,7 @@
             const cur  = document.getElementById('payCurrency').value;
             const rate = curRates[cur] || 1;
             const sym  = curSyms[cur] || '€';
-            const fmt  = n => `${sym} ${(n * rate).toLocaleString('ar-SA', {minimumFractionDigits:2})}`;
+            const fmt  = n => `${sym} ${(n * rate).toLocaleString('ar-SA', {numberingSystem:'latn', minimumFractionDigits:2})}`;
             document.getElementById('sumSubtotal').textContent = fmt(basePrices.subtotal);
             document.getElementById('sumVAT').textContent      = fmt(basePrices.vat);
             document.getElementById('sumTotal').textContent    = fmt(basePrices.total);
@@ -78,10 +78,10 @@
                 const txId = 'TXN-' + Date.now().toString(36).toUpperCase();
 
                 document.getElementById('txRef').textContent   = txId;
-                document.getElementById('rcptAmt').textContent = `${sym} ${(basePrices.total * rate).toLocaleString('ar-SA', {minimumFractionDigits:2})}`;
+                document.getElementById('rcptAmt').textContent = `${sym} ${(basePrices.total * rate).toLocaleString('ar-SA', {numberingSystem:'latn', minimumFractionDigits:2})}`;
                 document.getElementById('rcptMethod').textContent = methodLabels[currentMethod] || currentMethod;
-                document.getElementById('rcptDate').textContent = new Date().toLocaleString('ar-SA');
-                document.getElementById('rcptTotal').textContent = `${sym} ${(basePrices.total * rate).toLocaleString('ar-SA', {minimumFractionDigits:2})}`;
+                document.getElementById('rcptDate').textContent = new Date().toLocaleString('ar-SA', {numberingSystem:'latn'});
+                document.getElementById('rcptTotal').textContent = `${sym} ${(basePrices.total * rate).toLocaleString('ar-SA', {numberingSystem:'latn', minimumFractionDigits:2})}`;
 
                 document.getElementById('successScreen').classList.add('show');
                 document.getElementById('cardFormPanel').style.display = 'none';

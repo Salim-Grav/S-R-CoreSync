@@ -47,7 +47,7 @@
 
             const tbody = document.getElementById('logsTableBody');
             const tr = document.createElement('tr');
-            const timeStr = new Date().toLocaleTimeString('ar-SA');
+            const timeStr = new Date().toLocaleTimeString('ar-SA', {numberingSystem:'latn'});
             const evtId = 'evt_' + Math.floor(Date.now() / 1000);
             
             tr.innerHTML = `

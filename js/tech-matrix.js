@@ -335,7 +335,7 @@ const TechMatrix = {
       <div class="title">S&R CoreSync</div>
       <div>مصفوفة المقارنات الفنية والتقنية للأنظمة والباقات</div>
     </div>
-    <div style="font-size:12px; color:#64748b;">${new Date().toLocaleDateString('ar-EG', { dateStyle: 'full' })}</div>
+    <div style="font-size:12px; color:#64748b;">${new Date().toLocaleDateString('ar-EG', { numberingSystem: 'latn', dateStyle: 'full' })}</div>
   </div>
   ${document.getElementById('matrixTable').outerHTML}
   <div style="background:#f8fafc; border:1px solid #cbd5e1; padding:15px; border-radius:6px; margin-top:20px;">

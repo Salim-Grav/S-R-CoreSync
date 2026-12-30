@@ -4,7 +4,7 @@
         localStorage.setItem('sr_prop_cnt', propCounter);
         const propNum = `PROP-${new Date().getFullYear()}-${String(propCounter).padStart(4,'0')}`;
         document.getElementById('propNum').textContent = propNum;
-        document.getElementById('propDate').textContent = new Date().toLocaleDateString('ar-SA');
+        document.getElementById('propDate').textContent = new Date().toLocaleDateString('ar-SA', {numberingSystem:'latn'});
         document.getElementById('propSealTS').textContent = new Date().toISOString();
 
         function addPropRow() {
@@ -50,13 +50,13 @@
                 const line  = qty * price;
                 sub += line;
                 const tr = document.createElement('tr');
-                tr.innerHTML = `<td>${i+1}</td><td>${d.value||'خدمة'}</td><td>${qty}</td><td>${sym} ${price.toLocaleString('ar-SA',{minimumFractionDigits:2})}</td><td><strong>${sym} ${line.toLocaleString('ar-SA',{minimumFractionDigits:2})}</strong></td>`;
+                tr.innerHTML = `<td>${i+1}</td><td>${d.value||'خدمة'}</td><td>${qty}</td><td>${sym} ${price.toLocaleString('ar-SA',{numberingSystem:'latn',minimumFractionDigits:2})}</td><td><strong>${sym} ${line.toLocaleString('ar-SA',{numberingSystem:'latn',minimumFractionDigits:2})}</strong></td>`;
                 tbody.appendChild(tr);
             });
 
             const vatAmt = sub * (vatRate / 100);
             const total  = sub + vatAmt;
-            const fmt = n => `${sym} ${n.toLocaleString('ar-SA',{minimumFractionDigits:2})}`;
+            const fmt = n => `${sym} ${n.toLocaleString('ar-SA',{numberingSystem:'latn',minimumFractionDigits:2})}`;
             document.getElementById('pSubtotal').textContent = fmt(sub);
             document.getElementById('pVATamt').textContent   = fmt(vatAmt);
             document.getElementById('pTotal').textContent    = fmt(total);
