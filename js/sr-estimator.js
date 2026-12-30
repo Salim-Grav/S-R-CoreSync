@@ -67,7 +67,7 @@
       return window.SRFormat.formatNumber(num);
     }
     var lang = (document.documentElement.getAttribute('lang') || 'ar').toLowerCase().split(/[-_]/)[0];
-    var tag = lang === 'ar' ? 'ar-EG-u-nu-arab' : (lang === 'nl' ? 'nl-NL-u-nu-latn' : 'en-US-u-nu-latn');
+    var tag = lang === 'ar' ? 'ar-EG-u-nu-latn' : (lang === 'nl' ? 'nl-NL-u-nu-latn' : 'en-US-u-nu-latn');
     try {
       return new Intl.NumberFormat(tag).format(num);
     } catch (e) {

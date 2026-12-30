@@ -67,7 +67,7 @@
         var rows = [
             ["104 — التحكيم الدولي", "قضايا نشطة في السجل", String(arb.active), "OK"],
             ["104 — التحكيم الدولي", "إجمالي قيمة المطالبات", core.money(arb.value, "EUR"), "OK"],
-            ["104 — التحكيم الدولي", "مستندات الأدلة المفهرسة", (window.SRFormat ? window.SRFormat.formatNumber(arb.docs) : arb.docs.toLocaleString(document.documentElement.lang === "ar" ? "ar-EG-u-nu-arab" : "en-US")), "OK"],
+            ["104 — التحكيم الدولي", "مستندات الأدلة المفهرسة", (window.SRFormat ? window.SRFormat.formatNumber(arb.docs) : arb.docs.toLocaleString(document.documentElement.lang === "ar" ? "ar-EG-u-nu-latn" : "en-US")), "OK"],
             ["104 — التحكيم الدولي", "أحكام مختومة تشفيرياً", String(arb.awards), "OK"],
 
             ["105 — جسر CBDC", "عملات رقمية سيادية مدعومة", String(cbdc.currencies), "OK"],

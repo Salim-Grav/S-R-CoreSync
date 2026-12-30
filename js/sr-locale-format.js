@@ -1,5 +1,5 @@
 /* S&R CoreSync — Locale-Aware Number, Currency, Date Formatting & Dynamic RTL/LTR Direction
-   - Arabic ('ar'): Eastern Arabic numerals (٠-٩) via Intl.NumberFormat('ar-EG-u-nu-arab') + dir="rtl"
+   - Arabic ('ar'): Western numerals (0-9) via Intl.NumberFormat('ar-EG-u-nu-latn') + dir="rtl"
    - European ('en', 'nl', etc.): Western numerals (0-9) via Intl.NumberFormat('<loc>-u-nu-latn') + dir="ltr" */
 (function (global) {
     'use strict';
@@ -18,7 +18,7 @@
 
     function resolveIntlTag(lang) {
         var code = (lang || getLocale()).toLowerCase();
-        if (code === 'ar') return 'ar-EG-u-nu-arab';
+        if (code === 'ar') return 'ar-EG-u-nu-latn';
         if (code === 'nl') return 'nl-NL-u-nu-latn';
         if (code === 'en') return 'en-US-u-nu-latn';
         return code + '-u-nu-latn';
