@@ -5,6 +5,17 @@
    these rules are not overridden by later bundles.
    ============================================================================= */
 
+/* RTL pages must mirror the LTR overflow guard so the document cannot scroll
+   horizontally and absolutely positioned elements stay inside the viewport. */
+html[dir=rtl]{overflow-x:hidden}
+
+/* RTL viewport overflow containment — keeps absolutely positioned decorative
+   elements (cursor trail, cinematic emblem, trust band marquee) inside the
+   viewport on RTL pages, mirroring the LTR overflow guard. */
+html[dir=rtl] .cursor-trail{position:fixed !important;inset:0 !important;width:100% !important;height:100% !important;}
+html[dir=rtl] .cinematic-emblem-img{max-width:100vw !important;}
+html[dir=rtl] .trust-band-track,html[dir=rtl] .trust-band-half{max-width:100vw !important;overflow:hidden !important;}
+
 @media (max-width: 640px) {
     html body .tf-header .header-inner .header-row-layout {
         display: grid !important;

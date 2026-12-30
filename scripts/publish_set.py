@@ -191,7 +191,7 @@ def is_excluded(rel_path):
     # root are never published: the 2.6 MB i18n/strings.json was being served
     # and /ar/ duplicated the root with a second canonical URL. Scoped to the
     # repository root so assets/i18n/** stays publishable.
-    if len(parts) >= 2 and parts[0] in ('templates', 'i18n', 'ar'):
+    if len(parts) >= 2 and parts[0] in ('templates', 'i18n'):
         return True
 
     if name in EXCLUDED_DIRS:
