@@ -298,10 +298,10 @@
     el('shareBox').classList.add('hidden');
     var started = Date.now();
     try {
-      say('<b>١/٤</b> ملف العميل…');
+      say('<b>1/4</b> ملف العميل…');
       var project = await post('/api/app/projects', { clientName: client, serviceKey: 'cloud-software' });
       state.projectId = project.projectId;
-      say('<b>١/٤</b> ملف العميل… <span class="ok">' + (project.reused ? 'موجود، تُضاف إليه' : 'أُنشئ') + '</span>');
+      say('<b>1/4</b> ملف العميل… <span class="ok">' + (project.reused ? 'موجود، تُضاف إليه' : 'أُنشئ') + '</span>');
       if (!state.sessionId) {
         var session = await post('/api/app/projects/' + encodeURIComponent(state.projectId) + '/sessions', {
           title: client, provider: 'in-person', scheduledAt: new Date().toISOString()
@@ -312,7 +312,7 @@
         var file = picked[i];
         var key = file.name + ':' + file.size;
         if (state.uploaded[key]) continue;
-        say('<b>٢/٤</b> قراءة الملفات… (' + (i + 1) + '/' + picked.length + ') ' + esc(file.name));
+        say('<b>2/4</b> قراءة الملفات… (' + (i + 1) + '/' + picked.length + ') ' + esc(file.name));
         var url = '/api/app/projects/' + encodeURIComponent(state.projectId)
           + '/sessions/' + encodeURIComponent(state.sessionId) + '/document'
           + (state.hasText ? '?append=1' : '');
@@ -329,7 +329,7 @@
         state.uploaded[key] = true;
         state.hasText = true;
       }
-      say('<b>٣/٤</b> قراءة الملفات… <span class="ok">تم</span><br><b>٤/٤</b> التحليل على كل الخدمات… قد يستغرق دقيقة.');
+      say('<b>3/4</b> قراءة الملفات… <span class="ok">تم</span><br><b>4/4</b> التحليل على كل الخدمات… قد يستغرق دقيقة.');
       var analysis = await post('/api/app/projects/' + encodeURIComponent(state.projectId)
         + '/sessions/' + encodeURIComponent(state.sessionId) + '/analyze', {});
       state.draftId = analysis.draftId;
@@ -341,7 +341,7 @@
         + (analysis.cached ? ' — نفس الملف ونفس الأسعار، فهذه خطتك السابقة كما هي' : '')
         + (analysis.carried ? ' — أُضيفت ' + analysis.carried + ' نقطة من ملف سابق' : '')
         + '. أزل ما لا تريده ثم اعتمدها.');
-      el('resultTitle').textContent = '٣. خطة ' + client;
+      el('resultTitle').textContent = '3. خطة ' + client;
       el('foot').textContent = 'مسودة ' + analysis.draftId + ' · ' + (analysis.analyzedChars || 0)
         + ' حرفاً من ' + (analysis.sourceChars || 0) + ' · النموذج ' + (analysis.model || '');
       result.scrollIntoView({ behavior: 'smooth', block: 'start' });
