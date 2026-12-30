@@ -10,6 +10,9 @@
    Opt out per element with data-no-arabic-digits. */
 (function () {
   'use strict';
+  // v39: Arabic-Indic numeral conversion DISABLED — all UI digits must remain Western (0-9).
+  // This layer previously rewrote Western digits to ٠١٢٣٤٥٦٧٨٩; it is now a no-op.
+  return;
   if (window.__SRArabicNumerals) { return; }
   window.__SRArabicNumerals = true;
 

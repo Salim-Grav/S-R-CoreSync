@@ -76,8 +76,9 @@
 
     function formatDigits(input, lang) {
         var str = String(input == null ? '' : input);
+        // v39: always return Western digits (0-9) for all locales, including Arabic.
         if (isArabicLocale(lang)) {
-            return str.replace(/[0-9]/g, function (d) { return ARABIC_DIGITS[Number(d)]; });
+            return str; // no Arabic-Indic conversion
         }
         return str.replace(/[٠-٩]/g, function (d) { return String(ARABIC_DIGITS.indexOf(d)); });
     }

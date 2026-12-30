@@ -706,7 +706,7 @@ function exportTechnicalContractWord() {
                             <span class="apple-launchpad-sub">Kurdish (Sorani)</span>
                         </div>
                     </div>
-                    <span class="apple-launchpad-vat">باج ٥٪</span>
+                    <span class="apple-launchpad-vat">باج 5%</span>
                 </a>
             </div>
         </div>
