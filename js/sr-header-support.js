@@ -233,7 +233,7 @@
         const sectorEl = document.getElementById('srReadinessSector');
         const sectorText = sectorEl ? sectorEl.options[sectorEl.selectedIndex].text : 'Enterprise / Cloud';
         const isAr = (document.documentElement.lang || '').toLowerCase().startsWith('ar');
-        const dateStr = new Date().toLocaleDateString(isAr ? 'ar-SA' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+        const dateStr = new Date().toLocaleDateString(isAr ? 'ar-u-nu-latn' : 'en-US-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' });
 
         const printHtml = `
             <!DOCTYPE html>

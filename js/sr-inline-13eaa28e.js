@@ -600,7 +600,7 @@ function openBlueprintPreviewModal() {
     const qrImg = assetPrefix + (isRaed ? "qr-founder-raed.png" : "qr-founder-salim.png");
     const emblemImg = assetPrefix + "sr-emblem-gold-luxury-4k.jpg";
     const randomRef = "SR-DOC-2026-" + Math.floor(10000 + Math.random() * 90000);
-    const currentDate = new Date().toLocaleDateString(isAr ? 'ar-EG' : 'en-GB', {
+    const currentDate = new Date().toLocaleDateString(isAr ? 'ar-EG-u-nu-latn' : 'en-GB-u-nu-latn', {
         weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
     });
     const verifyUrl = "https://sr-coresync.com/verify.html?ref=" + encodeURIComponent(randomRef);

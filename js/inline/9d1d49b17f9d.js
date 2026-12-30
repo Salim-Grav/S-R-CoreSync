@@ -266,9 +266,9 @@
             const strapSar = Math.round(strapPrice * sarRate);
             const totalSar = baseSar + strapSar;
 
-            document.getElementById('basePriceVal').textContent = baseSar.toLocaleString('ar-SA') + ' ﷼';
-            document.getElementById('strapPriceVal').textContent = strapSar.toLocaleString('ar-SA') + ' ﷼';
-            document.getElementById('totalPriceVal').textContent = totalSar.toLocaleString('ar-SA') + ' ﷼';
+            document.getElementById('basePriceVal').textContent = baseSar.toLocaleString('ar-SA', {numberingSystem:'latn'}) + ' ﷼';
+            document.getElementById('strapPriceVal').textContent = strapSar.toLocaleString('ar-SA', {numberingSystem:'latn'}) + ' ﷼';
+            document.getElementById('totalPriceVal').textContent = totalSar.toLocaleString('ar-SA', {numberingSystem:'latn'}) + ' ﷼';
         }
 
         function toggleAutoRotate() {

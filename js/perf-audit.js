@@ -191,7 +191,7 @@ function exportPDF() {
       <div class="title">S&R CoreSync</div>
       <div class="meta">تقرير فحص أداء الويب والسرعة السحابية (Web Vitals Audit Report)</div>
     </div>
-    <div class="meta" style="direction:ltr;">${new Date().toLocaleDateString('ar-EG', { dateStyle: 'full' })}</div>
+    <div class="meta" style="direction:ltr;">${new Date().toLocaleDateString('ar-EG', { numberingSystem: 'latn', dateStyle: 'full' })}</div>
   </div>
 
   <div class="score-banner">

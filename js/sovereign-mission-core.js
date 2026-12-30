@@ -82,7 +82,7 @@
 
     function resolveLocaleTag() {
         var lang = (document.documentElement.getAttribute('lang') || 'ar').trim().toLowerCase().split(/[-_]/)[0];
-        if (lang === 'ar') { return 'ar-EG-u-nu-arab'; }
+        if (lang === 'ar') { return 'ar-EG-u-nu-latn'; }
         if (lang === 'nl') { return 'nl-NL-u-nu-latn'; }
         return (lang || 'en') + '-u-nu-latn';
     }

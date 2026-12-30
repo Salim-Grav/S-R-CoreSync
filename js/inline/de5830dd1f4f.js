@@ -25,7 +25,7 @@
             let cur = 0; const step = target / 60;
             const timer = setInterval(() => {
                 cur = Math.min(cur + step, target);
-                el.textContent = prefix + Math.floor(cur).toLocaleString('ar-SA') + suffix;
+                el.textContent = prefix + Math.floor(cur).toLocaleString('ar-SA', {numberingSystem:'latn'}) + suffix;
                 if (cur >= target) clearInterval(timer);
             }, 16);
         }
