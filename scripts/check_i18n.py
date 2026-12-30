@@ -154,7 +154,7 @@ def main() -> int:
     files = publish_set.publish_set()
     for rel in files:
         top = rel.split("/")[0]
-        if top in ("templates", "i18n", "ar"):
+        if top in ("templates", "i18n"):
             faults.append(f"publish set leaks {rel}")
         if "/" not in rel:
             continue
