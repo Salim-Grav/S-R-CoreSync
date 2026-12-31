@@ -167,7 +167,7 @@ let auditRoute = '(starting)';
 
 // Published portals only (i18n/site.config.json). Hidden locales are not part
 // of the publish set and requesting them would assert on a 404.
-const LANGUAGES = ['/', '/en/', '/nl/', '/de/', '/tr/'];
+const LANGUAGES = ['/', '/en/', '/nl/'];
 
 async function getJson(path) {
     const res = await fetch(`http://127.0.0.1:${PORT}${path}`);
