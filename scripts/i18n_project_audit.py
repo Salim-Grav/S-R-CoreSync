@@ -142,7 +142,12 @@ def main():
                 continue
             target_doc = LH.parse(str(ROOT / target)).getroot()
             back = hreflang_map(target_doc)
-            if rel not in back.values():
+            # Arabic pages are served from root "/": rel may be "ar/demo.html"
+            # while the target page's hreflang href points to "demo.html" (root).
+            rel_variants = {rel}
+            if rel.startswith("ar/"):
+                rel_variants.add(rel[len("ar/"):])
+            if not any(r in back.values() for r in rel_variants):
                 errors["hreflang_reciprocity"].append((rel, code, target))
 
         text = visible_text(doc)

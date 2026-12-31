@@ -107,7 +107,9 @@ def approved_locales_for_page(page: str) -> list[str]:
     for code in policy.active_locales():
         if code == "ar":
             out.append(code)
-        elif page in policy.approved_pages(code):
+        elif (page in policy.approved_pages(code)
+              or page in policy.static_pages(code)
+              or (ROOT / code / page).exists()):
             out.append(code)
     return out
 
@@ -295,6 +297,10 @@ def render_stub_page(page: str, lang: str) -> str:
     html = html.replace('href="../' + page + '"', 'href="' + site_root + page + '"')
     for key, value in catalog.items():
         html = html.replace("{{" + key + "}}", value)
+    # 4. hreflang set (match normalize_head behavior for reciprocity)
+    hreflang_block = _hreflang_block(page)
+    if "</head>" in html:
+        html = html.replace("</head>", hreflang_block + "</head>", 1)
     leftovers = policy.placeholder_leftovers(html)
     if leftovers:
         raise BuildError(f"_unavailable.{lang}: عناصر نائبة متبقية: {leftovers[:8]}")
