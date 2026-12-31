@@ -231,10 +231,8 @@ def is_excluded(rel_path):
                 if (page not in i18n_policy.approved_pages(top)
                         and page not in i18n_policy.root_publishable_pages()):
                     return True
-                # Arabic is served from root "/"; /ar/ pages that duplicate a root
-                # Arabic page are not published separately (root page is canonical).
-                if top == "ar" and page in i18n_policy.root_publishable_pages():
-                    return True
+                # Arabic pages under /ar/ are published alongside /en/ and /nl/
+                # so CI runtime checks (SR_FORM_LOCALES=ar,en,nl) can load /ar/.
         except Exception:
             pass
     # Root pages and root content sub-pages (e.g. insights/) follow the same
