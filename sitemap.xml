@@ -2,6 +2,22 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
+    <loc>https://sr-coresync.com/3d-mockup.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/3d-mockup.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/3d-mockup.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/3d-product-configurator.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/3d-product-configurator.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/3d-product-configurator.html"/>
+  </url>
+  <url>
     <loc>https://sr-coresync.com/agent-cockpit.html</loc>
     <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
@@ -20,12 +36,52 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/agent-cockpit.html"/>
   </url>
   <url>
+    <loc>https://sr-coresync.com/ai-concierge-simulator.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/ai-concierge-simulator.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/ai-concierge-simulator.html"/>
+  </url>
+  <url>
     <loc>https://sr-coresync.com/api-docs.html</loc>
     <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/api-docs.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/api-docs.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/api-gateway-portal.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/api-gateway-portal.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/api-gateway-portal.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/api-playground.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/api-playground.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/api-playground.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/autonomous-cyber-range.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/autonomous-cyber-range.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/autonomous-cyber-range.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/autonomous-tax-audit.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/autonomous-tax-audit.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/autonomous-tax-audit.html"/>
   </url>
   <url>
     <loc>https://sr-coresync.com/blog.html</loc>
@@ -36,12 +92,68 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/blog.html"/>
   </url>
   <url>
+    <loc>https://sr-coresync.com/brand-identity-studio.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/brand-identity-studio.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/brand-identity-studio.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/card.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/card.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/card.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/centennial-sovereign-command-bridge.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/centennial-sovereign-command-bridge.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/centennial-sovereign-command-bridge.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/compliance-audit-center.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/compliance-audit-center.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/compliance-audit-center.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/corporate-counsel-portal.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/corporate-counsel-portal.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/corporate-counsel-portal.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/corporate-profile.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/corporate-profile.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/corporate-profile.html"/>
+  </url>
+  <url>
     <loc>https://sr-coresync.com/crm-dashboard.html</loc>
     <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/crm-dashboard.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/crm-dashboard.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/cross-border-settlement.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/cross-border-settlement.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/cross-border-settlement.html"/>
   </url>
   <url>
     <loc>https://sr-coresync.com/demo.html</loc>
@@ -58,6 +170,22 @@
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/developer-portal.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/developer-portal.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/device-simulator-studio.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/device-simulator-studio.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/device-simulator-studio.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/digital-forensics-litigation-hub.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/digital-forensics-litigation-hub.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/digital-forensics-litigation-hub.html"/>
   </url>
   <url>
     <loc>https://sr-coresync.com/digital-timestamping.html</loc>
@@ -78,12 +206,68 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/digital-timestamping.html"/>
   </url>
   <url>
+    <loc>https://sr-coresync.com/dynamic-qr-studio.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/dynamic-qr-studio.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/dynamic-qr-studio.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/ecommerce-launchpad.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/ecommerce-launchpad.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/ecommerce-launchpad.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/enterprise-sso-portal.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/enterprise-sso-portal.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/enterprise-sso-portal.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/erp-operations-crm.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/erp-operations-crm.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/erp-operations-crm.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/esg-sustainability-reporter.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/esg-sustainability-reporter.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/esg-sustainability-reporter.html"/>
+  </url>
+  <url>
     <loc>https://sr-coresync.com/estimator.html</loc>
     <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/estimator.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/estimator.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/executive-boardroom-ai.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/executive-boardroom-ai.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/executive-boardroom-ai.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/executive-digital-id.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/executive-digital-id.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/executive-digital-id.html"/>
   </url>
   <url>
     <loc>https://sr-coresync.com/fido2-webauthn-passkey.html</loc>
@@ -102,6 +286,38 @@
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/fido2-webauthn-passkey.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/fido2-webauthn-passkey.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/fido2-webauthn-passkey.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/financial-charts-studio.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/financial-charts-studio.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/financial-charts-studio.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/hero-preview-studio.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/hero-preview-studio.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/hero-preview-studio.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/icon-badge-3d-generator.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/icon-badge-3d-generator.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/icon-badge-3d-generator.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/immutable-audit-vault.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/immutable-audit-vault.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/immutable-audit-vault.html"/>
   </url>
   <url>
     <loc>https://sr-coresync.com/</loc>
@@ -260,12 +476,140 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/insights/zero-trust.html"/>
   </url>
   <url>
+    <loc>https://sr-coresync.com/invoice-engine.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/invoice-engine.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/invoice-engine.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/ip-patent-escrow.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/ip-patent-escrow.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/ip-patent-escrow.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/kpi-executive-dashboard.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/kpi-executive-dashboard.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/kpi-executive-dashboard.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/landing-page-builder.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/landing-page-builder.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/landing-page-builder.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/logo-studio.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/logo-studio.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/logo-studio.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/lottie-studio.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/lottie-studio.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/lottie-studio.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/map-options-preview-studio.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/map-options-preview-studio.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/map-options-preview-studio.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/multi-cbdc-bridge.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/multi-cbdc-bridge.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/multi-cbdc-bridge.html"/>
+  </url>
+  <url>
     <loc>https://sr-coresync.com/partner-portal.html</loc>
     <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/partner-portal.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/partner-portal.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/payment-gateway.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/payment-gateway.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/payment-gateway.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/predictive-cashflow-risk.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/predictive-cashflow-risk.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/predictive-cashflow-risk.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/preview-founders-showcase.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/preview-founders-showcase.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/preview-founders-showcase.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/preview-hero-concepts.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/preview-hero-concepts.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/preview-hero-concepts.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/preview-readiness.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/preview-readiness.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/preview-readiness.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/preview-roi.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/preview-roi.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/preview-roi.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/preview-services.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/preview-services.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/preview-services.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/preview_new_official_emblem.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/preview_new_official_emblem.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/preview_new_official_emblem.html"/>
   </url>
   <url>
     <loc>https://sr-coresync.com/privacy.html</loc>
@@ -286,12 +630,36 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/privacy.html"/>
   </url>
   <url>
+    <loc>https://sr-coresync.com/reseller-partner-portal.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/reseller-partner-portal.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/reseller-partner-portal.html"/>
+  </url>
+  <url>
     <loc>https://sr-coresync.com/security-trust-center.html</loc>
     <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/security-trust-center.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/security-trust-center.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/smart-business-advisor.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/smart-business-advisor.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/smart-business-advisor.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/smart-escrow-milestone.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/smart-escrow-milestone.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/smart-escrow-milestone.html"/>
   </url>
   <url>
     <loc>https://sr-coresync.com/smart-proposal-portal.html</loc>
@@ -302,12 +670,124 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/smart-proposal-portal.html"/>
   </url>
   <url>
+    <loc>https://sr-coresync.com/social-8k-studio.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/social-8k-studio.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/social-8k-studio.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/social-ads-studio.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/social-ads-studio.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/social-ads-studio.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/social-campaign-hub.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/social-campaign-hub.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/social-campaign-hub.html"/>
+  </url>
+  <url>
     <loc>https://sr-coresync.com/software.html</loc>
     <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/software.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/software.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/sovereign-arbitration-hub.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/sovereign-arbitration-hub.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/sovereign-arbitration-hub.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/sovereign-compliance-master-dashboard.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/sovereign-compliance-master-dashboard.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/sovereign-compliance-master-dashboard.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/sovereign-contract-engine.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/sovereign-contract-engine.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/sovereign-contract-engine.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/sovereign-digital-twin.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/sovereign-digital-twin.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/sovereign-digital-twin.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/sovereign-gold-rwa-treasury.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/sovereign-gold-rwa-treasury.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/sovereign-gold-rwa-treasury.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/sovereign-kms-backup.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/sovereign-kms-backup.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/sovereign-kms-backup.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/sovereign-mission-suite-dashboard.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/sovereign-mission-suite-dashboard.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/sovereign-mission-suite-dashboard.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/sovereign-partner-portal.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/sovereign-partner-portal.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/sovereign-partner-portal.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/sovereign-satellite-qkd.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/sovereign-satellite-qkd.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/sovereign-satellite-qkd.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/sovereign-siem-soc.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/sovereign-siem-soc.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/sovereign-siem-soc.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/sovereign-stress-testing.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/sovereign-stress-testing.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/sovereign-stress-testing.html"/>
   </url>
   <url>
     <loc>https://sr-coresync.com/status.html</loc>
@@ -326,6 +806,38 @@
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/status.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://sr-coresync.com/en/status.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/status.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/store.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/store.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/store.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/supply-chain-due-diligence.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/supply-chain-due-diligence.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/supply-chain-due-diligence.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/tech-matrix.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/tech-matrix.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/tech-matrix.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/tech-showcase.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/tech-showcase.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/tech-showcase.html"/>
   </url>
   <url>
     <loc>https://sr-coresync.com/terms.html</loc>
@@ -364,6 +876,22 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/voice-dictate.html"/>
   </url>
   <url>
+    <loc>https://sr-coresync.com/web-showcase-studio.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/web-showcase-studio.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/web-showcase-studio.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/webhook-integration-hub.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/webhook-integration-hub.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/webhook-integration-hub.html"/>
+  </url>
+  <url>
     <loc>https://sr-coresync.com/whitelabel-calculator.html</loc>
     <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
@@ -378,5 +906,13 @@
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/work.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/work.html"/>
+  </url>
+  <url>
+    <loc>https://sr-coresync.com/zkp-confidential-enclave.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://sr-coresync.com/zkp-confidential-enclave.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sr-coresync.com/zkp-confidential-enclave.html"/>
   </url>
 </urlset>
