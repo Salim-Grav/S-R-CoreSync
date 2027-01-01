@@ -654,7 +654,7 @@
                 <div class="hv2" id="hv2-hero">
                     <!-- Responsive Video Hero Component (Autoplay, Muted, Playsinline, Loop, Object-Fit Cover) -->
                     <div class="sr-hero-video-wrapper" aria-hidden="true">
-                        <video class="sr-hero-bg-video" autoplay muted playsinline loop preload="auto" fetchpriority="high" poster="./assets/about-founder-poster-640.webp">
+                        <video class="sr-hero-bg-video" muted playsinline loop preload="none" fetchpriority="low" poster="./assets/about-founder-poster-640.webp" id="heroVideo">
                             <source src="./assets/hero-founder-cinematic-ultra-opt.mp4" type="video/mp4">
                         </video>
                         <div class="sr-hero-video-overlay"></div>
@@ -9356,6 +9356,17 @@
     <script src="js/sr-ar-numerals.js?v=20261120" defer></script>
     <script src="./js/sr-trust-glass.js?v=20261127" defer></script>
 <script src="./js/inline/9077252bba9f.js"></script>
+<script defer>
+  // Defer hero video playback until after page load to improve LCP
+  window.addEventListener('load', function() {
+    var v = document.getElementById('heroVideo');
+    if (v) {
+      v.autoplay = true;
+      v.load();
+      v.play().catch(function() {});
+    }
+  });
+</script>
 </body>
 </html>
 <!-- build: language layers -->
