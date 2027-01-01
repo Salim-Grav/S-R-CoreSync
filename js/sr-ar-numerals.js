@@ -14,7 +14,8 @@
   window.__SRArabicNumerals = true;
 
   var LANG = (document.documentElement.getAttribute('lang') || '').toLowerCase();
-  if (LANG.indexOf('ar') !== 0) { return; }
+  // v39: Arabic portal must keep Western digits (0-9). Skip conversion for Arabic locale.
+  if (LANG.indexOf('ar') === 0) { return; }
 
   var D = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
   var SKIP_TAGS = /^(script|style|code|pre|kbd|samp|input|textarea|select|option|svg|math)$/i;
