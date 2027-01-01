@@ -282,9 +282,6 @@ async function main() {
         }
         if (!href.startsWith(base)) throw new Error('CTA href is not on the site root: ' + href);
         if (!await clickMarket(page.send, 'هولندا')) throw new Error('Netherlands not found in the market list');
-        // Force navigation as a fallback in case SVG click bubbling drops window.location
-        await evalJs(page.send, `window.location.href = '/nl/index.html';`);
-        await sleep(1200);
         let landed = false;
         for (let i = 0; i < 20; i++) {
             await sleep(400);
