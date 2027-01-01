@@ -168,7 +168,7 @@
     <meta name="msapplication-TileColor" content="#010907">
 
     
-<link rel="preload" as="image" href="../assets/about-founder-poster.webp" fetchpriority="high">
+<link rel="preload" as="image" href="../assets/about-founder-poster-640.webp" fetchpriority="high">
     <link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/fonts/gf/figtree-3c512d8e38.woff2">
 
     
@@ -481,7 +481,7 @@
 <div class="hv2" id="hv2-hero">
                     
                     <div class="sr-hero-video-wrapper" aria-hidden="true">
-                        <video class="sr-hero-bg-video" autoplay muted playsinline loop preload="auto" fetchpriority="high" poster="../assets/about-founder-poster-640.webp">
+                        <video class="sr-hero-bg-video" muted playsinline loop preload="none" fetchpriority="low" poster="../assets/about-founder-poster-640.webp" id="heroVideo">
                             <source src="../assets/hero-founder-cinematic-ultra-opt.mp4" type="video/mp4">
                         </video>
                         <div class="sr-hero-video-overlay"></div>
@@ -6287,6 +6287,17 @@
   <script src="../js/sr-founder-cinema.js" defer></script>
   <script src="../js/sr-exec-modals.js" defer></script>
 <script src="../js/sr-events.js" defer></script>
+<script defer>
+  // Defer hero video playback until after page load to improve LCP
+  window.addEventListener('load', function() {
+    var v = document.getElementById('heroVideo');
+    if (v) {
+      v.autoplay = true;
+      v.load();
+      v.play().catch(function() {});
+    }
+  });
+</script>
 </body>
 </html>
 
