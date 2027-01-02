@@ -7,31 +7,44 @@
 (function () {
     'use strict';
 
-    // 1. Directory of all Official S&R CoreSync Platforms, Studios & Portals
+    // Helper: detect page language
+    function srGetPageLang() {
+        const docLang = (document.documentElement.lang || document.documentElement.getAttribute('data-page-language') || '').toLowerCase();
+        if (docLang.startsWith('nl') || window.location.pathname.includes('/nl/')) return 'nl';
+        if (docLang.startsWith('en') || window.location.pathname.includes('/en/')) return 'en';
+        return 'ar';
+    }
+
+    function t(item, keyEn, keyNl, fallback) {
+        const lang = srGetPageLang();
+        if (lang === 'en' && item[keyEn]) return item[keyEn];
+        if (lang === 'nl' && item[keyNl]) return item[keyNl];
+        return item[fallback];
+    }
     const SR_PLATFORM_REGISTRY = [
-        { id: 'home', title: 'الرئيسية والمنظومة الأم', num: '01 /', url: './index.html', tag: 'الرئيسية 🏠' },
-        { id: 'demo', title: 'النظام التجريبي السحابي', num: '02 /', url: './demo.html', tag: 'تجريبي ⚡' },
-        { id: 'software', title: 'سوق البرمجيات والأنظمة', num: '03 /', url: './software.html', tag: 'سوق 💻' },
-        { id: 'api_docs', title: 'توثيق الـ API السيادي (OpenAPI 3.1)', num: '04 /', url: './api-docs.html', tag: 'توثيق 📖' },
-        { id: 'brand_studio', title: 'استوديو الهوية البصرية والمطابقة', num: '05 /', url: './brand-identity-studio.html', tag: 'هوية 🎨' },
-        { id: 'web_showcase', title: 'معرض واجهات الويب والمتاجر الفاخرة', num: '06 /', url: './web-showcase-studio.html', tag: 'معرض 🌐' },
-        { id: 'device_simulator', title: 'استوديو محاكاة الأجهزة 3D', num: '07 /', url: './device-simulator-studio.html', tag: 'محاكاة 📱' },
-        { id: 'invoice_engine', title: 'محرك الفوترة الرقمية ZATCA', num: '08 /', url: './invoice-engine.html', tag: 'فوترة 🧾' },
-        { id: 'smart_proposal', title: 'بوابة العروض والتعاقد الذكي المباشر', num: '09 /', url: './smart-proposal-portal.html', tag: 'عقود 🤝' },
-        { id: 'crm_dashboard', title: 'لوحة CRM والتحليلات الحية', num: '10 /', url: './crm-dashboard.html', tag: 'تحليلات 📊' },
-        { id: 'payment_gateway', title: 'بوابة المدفوعات الدولية الموحدة', num: '11 /', url: './payment-gateway.html', tag: 'دفع 💳' },
-        { id: 'ecommerce_launchpad', title: 'استوديو توليد المتاجر الفورية', num: '12 /', url: './ecommerce-launchpad.html', tag: 'متاجر 🛍️' },
-        { id: 'landing_builder', title: 'مولّد صفحات الهبوط فائقة التحويل', num: '13 /', url: './landing-page-builder.html', tag: 'هبوط 🚀' },
-        { id: 'webhook_hub', title: 'مركز أتمتة الـ Webhooks والربط السحابي', num: '14 /', url: './webhook-integration-hub.html', tag: 'سحابي ⚡' },
-        { id: 'security_center', title: 'مركز الأمان وشارات التوثيق', num: '15 /', url: './security-trust-center.html', tag: 'أمان 🛡️' },
-        { id: 'social_ads', title: 'استوديو أصول التواصل 8K', num: '16 /', url: './social-ads-studio.html', tag: 'إعلانات 🎨' },
-        { id: 'badge_3d', title: 'محرك الشارات والأيقونات 3D', num: '17 /', url: './icon-badge-3d-generator.html', tag: 'شارات 3D ✨' },
-        { id: 'api_playground', title: 'بيئة اختبار واجهات البرمجة (Playground)', num: '18 /', url: './api-playground.html', tag: 'API 🌐' },
-        { id: 'financial_charts', title: 'استوديو الرسوم البيانية المالية', num: '19 /', url: './financial-charts-studio.html', tag: 'مخططات 📈' },
-        { id: 'ip_nda', title: 'محرك عقود الملكية الفكرية وNDA', num: '20 /', url: './ip-nda-smart-contract.html', tag: 'عقود 📜' },
-        { id: 'executive_id', title: 'استوديو الهويات الرقمية التنفيذية 3D', num: '21 /', url: './executive-digital-id.html', tag: 'هويات 🪪' },
-        { id: '3d_configurator', title: 'محرك تخصيص المنتجات الفاخرة 3D', num: '22 /', url: './3d-product-configurator.html', tag: 'منتجات 3D 💎' },
-        { id: 'dynamic_qr', title: 'استوديو أكواد QR الديناميكية المشفرة', num: '23 /', url: './dynamic-qr-studio.html', tag: 'QR ذكي 📲' }
+        { id: 'home', title: 'الرئيسية والمنظومة الأم', titleEn: 'Home & Master Platform', titleNl: 'Home & Hoofdplatform', num: '01 /', url: './index.html', tag: 'الرئيسية 🏠', tagEn: 'Home 🏠', tagNl: 'Home 🏠' },
+        { id: 'demo', title: 'النظام التجريبي السحابي', titleEn: 'Trial Cloud System', titleNl: 'Proef Cloudsysteem', num: '02 /', url: './demo.html', tag: 'تجريبي ⚡', tagEn: 'Trial ⚡', tagNl: 'Proef ⚡' },
+        { id: 'software', title: 'سوق البرمجيات والأنظمة', titleEn: 'Software & Systems Marketplace', titleNl: 'Software- en Systeemmarktplaats', num: '03 /', url: './software.html', tag: 'سوق 💻', tagEn: 'Market 💻', tagNl: 'Markt 💻' },
+        { id: 'api_docs', title: 'توثيق الـ API السيادي (OpenAPI 3.1)', titleEn: 'Sovereign API Docs (OpenAPI 3.1)', titleNl: 'Soevereine API-docs (OpenAPI 3.1)', num: '04 /', url: './api-docs.html', tag: 'توثيق 📖', tagEn: 'Docs 📖', tagNl: 'Docs 📖' },
+        { id: 'brand_studio', title: 'استوديو الهوية البصرية والمطابقة', titleEn: 'Brand Identity Studio', titleNl: 'Brandidentiteitsstudio', num: '05 /', url: './brand-identity-studio.html', tag: 'هوية 🎨', tagEn: 'Brand 🎨', tagNl: 'Merk 🎨' },
+        { id: 'web_showcase', title: 'معرض واجهات الويب والمتاجر الفاخرة', titleEn: 'Web UI & Luxury Stores Showcase', titleNl: 'Web UI & Luxueuze Wijken Showcase', num: '06 /', url: './web-showcase-studio.html', tag: 'معرض 🌐', tagEn: 'Showcase 🌐', tagNl: 'Showcase 🌐' },
+        { id: 'device_simulator', title: 'استوديو محاكاة الأجهزة 3D', titleEn: '3D Device Simulator Studio', titleNl: '3D Apparaat Simulator Studio', num: '07 /', url: './device-simulator-studio.html', tag: 'محاكاة 📱', tagEn: 'Sim 📱', tagNl: 'Sim 📱' },
+        { id: 'invoice_engine', title: 'محرك الفوترة الرقمية ZATCA', titleEn: 'ZATCA Digital Invoicing Engine', titleNl: 'ZATCA Digitaal Factureringsengine', num: '08 /', url: './invoice-engine.html', tag: 'فوترة 🧾', tagEn: 'Invoice 🧾', tagNl: 'Factuur 🧾' },
+        { id: 'smart_proposal', title: 'بوابة العروض والتعاقد الذكي المباشر', titleEn: 'Smart Proposal & Contract Portal', titleNl: 'Slim Voorstel- & Contractportal', num: '09 /', url: './smart-proposal-portal.html', tag: 'عقود 🤝', tagEn: 'Contracts 🤝', tagNl: 'Contracten 🤝' },
+        { id: 'crm_dashboard', title: 'لوحة CRM والتحليلات الحية', titleEn: 'CRM Dashboard & Live Analytics', titleNl: 'CRM Dashboard & Live Analytics', num: '10 /', url: './crm-dashboard.html', tag: 'تحليلات 📊', tagEn: 'Analytics 📊', tagNl: 'Analyse 📊' },
+        { id: 'payment_gateway', title: 'بوابة المدفوعات الدولية الموحدة', titleEn: 'Unified International Payment Gateway', titleNl: 'Geünificeerde Internationale Betaalgateway', num: '11 /', url: './payment-gateway.html', tag: 'دفع 💳', tagEn: 'Pay 💳', tagNl: 'Betaal 💳' },
+        { id: 'ecommerce_launchpad', title: 'استوديو توليد المتاجر الفورية', titleEn: 'Instant Store Generator Studio', titleNl: 'Instant Wijkgenerator Studio', num: '12 /', url: './ecommerce-launchpad.html', tag: 'متاجر 🛍️', tagEn: 'Stores 🛍️', tagNl: 'Winkels 🛍️' },
+        { id: 'landing_builder', title: 'مولّد صفحات الهبوط فائقة التحويل', titleEn: 'High-Conversion Landing Page Builder', titleNl: 'Hoge Conversie Landing Page Builder', num: '13 /', url: './landing-page-builder.html', tag: 'هبوط 🚀', tagEn: 'Landing 🚀', tagNl: 'Landing 🚀' },
+        { id: 'webhook_hub', title: 'مركز أتمتة الـ Webhooks والربط السحابي', titleEn: 'Webhooks Automation & Cloud Hub', titleNl: 'Webhook-automatisering & Cloud Hub', num: '14 /', url: './webhook-integration-hub.html', tag: 'سحابي ⚡', tagEn: 'Cloud ⚡', tagNl: 'Cloud ⚡' },
+        { id: 'security_center', title: 'مركز الأمان وشارات التوثيق', titleEn: 'Security Center & Trust Badges', titleNl: 'Beveiligingscentrum & Vertrouwensbadges', num: '15 /', url: './security-trust-center.html', tag: 'أمان 🛡️', tagEn: 'Security 🛡️', tagNl: 'Beveiliging 🛡️' },
+        { id: 'social_ads', title: 'استوديو أصول التواصل 8K', titleEn: 'Social Assets Studio 8K', titleNl: 'Sociale Assets Studio 8K', num: '16 /', url: './social-ads-studio.html', tag: 'إعلانات 🎨', tagEn: 'Ads 🎨', tagNl: 'Advertenties 🎨' },
+        { id: 'badge_3d', title: 'محرك الشارات والأيقونات 3D', titleEn: '3D Badges & Icons Engine', titleNl: '3D Badges & Pictogrammen Engine', num: '17 /', url: './icon-badge-3d-generator.html', tag: 'شارات 3D ✨', tagEn: 'Badges 3D ✨', tagNl: 'Badges 3D ✨' },
+        { id: 'api_playground', title: 'بيئة اختبار واجهات البرمجة (Playground)', titleEn: 'API Playground', titleNl: 'API Playground', num: '18 /', url: './api-playground.html', tag: 'API 🌐', tagEn: 'API 🌐', tagNl: 'API 🌐' },
+        { id: 'financial_charts', title: 'استوديو الرسوم البيانية المالية', titleEn: 'Financial Charts Studio', titleNl: 'Financiële Grafieken Studio', num: '19 /', url: './financial-charts-studio.html', tag: 'مخططات 📈', tagEn: 'Charts 📈', tagNl: 'Grafieken 📈' },
+        { id: 'ip_nda', title: 'محرك عقود الملكية الفكرية وNDA', titleEn: 'IP & NDA Contract Engine', titleNl: 'IP- & NDA-contractengine', num: '20 /', url: './ip-nda-smart-contract.html', tag: 'عقود 📜', tagEn: 'Contracts 📜', tagNl: 'Contracten 📜' },
+        { id: 'executive_id', title: 'استوديو الهويات الرقمية التنفيذية 3D', titleEn: '3D Executive Digital ID Studio', titleNl: '3D Executive Digitale ID Studio', num: '21 /', url: './executive-digital-id.html', tag: 'هويات 🪪', tagEn: 'IDs 🪪', tagNl: 'IDs 🪪' },
+        { id: '3d_configurator', title: 'محرك تخصيص المنتجات الفاخرة 3D', titleEn: '3D Luxury Product Configurator', titleNl: '3D Luxueuze Productconfigurator', num: '22 /', url: './3d-product-configurator.html', tag: 'منتجات 3D 💎', tagEn: 'Products 3D 💎', tagNl: 'Producten 3D 💎' },
+        { id: 'dynamic_qr', title: 'استوديو أكواد QR الديناميكية المشفرة', titleEn: 'Encrypted Dynamic QR Studio', titleNl: 'Gecodeerde Dynamische QR Studio', num: '23 /', url: './dynamic-qr-studio.html', tag: 'QR ذكي 📲', tagEn: 'Smart QR 📲', tagNl: 'Slimme QR 📲' }
     ];
 
     // 2. Universal Typography Scale Controller (A+ / A- Persistent Engine)
@@ -82,29 +95,35 @@
             itemsHtml += `
                 <li class="sr-drawer-item">
                     <a href="${item.url}" class="${isActive ? 'active' : ''}">
-                        <span>${item.title}</span>
+                        <span>${t(item, 'titleEn', 'titleNl', 'title')}</span>
                         <span class="sr-drawer-item-num">${item.num}</span>
                     </a>
                 </li>
             `;
         });
 
+        const drawerHeaderTitle = srGetPageLang() === 'en' ? 'Unified System Map' : srGetPageLang() === 'nl' ? 'Unified Systeemkaart' : 'خريطة المنظومة الموحدة';
+        const fontSizeLabel = srGetPageLang() === 'en' ? 'Font size & reading:' : srGetPageLang() === 'nl' ? 'Lettergrootte & lezen:' : 'حجم الخط والقراءة:';
+        const btnSmaller = srGetPageLang() === 'en' ? 'Smaller (A-)' : srGetPageLang() === 'nl' ? 'Kleiner (A-)' : 'تصغير الخط (A-)';
+        const btnReset = srGetPageLang() === 'en' ? 'Reset (100%)' : srGetPageLang() === 'nl' ? 'Reset (100%)' : 'إعادة الضبط (100%)';
+        const btnLarger = srGetPageLang() === 'en' ? 'Larger (A+)' : srGetPageLang() === 'nl' ? 'Groter (A+)' : 'تكبير الخط (A+)';
+
         drawer.innerHTML = `
             <div class="sr-drawer-header">
                 <div style="display:flex; align-items:center; gap:10px;">
                     <img src="/assets/sr-core-emblem.svg" alt="S&R Emblem" width="30" height="30">
-                    <span style="font-weight:900; color:var(--sr-gold-light); font-size:0.95rem;">خريطة المنظومة الموحدة</span>
+                    <span style="font-weight:900; color:var(--sr-gold-light); font-size:0.95rem;">${drawerHeaderTitle}</span>
                 </div>
                 <button type="button" data-sr-call="srCloseMasterDrawer" style="background:none; border:none; color:#cbd5e1; font-size:1.4rem; cursor:pointer; line-height:1;">✕</button>
             </div>
             <div style="padding: 12px 24px; border-bottom: 1px solid var(--sr-border-subtle); display:flex; align-items:center; justify-content:space-between;">
-                <span style="font-size:0.78rem; color:var(--sr-text-muted);">حجم الخط والقراءة:</span>
+                <span style="font-size:0.78rem; color:var(--sr-text-muted);">${fontSizeLabel}</span>
                 <div class="sr-text-resizer-widget">
-                    <button type="button" class="sr-resizer-btn" data-sr-call="srAdjustFontSize" data-sr-args="[-1]" title="تصغير الخط (A-)">A-</button>
-                    <button type="button" class="sr-resizer-indicator" data-sr-call="srResetFontSize" title="إعادة الضبط (100%)">
+                    <button type="button" class="sr-resizer-btn" data-sr-call="srAdjustFontSize" data-sr-args="[-1]" title="${btnSmaller}">A-</button>
+                    <button type="button" class="sr-resizer-indicator" data-sr-call="srResetFontSize" title="${btnReset}">
                         <span class="sr-resizer-val">${currentScalePercent}%</span>
                     </button>
-                    <button type="button" class="sr-resizer-btn" data-sr-call="srAdjustFontSize" data-sr-args="[1]" title="تكبير الخط (A+)">A+</button>
+                    <button type="button" class="sr-resizer-btn" data-sr-call="srAdjustFontSize" data-sr-args="[1]" title="${btnLarger}">A+</button>
                 </div>
             </div>
             <div class="sr-drawer-body">
@@ -158,19 +177,22 @@
         // Check if hamburger button exists; if not, append one
         let toggleBtn = nav.querySelector('.sr-master-menu-toggle, [data-sr-call="toggleMobileMenu"]');
         if (!toggleBtn) {
-            const actionsBox = document.createElement('div');
-            actionsBox.className = 'sr-master-nav-actions';
+            const navLang = srGetPageLang();
+            const resizerSmaller = navLang === 'en' ? 'Smaller (A-)' : navLang === 'nl' ? 'Kleiner (A-)' : 'تصغير الخط';
+            const resizerReset = navLang === 'en' ? 'Reset (100%)' : navLang === 'nl' ? 'Reset (100%)' : 'إعادة ضبط';
+            const resizerLarger = navLang === 'en' ? 'Larger (A+)' : navLang === 'nl' ? 'Groter (A+)' : 'تكبير الخط';
+            const menuLabel = navLang === 'en' ? 'Full Menu' : navLang === 'nl' ? 'Volledig Menu' : 'القائمة الشاملة';
             actionsBox.innerHTML = `
                 <div class="sr-text-resizer-widget" style="display:none; @media(min-width:768px){display:inline-flex;}">
-                    <button type="button" class="sr-resizer-btn" data-sr-call="srAdjustFontSize" data-sr-args="[-1]" title="تصغير الخط">A-</button>
-                    <button type="button" class="sr-resizer-indicator" data-sr-call="srResetFontSize" title="إعادة ضبط">
+                    <button type="button" class="sr-resizer-btn" data-sr-call="srAdjustFontSize" data-sr-args="[-1]" title="${resizerSmaller}">A-</button>
+                    <button type="button" class="sr-resizer-indicator" data-sr-call="srResetFontSize" title="${resizerReset}">
                         <span class="sr-resizer-val">${currentScalePercent}%</span>
                     </button>
-                    <button type="button" class="sr-resizer-btn" data-sr-call="srAdjustFontSize" data-sr-args="[1]" title="تكبير الخط">A+</button>
+                    <button type="button" class="sr-resizer-btn" data-sr-call="srAdjustFontSize" data-sr-args="[1]" title="${resizerLarger}">A+</button>
                 </div>
                 <button type="button" class="sr-master-menu-toggle" data-sr-call="srOpenMasterDrawer">
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-                    <span>القائمة الشاملة</span>
+                    <span>${menuLabel}</span>
                 </button>
             `;
             nav.appendChild(actionsBox);
@@ -552,14 +574,15 @@
     function updateMuteButtonUI() {
         var btn = document.getElementById('srSoundToggleBtn');
         if (!btn) return;
+        var lang = (document.documentElement.getAttribute('lang') || 'ar').toLowerCase().split('-')[0];
         if (isSoundMuted) {
             btn.classList.add('is-muted');
-            btn.innerHTML = '🔇 الصوت مكتوم';
-            btn.title = 'تفعيل المؤثرات الصوتية اللمسية';
+            btn.innerHTML = (lang === 'nl' ? '🔇 geluid uit' : lang === 'ar' ? '🔇 الصوت مكتوم' : '🔇 sound off');
+            btn.title = (lang === 'nl' ? 'Schakel geluidseffecten in' : lang === 'ar' ? 'تفعيل المؤثرات الصوتية اللمسية' : 'Enable sound effects');
         } else {
             btn.classList.remove('is-muted');
-            btn.innerHTML = '🔊 صوت الواجهة';
-            btn.title = 'كتم المؤثرات الصوتية اللمسية';
+            btn.innerHTML = (lang === 'nl' ? '🔊 interfacegeluid' : lang === 'ar' ? '🔊 صوت الواجهة' : '🔊 UI sound');
+            btn.title = (lang === 'nl' ? 'Schakel geluidseffecten uit' : lang === 'ar' ? 'كتم المؤثرات الصوتية اللمسية' : 'Mute sound effects');
         }
     }
 

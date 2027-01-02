@@ -10,7 +10,7 @@
         if (row && brand) {
             brand.style.setProperty('order', '1', 'important');
             if (nav) { nav.style.setProperty('order', '2', 'important'); }
-            if (actions) { actions.style.setProperty('order', '3', 'important'); }
+            if (actions) { actions.style.setProperty('order', '1', 'important'); }
         }
         var rail = document.querySelector('.floating-follow');
         if (rail) {
