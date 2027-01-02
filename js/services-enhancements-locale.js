@@ -11,8 +11,9 @@ window.updateRoiCalc = function() {
     
     var salesVal = document.getElementById('roiSalesVal');
     var teamVal = document.getElementById('roiTeamVal');
-    if (salesVal) salesVal.textContent = '€' + sales.toLocaleString();
-    if (teamVal) teamVal.textContent = team + ' عملية/فرد';
+    var lang = (document.documentElement.lang || 'ar').slice(0, 2).toLowerCase();
+        if (salesVal) salesVal.textContent = '€' + sales.toLocaleString();
+        if (teamVal) teamVal.textContent = team + (lang === 'ar' ? ' عملية/فرد' : lang === 'nl' ? ' processen/persoon' : ' processes/person');
     
     var annualSavings = Math.round(sales * 0.12 * 12 + team * 450);
     var growth = Math.round(sales * 0.22 * 6);
@@ -25,6 +26,6 @@ window.updateRoiCalc = function() {
     
     if (savOut) savOut.textContent = '€' + annualSavings.toLocaleString();
     if (grwOut) grwOut.textContent = '+€' + growth.toLocaleString();
-    if (payOut) payOut.textContent = Math.max(0.8, payback) + ' شهر';
+    if (payOut) payOut.textContent = Math.max(0.8, payback) + (lang === 'ar' ? ' شهر' : lang === 'nl' ? ' maand' : ' month');
     if (pctOut) pctOut.textContent = '+' + Math.min(620, Math.round(280 + (sales / 1200))) + '%';
 };
